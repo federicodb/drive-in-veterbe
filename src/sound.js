@@ -6,7 +6,7 @@ const cl = (v, a, b) => Math.max(a, Math.min(b, v)), mix = (a, b, t) => a + (b -
 const VOCI = {
   naked: ['bicilindrica', .84, .82], vespa: ['vespa', 1, 1.05], special: ['vespa_corsa', 1.15, 1.2], apecross: ['vespa_corsa', 1.28, 1.25], scooter: ['scooter', .74, .85], ciclomotore: ['cinquantino', .72, .8], cross: ['cross', .82, 1], enduro: ['mono', .82, .8], sportiva: ['bicilindrica', .92, .88],
   auto: ['benzina', 1, .7], golf: ['v8', 1.02, 1.25], pandino16: ['rally', 1.12, .82], cinquecento: ['benzina', 1.05, .66], renegade: ['diesel', .74, .9], furgone: ['diesel', .72, 1], furgoncino: ['diesel', .8, .9], pick: ['diesel', .7, 1.05], assettata: ['v8', 1.1, 1.3], autobus: ['diesel', .5, 1.15], apecar: ['vespa', .72, .95],
-  monopattino: ['elettrico', 1, .3], ebike: ['elettrico', 1, .16], cittaev: ['elettrico', 1, .45], goccia: ['elettrico', 1, .4], furgoneev: ['elettrico', .85, .5], motoev: ['elettrico', 1.2, .55]
+  monopattino: ['elettrico', 1.1, .7], ebike: ['elettrico', 1.05, .4], cittaev: ['elettrico', 1.05, .75], goccia: ['elettrico', 1, .75], furgoneev: ['elettrico', .85, .78], motoev: ['elettrico', 1.15, .64]
 };
 
 /** mezzi con la turbina: quanto si sente il fischio */
@@ -171,14 +171,14 @@ export function sound() {
     update(m, s) {
       if (!c || !K) return; const v = Math.abs(s.v), dt = cl(c.currentTime - ora, 0, .1); ora = c.currentTime; cabina += ((s.cabina || 0) - cabina) * Math.min(1, dt * 6);
       to(propulsore.gain, .56 * 10 ** (-bilancia * 10 / 20), .1); to(coda.gain, (s.eco ? .02 + .10 * s.eco.chiuso + .12 * s.eco.tunnel : .045 + (1 - s.occ) * .3) * (1 - .8 * cabina), .25); if (s.eco) eco(s.eco, cabina); to(fuori.frequency, mix(18000, 850, cabina), .08); to(mezzo.frequency, mix(18000, s.casco ? 4200 : 2300, cabina), .08);
-      // gli elettrici non hanno minimo: il fischio segue la velocità
+      // gli elettrici non hanno minimo: il canto del motore sale con la velocità e cresce sotto sforzo, il fruscio cresce con la velocità
       const V = VOCI[s.tipo] || (m === 'auto' ? VOCI.auto : m === 'moto' ? VOCI.naked : m === 'bici' ? VOCI[s.motor !== undefined && s.tipo] : null), chi = V && (m === 'auto' || m === 'moto' || V[0] === 'elettrico') ? V : null;
-      guida += ((chi && chi[0] !== 'elettrico' ? .45 + .55 * Math.max(gasL, ss(1500, 4500, s.rpm || 0)) : 0) - guida) * Math.min(1, dt * 2);   // al minimo la città si sente ancora, sotto sforzo resta sullo sfondo
+      guida += ((!chi ? 0 : chi[0] === 'elettrico' ? ss(.5, 5, v) * (.45 + .55 * gasL) : .45 + .55 * Math.max(gasL, ss(1500, 4500, s.rpm || 0))) - guida) * Math.min(1, dt * 2);   // al minimo la città si sente ancora, sotto sforzo resta sullo sfondo
       gasL += ((s.gas || 0) - gasL) * Math.min(1, dt * ((s.gas || 0) > gasL ? 16 : 11));
       // chi non è stato regolato di recente (motore del mezzo lasciato, auto cambiata) sfuma e si spegne: nessun anello resta acceso da solo
       for (const [id, a] of attivi) { const q = c.currentTime - a.visto; if (q > .9) { a.s.stop(); a.p.disconnect(); attivi.delete(id); } else if (q > .15) to(a.g.gain, 0, .1); }
       if (blocco && (!chi || c.currentTime - blocco.visto > .9)) lascia();
-      if (chi) { const el = chi[0] === 'elettrico', respira = Math.sin(ora * 2.3) * .5 + Math.sin(ora * 5.17 + 1) * .3 + Math.sin(ora * 11.3) * .2, giri = el ? 4800 * chi[1] * (.62 + v * .026) : (s.rpm || 900) * chi[1] * (1 + respira * mix(.016, .003, ss(1100, 3500, s.rpm || 900))); motore('io', chi[0], giri, el ? Math.max(.25, m === 'bici' ? s.motor || 0 : gasL) : gasL, chi[2] * (el ? ss(.3, 3, v) * (m === 'bici' ? .35 + .65 * (s.motor || 0) : 1) : 1) * 1.05, { legato: !el }); }
+      if (chi) { const el = chi[0] === 'elettrico', respira = Math.sin(ora * 2.3) * .5 + Math.sin(ora * 5.17 + 1) * .3 + Math.sin(ora * 11.3) * .2, giri = el ? 6 * chi[1] * (240 + 1500 * (1 - Math.exp(-v / 22))) : (s.rpm || 900) * chi[1] * (1 + respira * mix(.016, .003, ss(1100, 3500, s.rpm || 900))); const spinge = m === 'bici' ? s.motor || 0 : gasL, su = el ? ss(.2, 2.5, v) * chi[2] : 0; if (el) regola('fruscio_ev', su * (.25 + .55 * ss(1, 16, v)), .8 + v * .009, { bus: propulsore, taglio: 1600 + v * 330, t: .08 }); motore('io', chi[0], giri, el ? Math.max(.25, spinge) : gasL, (el ? su * .85 : chi[2]) * 1.05, { legato: !el }); }
       // turbina: prende giri con un attimo di ritardo, fischia sotto carico, e sfiata quando si chiude il gas; a fondo corsa si sente il protossido
       const TB = chi && TURBO[s.tipo]; { const vuole = TB ? gasL * ss(1300, 4600, s.rpm || 0) : 0; spinta += (vuole - spinta) * Math.min(1, dt * (vuole > spinta ? 2.6 : 4.5)); if (TB) { regola('turbina', TB * spinta ** 1.5 * .30, .5 + .8 * spinta, { bus: propulsore, taglio: 3500 + 9000 * spinta, t: .06 }); regola('soffio', TB * ss(.82, .97, spinta) * .10, 1, { bus: propulsore, t: .1 });
       } }

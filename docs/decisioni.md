@@ -67,7 +67,7 @@ Tutte le auto sono forme nostre generate da Blender ([kit.py](../tools/blender/k
 
 ## Suoni
 
-Solo registrazioni vere ([sound.js](../src/sound.js)), da FSD50K con licenze CC0 e CC BY. Nessun oscillatore. Freesound, OpenGameArt e BigSoundBank vietano lo scaricamento automatico: non si usano da script.
+Solo registrazioni vere ([sound.js](../src/sound.js)), da FSD50K con licenze CC0 e CC BY. Nessun oscillatore. Freesound, OpenGameArt e BigSoundBank vietano lo scaricamento automatico: non si usano da script. Gli elettrici ([elettrico.py](../tools/audio/elettrico.py)) hanno il canto di due treni elettrici in partenza più il fruscio di una Nissan Leaf, allineati ai motori a scoppio sul livello pesato A; l'e-bike resta più bassa. Dopo ogni montaggio si controlla che nessun anello di motore stia sotto −25 dB.
 
 ## Telefono
 

@@ -18,8 +18,8 @@
    "b": 510
   },
   ".obsidian/workspace.json": {
-   "h": "3566d26020a3",
-   "b": 6798
+   "h": "743f96537531",
+   "b": 6756
   },
   "make_it_realistic.txt": {
    "h": "e266bac6a96f",
@@ -38,8 +38,8 @@
    "b": 134
   },
   "viterbo-2027/CREDITS.md": {
-   "h": "97c70716a506",
-   "b": 17486
+   "h": "60483e760d4e",
+   "b": 17638
   },
   "viterbo-2027/docs/architettura.md": {
    "h": "b567d2e36286",
@@ -58,8 +58,8 @@
    "b": 5051
   },
   "viterbo-2027/docs/decisioni.md": {
-   "h": "7f9d4325fa73",
-   "b": 6736
+   "h": "48d90916e88c",
+   "b": 7043
   },
   "viterbo-2027/docs/domande.md": {
    "h": "9b814d3a0def",
@@ -524,6 +524,10 @@
   "viterbo-2027/public/assets/audio/a_fontana.mp3": {
    "h": "d9da301c0dac",
    "b": 149464
+  },
+  "viterbo-2027/public/assets/audio/a_fruscio_ev.mp3": {
+   "h": "aac46e6e24b5",
+   "b": 124649
   },
   "viterbo-2027/public/assets/audio/a_grilli.mp3": {
    "h": "a8e08393ded1",
@@ -1086,24 +1090,24 @@
    "b": 40796
   },
   "viterbo-2027/public/assets/audio/m_benzina_3.mp3": {
-   "h": "a61ddc7051cc",
-   "b": 63052
+   "h": "73738e558941",
+   "b": 48632
   },
   "viterbo-2027/public/assets/audio/m_benzina_4.mp3": {
-   "h": "426f3819e9a2",
-   "b": 53648
+   "h": "68cc35979d11",
+   "b": 48946
   },
   "viterbo-2027/public/assets/audio/m_benzina_5.mp3": {
-   "h": "dd80ddd72236",
-   "b": 63679
+   "h": "eea334c98519",
+   "b": 49259
   },
   "viterbo-2027/public/assets/audio/m_benzina_6.mp3": {
    "h": "19db65b0ce43",
    "b": 40796
   },
   "viterbo-2027/public/assets/audio/m_benzina_7.mp3": {
-   "h": "5d5d73b8ef96",
-   "b": 53648
+   "h": "4d09db2b7647",
+   "b": 48632
   },
   "viterbo-2027/public/assets/audio/m_bicilindrica_0.mp3": {
    "h": "3b8822e302a4",
@@ -1154,8 +1158,8 @@
    "b": 53334
   },
   "viterbo-2027/public/assets/audio/m_cinquantino_0.mp3": {
-   "h": "564bb25f24b7",
-   "b": 28257
+   "h": "86359149b215",
+   "b": 13837
   },
   "viterbo-2027/public/assets/audio/m_cinquantino_1.mp3": {
    "h": "dc87dcff9708",
@@ -1186,12 +1190,12 @@
    "b": 40535
   },
   "viterbo-2027/public/assets/audio/m_cross_3.mp3": {
-   "h": "39e0d3d07abc",
-   "b": 58350
+   "h": "fd0f7f1c899a",
+   "b": 48632
   },
   "viterbo-2027/public/assets/audio/m_cross_4.mp3": {
-   "h": "cd934b627de0",
-   "b": 53648
+   "h": "a14471574256",
+   "b": 48632
   },
   "viterbo-2027/public/assets/audio/m_diesel_0.mp3": {
    "h": "17974b419820",
@@ -1210,12 +1214,12 @@
    "b": 40535
   },
   "viterbo-2027/public/assets/audio/m_diesel_4.mp3": {
-   "h": "3e684b5c8eca",
-   "b": 53648
+   "h": "cfabfb5057f9",
+   "b": 48946
   },
   "viterbo-2027/public/assets/audio/m_duetempi_0.mp3": {
-   "h": "f506522ea330",
-   "b": 28257
+   "h": "111dd5fdaa4d",
+   "b": 13837
   },
   "viterbo-2027/public/assets/audio/m_duetempi_1.mp3": {
    "h": "5bd6695871e8",
@@ -1234,24 +1238,28 @@
    "b": 40796
   },
   "viterbo-2027/public/assets/audio/m_duetempi_5.mp3": {
-   "h": "871d50289f40",
-   "b": 53961
+   "h": "2e6c28c0ba8d",
+   "b": 48946
   },
   "viterbo-2027/public/assets/audio/m_duetempi_6.mp3": {
    "h": "d38606a257d7",
    "b": 40796
   },
   "viterbo-2027/public/assets/audio/m_elettrico_0.mp3": {
-   "h": "f084ce86182e",
-   "b": 33272
+   "h": "4f412814331f",
+   "b": 84682
+  },
+  "viterbo-2027/public/assets/audio/m_elettrico_1.mp3": {
+   "h": "b61a6cf9270c",
+   "b": 84682
   },
   "viterbo-2027/public/assets/audio/m_mono_0.mp3": {
    "h": "d0396140953e",
    "b": 78098
   },
   "viterbo-2027/public/assets/audio/m_mono_1.mp3": {
-   "h": "4962d812cd8c",
-   "b": 63365
+   "h": "dd4ef32dd717",
+   "b": 53961
   },
   "viterbo-2027/public/assets/audio/m_mono_10.mp3": {
    "h": "42f15663f980",
@@ -1278,8 +1286,8 @@
    "b": 53648
   },
   "viterbo-2027/public/assets/audio/m_mono_7.mp3": {
-   "h": "bdf56faa79d0",
-   "b": 63365
+   "h": "2342ca91fb3f",
+   "b": 53961
   },
   "viterbo-2027/public/assets/audio/m_mono_8.mp3": {
    "h": "568e0a020de2",
@@ -1294,8 +1302,8 @@
    "b": 89383
   },
   "viterbo-2027/public/assets/audio/m_rally_1.mp3": {
-   "h": "a15fc6f13f10",
-   "b": 58663
+   "h": "481f5d3e9267",
+   "b": 53961
   },
   "viterbo-2027/public/assets/audio/m_rally_10.mp3": {
    "h": "513b07226130",
@@ -1314,8 +1322,8 @@
    "b": 53648
   },
   "viterbo-2027/public/assets/audio/m_rally_14.mp3": {
-   "h": "06d5f20eb52c",
-   "b": 58350
+   "h": "a75452d7cc98",
+   "b": 53648
   },
   "viterbo-2027/public/assets/audio/m_rally_2.mp3": {
    "h": "52d6f3fcab91",
@@ -1338,20 +1346,20 @@
    "b": 53648
   },
   "viterbo-2027/public/assets/audio/m_rally_7.mp3": {
-   "h": "9321519077a8",
-   "b": 58350
+   "h": "60d95abf7194",
+   "b": 53648
   },
   "viterbo-2027/public/assets/audio/m_rally_8.mp3": {
-   "h": "34e384dbb696",
-   "b": 58663
+   "h": "d48d826572ab",
+   "b": 53961
   },
   "viterbo-2027/public/assets/audio/m_rally_9.mp3": {
    "h": "9f3b5b785fb6",
    "b": 53648
   },
   "viterbo-2027/public/assets/audio/m_scooter_0.mp3": {
-   "h": "008b292827dd",
-   "b": 28257
+   "h": "f99a1e6340c3",
+   "b": 13837
   },
   "viterbo-2027/public/assets/audio/m_scooter_1.mp3": {
    "h": "03c7b110b795",
@@ -1394,16 +1402,16 @@
    "b": 53648
   },
   "viterbo-2027/public/assets/audio/m_v8_13.mp3": {
-   "h": "86dd52216e27",
-   "b": 58350
+   "h": "787339917baf",
+   "b": 53648
   },
   "viterbo-2027/public/assets/audio/m_v8_14.mp3": {
    "h": "c6777da10107",
    "b": 53648
   },
   "viterbo-2027/public/assets/audio/m_v8_2.mp3": {
-   "h": "1e060ff24905",
-   "b": 63365
+   "h": "7f57d6b4a3b2",
+   "b": 53961
   },
   "viterbo-2027/public/assets/audio/m_v8_3.mp3": {
    "h": "1427e7c463ec",
@@ -1430,8 +1438,8 @@
    "b": 53648
   },
   "viterbo-2027/public/assets/audio/m_v8_9.mp3": {
-   "h": "60af98eb8f69",
-   "b": 63365
+   "h": "0312608eac2b",
+   "b": 53961
   },
   "viterbo-2027/public/assets/audio/m_vespa_0.mp3": {
    "h": "36807e2f6e46",
@@ -1478,16 +1486,16 @@
    "b": 44453
   },
   "viterbo-2027/public/assets/audio/m_vespa_5.mp3": {
-   "h": "9f6de4e3af64",
-   "b": 58350
+   "h": "17dbb64a9541",
+   "b": 53334
   },
   "viterbo-2027/public/assets/audio/m_vespa_6.mp3": {
    "h": "78b27a1f89b5",
    "b": 44714
   },
   "viterbo-2027/public/assets/audio/m_vespa_7.mp3": {
-   "h": "fea2c283d291",
-   "b": 44714
+   "h": "52557834fd2e",
+   "b": 53648
   },
   "viterbo-2027/public/assets/audio/m_vespa_8.mp3": {
    "h": "18e1e318b079",
@@ -1562,8 +1570,8 @@
    "b": 53648
   },
   "viterbo-2027/public/assets/audio/suoni.json": {
-   "h": "febdb602f432",
-   "b": 12129
+   "h": "46f3126029e3",
+   "b": 12246
   },
   "viterbo-2027/public/assets/models/bici.glb": {
    "h": "637beaa546e0",
@@ -3454,8 +3462,8 @@
    "b": 22515
   },
   "viterbo-2027/src/sound.js": {
-   "h": "6d6041413a66",
-   "b": 28755
+   "h": "e19b9253380f",
+   "b": 29025
   },
   "viterbo-2027/src/speciali.js": {
    "h": "c0020662aec7",
@@ -3578,20 +3586,24 @@
    "b": 1124
   },
   "viterbo-2027/tools/audio/ambiente.py": {
-   "h": "5582aa46948b",
-   "b": 2602
+   "h": "3eb822ae4849",
+   "b": 2244
   },
   "viterbo-2027/tools/audio/battito.py": {
-   "h": "33b5876a0bdf",
-   "b": 2428
+   "h": "c94a5aeec18f",
+   "b": 2690
   },
   "viterbo-2027/tools/audio/crediti.py": {
-   "h": "bd2bea8913d2",
-   "b": 931
+   "h": "60dc0d8361d5",
+   "b": 981
   },
   "viterbo-2027/tools/audio/ducati.py": {
    "h": "d54e7e79b42d",
    "b": 3953
+  },
+  "viterbo-2027/tools/audio/elettrico.py": {
+   "h": "e52f38626906",
+   "b": 3966
   },
   "viterbo-2027/tools/audio/motori.py": {
    "h": "27238264181d",
@@ -4226,8 +4238,8 @@
    "b": 2065
   },
   "viterbo-2027/tools/suoni.mjs": {
-   "h": "e1c8e0f1a9a1",
-   "b": 3074
+   "h": "e7fda66432b6",
+   "b": 3386
   },
   "viterbo-2027/tools/targhe.mjs": {
    "h": "0465f0301744",

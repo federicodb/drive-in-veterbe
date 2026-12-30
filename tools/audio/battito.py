@@ -9,14 +9,17 @@ def misura(y, giri):
 def calma(y, giri, forza=.9):
     """toglie il su e giù più lento del ciclo motore, senza toccare gli scoppi; l'anello resta chiuso"""
     h = int(SR * 120 / giri * 2) | 1; e = np.sqrt(mobile(np.r_[y[-h:], y, y[:h]] ** 2, h))[h:h + len(y)]; return y * (np.sqrt((y ** 2).mean()) / np.maximum(e, 1e-5)) ** forza
+def pari(z, y):
+    """z allo stesso livello d'ascolto di y. Non usare livello(): vuole un anello già a livello 1, e ogni passata toglieva altri 20 dB fino al silenzio"""
+    return z * udito(y) / udito(z)
 if __name__ == '__main__':
     correggi = 'correggi' in sys.argv and not sys.argv.remove('correggi')
     d = sys.argv[1]; K = json.load(open(d + '/suoni.json')); male = 0
     for b, L in K['motori'].items():
         if sys.argv[2:] and b not in sys.argv[2:]: continue
         for v in L if correggi else []:
-            y = leggi(f"{d}/{v['f']}")
-            if misura(y, v['giri'])[0] > .10: v['a'] = salva(f"{d}/{v['f']}", livello(calma(y, v['giri']), 20 * np.log10(np.sqrt((y ** 2).mean()))), True, 96); print('calmato', b, v['s'], v['giri'])
+            y = leggi(f"{d}/{v['f']}")[round(v['a'][0] * SR):round(v['a'][1] * SR)]      # solo l'anello: i margini li rimette salva()
+            if misura(y, v['giri'])[0] > .10: v['a'] = salva(f"{d}/{v['f']}", pari(calma(y, v['giri']), y), True, 96); print('calmato', b, v['s'], v['giri'])
         r = [(v['s'], v['giri'], *misura(leggi(f"{d}/{v['f']}"), v['giri'])) for v in L]; print(f'{b:14}', ' '.join(f"{s}{int(g)}:{x:.2f}{'!' if x > .16 else ''}/{m:.0f}{'!' if m > 24 else ''}" for s, g, x, m in r)); male += sum(x > .16 for _, _, x, m in r)
     if correggi: json.dump(K, open(d + '/suoni.json', 'w'), separators=(',', ':'))
     print('da rifare', male); sys.exit(male > 0)

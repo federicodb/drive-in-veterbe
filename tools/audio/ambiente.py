@@ -25,6 +25,4 @@ if __name__ == '__main__':
             for t in (scegli(x, q[2], q[3]) if q[1] == 'auto' else [q[1]]):
                 y = colpo(x, t, q[2], coda=q[4] if len(q) > 4 else None); f = f'c_{n}_{j}.mp3'; salva(f'{fuori}/{f}', picco(y, v), False, 72); K['colpi'][n].append(f); j += 1
         print(f'{n:18}{j} varianti')
-    # elettrico: il passaggio vero di una Nissan Leaf, nel tratto in cui è davanti al microfono; un solo strato, il ritmo lo dà la velocità
-    x = filtro(leggi(f'{clip}/170421.wav'), 140); K['motori']['elettrico'] = [{'f': 'm_elettrico_0.mp3', 'giri': 4800, 's': 'm', 'a': salva(f'{fuori}/m_elettrico_0.mp3', rms(rumore(x, 5.6, 8, .5), -20), True, 72)}]
     json.dump(K, open(f'{fuori}/suoni.json', 'w'), separators=(',', ':'))

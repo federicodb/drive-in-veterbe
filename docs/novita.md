@@ -2,6 +2,11 @@
 
 Scritta da `npm run indice`: a ogni giro, che cosa è comparso, cambiato o sparito. Le ragioni stanno nella [cronistoria](cronistoria.md) e nei commit.
 
+## 2026-12-30 21:19
+
+- **nuovi** (3): `public/assets/audio/a_fruscio_ev.mp3`, `public/assets/audio/m_elettrico_1.mp3`, `tools/audio/elettrico.py`
+- **modificati** (32): `.obsidian/workspace.json`, `CREDITS.md`, `docs/decisioni.md`, `public/assets/audio/m_benzina_3.mp3`, `public/assets/audio/m_benzina_4.mp3`, `public/assets/audio/m_benzina_5.mp3`, `public/assets/audio/m_benzina_7.mp3`, `public/assets/audio/m_cinquantino_0.mp3`, `public/assets/audio/m_cross_3.mp3`, `public/assets/audio/m_cross_4.mp3`, `public/assets/audio/m_diesel_4.mp3`, `public/assets/audio/m_duetempi_0.mp3`, `public/assets/audio/m_duetempi_5.mp3`, `public/assets/audio/m_elettrico_0.mp3`, `public/assets/audio/m_mono_1.mp3`, `public/assets/audio/m_mono_7.mp3`, `public/assets/audio/m_rally_1.mp3`, `public/assets/audio/m_rally_14.mp3`, `public/assets/audio/m_rally_7.mp3`, `public/assets/audio/m_rally_8.mp3`, `public/assets/audio/m_scooter_0.mp3`, `public/assets/audio/m_v8_13.mp3`, `public/assets/audio/m_v8_2.mp3`, `public/assets/audio/m_v8_9.mp3`, `public/assets/audio/m_vespa_5.mp3`, `public/assets/audio/m_vespa_7.mp3`, `public/assets/audio/suoni.json`, `src/sound.js`, `tools/audio/ambiente.py`, `tools/audio/battito.py`, `tools/audio/crediti.py`, `tools/suoni.mjs`
+
 ## 2026-12-30 19:53
 
 - **modificati** (6): `.obsidian/workspace.json`, `.gitignore`, `docs/decisioni.md`, `index.html`, `package.json`, `README.md`

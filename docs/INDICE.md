@@ -2,7 +2,7 @@
 
 Scritto da `npm run indice` il 2026-12-30: non modificare a mano. Le descrizioni sono la prima riga di commento di ciascun file. Torna alla [mappa](mappa.md) o alle [novità](novita.md).
 
-**1073 file** in 29 cartelle. Esclusi: `node_modules`, `.git`, `dist`, i file `.env`.
+**1076 file** in 29 cartelle. Esclusi: `node_modules`, `.git`, `dist`, i file `.env`.
 
 ## drive_in_veterbe
 
@@ -32,7 +32,7 @@ Il progetto (repository git): pagina, configurazione, licenze.
 | File | Che cosa fa | Righe | Peso |
 |---|---|--:|--:|
 | [.gitignore](../.gitignore) |  |  | 134 B |
-| [CREDITS.md](../CREDITS.md) | Crediti | 224 | 17 KB |
+| [CREDITS.md](../CREDITS.md) | Crediti | 226 | 17 KB |
 | [index.html](../index.html) | Drive in Veterbe | 315 | 21 KB |
 | [LICENSE](../LICENSE) |  |  | 33 KB |
 | [package-lock.json](../package-lock.json) |  |  | 26 KB |
@@ -64,7 +64,7 @@ Le note del second brain. Si parte da [mappa.md](mappa.md).
 | [calcoli-pesanti.md](calcoli-pesanti.md) | Calcoli pesanti su Google Colab | 80 | 5,3 KB |
 | [cronistoria.md](cronistoria.md) | Cronistoria | 71 | 7,3 KB |
 | [dati.md](dati.md) | Dati e carta | 61 | 4,9 KB |
-| [decisioni.md](decisioni.md) | Decisioni | 85 | 6,6 KB |
+| [decisioni.md](decisioni.md) | Decisioni | 85 | 6,9 KB |
 | [domande.md](domande.md) | Domande per chi conosce Viterbo | 25 | 2,3 KB |
 | [glossario.md](glossario.md) | Glossario | 25 | 1,4 KB |
 | [librerie.md](librerie.md) | Efficienza e librerie | 45 | 3,8 KB |
@@ -206,6 +206,7 @@ File serviti così come sono.
 | [a_compressore.mp3](../public/assets/audio/a_compressore.mp3) |  |  | 21 KB |
 | [a_foglie.mp3](../public/assets/audio/a_foglie.mp3) |  |  | 64 KB |
 | [a_fontana.mp3](../public/assets/audio/a_fontana.mp3) |  |  | 146 KB |
+| [a_fruscio_ev.mp3](../public/assets/audio/a_fruscio_ev.mp3) |  |  | 122 KB |
 | [a_grilli.mp3](../public/assets/audio/a_grilli.mp3) |  |  | 73 KB |
 | [a_incrocio.mp3](../public/assets/audio/a_incrocio.mp3) |  |  | 193 KB |
 | [a_lavori.mp3](../public/assets/audio/a_lavori.mp3) |  |  | 181 KB |
@@ -346,11 +347,11 @@ File serviti così come sono.
 | [m_benzina_0.mp3](../public/assets/audio/m_benzina_0.mp3) |  |  | 23 KB |
 | [m_benzina_1.mp3](../public/assets/audio/m_benzina_1.mp3) |  |  | 40 KB |
 | [m_benzina_2.mp3](../public/assets/audio/m_benzina_2.mp3) |  |  | 40 KB |
-| [m_benzina_3.mp3](../public/assets/audio/m_benzina_3.mp3) |  |  | 62 KB |
-| [m_benzina_4.mp3](../public/assets/audio/m_benzina_4.mp3) |  |  | 52 KB |
-| [m_benzina_5.mp3](../public/assets/audio/m_benzina_5.mp3) |  |  | 62 KB |
+| [m_benzina_3.mp3](../public/assets/audio/m_benzina_3.mp3) |  |  | 47 KB |
+| [m_benzina_4.mp3](../public/assets/audio/m_benzina_4.mp3) |  |  | 48 KB |
+| [m_benzina_5.mp3](../public/assets/audio/m_benzina_5.mp3) |  |  | 48 KB |
 | [m_benzina_6.mp3](../public/assets/audio/m_benzina_6.mp3) |  |  | 40 KB |
-| [m_benzina_7.mp3](../public/assets/audio/m_benzina_7.mp3) |  |  | 52 KB |
+| [m_benzina_7.mp3](../public/assets/audio/m_benzina_7.mp3) |  |  | 47 KB |
 | [m_bicilindrica_0.mp3](../public/assets/audio/m_bicilindrica_0.mp3) |  |  | 76 KB |
 | [m_bicilindrica_1.mp3](../public/assets/audio/m_bicilindrica_1.mp3) |  |  | 52 KB |
 | [m_bicilindrica_10.mp3](../public/assets/audio/m_bicilindrica_10.mp3) |  |  | 52 KB |
@@ -363,7 +364,7 @@ File serviti così come sono.
 | [m_bicilindrica_7.mp3](../public/assets/audio/m_bicilindrica_7.mp3) |  |  | 52 KB |
 | [m_bicilindrica_8.mp3](../public/assets/audio/m_bicilindrica_8.mp3) |  |  | 52 KB |
 | [m_bicilindrica_9.mp3](../public/assets/audio/m_bicilindrica_9.mp3) |  |  | 52 KB |
-| [m_cinquantino_0.mp3](../public/assets/audio/m_cinquantino_0.mp3) |  |  | 28 KB |
+| [m_cinquantino_0.mp3](../public/assets/audio/m_cinquantino_0.mp3) |  |  | 14 KB |
 | [m_cinquantino_1.mp3](../public/assets/audio/m_cinquantino_1.mp3) |  |  | 40 KB |
 | [m_cinquantino_2.mp3](../public/assets/audio/m_cinquantino_2.mp3) |  |  | 40 KB |
 | [m_cinquantino_3.mp3](../public/assets/audio/m_cinquantino_3.mp3) |  |  | 40 KB |
@@ -371,48 +372,49 @@ File serviti così come sono.
 | [m_cross_0.mp3](../public/assets/audio/m_cross_0.mp3) |  |  | 9,5 KB |
 | [m_cross_1.mp3](../public/assets/audio/m_cross_1.mp3) |  |  | 40 KB |
 | [m_cross_2.mp3](../public/assets/audio/m_cross_2.mp3) |  |  | 40 KB |
-| [m_cross_3.mp3](../public/assets/audio/m_cross_3.mp3) |  |  | 57 KB |
-| [m_cross_4.mp3](../public/assets/audio/m_cross_4.mp3) |  |  | 52 KB |
+| [m_cross_3.mp3](../public/assets/audio/m_cross_3.mp3) |  |  | 47 KB |
+| [m_cross_4.mp3](../public/assets/audio/m_cross_4.mp3) |  |  | 47 KB |
 | [m_diesel_0.mp3](../public/assets/audio/m_diesel_0.mp3) |  |  | 28 KB |
 | [m_diesel_1.mp3](../public/assets/audio/m_diesel_1.mp3) |  |  | 40 KB |
 | [m_diesel_2.mp3](../public/assets/audio/m_diesel_2.mp3) |  |  | 40 KB |
 | [m_diesel_3.mp3](../public/assets/audio/m_diesel_3.mp3) |  |  | 40 KB |
-| [m_diesel_4.mp3](../public/assets/audio/m_diesel_4.mp3) |  |  | 52 KB |
-| [m_duetempi_0.mp3](../public/assets/audio/m_duetempi_0.mp3) |  |  | 28 KB |
+| [m_diesel_4.mp3](../public/assets/audio/m_diesel_4.mp3) |  |  | 48 KB |
+| [m_duetempi_0.mp3](../public/assets/audio/m_duetempi_0.mp3) |  |  | 14 KB |
 | [m_duetempi_1.mp3](../public/assets/audio/m_duetempi_1.mp3) |  |  | 40 KB |
 | [m_duetempi_2.mp3](../public/assets/audio/m_duetempi_2.mp3) |  |  | 40 KB |
 | [m_duetempi_3.mp3](../public/assets/audio/m_duetempi_3.mp3) |  |  | 40 KB |
 | [m_duetempi_4.mp3](../public/assets/audio/m_duetempi_4.mp3) |  |  | 40 KB |
-| [m_duetempi_5.mp3](../public/assets/audio/m_duetempi_5.mp3) |  |  | 53 KB |
+| [m_duetempi_5.mp3](../public/assets/audio/m_duetempi_5.mp3) |  |  | 48 KB |
 | [m_duetempi_6.mp3](../public/assets/audio/m_duetempi_6.mp3) |  |  | 40 KB |
-| [m_elettrico_0.mp3](../public/assets/audio/m_elettrico_0.mp3) |  |  | 32 KB |
+| [m_elettrico_0.mp3](../public/assets/audio/m_elettrico_0.mp3) |  |  | 83 KB |
+| [m_elettrico_1.mp3](../public/assets/audio/m_elettrico_1.mp3) |  |  | 83 KB |
 | [m_mono_0.mp3](../public/assets/audio/m_mono_0.mp3) |  |  | 76 KB |
-| [m_mono_1.mp3](../public/assets/audio/m_mono_1.mp3) |  |  | 62 KB |
+| [m_mono_1.mp3](../public/assets/audio/m_mono_1.mp3) |  |  | 53 KB |
 | [m_mono_10.mp3](../public/assets/audio/m_mono_10.mp3) |  |  | 52 KB |
 | [m_mono_2.mp3](../public/assets/audio/m_mono_2.mp3) |  |  | 52 KB |
 | [m_mono_3.mp3](../public/assets/audio/m_mono_3.mp3) |  |  | 52 KB |
 | [m_mono_4.mp3](../public/assets/audio/m_mono_4.mp3) |  |  | 52 KB |
 | [m_mono_5.mp3](../public/assets/audio/m_mono_5.mp3) |  |  | 52 KB |
 | [m_mono_6.mp3](../public/assets/audio/m_mono_6.mp3) |  |  | 52 KB |
-| [m_mono_7.mp3](../public/assets/audio/m_mono_7.mp3) |  |  | 62 KB |
+| [m_mono_7.mp3](../public/assets/audio/m_mono_7.mp3) |  |  | 53 KB |
 | [m_mono_8.mp3](../public/assets/audio/m_mono_8.mp3) |  |  | 52 KB |
 | [m_mono_9.mp3](../public/assets/audio/m_mono_9.mp3) |  |  | 52 KB |
 | [m_rally_0.mp3](../public/assets/audio/m_rally_0.mp3) |  |  | 87 KB |
-| [m_rally_1.mp3](../public/assets/audio/m_rally_1.mp3) |  |  | 57 KB |
+| [m_rally_1.mp3](../public/assets/audio/m_rally_1.mp3) |  |  | 53 KB |
 | [m_rally_10.mp3](../public/assets/audio/m_rally_10.mp3) |  |  | 52 KB |
 | [m_rally_11.mp3](../public/assets/audio/m_rally_11.mp3) |  |  | 52 KB |
 | [m_rally_12.mp3](../public/assets/audio/m_rally_12.mp3) |  |  | 52 KB |
 | [m_rally_13.mp3](../public/assets/audio/m_rally_13.mp3) |  |  | 52 KB |
-| [m_rally_14.mp3](../public/assets/audio/m_rally_14.mp3) |  |  | 57 KB |
+| [m_rally_14.mp3](../public/assets/audio/m_rally_14.mp3) |  |  | 52 KB |
 | [m_rally_2.mp3](../public/assets/audio/m_rally_2.mp3) |  |  | 52 KB |
 | [m_rally_3.mp3](../public/assets/audio/m_rally_3.mp3) |  |  | 52 KB |
 | [m_rally_4.mp3](../public/assets/audio/m_rally_4.mp3) |  |  | 52 KB |
 | [m_rally_5.mp3](../public/assets/audio/m_rally_5.mp3) |  |  | 52 KB |
 | [m_rally_6.mp3](../public/assets/audio/m_rally_6.mp3) |  |  | 52 KB |
-| [m_rally_7.mp3](../public/assets/audio/m_rally_7.mp3) |  |  | 57 KB |
-| [m_rally_8.mp3](../public/assets/audio/m_rally_8.mp3) |  |  | 57 KB |
+| [m_rally_7.mp3](../public/assets/audio/m_rally_7.mp3) |  |  | 52 KB |
+| [m_rally_8.mp3](../public/assets/audio/m_rally_8.mp3) |  |  | 53 KB |
 | [m_rally_9.mp3](../public/assets/audio/m_rally_9.mp3) |  |  | 52 KB |
-| [m_scooter_0.mp3](../public/assets/audio/m_scooter_0.mp3) |  |  | 28 KB |
+| [m_scooter_0.mp3](../public/assets/audio/m_scooter_0.mp3) |  |  | 14 KB |
 | [m_scooter_1.mp3](../public/assets/audio/m_scooter_1.mp3) |  |  | 40 KB |
 | [m_scooter_2.mp3](../public/assets/audio/m_scooter_2.mp3) |  |  | 40 KB |
 | [m_scooter_3.mp3](../public/assets/audio/m_scooter_3.mp3) |  |  | 40 KB |
@@ -423,16 +425,16 @@ File serviti così come sono.
 | [m_v8_10.mp3](../public/assets/audio/m_v8_10.mp3) |  |  | 53 KB |
 | [m_v8_11.mp3](../public/assets/audio/m_v8_11.mp3) |  |  | 52 KB |
 | [m_v8_12.mp3](../public/assets/audio/m_v8_12.mp3) |  |  | 52 KB |
-| [m_v8_13.mp3](../public/assets/audio/m_v8_13.mp3) |  |  | 57 KB |
+| [m_v8_13.mp3](../public/assets/audio/m_v8_13.mp3) |  |  | 52 KB |
 | [m_v8_14.mp3](../public/assets/audio/m_v8_14.mp3) |  |  | 52 KB |
-| [m_v8_2.mp3](../public/assets/audio/m_v8_2.mp3) |  |  | 62 KB |
+| [m_v8_2.mp3](../public/assets/audio/m_v8_2.mp3) |  |  | 53 KB |
 | [m_v8_3.mp3](../public/assets/audio/m_v8_3.mp3) |  |  | 53 KB |
 | [m_v8_4.mp3](../public/assets/audio/m_v8_4.mp3) |  |  | 52 KB |
 | [m_v8_5.mp3](../public/assets/audio/m_v8_5.mp3) |  |  | 52 KB |
 | [m_v8_6.mp3](../public/assets/audio/m_v8_6.mp3) |  |  | 52 KB |
 | [m_v8_7.mp3](../public/assets/audio/m_v8_7.mp3) |  |  | 52 KB |
 | [m_v8_8.mp3](../public/assets/audio/m_v8_8.mp3) |  |  | 52 KB |
-| [m_v8_9.mp3](../public/assets/audio/m_v8_9.mp3) |  |  | 62 KB |
+| [m_v8_9.mp3](../public/assets/audio/m_v8_9.mp3) |  |  | 53 KB |
 | [m_vespa_0.mp3](../public/assets/audio/m_vespa_0.mp3) |  |  | 73 KB |
 | [m_vespa_1.mp3](../public/assets/audio/m_vespa_1.mp3) |  |  | 53 KB |
 | [m_vespa_10.mp3](../public/assets/audio/m_vespa_10.mp3) |  |  | 43 KB |
@@ -444,9 +446,9 @@ File serviti così come sono.
 | [m_vespa_2.mp3](../public/assets/audio/m_vespa_2.mp3) |  |  | 43 KB |
 | [m_vespa_3.mp3](../public/assets/audio/m_vespa_3.mp3) |  |  | 44 KB |
 | [m_vespa_4.mp3](../public/assets/audio/m_vespa_4.mp3) |  |  | 43 KB |
-| [m_vespa_5.mp3](../public/assets/audio/m_vespa_5.mp3) |  |  | 57 KB |
+| [m_vespa_5.mp3](../public/assets/audio/m_vespa_5.mp3) |  |  | 52 KB |
 | [m_vespa_6.mp3](../public/assets/audio/m_vespa_6.mp3) |  |  | 44 KB |
-| [m_vespa_7.mp3](../public/assets/audio/m_vespa_7.mp3) |  |  | 44 KB |
+| [m_vespa_7.mp3](../public/assets/audio/m_vespa_7.mp3) |  |  | 52 KB |
 | [m_vespa_8.mp3](../public/assets/audio/m_vespa_8.mp3) |  |  | 44 KB |
 | [m_vespa_9.mp3](../public/assets/audio/m_vespa_9.mp3) |  |  | 44 KB |
 | [m_vespa_corsa_0.mp3](../public/assets/audio/m_vespa_corsa_0.mp3) |  |  | 87 KB |
@@ -1109,7 +1111,7 @@ Prove automatiche nel browser e strumenti di misura.
 | [studio-parco.mjs](../tools/studio-parco.mjs) | Provino del parco auto: ogni modello ai tre livelli di dettaglio, su fondo verde per far risaltare le fessure. uso: studio-parco.mjs <percorso.glb sul server>… | 8 | 1,7 KB |
 | [studio-persone.mjs](../tools/studio-persone.mjs) | Provino delle persone. uso: node tools/studio-persone.mjs [cast/moto]  (serve il server di sviluppo su 5173) → tools/out/shots/pers_*.jpg | 17 | 1,9 KB |
 | [studio.js](../tools/studio.js) | Studio neutro (gira nel browser): rende un oggetto con luce e ambiente fissi. Importato da studio-*.mjs | 15 | 2,0 KB |
-| [suoni.mjs](../tools/suoni.mjs) | Misura l'audio in gioco (non lo si può ascoltare da qui): per ogni situazione livello medio, picco, centro dello spettro e voci accese. uso: suoni.mjs [filtro nome] | 12 | 3,0 KB |
+| [suoni.mjs](../tools/suoni.mjs) | Misura l'audio in gioco (non lo si può ascoltare da qui): per ogni situazione livello medio, livello pesato A (come sente l’orecchio), picco, centro dello spettro e… | 12 | 3,3 KB |
 | [targhe.mjs](../tools/targhe.mjs) | Muso e coda di ogni modello del parco circolante, in proiezione quasi ortogonale (altezza del quadro 2,2 m, terra a -0,05): niente marchi, niente targhe leggibili.… | 7 | 1,9 KB |
 | [tavola.sh](../tools/tavola.sh) | Foto da luoghi.mjs montate in una tavola sola: sh tools/tavola.sh out.jpg nome … | 5 | 300 B |
 | [tetti.mjs](../tools/tetti.mjs) | Il gatto sui tetti: da molti punti del centro si salta contro il muro più vicino, si sale e si prova a passare di tetto in tetto. uso: tetti.mjs [quanti] [foto] | 15 | 2,1 KB |
@@ -1131,10 +1133,11 @@ Prove automatiche nel browser e strumenti di misura.
 | File | Che cosa fa | Righe | Peso |
 |---|---|--:|--:|
 | [aggiungi.py](../tools/audio/aggiungi.py) | Monta solo i suoni indicati e li aggiunge a quelli già pronti. uso: aggiungi.py <cartella clip> <uscita> nome… | 16 | 1,1 KB |
-| [ambiente.py](../tools/audio/ambiente.py) | Anelli d'ambiente e di rotolamento, colpi singoli. uso: ambiente.py <cartella clip FSD50K> <uscita> | 31 | 2,5 KB |
-| [battito.py](../tools/audio/battito.py) | Un anello di motore non deve battere: qui si misura quanto il volume va su e giù fra 1,5 e 22 volte al secondo (cancello che sbatte, scatola trascinata, elica) | 23 | 2,4 KB |
-| [crediti.py](../tools/audio/crediti.py) | Elenco autori e licenze dei clip davvero usati. uso: crediti.py <cartella metadati FSD50K>  → tabella markdown per CREDITS.md | 11 | 931 B |
+| [ambiente.py](../tools/audio/ambiente.py) | Anelli d'ambiente e di rotolamento, colpi singoli. uso: ambiente.py <cartella clip FSD50K> <uscita> | 29 | 2,2 KB |
+| [battito.py](../tools/audio/battito.py) | Un anello di motore non deve battere: qui si misura quanto il volume va su e giù fra 1,5 e 22 volte al secondo (cancello che sbatte, scatola trascinata, elica) | 26 | 2,6 KB |
+| [crediti.py](../tools/audio/crediti.py) | Elenco autori e licenze dei clip davvero usati. uso: crediti.py <cartella metadati FSD50K>  → tabella markdown per CREDITS.md | 11 | 981 B |
 | [ducati.py](../tools/audio/ducati.py) | Banchi «bicilindrica» (due cilindri a L, scoppi a 270° e 450°) e «mono» (un cilindro quattro tempi): scoppi veri di una Ducati Monster, staccati dalle registrazioni e… | 37 | 3,9 KB |
+| [elettrico.py](../tools/audio/elettrico.py) | Voce dei mezzi elettrici, a metà fra canto del motore e fruscio. Solo registrazioni vere: | 38 | 3,9 KB |
 | [motori.py](../tools/audio/motori.py) | Banchi dei motori: anelli a giri costanti tagliati da accelerazioni e rilasci veri. uso: motori.py <cartella clip FSD50K> <uscita> | 38 | 3,8 KB |
 | [scelte.py](../tools/audio/scelte.py) | Quali registrazioni e quali tratti. Numeri = identificativi dei clip FSD50K; licenze e autori in CREDITS.md (scritti da crediti.py). | 33 | 4,8 KB |
 | [scuderia.py](../tools/audio/scuderia.py) | Voci dei mezzi Bannella Racing. Tutto da registrazioni vere, rimontate: | 43 | 4,5 KB |
@@ -1246,7 +1249,7 @@ Dalla cartografia pubblica ai file di public/data.
 
 Sonde usa e getta, foto e registri delle prove (non versionato).
 
-81396 file, 13758,2 MB.
+83419 file, 14195,4 MB.
 
 ## viterbo-2027/tools/test
 
