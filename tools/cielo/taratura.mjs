@@ -1,0 +1,4 @@
+// Occlusione attuale (sfocatura dal vivo) sui punti pubblici di alcune zone: serve a tarare la curva della luce cotta. uso: node tools/cielo/taratura.mjs uscita.json
+import fs from 'fs'; import { apri } from '../cdp.mjs'; const b = await apri({ gioco: true, w: 480, h: 300 }), o = [];
+for (const [n, x, z] of [['San Pellegrino', -113, 435], ['Plebiscito', -5, 12], ['Corso', 200, 330], ['Cairoli', -238, -290], ['Cappuccini', 700, 300], ['Almirante', 900, -600]]) o.push([n, x, z, JSON.parse(await b.ev(`(()=>{const c=__g.city,D=c.cuociSuolo(${x},${z}),L=[];for(let j=60;j<740;j+=9)for(let i=60;i<740;i+=9){const X=${x}-160+(i+.5)*.4,Z=${z}-160+(j+.5)*.4;if(c.pub(X,Z)&&!c.vista.solido(X,Z))L.push([+X.toFixed(1),+Z.toFixed(1),D[(j*800+i)*4+3]])}return JSON.stringify(L)})()`))]);
+fs.writeFileSync(process.argv[2], JSON.stringify(o)); console.log(o.map(q => [q[0], q[3].length])); b.chiudi();

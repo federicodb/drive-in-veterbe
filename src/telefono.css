@@ -1,0 +1,87 @@
+/* Telefono e tablet (body.touch, solo in orizzontale): in vista restano minimappa, velocità, meta e comandi sotto i pollici; tutto il resto sta nel menu, che mette in pausa. */
+.touch { --s: max(12px, env(safe-area-inset-left)); --d: max(12px, env(safe-area-inset-right)); --a: max(10px, env(safe-area-inset-top)); --b: max(12px, env(safe-area-inset-bottom)); }
+.touch .k, .touch #entra kbd, .touch #osd, .touch #odo, .touch #mm-zoom, .touch #or-data { display: none; }
+#gira, #btn-menu, #tabs .solo-dito { display: none; }
+.touch #tabs .solo-dito { display: block; }
+.touch #hud { text-shadow: 0 1px 2px rgb(0 0 0 / .9), 0 0 7px rgb(0 0 0 / .6); }
+
+/* in alto a sinistra: dove sei e quanto vai, senza riquadri */
+.touch #minimap-wrap { left: var(--s); top: var(--a); bottom: auto; width: 88px; height: 88px; padding: 2px; border-width: 1px; opacity: .9; box-shadow: none; }
+.touch #speed { left: calc(var(--s) + 98px); top: calc(var(--a) + 1px); bottom: auto; display: flex; align-items: baseline; gap: 5px; }
+.touch #speed .num { font-size: 34px; line-height: 1; }
+.touch #speed small { font-size: 13px; } .touch #speed .num { min-width: 1.35em; }   /* tre cifre: «km/h» non si sposta */
+.touch #loc-pill { left: calc(var(--s) + 98px); top: calc(var(--a) + 37px); bottom: auto; max-width: 25vw; padding: 0; border: 0; background: none; }
+.touch #loc-pill strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13.5px; }
+.touch #loc-pill #orologio { font-size: 13px; } .touch #loc-pill #orologio b { font-size: 16px; margin: 0 5px 0 0; }
+.touch #loc-pill #loc-zone:not([style*="color"]) { display: none; }   /* quartiere e quota no; contromano e ZTL sì */
+
+/* in alto a destra: un pulsante solo, e accanto la meta */
+.touch #btn-menu { display: grid; place-items: center; right: var(--d); top: var(--a); width: 48px; height: 48px; border-radius: 50%; background: rgb(14 16 20 / .42); border: 1px solid rgb(255 255 255 / .28); pointer-events: auto; }
+.touch #hud #goal { right: calc(var(--d) + 58px); top: var(--a); width: min(200px, 27vw); padding: 5px 11px 6px; background: rgb(14 16 20 / .5); border-color: transparent; }
+.touch #goal .num { font-size: 21px; } .touch #goal small { font-size: 12.5px; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.touch #arrow { width: 16px; height: 16px; }
+.touch #guida:not([hidden]) ~ #goal:not(.gara) { display: none; }      /* la distanza la dice già il navigatore */
+
+/* al centro in alto: navigatore su una riga, sotto gli avvisi */
+.touch #guida { top: var(--a); bottom: auto; gap: 9px; width: min(300px, 36vw); min-height: 60px; padding: 5px 13px 6px 8px; background: rgb(14 16 20 / .6); }
+.touch #guida.vicina { background: rgb(146 74 26 / .86); }
+.touch #guida svg { width: 32px; height: 32px; } .touch #guida strong { font-size: 19px; } .touch #guida small { display: none; }
+.touch #guida span { font-size: 13px; line-height: 1.2; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.touch #note { top: calc(var(--a) + 66px); max-width: 44vw; padding: 5px 13px; border-radius: 12px; border: 0; font-size: 13.5px; line-height: 1.3; background: rgb(14 16 20 / .6); }
+.touch #premio { left: 50%; right: auto; top: calc(var(--a) + 62px); bottom: auto; transform: translate(-50%, -14px); } .touch #premio.su { transform: translate(-50%, 0); }
+/* al centro in basso: che cosa si può fare qui, fra i due pollici */
+.touch #azioni { bottom: var(--b); max-width: calc(100% - 430px); padding: 6px 12px; gap: 2px 12px; font-size: 13px; background: rgb(14 16 20 / .55); border: 0; }
+.touch #hud > #entra { top: auto; bottom: var(--b); max-width: calc(100% - 430px); min-height: 48px; padding: 6px 16px; background: rgb(14 16 20 / .72); } .touch #entra strong { font-size: 17px; } .touch #entra small { font-size: 12.5px; }
+.touch #corsa { right: var(--d); top: calc(var(--a) + 56px); bottom: auto; min-width: 190px; max-width: 236px; padding: 7px 11px 8px; background: rgb(14 16 20 / .72); }
+.touch #corsa ul { margin-top: 3px; font-size: 13px; line-height: 1.35; } .touch #corsa li:nth-child(n+3) { display: none; } .touch #corsa button { min-height: 44px; margin-top: 6px; }
+.touch #real-photo { right: calc(var(--d) + 58px); top: var(--a); width: min(300px, 40vw); }
+
+/* pollice sinistro: la leva nasce dove si appoggia il dito */
+.touch #pad { display: block; inset: 0; }
+#leva { position: absolute; left: 0; bottom: 0; width: 42%; top: calc(var(--a) + 100px); pointer-events: auto; touch-action: none; }
+#stick { --r: 58px; position: absolute; left: calc(var(--s) + 14px + var(--r)); top: calc(100% - var(--b) - 10px - var(--r)); width: calc(2 * var(--r)); height: calc(2 * var(--r)); margin: calc(-1 * var(--r)) 0 0 calc(-1 * var(--r)); border-radius: 50%; background: rgb(20 22 28 / .16); border: 1.5px solid rgb(255 255 255 / .3); pointer-events: none; }
+#stick i { position: absolute; inset: 0; margin: auto; width: 46px; height: 46px; border-radius: 50%; background: rgb(245 241 234 / .5); }
+#stick.on { background: rgb(20 22 28 / .28); } #stick.on i { background: rgb(245 241 234 / .85); }
+
+/* pollice destro: il comando più usato, più grande, nell'angolo; gli altri ad arco */
+#btns { position: absolute; right: 0; bottom: 0; }
+#btns button { position: absolute; right: calc(var(--d) + var(--x)); bottom: calc(var(--b) + var(--y)); width: var(--g); height: var(--g); padding: 0; border-radius: 50%; background: rgb(20 22 28 / .3); border: 1.5px solid rgb(255 255 255 / .34); font-weight: 600; font-size: 13px; line-height: 1.1; pointer-events: auto; touch-action: none; text-shadow: inherit; }
+#btns button.on { background: rgb(224 122 56 / .8); border-color: #fff; }
+#btns [data-k=gas] { --x: 4px; --y: 6px; --g: 88px; font-size: 15px; } #btns [data-k=brk] { --x: 102px; --y: 0px; --g: 68px; }
+#btns [data-k=act] { --x: 82px; --y: 80px; --g: 58px; } #btns [data-k=run] { --x: 10px; --y: 106px; --g: 58px; }
+#btns:is([data-modo=piedi], [data-modo=gatto]) [data-k=act] { --x: 4px; --y: 6px; --g: 84px; font-size: 15px; }
+#btns:is([data-modo=piedi], [data-modo=gatto]) [data-k=run] { --x: 98px; --y: 2px; --g: 66px; }
+#btns[data-modo=drone] button { --g: 66px; font-size: 13px; }
+#btns[data-modo=drone] [data-k=gas] { --x: 4px; --y: 78px; } #btns[data-modo=drone] [data-k=brk] { --x: 4px; --y: 4px; } #btns[data-modo=drone] [data-k=act] { --x: 80px; --y: 78px; } #btns[data-modo=drone] [data-k=run] { --x: 80px; --y: 4px; }
+#btn-clacson { position: absolute; right: calc(var(--d) + 180px); bottom: var(--b); display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: rgb(20 22 28 / .3); border: 1.5px solid rgb(255 255 255 / .3); pointer-events: auto; }
+#btn-clacson:active { background: rgb(224 122 56 / .8); }
+
+/* schermata iniziale: i testi che cambiano hanno il loro posto, il resto non si muove */
+@media (max-height: 520px) { .touch #frase { height: 54px; } .touch #gioca { width: 300px; } .touch #gioca span { width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } }
+
+/* il menu: a tutto schermo, gioco in pausa, tasti larghi */
+.touch #tabs { display: none; }
+.touch #hud.menu-su #tabs { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); align-content: center; gap: 8px; inset: 0; z-index: 6; max-width: none; padding: var(--a) max(24px, var(--d)) var(--b) max(24px, var(--s)); background: rgb(12 14 18 / .78); text-shadow: none; }
+.touch #tabs button { min-block-size: 54px; padding: 0 6px; font-size: 15px; border-radius: 10px; }
+.touch #tabs .stacco { grid-column: 1 / -1; height: 4px; }
+.touch #hud.menu-su > :not(#tabs, #btn-menu, #segni) { visibility: hidden; } .touch #hud.menu-su #btn-menu { z-index: 7; background: rgb(224 122 56 / .9); }
+.touch #btn-menu .chiudi-m, .touch .menu-su #btn-menu .apri-m { display: none; } .touch .menu-su #btn-menu .chiudi-m { display: block; }
+
+/* scegliere la meta */
+.touch #dove { left: 50%; top: var(--a); transform: translateX(-50%); width: min(520px, 62vw); max-height: calc(100% - var(--a) - var(--b)); overflow: auto; padding: 10px 14px; z-index: 5; }
+.touch #hud:has(#dove:not([hidden])) > :not(#dove, #btn-menu, #segni) { visibility: hidden; }   /* un tocco fuori la chiude */
+.touch #dove .spunta { display: inline-flex; margin-right: 16px; font-size: 13.5px; }
+.touch #dove .chip { min-block-size: 40px; font-size: 13.5px; }
+
+/* pausa: più spazio alla mappa e agli elenchi */
+@media (max-height: 520px) {
+  .touch #pl-testa { flex-wrap: nowrap; gap: 4px 12px; padding-block: 4px; } .touch #pl-testa [role=tab] { padding: 0 11px; min-block-size: 44px; font-size: 18px; } .touch #pl-stato { display: none; } .touch #pl-chiudi { margin-left: auto; }
+  .touch .pl-corpo { padding-top: 12px; } .touch .pl-corpo h2 { font-size: 26px; }
+}
+
+/* telefono dritto: si gioca solo in orizzontale */
+@media (orientation: portrait) {
+  .touch #gira { position: fixed; inset: 0; z-index: 99; display: grid; place-content: center; justify-items: center; gap: 18px; padding: 28px; text-align: center; background: #17130f; color: #fbf1dc; }
+  #gira svg { width: 110px; height: 110px; color: #ffc23d; } #gira strong { font: 900 40px/1 "Londrina Solid", sans-serif; } #gira p { margin: 0; max-width: 26ch; font-size: 17px; }
+  #gira button { min-block-size: 52px; padding: 0 24px; background: #f0561d; color: #fff; font: 400 23px/1 "Londrina Solid", sans-serif; }
+}

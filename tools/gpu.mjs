@@ -1,0 +1,9 @@
+// Tempi veri della scheda video e della CPU per ogni disegno (EXT_disjoint_timer_query), a qualità fissa. uso: node tools/gpu.mjs [luogo] [ora] [mezzo]
+import { apri, sl } from './cdp.mjs';
+const A = process.argv.slice(2), b = await apri({ gioco: true, w: 1920, h: 960 }); console.log(await b.vai(A[0] || 'Cattedrale', +(A[1] || 18.5), A[2] || 'auto')); await sl(2500);
+console.log(await b.ev(`(async()=>{const g=__g,r=g.renderer,gl=r.getContext(),E=gl.getExtension('EXT_disjoint_timer_query_webgl2');if(!E)return 'senza cronometro';r.setPixelRatio(1);r.setPixelRatio=()=>{};g.postfx.setSize(innerWidth,innerHeight,1);g.postfx.livello=()=>{};
+ const S={},Q=[];let cur='?';const R=r.render.bind(r);
+ r.render=(s,c)=>{let n=s===g.scene?(c===g.cam?'scena':c.isOrthographicCamera?'altro':'riflesso'):(s.children?.[0]?.material?.name||s.material?.name||(s.isMesh&&(Object.keys(s.material.uniforms||{}).slice(0,4).join())) || 'altro');if(s.isMesh)n='pp '+n;const ombra=s===g.scene&&r.shadowMap.needsUpdate;if(ombra&&n==='scena')n='scena+ombre';const q=gl.createQuery();gl.beginQuery(E.TIME_ELAPSED_EXT,q);const t=performance.now(),k=r.info.render.calls;R(s,c);const d=performance.now()-t;gl.endQuery(E.TIME_ELAPSED_EXT);Q.push([n,q,d,r.info.render.calls])};
+ const N=40;let cpu=0,log=0;for(let i=0;i<N;i++){await new Promise(q=>requestAnimationFrame(q));const t=performance.now();g.frame(1/60);cpu+=performance.now()-t}
+ await new Promise(q=>setTimeout(q,600));for(const [n,q,d,c] of Q){if(!gl.getQueryParameter(q,gl.QUERY_RESULT_AVAILABLE))continue;const e=S[n]??={g:0,c:0,n:0,k:0};e.g+=gl.getQueryParameter(q,gl.QUERY_RESULT)/1e6;e.c+=d;e.n++;e.k=c}
+ let T=0;for(const k in S)T+=S[k].g;return 'cpu totale '+(cpu/N).toFixed(1)+' ms · gpu '+(T/N).toFixed(1)+' ms\\n'+Object.entries(S).sort((a,b)=>b[1].g-a[1].g).map(([k,e])=>k.padEnd(44)+' gpu '+(e.g/N).toFixed(2)+'  cpu '+(e.c/N).toFixed(2)+'  volte '+(e.n/N).toFixed(1)+' chiamate '+e.k).join('\\n')})()`)); b.chiudi();

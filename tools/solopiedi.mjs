@@ -1,0 +1,5 @@
+// Porte solo pedonali: un'auto spinta a 15 km/h contro l'arco deve restare fuori. uso: node tools/solopiedi.mjs
+import { apri } from './cdp.mjs';
+const b = await apri({ gioco: true });
+console.log(await b.ev(`(async()=>{const g=__g,c=g.city,H=g.H,out=[];for(const n of ['San Marco']){const p=c.porte.find(q=>q.n.includes(n)),B=g.auto.A.b;let peggio=99;for(const s of [-1,-.5,0,.5,1]){const X=p.x+p.w.x*7+p.u.x*s,Z=p.z+p.w.z*7+p.u.z*s,a=Math.atan2(-p.w.x,-p.w.z);g.spawn(X,Z);g.enter('auto');await new Promise(r=>setTimeout(r,3000));B.setTranslation({x:X,y:H(X,Z)+.8,z:Z},true);
+ for(let i=0;i<260;i++){const l=B.linvel();B.setRotation({x:0,y:Math.sin(a/2),z:0,w:Math.cos(a/2)},true);B.setAngvel({x:0,y:0,z:0},true);B.setLinvel({x:-p.w.x*4.2,y:l.y,z:-p.w.z*4.2},true);g.frame(1/50,false)}const t=B.translation();peggio=Math.min(peggio,(t.x-p.x)*p.w.x+(t.z-p.z)*p.w.z)}out.push((peggio>1?'ok ':'KO ')+p.n+': l\\'auto si ferma a '+peggio.toFixed(1)+' m dalla soglia')}return out.join('\\n')})()`)); b.chiudi();

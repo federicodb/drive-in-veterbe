@@ -1,0 +1,14 @@
+// Verifica di TUTTE le vie, metro per metro: nessun percorso (navigatore, auto, passanti) dentro un edificio, nessuna strettoia. uso: percorsi.mjs [dettagli]
+import { apri } from './cdp.mjs'; const b = await apri({ gioco: true, w: 400, h: 260 });
+const r = JSON.parse(await b.ev(`(()=>{const g=__g,c=g.city,S=c.solidAt,G=new Map(),kk=(x,z)=>Math.floor(x/8)+','+Math.floor(z/8);for(const s of c.carta.soste){const k=kk(s[0],s[1]);(G.get(k)||G.set(k,[]).get(k)).push(s)}
+const auto=(x,z,m)=>{for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)for(const s of G.get(kk(x+i*8,z+j*8))||[]){const dx=x-s[0],dz=z-s[1],u=Math.abs(dx*Math.sin(s[2])+dz*Math.cos(s[2])),v=Math.abs(dx*Math.cos(s[2])-dz*Math.sin(s[2]));if(u<2.1+m&&v<.9+m)return true}return false};
+const T={metriAuto:0,metriTutti:0,navEdificio:0,navSosta:0,autoEdificio:0,autoSosta:0,autoMarciapiede:0,pedEdificio:0,strettoie:0},per={};const seg=(k,r,x,z)=>{T[k]++;const n=(r.n||r.kind+' senza nome')+' | '+k;(per[n]||(per[n]={m:0,p:[]})).m++;if(per[n].p.length<3)per[n].p.push([Math.round(x),Math.round(z)])};
+for(const r of c.roads){if(r.kind==='proposed')continue;const lib=c.libera;for(let i=0;i+1<r.p.length;i++){const a=r.p[i],q=r.p[i+1],L=Math.hypot(q[0]-a[0],q[1]-a[1]);if(L<.05)continue;const ux=(q[0]-a[0])/L,uz=(q[1]-a[1])/L,nx=-uz,nz=ux;
+ for(let s=.5;s<L;s++){const x=a[0]+ux*s,z=a[1]+uz*s;if(x<c.carta.area[0]+5||x>c.carta.area[2]-5||z<c.carta.area[1]+5||z>c.carta.area[3]-5)continue;T.metriTutti++;if(r.car)T.metriAuto++;
+  const ln=lib?lib(r,i,s/L):0,X=x+nx*ln,Z=z+nz*ln;let k=0;for(const e of[-.35,0,.35])if(S(X+nx*e,Z+nz*e))k=1;if(k)seg('navEdificio',r,x,z);else if(r.car&&auto(X,Z,.2))seg('navSosta',r,x,z);
+  if(r.car){for(const d of(r.oneway&&(r.lanes||1)<2||r.w<4.6)?[0]:[1,-1]){let o=(r.o||0)+d*Math.max(1.15,r.w*.24);if(c.passa&&c.passa(r,i)&3)continue;if(lib)o=lib(r,i,s/L,d>0?1:2);const f=(X,Z,h)=>{for(const e of[-.88,0,.88])if(h(X+nx*e,Z+nz*e))return true};const X=x+nx*o,Z=z+nz*o;if(f(X,Z,S))seg('autoEdificio',r,x,z);else if(f(X,Z,(p,q)=>auto(p,q,0)))seg('autoSosta',r,x,z);else if(f(X,Z,(p,q)=>c.pub(p,q)===2))seg('autoMarciapiede',r,x,z)}
+   let w=0,m=0;for(let e=-7;e<=7;e+=.2){const p=x+nx*e,t=z+nz*e;if(S(p,t)||auto(p,t,0)||c.pub(p,t)!==1){if(e>1.5&&w>0)break;w=0}else{w+=.2;m=Math.max(m,w)}}if(m<2.2)seg('strettoie',r,x,z)}
+  for(const l of lib?[lib(r,i,s/L,3),lib(r,i,s/L,4)]:[])if(S(x+nx*l,z+nz*l))seg('pedEdificio',r,x,z)}}}
+return JSON.stringify({T,per:Object.entries(per).sort((a,b)=>b[1].m-a[1].m)})})()`));
+console.log(r.T); const N = +process.argv[2] || 0; for (const k of ['navEdificio', 'autoEdificio', 'autoSosta', 'strettoie', 'navSosta', 'autoMarciapiede', 'pedEdificio']) { const l = r.per.filter(q => q[0].endsWith('| ' + k)); console.log(k, l.length, 'vie', JSON.stringify(l.slice(0, N).map(q => [q[0].split(' |')[0], q[1].m, q[1].p]))); }
+b.chiudi();

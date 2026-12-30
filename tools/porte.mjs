@@ -1,0 +1,11 @@
+// Le porte sono al posto giusto e ci si passa? Per ogni porta: scarto dal nodo OSM, luce libera misurata coi raggi della fisica (solo corpi fissi: il traffico non conta), muro ai lati.
+import fs from 'fs'; import { apri } from './cdp.mjs';
+const b = await apri({ gioco: true }), j = JSON.parse(fs.readFileSync(new URL('../public/data/viterbo-citta.json', import.meta.url)));
+const osm = j.elements.filter(e => e.type === 'node' && e.tags?.historic === 'city_gate').map(e => [e.tags.name || '', e.lat, e.lon]);
+const r = JSON.parse(await b.ev(`(async()=>{const g=__g,c=g.city,out=[],w=g.world;for(const p of c.porte){g.spawn(p.x+p.w.x*6,p.z+p.w.z*6);await new Promise(r=>setTimeout(r,700));
+  const libero=(s,y)=>{const o={x:p.x+p.u.x*s+p.w.x*(p.D+.6),y:p.y+y,z:p.z+p.u.z*s+p.w.z*(p.D+.6)},h=w.castRay({origin:o,dir:{x:-p.w.x,y:0,z:-p.w.z}},p.D*2+1.2,true,6);return !h};
+  const o=p.ops[p.ops.length>>1];let a=0,b=0;while(a<4&&libero(o.c+a,1.3))a+=.1;while(b<4&&libero(o.c-b,1.3))b+=.1;let h=.6;while(h<12&&libero(o.c,h))h+=.1;
+  const X=[];for(const q of c.roads)if(q.car)for(let i=0;i+1<q.p.length;i++){const f=v=>[(v[0]-p.x)*p.u.x+(v[1]-p.z)*p.u.z,(v[0]-p.x)*p.w.x+(v[1]-p.z)*p.w.z],a=f(q.p[i]),b=f(q.p[i+1]);if(a[1]*b[1]<=0&&a[1]!==b[1]){const s=a[0]+(b[0]-a[0])*a[1]/(a[1]-b[1]);if(s>-p.Bl-1&&s<p.Br+1&&!p.ops.some(o=>Math.abs(o.c-s)<o.a-.95))X.push(+s.toFixed(1))}}
+  out.push({X,n:p.n,ll:c.unproject(p.x,p.z),luce:+(a+b).toFixed(1),alta:+h.toFixed(1),attesa:+(2*o.a).toFixed(1),cieca:!!o.fill,lati:[!libero(-p.Bl+.15,1.3),!libero(p.Br-.15,1.3)],B:[p.Bl,p.Br],strada:c.nearRoad(p.x,p.z)?.d.toFixed(1),auto:!!c.nearRoad(p.x,p.z,r=>r.car&&true)&&c.nearRoad(p.x,p.z,r=>r.car).d<2})}return JSON.stringify(out)})()`));
+let ko = 0; for (const p of r) { const o = osm.map(q => Math.hypot((q[1] - p.ll[0]) * 111132, (q[2] - p.ll[1]) * 82180)).sort((x, y) => x - y)[0]; const ok = o < 1 && !p.X.length && (p.cieca || (p.luce > p.attesa - .5 && p.alta > 2.6)); if (!ok) ko++; console.log(ok ? 'ok ' : 'KO ', p.n.padEnd(34), 'scarto', o.toFixed(1), 'm · luce', p.luce, '×', p.alta, p.cieca ? '(murata)' : '', '· pilastri', p.lati.join(), '· B', p.B.join('/'), p.X.length ? '· STRADE NEL MURO a ' + p.X.join() : '', '· strada a', p.strada, p.auto ? 'carrabile' : ''); }
+console.log(r.length, 'porte su', osm.length, '· errori', ko); b.chiudi();

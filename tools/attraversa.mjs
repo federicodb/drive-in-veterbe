@@ -1,0 +1,13 @@
+// Attraversa davvero le porte seguendo la strada, in auto e a piedi: da 9 m fuori a 7 m dentro uso: node tools/attraversa.mjs piedi|auto [parte/parti, es. 1/2] [nome]
+import { apri } from './cdp.mjs';
+const M = process.argv[2] || 'auto', [K, KN] = (process.argv[3] || '1/1').split('/').map(Number), b = await apri({ gioco: true });
+console.log(await b.ev(`(async()=>{const g=__g,c=g.city,vicini=t=>{const L=[];g.world.forEachCollider(k=>{const q=k.translation(),D=Math.hypot(q.x-t.x,q.z-t.z);if(D<3.2&&k.shape.type!==6)L.push('tipo '+k.shape.type+' a '+(q.x-t.x).toFixed(1)+','+(q.y-t.y).toFixed(1)+','+(q.z-t.z).toFixed(1)+' corpo '+k.parent()?.bodyType()+' '+JSON.stringify(k.shape.halfExtents||k.shape.radius||''))});return L.join(' | ')},out=['torri della cinta '+c.stats.torri+' · arredi tolti dalle carreggiate '+c.stats.arrediTolti];for(const m of['${M}'])for(const p of c.porte.filter((q,i)=>('${process.argv[4]||''}'?q.n.includes('${process.argv[4]||''}'):1)&&i%${KN}===${K}-1)){if(p.ops[0].fill)continue;const f=m==='auto'?r=>r.car:r=>true;if(c.nearRoad(p.x,p.z,f).d>1)continue;
+  const V=[];for(let d=9;d>=-7;d-=1){const q=c.nearRoad(p.x+p.w.x*d,p.z+p.w.z*d,f);V.push([q.x,q.z])}
+  g.spawn(...V[0]);g.enter(m);await new Promise(r=>setTimeout(r,900));const giu=(x,z)=>Math.atan2(x,z);let i=1,n=0,pos=()=>m==='auto'?g.auto.A.b.translation():g.P.piedi.w?.b?.translation()??g.P.piedi.pos;
+  const B=m==='auto'?g.auto.A.b:g.P.piedi.w.b,a=giu(V[2][0]-V[0][0],V[2][1]-V[0][1]);if(m==='auto'){B.setTranslation({x:V[0][0],y:g.H(...V[0])+.9,z:V[0][1]},true);B.setRotation({x:0,y:Math.sin(a/2),z:0,w:Math.cos(a/2)},true)}
+  g.world.forEachRigidBody(k=>{if(!k.isDynamic()||k.handle===B.handle)return;const q=k.translation();if(Math.hypot(q.x-p.x,q.z-p.z)<22)k.setTranslation({x:q.x+400,y:q.y+60,z:q.z},false)}); // veicoli in sosta fuori dai piedi: qui si provano i muri
+  for(;n<720&&i<V.length;n++){const t=pos(),lon=k=>Math.hypot(V[k][0]-t.x,V[k][1]-t.z);while(i+1<V.length&&lon(i+1)<=lon(i)+.3)i++;const dx=V[i][0]-t.x,dz=V[i][1]-t.z,D=Math.hypot(dx,dz);if(D<(m==='auto'?1.6:.7)){i++;continue}const h=giu(dx,dz);
+    if(m==='auto'){const l=B.linvel();B.setLinvel({x:dx/D*4,y:l.y,z:dz/D*4},true);B.setRotation({x:0,y:Math.sin(h/2),z:0,w:Math.cos(h/2)},true);B.setAngvel({x:0,y:0,z:0},true)}
+        if(m==='piedi'){g.key.up=1;const e=h-g.P.piedi.heading;g.P.piedi.orbit(Math.atan2(Math.sin(e),Math.cos(e)),0)}g.frame(1/50,false);if(n%40===39)await new Promise(r=>setTimeout(r,0))}
+  g.key.up=0;const t=pos(),d=(t.x-p.x)*p.w.x+(t.z-p.z)*p.w.z;out.push((d<-4?'ok ':'KO ')+m+' '+p.n+' arriva a '+d.toFixed(1)+' m'+(d<-4?'':' ← '+vicini(t)+' tappa '+i+' passi '+n+' vel '+JSON.stringify(B.linvel())))}return out.join('\\n')})()`));
+b.chiudi();

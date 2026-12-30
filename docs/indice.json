@@ -1,0 +1,4297 @@
+{
+ "data": "2026-12-30",
+ "file": {
+  ".obsidian/app.json": {
+   "h": "bf21a9e8fbc5",
+   "b": 2
+  },
+  ".obsidian/appearance.json": {
+   "h": "6d9d9fc7aea2",
+   "b": 25
+  },
+  ".obsidian/core-plugins.json": {
+   "h": "a2dfd7951024",
+   "b": 666
+  },
+  ".obsidian/graph.json": {
+   "h": "d86571ef5874",
+   "b": 510
+  },
+  ".obsidian/workspace.json": {
+   "h": "3566d26020a3",
+   "b": 6798
+  },
+  "make_it_realistic.txt": {
+   "h": "e266bac6a96f",
+   "b": 147221
+  },
+  "README.md": {
+   "h": "ab152425d626",
+   "b": 425
+  },
+  "viterbo-2027/.claude/skills/viterbo-visual/SKILL.md": {
+   "h": "8179ece360fa",
+   "b": 2910
+  },
+  "viterbo-2027/.gitignore": {
+   "h": "ced953c22e4c",
+   "b": 134
+  },
+  "viterbo-2027/CREDITS.md": {
+   "h": "97c70716a506",
+   "b": 17486
+  },
+  "viterbo-2027/docs/architettura.md": {
+   "h": "b567d2e36286",
+   "b": 3185
+  },
+  "viterbo-2027/docs/calcoli-pesanti.md": {
+   "h": "75157d742d49",
+   "b": 5450
+  },
+  "viterbo-2027/docs/cronistoria.md": {
+   "h": "57fd90c5c08c",
+   "b": 7478
+  },
+  "viterbo-2027/docs/dati.md": {
+   "h": "5f4cfd84d05c",
+   "b": 5051
+  },
+  "viterbo-2027/docs/decisioni.md": {
+   "h": "7f9d4325fa73",
+   "b": 6736
+  },
+  "viterbo-2027/docs/domande.md": {
+   "h": "9b814d3a0def",
+   "b": 2382
+  },
+  "viterbo-2027/docs/glossario.md": {
+   "h": "5afb59666049",
+   "b": 1446
+  },
+  "viterbo-2027/docs/librerie.md": {
+   "h": "ed5f93cab537",
+   "b": 3867
+  },
+  "viterbo-2027/docs/mappa.md": {
+   "h": "74ea96b4059e",
+   "b": 1708
+  },
+  "viterbo-2027/docs/piano-realismo.md": {
+   "h": "53b295c0b1b4",
+   "b": 3754
+  },
+  "viterbo-2027/docs/PIPELINE.md": {
+   "h": "db0cd7bed29e",
+   "b": 3132
+  },
+  "viterbo-2027/docs/problemi.md": {
+   "h": "3f73027a54f2",
+   "b": 3804
+  },
+  "viterbo-2027/docs/prove.md": {
+   "h": "442822b003e3",
+   "b": 4357
+  },
+  "viterbo-2027/docs/tabella-di-marcia.md": {
+   "h": "2e026c2942d0",
+   "b": 2447
+  },
+  "viterbo-2027/inbox/panda_twinair_tencent.stl": {
+   "h": "e87136f909fc",
+   "b": 24996684
+  },
+  "viterbo-2027/inbox/sample images/206_peugeout.png": {
+   "h": "12bd42e79869",
+   "b": 208963
+  },
+  "viterbo-2027/inbox/sample images/Immagine incollata (10).png": {
+   "h": "a08b0787a96a",
+   "b": 2612026
+  },
+  "viterbo-2027/inbox/sample images/Immagine incollata (11).png": {
+   "h": "1047118e1e65",
+   "b": 2818321
+  },
+  "viterbo-2027/inbox/sample images/Immagine incollata (12).png": {
+   "h": "6cfa3d88511f",
+   "b": 2597889
+  },
+  "viterbo-2027/inbox/sample images/Immagine incollata (13).png": {
+   "h": "a3d30baa273b",
+   "b": 2705256
+  },
+  "viterbo-2027/inbox/sample images/Immagine incollata (14).png": {
+   "h": "0a1847884f5a",
+   "b": 2132337
+  },
+  "viterbo-2027/inbox/sample images/Immagine incollata (15).png": {
+   "h": "ef04c28cefcf",
+   "b": 2410562
+  },
+  "viterbo-2027/inbox/sample images/Immagine incollata (16).png": {
+   "h": "515c1a4f1f7f",
+   "b": 2404075
+  },
+  "viterbo-2027/inbox/sample images/Immagine incollata (17).png": {
+   "h": "271f82eea1aa",
+   "b": 2219157
+  },
+  "viterbo-2027/inbox/sample images/Immagine incollata (18).png": {
+   "h": "3d43c3b21c2f",
+   "b": 3111400
+  },
+  "viterbo-2027/inbox/sample images/Immagine incollata (19).png": {
+   "h": "b4ec99cb5290",
+   "b": 3589030
+  },
+  "viterbo-2027/inbox/sample images/Immagine incollata (2).png": {
+   "h": "c1a5f2e7c42c",
+   "b": 1283749
+  },
+  "viterbo-2027/inbox/sample images/Immagine incollata (20).png": {
+   "h": "7ac11d704e51",
+   "b": 1825762
+  },
+  "viterbo-2027/inbox/sample images/Immagine incollata (21).png": {
+   "h": "501ef1a255fb",
+   "b": 1905224
+  },
+  "viterbo-2027/inbox/sample images/Immagine incollata (22).png": {
+   "h": "6bac8050f808",
+   "b": 2774725
+  },
+  "viterbo-2027/inbox/sample images/Immagine incollata (23).png": {
+   "h": "c3e1169affda",
+   "b": 2476543
+  },
+  "viterbo-2027/inbox/sample images/Immagine incollata (24).png": {
+   "h": "7b76dcf5f742",
+   "b": 2791320
+  },
+  "viterbo-2027/inbox/sample images/Immagine incollata (25).png": {
+   "h": "2771544b5241",
+   "b": 1805692
+  },
+  "viterbo-2027/inbox/sample images/Immagine incollata (26).png": {
+   "h": "db5d019a9997",
+   "b": 2519011
+  },
+  "viterbo-2027/inbox/sample images/Immagine incollata (27).png": {
+   "h": "4d1df34dd1e0",
+   "b": 2288852
+  },
+  "viterbo-2027/inbox/sample images/Immagine incollata (28).png": {
+   "h": "032344cea94b",
+   "b": 2897792
+  },
+  "viterbo-2027/inbox/sample images/Immagine incollata (29).png": {
+   "h": "53b6a9b93765",
+   "b": 1938981
+  },
+  "viterbo-2027/inbox/sample images/Immagine incollata (3).png": {
+   "h": "d817544a472e",
+   "b": 1468064
+  },
+  "viterbo-2027/inbox/sample images/Immagine incollata (30).png": {
+   "h": "86fd6002d3dd",
+   "b": 2492300
+  },
+  "viterbo-2027/inbox/sample images/Immagine incollata (31).png": {
+   "h": "f0e7208ce02d",
+   "b": 2711320
+  },
+  "viterbo-2027/inbox/sample images/Immagine incollata (32).png": {
+   "h": "7e0e43358612",
+   "b": 2736795
+  },
+  "viterbo-2027/inbox/sample images/Immagine incollata (33).png": {
+   "h": "9babb53949cf",
+   "b": 2286346
+  },
+  "viterbo-2027/inbox/sample images/Immagine incollata (34).png": {
+   "h": "1d342dbe6efb",
+   "b": 2179654
+  },
+  "viterbo-2027/inbox/sample images/Immagine incollata (35).png": {
+   "h": "2371cc223999",
+   "b": 1887182
+  },
+  "viterbo-2027/inbox/sample images/Immagine incollata (36).png": {
+   "h": "bc4cf87012d6",
+   "b": 2073492
+  },
+  "viterbo-2027/inbox/sample images/Immagine incollata (37).png": {
+   "h": "e1f5525c43ac",
+   "b": 2110644
+  },
+  "viterbo-2027/inbox/sample images/Immagine incollata (38).png": {
+   "h": "1b1bceb67e7c",
+   "b": 2015535
+  },
+  "viterbo-2027/inbox/sample images/Immagine incollata (39).png": {
+   "h": "fabce80155ca",
+   "b": 2739984
+  },
+  "viterbo-2027/inbox/sample images/Immagine incollata (4).png": {
+   "h": "402b42f1cd49",
+   "b": 1349841
+  },
+  "viterbo-2027/inbox/sample images/Immagine incollata (5).png": {
+   "h": "d88a52fe0f8b",
+   "b": 1647980
+  },
+  "viterbo-2027/inbox/sample images/Immagine incollata (6).png": {
+   "h": "80e12f930c0c",
+   "b": 1391346
+  },
+  "viterbo-2027/inbox/sample images/Immagine incollata (7).png": {
+   "h": "75e5c6bd687a",
+   "b": 284979
+  },
+  "viterbo-2027/inbox/sample images/Immagine incollata (8).png": {
+   "h": "a50fa541dc87",
+   "b": 2102172
+  },
+  "viterbo-2027/inbox/sample images/Immagine incollata (9).png": {
+   "h": "7026b8fabc18",
+   "b": 1978201
+  },
+  "viterbo-2027/inbox/sample images/Immagine incollata.png": {
+   "h": "7f70ccf570ca",
+   "b": 7953883
+  },
+  "viterbo-2027/inbox/sample images/Schermata del 2026-12-30 14-44-29.png": {
+   "h": "671fad9ada11",
+   "b": 2636016
+  },
+  "viterbo-2027/inbox/sample images/Schermata del 2026-12-30 14-44-42.png": {
+   "h": "847f7e7f574a",
+   "b": 2661145
+  },
+  "viterbo-2027/inbox/sample images/Schermata del 2026-12-30 14-48-51.png": {
+   "h": "a92345106038",
+   "b": 1965605
+  },
+  "viterbo-2027/inbox/sample images/Schermata del 2026-12-30 14-49-18.png": {
+   "h": "300fc76fbef4",
+   "b": 2236825
+  },
+  "viterbo-2027/inbox/sample images/Schermata del 2026-12-30 14-50-18.png": {
+   "h": "26c45585c713",
+   "b": 2142432
+  },
+  "viterbo-2027/inbox/sample images/Schermata del 2026-12-30 14-50-33.png": {
+   "h": "dd3483abe17b",
+   "b": 1886294
+  },
+  "viterbo-2027/inbox/sample images/Schermata del 2026-12-30 14-50-44.png": {
+   "h": "17fb971a4994",
+   "b": 2046409
+  },
+  "viterbo-2027/inbox/sample images/Schermata del 2026-12-30 14-51-21.png": {
+   "h": "3d0925e2c471",
+   "b": 2052374
+  },
+  "viterbo-2027/inbox/sample images/Schermata del 2026-12-30 14-51-38.png": {
+   "h": "cfe0b6c15e7e",
+   "b": 1959270
+  },
+  "viterbo-2027/inbox/sample images/Schermata del 2026-12-30 14-51-57.png": {
+   "h": "c642c171f6f9",
+   "b": 2678979
+  },
+  "viterbo-2027/inbox/sample images/Schermata del 2026-12-30 14-52-32.png": {
+   "h": "042d65ddc5c9",
+   "b": 2304796
+  },
+  "viterbo-2027/inbox/sample images/Schermata del 2026-12-30 14-52-39.png": {
+   "h": "a9b66c6dab43",
+   "b": 2235525
+  },
+  "viterbo-2027/inbox/sample images/Schermata del 2026-12-30 14-52-45.png": {
+   "h": "1a392de73e3c",
+   "b": 2701311
+  },
+  "viterbo-2027/inbox/sample images/Schermata del 2026-12-30 14-53-15.png": {
+   "h": "fb9d7f0d283e",
+   "b": 1964135
+  },
+  "viterbo-2027/inbox/sample images/Schermata del 2026-12-30 14-53-29.png": {
+   "h": "14fb489f0ee1",
+   "b": 2222667
+  },
+  "viterbo-2027/inbox/sample images/Schermata del 2026-12-30 14-53-42.png": {
+   "h": "0b43aaf4f5cb",
+   "b": 1804308
+  },
+  "viterbo-2027/inbox/sample images/Schermata del 2026-12-30 14-53-58.png": {
+   "h": "088f3d6a7b27",
+   "b": 2144993
+  },
+  "viterbo-2027/inbox/sample images/Schermata del 2026-12-30 14-54-09.png": {
+   "h": "1409a6a6b78f",
+   "b": 2243119
+  },
+  "viterbo-2027/inbox/sample images/Schermata del 2026-12-30 14-54-17.png": {
+   "h": "135d723c16dd",
+   "b": 1854519
+  },
+  "viterbo-2027/inbox/sample images/Schermata del 2026-12-30 14-54-24.png": {
+   "h": "819520f2f752",
+   "b": 2277018
+  },
+  "viterbo-2027/inbox/sample images/Schermata del 2026-12-30 14-54-34.png": {
+   "h": "b7020f798170",
+   "b": 1997303
+  },
+  "viterbo-2027/inbox/sample images/Schermata del 2026-12-30 14-54-52.png": {
+   "h": "5d5207307d9d",
+   "b": 2329050
+  },
+  "viterbo-2027/inbox/sample images/Schermata del 2026-12-30 14-55-01.png": {
+   "h": "f6c8c6d94ffc",
+   "b": 2285642
+  },
+  "viterbo-2027/inbox/sample images/Schermata del 2026-12-30 14-55-10.png": {
+   "h": "76fdff6538ec",
+   "b": 2637327
+  },
+  "viterbo-2027/inbox/sample images/Schermata del 2026-12-30 14-55-26.png": {
+   "h": "991caf48e8fd",
+   "b": 2278361
+  },
+  "viterbo-2027/inbox/sample images/Schermata del 2026-12-30 14-56-03.png": {
+   "h": "900490385f7c",
+   "b": 2470378
+  },
+  "viterbo-2027/inbox/sample images/Schermata del 2026-12-30 14-56-12.png": {
+   "h": "bd34b65f7652",
+   "b": 2654402
+  },
+  "viterbo-2027/inbox/sample images/Schermata del 2026-12-30 14-56-23.png": {
+   "h": "a3fd69f5769d",
+   "b": 2595955
+  },
+  "viterbo-2027/inbox/sample images/Schermata del 2026-12-30 14-56-30.png": {
+   "h": "2bad03cfa6be",
+   "b": 3054779
+  },
+  "viterbo-2027/inbox/sample images/Schermata del 2026-12-30 14-56-50.png": {
+   "h": "296a9d3a74f0",
+   "b": 1992487
+  },
+  "viterbo-2027/inbox/sample images/Schermata del 2026-12-30 14-57-09.png": {
+   "h": "dec1f321bf9f",
+   "b": 1502432
+  },
+  "viterbo-2027/inbox/sample images/Schermata del 2026-12-30 14-57-26.png": {
+   "h": "cedaf9a9e68b",
+   "b": 2308966
+  },
+  "viterbo-2027/inbox/sample images/Schermata del 2026-12-30 14-57-43.png": {
+   "h": "a845c76fa856",
+   "b": 2083050
+  },
+  "viterbo-2027/inbox/sample images/Schermata del 2026-12-30 14-57-47.png": {
+   "h": "9713155697f2",
+   "b": 1935905
+  },
+  "viterbo-2027/inbox/sample images/Schermata del 2026-12-30 14-57-54.png": {
+   "h": "252e95a3ea69",
+   "b": 2026454
+  },
+  "viterbo-2027/inbox/sample images/Schermata del 2026-12-30 15-35-49.png": {
+   "h": "f6ea1caa1118",
+   "b": 1897522
+  },
+  "viterbo-2027/inbox/sample images/Schermata del 2026-12-30 15-36-25.png": {
+   "h": "40667243c2c7",
+   "b": 2209526
+  },
+  "viterbo-2027/inbox/sample images/Schermata del 2026-12-30 16-07-32.png": {
+   "h": "54b50e109d78",
+   "b": 1894311
+  },
+  "viterbo-2027/inbox/sample images/Schermata del 2026-12-30 16-07-59.png": {
+   "h": "6772f56fc88e",
+   "b": 2034936
+  },
+  "viterbo-2027/inbox/sample images/Schermata del 2026-12-30 16-16-46.png": {
+   "h": "805e48b766c0",
+   "b": 1842483
+  },
+  "viterbo-2027/inbox/sample images/Schermata del 2026-12-30 16-17-23.png": {
+   "h": "3e439948e63d",
+   "b": 2346309
+  },
+  "viterbo-2027/inbox/sample images/Schermata del 2026-12-30 16-19-12.png": {
+   "h": "86b702d07c8a",
+   "b": 1846790
+  },
+  "viterbo-2027/inbox/sample images/Schermata del 2026-12-30 16-19-54.png": {
+   "h": "119c3953d913",
+   "b": 2705233
+  },
+  "viterbo-2027/inbox/sample images/Schermata del 2026-12-30 16-20-01.png": {
+   "h": "841f71d8e3be",
+   "b": 2220160
+  },
+  "viterbo-2027/inbox/sample images/Schermata del 2026-12-30 16-20-08.png": {
+   "h": "3ddcbcc09add",
+   "b": 2087889
+  },
+  "viterbo-2027/inbox/sample images/Schermata del 2026-12-30 16-21-07.png": {
+   "h": "d607b833fd23",
+   "b": 1842570
+  },
+  "viterbo-2027/inbox/sample images/Schermata del 2026-12-30 16-21-22.png": {
+   "h": "1e4ca650428b",
+   "b": 2037261
+  },
+  "viterbo-2027/inbox/sample images/Schermata del 2026-12-30 16-21-32.png": {
+   "h": "47e40395dcf7",
+   "b": 2266985
+  },
+  "viterbo-2027/inbox/sample images/Schermata del 2026-12-30 16-22-26.png": {
+   "h": "4a25111bdae2",
+   "b": 1684609
+  },
+  "viterbo-2027/inbox/sample images/Schermata del 2026-12-30 16-23-03.png": {
+   "h": "9a72494da437",
+   "b": 2775853
+  },
+  "viterbo-2027/inbox/sample images/Schermata del 2026-12-30 16-23-09.png": {
+   "h": "bdd64088a36e",
+   "b": 2950229
+  },
+  "viterbo-2027/inbox/sample images/Schermata del 2026-12-30 16-23-19.png": {
+   "h": "9b7d64b2a3c1",
+   "b": 2026070
+  },
+  "viterbo-2027/inbox/viterbot - stats (17) - Sheet1.csv": {
+   "h": "f91000cf5fe8",
+   "b": 227475
+  },
+  "viterbo-2027/index.html": {
+   "h": "b2c64f135de0",
+   "b": 21036
+  },
+  "viterbo-2027/LICENSE": {
+   "h": "f473958ef4cd",
+   "b": 34020
+  },
+  "viterbo-2027/package-lock.json": {
+   "h": "7c787c53a9d8",
+   "b": 26900
+  },
+  "viterbo-2027/package.json": {
+   "h": "2e6e782dddc0",
+   "b": 525
+  },
+  "viterbo-2027/public/app.webmanifest": {
+   "h": "d2c7ea47f17e",
+   "b": 274
+  },
+  "viterbo-2027/public/assets/audio/a_bambini.mp3": {
+   "h": "df5fd6000387",
+   "b": 181438
+  },
+  "viterbo-2027/public/assets/audio/a_bici_strada.mp3": {
+   "h": "587c8529931e",
+   "b": 45392
+  },
+  "viterbo-2027/public/assets/audio/a_catena.mp3": {
+   "h": "781bd3d9d889",
+   "b": 49363
+  },
+  "viterbo-2027/public/assets/audio/a_cicale.mp3": {
+   "h": "1710a80535f6",
+   "b": 87815
+  },
+  "viterbo-2027/public/assets/audio/a_citta.mp3": {
+   "h": "d4776bba2ada",
+   "b": 36197
+  },
+  "viterbo-2027/public/assets/audio/a_compressore.mp3": {
+   "h": "18592f15a512",
+   "b": 21986
+  },
+  "viterbo-2027/public/assets/audio/a_foglie.mp3": {
+   "h": "962df13802e5",
+   "b": 65454
+  },
+  "viterbo-2027/public/assets/audio/a_fontana.mp3": {
+   "h": "d9da301c0dac",
+   "b": 149464
+  },
+  "viterbo-2027/public/assets/audio/a_grilli.mp3": {
+   "h": "a8e08393ded1",
+   "b": 75067
+  },
+  "viterbo-2027/public/assets/audio/a_incrocio.mp3": {
+   "h": "754aaaf7fdee",
+   "b": 197320
+  },
+  "viterbo-2027/public/assets/audio/a_lavori.mp3": {
+   "h": "4e24f758c2f7",
+   "b": 185408
+  },
+  "viterbo-2027/public/assets/audio/a_pioggia.mp3": {
+   "h": "547dc507c0de",
+   "b": 92621
+  },
+  "viterbo-2027/public/assets/audio/a_rondoni.mp3": {
+   "h": "b5120f086e41",
+   "b": 26166
+  },
+  "viterbo-2027/public/assets/audio/a_rotola_asfalto.mp3": {
+   "h": "ed5b93551e85",
+   "b": 37451
+  },
+  "viterbo-2027/public/assets/audio/a_rotola_bagnato.mp3": {
+   "h": "000fb86de640",
+   "b": 77366
+  },
+  "viterbo-2027/public/assets/audio/a_rotola_selciato.mp3": {
+   "h": "7e2ee15142ab",
+   "b": 42257
+  },
+  "viterbo-2027/public/assets/audio/a_rotola_sterrato.mp3": {
+   "h": "4c1fbd19af6a",
+   "b": 20315
+  },
+  "viterbo-2027/public/assets/audio/a_rotore.mp3": {
+   "h": "c59350fcfa62",
+   "b": 44556
+  },
+  "viterbo-2027/public/assets/audio/a_ruota_libera.mp3": {
+   "h": "58c9c167b2b7",
+   "b": 61275
+  },
+  "viterbo-2027/public/assets/audio/a_scroscio.mp3": {
+   "h": "f704032d192d",
+   "b": 105369
+  },
+  "viterbo-2027/public/assets/audio/a_sgommata.mp3": {
+   "h": "d554782bba9e",
+   "b": 28047
+  },
+  "viterbo-2027/public/assets/audio/a_skate.mp3": {
+   "h": "354d315f1637",
+   "b": 42257
+  },
+  "viterbo-2027/public/assets/audio/a_soffio.mp3": {
+   "h": "b07023bb5230",
+   "b": 53648
+  },
+  "viterbo-2027/public/assets/audio/a_tosaerba.mp3": {
+   "h": "c381dcc55dbe",
+   "b": 137343
+  },
+  "viterbo-2027/public/assets/audio/a_treno.mp3": {
+   "h": "6f8681f6845c",
+   "b": 37451
+  },
+  "viterbo-2027/public/assets/audio/a_turbina.mp3": {
+   "h": "2b222a8a4241",
+   "b": 77471
+  },
+  "viterbo-2027/public/assets/audio/a_uccelli.mp3": {
+   "h": "4563b91dea77",
+   "b": 155733
+  },
+  "viterbo-2027/public/assets/audio/a_vento_corsa.mp3": {
+   "h": "b589d2415c9d",
+   "b": 34525
+  },
+  "viterbo-2027/public/assets/audio/a_vento.mp3": {
+   "h": "b977aa1d2d40",
+   "b": 84471
+  },
+  "viterbo-2027/public/assets/audio/a_viale.mp3": {
+   "h": "841bc6752930",
+   "b": 185408
+  },
+  "viterbo-2027/public/assets/audio/a_voci_mercato.mp3": {
+   "h": "981692269555",
+   "b": 189379
+  },
+  "viterbo-2027/public/assets/audio/a_voci_piazza.mp3": {
+   "h": "382b19512c76",
+   "b": 189379
+  },
+  "viterbo-2027/public/assets/audio/a_voci_vicoli.mp3": {
+   "h": "2de47581d242",
+   "b": 189379
+  },
+  "viterbo-2027/public/assets/audio/a_voci.mp3": {
+   "h": "4448285e8730",
+   "b": 85307
+  },
+  "viterbo-2027/public/assets/audio/c_assiolo_0.mp3": {
+   "h": "0abc3565d8a5",
+   "b": 5268
+  },
+  "viterbo-2027/public/assets/audio/c_campane_0.mp3": {
+   "h": "2f51deb068b4",
+   "b": 104533
+  },
+  "viterbo-2027/public/assets/audio/c_campane_1.mp3": {
+   "h": "cf0e0021b5d3",
+   "b": 84471
+  },
+  "viterbo-2027/public/assets/audio/c_campanello_0.mp3": {
+   "h": "57dc08ceb6f2",
+   "b": 15717
+  },
+  "viterbo-2027/public/assets/audio/c_campanello_1.mp3": {
+   "h": "404c2beb00fb",
+   "b": 13418
+  },
+  "viterbo-2027/public/assets/audio/c_cane_0.mp3": {
+   "h": "4fb0f4b14d74",
+   "b": 4641
+  },
+  "viterbo-2027/public/assets/audio/c_cane_1.mp3": {
+   "h": "6c157104cb93",
+   "b": 4641
+  },
+  "viterbo-2027/public/assets/audio/c_cane_2.mp3": {
+   "h": "8db71f1a6cbf",
+   "b": 4641
+  },
+  "viterbo-2027/public/assets/audio/c_cane_3.mp3": {
+   "h": "2195423ce4be",
+   "b": 4641
+  },
+  "viterbo-2027/public/assets/audio/c_cantiere_0.mp3": {
+   "h": "16424d1dd5f6",
+   "b": 35779
+  },
+  "viterbo-2027/public/assets/audio/c_cantiere_1.mp3": {
+   "h": "dba7eaf7ebd9",
+   "b": 24494
+  },
+  "viterbo-2027/public/assets/audio/c_clacson_0.mp3": {
+   "h": "e38198bc9f74",
+   "b": 8612
+  },
+  "viterbo-2027/public/assets/audio/c_clacson_1.mp3": {
+   "h": "93548bc2130a",
+   "b": 4223
+  },
+  "viterbo-2027/public/assets/audio/c_clacson_2.mp3": {
+   "h": "f571b9d9021e",
+   "b": 4641
+  },
+  "viterbo-2027/public/assets/audio/c_clacson_3.mp3": {
+   "h": "6b15c75bd970",
+   "b": 9448
+  },
+  "viterbo-2027/public/assets/audio/c_clacson_4.mp3": {
+   "h": "741061b2bf2f",
+   "b": 4641
+  },
+  "viterbo-2027/public/assets/audio/c_clacson_moto_0.mp3": {
+   "h": "092081316eda",
+   "b": 3387
+  },
+  "viterbo-2027/public/assets/audio/c_clacson_moto_1.mp3": {
+   "h": "116089135035",
+   "b": 3387
+  },
+  "viterbo-2027/public/assets/audio/c_colomba_0.mp3": {
+   "h": "dd143f7b15db",
+   "b": 11746
+  },
+  "viterbo-2027/public/assets/audio/c_colomba_1.mp3": {
+   "h": "999d71e99328",
+   "b": 11746
+  },
+  "viterbo-2027/public/assets/audio/c_elicottero_0.mp3": {
+   "h": "9a64454885e1",
+   "b": 114146
+  },
+  "viterbo-2027/public/assets/audio/c_gallo_0.mp3": {
+   "h": "6fcdc774ec00",
+   "b": 21359
+  },
+  "viterbo-2027/public/assets/audio/c_gallo_1.mp3": {
+   "h": "e1d5c0ac54a6",
+   "b": 21359
+  },
+  "viterbo-2027/public/assets/audio/c_gufo_0.mp3": {
+   "h": "14ee2d950b27",
+   "b": 30973
+  },
+  "viterbo-2027/public/assets/audio/c_lamiera_0.mp3": {
+   "h": "e02b20cd6ad6",
+   "b": 5268
+  },
+  "viterbo-2027/public/assets/audio/c_lamiera_1.mp3": {
+   "h": "128f5022e1d6",
+   "b": 3805
+  },
+  "viterbo-2027/public/assets/audio/c_lamiera_2.mp3": {
+   "h": "3c36a59e708a",
+   "b": 3805
+  },
+  "viterbo-2027/public/assets/audio/c_legno_0.mp3": {
+   "h": "fcb1c22895e2",
+   "b": 2342
+  },
+  "viterbo-2027/public/assets/audio/c_legno_1.mp3": {
+   "h": "e39a21b082bc",
+   "b": 2342
+  },
+  "viterbo-2027/public/assets/audio/c_legno_2.mp3": {
+   "h": "b80d86af276c",
+   "b": 2342
+  },
+  "viterbo-2027/public/assets/audio/c_martello_0.mp3": {
+   "h": "9b12fdd01cf0",
+   "b": 37451
+  },
+  "viterbo-2027/public/assets/audio/c_martello_1.mp3": {
+   "h": "82c2bca282cc",
+   "b": 48527
+  },
+  "viterbo-2027/public/assets/audio/c_martello_2.mp3": {
+   "h": "2ff860f5aa12",
+   "b": 40586
+  },
+  "viterbo-2027/public/assets/audio/c_miagolio_0.mp3": {
+   "h": "6f136ad89c82",
+   "b": 7358
+  },
+  "viterbo-2027/public/assets/audio/c_miagolio_1.mp3": {
+   "h": "c4c921411cdf",
+   "b": 8612
+  },
+  "viterbo-2027/public/assets/audio/c_miagolio_2.mp3": {
+   "h": "abd636b36220",
+   "b": 8612
+  },
+  "viterbo-2027/public/assets/audio/c_miagolio_3.mp3": {
+   "h": "f095810af7bb",
+   "b": 9866
+  },
+  "viterbo-2027/public/assets/audio/c_officina_0.mp3": {
+   "h": "6461c23fb48f",
+   "b": 6522
+  },
+  "viterbo-2027/public/assets/audio/c_officina_1.mp3": {
+   "h": "8d930eb3fab7",
+   "b": 12582
+  },
+  "viterbo-2027/public/assets/audio/c_officina_2.mp3": {
+   "h": "99a423012f93",
+   "b": 6522
+  },
+  "viterbo-2027/public/assets/audio/c_officina_3.mp3": {
+   "h": "fb5adc31a8b4",
+   "b": 6522
+  },
+  "viterbo-2027/public/assets/audio/c_officina_4.mp3": {
+   "h": "bb0835167b56",
+   "b": 6522
+  },
+  "viterbo-2027/public/assets/audio/c_officina_5.mp3": {
+   "h": "047900761dc0",
+   "b": 14254
+  },
+  "viterbo-2027/public/assets/audio/c_passaggio_0.mp3": {
+   "h": "aeefbe1775ad",
+   "b": 6104
+  },
+  "viterbo-2027/public/assets/audio/c_passo_asfalto_0.mp3": {
+   "h": "737b71b24220",
+   "b": 2760
+  },
+  "viterbo-2027/public/assets/audio/c_passo_asfalto_1.mp3": {
+   "h": "1241fef5d44d",
+   "b": 2760
+  },
+  "viterbo-2027/public/assets/audio/c_passo_asfalto_2.mp3": {
+   "h": "e9e230330280",
+   "b": 2760
+  },
+  "viterbo-2027/public/assets/audio/c_passo_asfalto_3.mp3": {
+   "h": "e7bc5df54c63",
+   "b": 2760
+  },
+  "viterbo-2027/public/assets/audio/c_passo_asfalto_4.mp3": {
+   "h": "37711758ffeb",
+   "b": 2760
+  },
+  "viterbo-2027/public/assets/audio/c_passo_asfalto_5.mp3": {
+   "h": "a6bb86f9848f",
+   "b": 2760
+  },
+  "viterbo-2027/public/assets/audio/c_passo_asfalto_6.mp3": {
+   "h": "79c5173b153a",
+   "b": 2760
+  },
+  "viterbo-2027/public/assets/audio/c_passo_asfalto_7.mp3": {
+   "h": "22fca08b95f1",
+   "b": 2760
+  },
+  "viterbo-2027/public/assets/audio/c_passo_bagnato_0.mp3": {
+   "h": "eb685fa217b6",
+   "b": 2760
+  },
+  "viterbo-2027/public/assets/audio/c_passo_bagnato_1.mp3": {
+   "h": "dbb7946b24c1",
+   "b": 2760
+  },
+  "viterbo-2027/public/assets/audio/c_passo_bagnato_2.mp3": {
+   "h": "5dfc06fc4432",
+   "b": 2760
+  },
+  "viterbo-2027/public/assets/audio/c_passo_bagnato_3.mp3": {
+   "h": "82631a06fcef",
+   "b": 2760
+  },
+  "viterbo-2027/public/assets/audio/c_passo_bagnato_4.mp3": {
+   "h": "4f6cd1911aac",
+   "b": 2760
+  },
+  "viterbo-2027/public/assets/audio/c_passo_bagnato_5.mp3": {
+   "h": "b10e0fdde0de",
+   "b": 2760
+  },
+  "viterbo-2027/public/assets/audio/c_passo_bagnato_6.mp3": {
+   "h": "814d77e55765",
+   "b": 2760
+  },
+  "viterbo-2027/public/assets/audio/c_passo_erba_0.mp3": {
+   "h": "2e2e8d79ada4",
+   "b": 3387
+  },
+  "viterbo-2027/public/assets/audio/c_passo_erba_1.mp3": {
+   "h": "0925308d0007",
+   "b": 3387
+  },
+  "viterbo-2027/public/assets/audio/c_passo_erba_2.mp3": {
+   "h": "ab08b77d8775",
+   "b": 3387
+  },
+  "viterbo-2027/public/assets/audio/c_passo_erba_3.mp3": {
+   "h": "a7b37f8da590",
+   "b": 3387
+  },
+  "viterbo-2027/public/assets/audio/c_passo_ghiaia_0.mp3": {
+   "h": "d4af9bf10c0c",
+   "b": 3387
+  },
+  "viterbo-2027/public/assets/audio/c_passo_ghiaia_1.mp3": {
+   "h": "908137b7d761",
+   "b": 3387
+  },
+  "viterbo-2027/public/assets/audio/c_passo_ghiaia_2.mp3": {
+   "h": "a2f55e773ceb",
+   "b": 3387
+  },
+  "viterbo-2027/public/assets/audio/c_passo_ghiaia_3.mp3": {
+   "h": "432b2a760010",
+   "b": 3387
+  },
+  "viterbo-2027/public/assets/audio/c_passo_ghiaia_4.mp3": {
+   "h": "6beda627367d",
+   "b": 3387
+  },
+  "viterbo-2027/public/assets/audio/c_passo_ghiaia_5.mp3": {
+   "h": "497120a3ffde",
+   "b": 3387
+  },
+  "viterbo-2027/public/assets/audio/c_passo_ghiaia_6.mp3": {
+   "h": "26ba95eb6172",
+   "b": 3387
+  },
+  "viterbo-2027/public/assets/audio/c_passo_ghiaia_7.mp3": {
+   "h": "f854ff67282d",
+   "b": 3178
+  },
+  "viterbo-2027/public/assets/audio/c_passo_pietra_0.mp3": {
+   "h": "52ec62cdc977",
+   "b": 2969
+  },
+  "viterbo-2027/public/assets/audio/c_passo_pietra_1.mp3": {
+   "h": "b26520502392",
+   "b": 2969
+  },
+  "viterbo-2027/public/assets/audio/c_passo_pietra_2.mp3": {
+   "h": "9b75623c8a51",
+   "b": 2969
+  },
+  "viterbo-2027/public/assets/audio/c_passo_pietra_3.mp3": {
+   "h": "517eb47ff8c3",
+   "b": 2969
+  },
+  "viterbo-2027/public/assets/audio/c_passo_pietra_4.mp3": {
+   "h": "6b470a120afe",
+   "b": 2969
+  },
+  "viterbo-2027/public/assets/audio/c_passo_pietra_5.mp3": {
+   "h": "06da9cd5f76a",
+   "b": 2969
+  },
+  "viterbo-2027/public/assets/audio/c_passo_pietra_6.mp3": {
+   "h": "2f21c3f2816b",
+   "b": 2969
+  },
+  "viterbo-2027/public/assets/audio/c_passo_pietra_7.mp3": {
+   "h": "43f3e42fc67a",
+   "b": 2969
+  },
+  "viterbo-2027/public/assets/audio/c_passo_pietra_8.mp3": {
+   "h": "e557d7f4eda3",
+   "b": 2969
+  },
+  "viterbo-2027/public/assets/audio/c_pecora_0.mp3": {
+   "h": "990a359ec308",
+   "b": 8194
+  },
+  "viterbo-2027/public/assets/audio/c_pecora_1.mp3": {
+   "h": "306ef5a310df",
+   "b": 8194
+  },
+  "viterbo-2027/public/assets/audio/c_pecora_2.mp3": {
+   "h": "b3672536092d",
+   "b": 13418
+  },
+  "viterbo-2027/public/assets/audio/c_pecora_3.mp3": {
+   "h": "790455f1c4ca",
+   "b": 8194
+  },
+  "viterbo-2027/public/assets/audio/c_portiera_0.mp3": {
+   "h": "b1a9f60b419d",
+   "b": 4223
+  },
+  "viterbo-2027/public/assets/audio/c_portiera_1.mp3": {
+   "h": "57d020694862",
+   "b": 4641
+  },
+  "viterbo-2027/public/assets/audio/c_portiera_2.mp3": {
+   "h": "b804018228ad",
+   "b": 4641
+  },
+  "viterbo-2027/public/assets/audio/c_portiera_3.mp3": {
+   "h": "60f9650e33fd",
+   "b": 4641
+  },
+  "viterbo-2027/public/assets/audio/c_portiera_4.mp3": {
+   "h": "1294e8ba5194",
+   "b": 4641
+  },
+  "viterbo-2027/public/assets/audio/c_rintocco_0.mp3": {
+   "h": "db1eab663152",
+   "b": 27838
+  },
+  "viterbo-2027/public/assets/audio/c_sirena_0.mp3": {
+   "h": "d49f4851aa74",
+   "b": 72559
+  },
+  "viterbo-2027/public/assets/audio/c_stoviglie_0.mp3": {
+   "h": "d00804f76941",
+   "b": 4641
+  },
+  "viterbo-2027/public/assets/audio/c_stoviglie_1.mp3": {
+   "h": "179a92f41ee0",
+   "b": 4641
+  },
+  "viterbo-2027/public/assets/audio/c_stoviglie_2.mp3": {
+   "h": "166fc3221050",
+   "b": 7776
+  },
+  "viterbo-2027/public/assets/audio/c_stoviglie_3.mp3": {
+   "h": "89e2b1b5e742",
+   "b": 6104
+  },
+  "viterbo-2027/public/assets/audio/c_stoviglie_4.mp3": {
+   "h": "6f10e5dd1a50",
+   "b": 6940
+  },
+  "viterbo-2027/public/assets/audio/c_tocco_0.mp3": {
+   "h": "27d0efd026e2",
+   "b": 21359
+  },
+  "viterbo-2027/public/assets/audio/c_tonfo_0.mp3": {
+   "h": "ada1bd32679f",
+   "b": 4223
+  },
+  "viterbo-2027/public/assets/audio/c_tonfo_1.mp3": {
+   "h": "b45e64b4062e",
+   "b": 5059
+  },
+  "viterbo-2027/public/assets/audio/c_tonfo_2.mp3": {
+   "h": "9c300f520df4",
+   "b": 3805
+  },
+  "viterbo-2027/public/assets/audio/c_tonfo_3.mp3": {
+   "h": "9ededdad9159",
+   "b": 3805
+  },
+  "viterbo-2027/public/assets/audio/c_tonfo_4.mp3": {
+   "h": "2cb9821489a4",
+   "b": 3805
+  },
+  "viterbo-2027/public/assets/audio/c_urto_0.mp3": {
+   "h": "f1c4ab12c1bb",
+   "b": 19688
+  },
+  "viterbo-2027/public/assets/audio/c_urto_1.mp3": {
+   "h": "ed2c352e8ee1",
+   "b": 14881
+  },
+  "viterbo-2027/public/assets/audio/c_urto_lieve_0.mp3": {
+   "h": "8f900007f3fe",
+   "b": 8612
+  },
+  "viterbo-2027/public/assets/audio/c_urto_lieve_1.mp3": {
+   "h": "e48de77e22fe",
+   "b": 5268
+  },
+  "viterbo-2027/public/assets/audio/c_vetro_0.mp3": {
+   "h": "e1973166e940",
+   "b": 6940
+  },
+  "viterbo-2027/public/assets/audio/c_vetro_1.mp3": {
+   "h": "39f083769134",
+   "b": 10910
+  },
+  "viterbo-2027/public/assets/audio/c_vetro_2.mp3": {
+   "h": "eaf5e66ff9ac",
+   "b": 14881
+  },
+  "viterbo-2027/public/assets/audio/c_volo_0.mp3": {
+   "h": "da410a0613c4",
+   "b": 9448
+  },
+  "viterbo-2027/public/assets/audio/c_volo_1.mp3": {
+   "h": "7e59e587aa50",
+   "b": 18225
+  },
+  "viterbo-2027/public/assets/audio/m_benzina_0.mp3": {
+   "h": "daf43f3c540e",
+   "b": 23816
+  },
+  "viterbo-2027/public/assets/audio/m_benzina_1.mp3": {
+   "h": "455c3dc15c2e",
+   "b": 40535
+  },
+  "viterbo-2027/public/assets/audio/m_benzina_2.mp3": {
+   "h": "58fefe92f318",
+   "b": 40796
+  },
+  "viterbo-2027/public/assets/audio/m_benzina_3.mp3": {
+   "h": "a61ddc7051cc",
+   "b": 63052
+  },
+  "viterbo-2027/public/assets/audio/m_benzina_4.mp3": {
+   "h": "426f3819e9a2",
+   "b": 53648
+  },
+  "viterbo-2027/public/assets/audio/m_benzina_5.mp3": {
+   "h": "dd80ddd72236",
+   "b": 63679
+  },
+  "viterbo-2027/public/assets/audio/m_benzina_6.mp3": {
+   "h": "19db65b0ce43",
+   "b": 40796
+  },
+  "viterbo-2027/public/assets/audio/m_benzina_7.mp3": {
+   "h": "5d5d73b8ef96",
+   "b": 53648
+  },
+  "viterbo-2027/public/assets/audio/m_bicilindrica_0.mp3": {
+   "h": "3b8822e302a4",
+   "b": 78098
+  },
+  "viterbo-2027/public/assets/audio/m_bicilindrica_1.mp3": {
+   "h": "da4050f966fd",
+   "b": 53648
+  },
+  "viterbo-2027/public/assets/audio/m_bicilindrica_10.mp3": {
+   "h": "fb9c712686eb",
+   "b": 53648
+  },
+  "viterbo-2027/public/assets/audio/m_bicilindrica_11.mp3": {
+   "h": "f8ab03817ae2",
+   "b": 53648
+  },
+  "viterbo-2027/public/assets/audio/m_bicilindrica_2.mp3": {
+   "h": "1113b75240d6",
+   "b": 53334
+  },
+  "viterbo-2027/public/assets/audio/m_bicilindrica_3.mp3": {
+   "h": "02d6e6567fff",
+   "b": 53334
+  },
+  "viterbo-2027/public/assets/audio/m_bicilindrica_4.mp3": {
+   "h": "89168e26689f",
+   "b": 53648
+  },
+  "viterbo-2027/public/assets/audio/m_bicilindrica_5.mp3": {
+   "h": "85302ae3961a",
+   "b": 53648
+  },
+  "viterbo-2027/public/assets/audio/m_bicilindrica_6.mp3": {
+   "h": "dabaa04ea48d",
+   "b": 53648
+  },
+  "viterbo-2027/public/assets/audio/m_bicilindrica_7.mp3": {
+   "h": "24c6e8e390b3",
+   "b": 53648
+  },
+  "viterbo-2027/public/assets/audio/m_bicilindrica_8.mp3": {
+   "h": "253f6d87da29",
+   "b": 53648
+  },
+  "viterbo-2027/public/assets/audio/m_bicilindrica_9.mp3": {
+   "h": "9ea8eab832f1",
+   "b": 53334
+  },
+  "viterbo-2027/public/assets/audio/m_cinquantino_0.mp3": {
+   "h": "564bb25f24b7",
+   "b": 28257
+  },
+  "viterbo-2027/public/assets/audio/m_cinquantino_1.mp3": {
+   "h": "dc87dcff9708",
+   "b": 40796
+  },
+  "viterbo-2027/public/assets/audio/m_cinquantino_2.mp3": {
+   "h": "8122b2ec4ffb",
+   "b": 40796
+  },
+  "viterbo-2027/public/assets/audio/m_cinquantino_3.mp3": {
+   "h": "9e1fdb397f4c",
+   "b": 40796
+  },
+  "viterbo-2027/public/assets/audio/m_cinquantino_4.mp3": {
+   "h": "de1be1f7d0da",
+   "b": 40535
+  },
+  "viterbo-2027/public/assets/audio/m_cross_0.mp3": {
+   "h": "7c160df51fb2",
+   "b": 9710
+  },
+  "viterbo-2027/public/assets/audio/m_cross_1.mp3": {
+   "h": "602d6d22d0c2",
+   "b": 40796
+  },
+  "viterbo-2027/public/assets/audio/m_cross_2.mp3": {
+   "h": "bd8e42e424c2",
+   "b": 40535
+  },
+  "viterbo-2027/public/assets/audio/m_cross_3.mp3": {
+   "h": "39e0d3d07abc",
+   "b": 58350
+  },
+  "viterbo-2027/public/assets/audio/m_cross_4.mp3": {
+   "h": "cd934b627de0",
+   "b": 53648
+  },
+  "viterbo-2027/public/assets/audio/m_diesel_0.mp3": {
+   "h": "17974b419820",
+   "b": 28780
+  },
+  "viterbo-2027/public/assets/audio/m_diesel_1.mp3": {
+   "h": "3763131c035c",
+   "b": 40535
+  },
+  "viterbo-2027/public/assets/audio/m_diesel_2.mp3": {
+   "h": "6f169d9cd369",
+   "b": 40796
+  },
+  "viterbo-2027/public/assets/audio/m_diesel_3.mp3": {
+   "h": "326fd77547fc",
+   "b": 40535
+  },
+  "viterbo-2027/public/assets/audio/m_diesel_4.mp3": {
+   "h": "3e684b5c8eca",
+   "b": 53648
+  },
+  "viterbo-2027/public/assets/audio/m_duetempi_0.mp3": {
+   "h": "f506522ea330",
+   "b": 28257
+  },
+  "viterbo-2027/public/assets/audio/m_duetempi_1.mp3": {
+   "h": "5bd6695871e8",
+   "b": 40535
+  },
+  "viterbo-2027/public/assets/audio/m_duetempi_2.mp3": {
+   "h": "1c5137f37ab7",
+   "b": 40796
+  },
+  "viterbo-2027/public/assets/audio/m_duetempi_3.mp3": {
+   "h": "f1a4021b40d0",
+   "b": 40796
+  },
+  "viterbo-2027/public/assets/audio/m_duetempi_4.mp3": {
+   "h": "db7be0d66455",
+   "b": 40796
+  },
+  "viterbo-2027/public/assets/audio/m_duetempi_5.mp3": {
+   "h": "871d50289f40",
+   "b": 53961
+  },
+  "viterbo-2027/public/assets/audio/m_duetempi_6.mp3": {
+   "h": "d38606a257d7",
+   "b": 40796
+  },
+  "viterbo-2027/public/assets/audio/m_elettrico_0.mp3": {
+   "h": "f084ce86182e",
+   "b": 33272
+  },
+  "viterbo-2027/public/assets/audio/m_mono_0.mp3": {
+   "h": "d0396140953e",
+   "b": 78098
+  },
+  "viterbo-2027/public/assets/audio/m_mono_1.mp3": {
+   "h": "4962d812cd8c",
+   "b": 63365
+  },
+  "viterbo-2027/public/assets/audio/m_mono_10.mp3": {
+   "h": "42f15663f980",
+   "b": 53648
+  },
+  "viterbo-2027/public/assets/audio/m_mono_2.mp3": {
+   "h": "a492421ff7ea",
+   "b": 53334
+  },
+  "viterbo-2027/public/assets/audio/m_mono_3.mp3": {
+   "h": "da754fcb4e05",
+   "b": 53648
+  },
+  "viterbo-2027/public/assets/audio/m_mono_4.mp3": {
+   "h": "161a4151ab96",
+   "b": 53648
+  },
+  "viterbo-2027/public/assets/audio/m_mono_5.mp3": {
+   "h": "5a57407c0a45",
+   "b": 53648
+  },
+  "viterbo-2027/public/assets/audio/m_mono_6.mp3": {
+   "h": "eb98422f3b35",
+   "b": 53648
+  },
+  "viterbo-2027/public/assets/audio/m_mono_7.mp3": {
+   "h": "bdf56faa79d0",
+   "b": 63365
+  },
+  "viterbo-2027/public/assets/audio/m_mono_8.mp3": {
+   "h": "568e0a020de2",
+   "b": 53648
+  },
+  "viterbo-2027/public/assets/audio/m_mono_9.mp3": {
+   "h": "885e6c7c7448",
+   "b": 53648
+  },
+  "viterbo-2027/public/assets/audio/m_rally_0.mp3": {
+   "h": "dd1ea265d8ca",
+   "b": 89383
+  },
+  "viterbo-2027/public/assets/audio/m_rally_1.mp3": {
+   "h": "a15fc6f13f10",
+   "b": 58663
+  },
+  "viterbo-2027/public/assets/audio/m_rally_10.mp3": {
+   "h": "513b07226130",
+   "b": 53648
+  },
+  "viterbo-2027/public/assets/audio/m_rally_11.mp3": {
+   "h": "e833383775c0",
+   "b": 53648
+  },
+  "viterbo-2027/public/assets/audio/m_rally_12.mp3": {
+   "h": "3e9f80717088",
+   "b": 53648
+  },
+  "viterbo-2027/public/assets/audio/m_rally_13.mp3": {
+   "h": "b077b1282074",
+   "b": 53648
+  },
+  "viterbo-2027/public/assets/audio/m_rally_14.mp3": {
+   "h": "06d5f20eb52c",
+   "b": 58350
+  },
+  "viterbo-2027/public/assets/audio/m_rally_2.mp3": {
+   "h": "52d6f3fcab91",
+   "b": 53648
+  },
+  "viterbo-2027/public/assets/audio/m_rally_3.mp3": {
+   "h": "95f9100200bd",
+   "b": 53648
+  },
+  "viterbo-2027/public/assets/audio/m_rally_4.mp3": {
+   "h": "36b91f7131c8",
+   "b": 53648
+  },
+  "viterbo-2027/public/assets/audio/m_rally_5.mp3": {
+   "h": "93ec95601693",
+   "b": 53648
+  },
+  "viterbo-2027/public/assets/audio/m_rally_6.mp3": {
+   "h": "97f67463b21d",
+   "b": 53648
+  },
+  "viterbo-2027/public/assets/audio/m_rally_7.mp3": {
+   "h": "9321519077a8",
+   "b": 58350
+  },
+  "viterbo-2027/public/assets/audio/m_rally_8.mp3": {
+   "h": "34e384dbb696",
+   "b": 58663
+  },
+  "viterbo-2027/public/assets/audio/m_rally_9.mp3": {
+   "h": "9f3b5b785fb6",
+   "b": 53648
+  },
+  "viterbo-2027/public/assets/audio/m_scooter_0.mp3": {
+   "h": "008b292827dd",
+   "b": 28257
+  },
+  "viterbo-2027/public/assets/audio/m_scooter_1.mp3": {
+   "h": "03c7b110b795",
+   "b": 40535
+  },
+  "viterbo-2027/public/assets/audio/m_scooter_2.mp3": {
+   "h": "bcab0cc899e1",
+   "b": 40535
+  },
+  "viterbo-2027/public/assets/audio/m_scooter_3.mp3": {
+   "h": "a8837d864a12",
+   "b": 40796
+  },
+  "viterbo-2027/public/assets/audio/m_scooter_4.mp3": {
+   "h": "c6170afaa44c",
+   "b": 40535
+  },
+  "viterbo-2027/public/assets/audio/m_scooter_5.mp3": {
+   "h": "827512831b8e",
+   "b": 40796
+  },
+  "viterbo-2027/public/assets/audio/m_v8_0.mp3": {
+   "h": "f2e768ca2c17",
+   "b": 77471
+  },
+  "viterbo-2027/public/assets/audio/m_v8_1.mp3": {
+   "h": "549c9f3bbabf",
+   "b": 53648
+  },
+  "viterbo-2027/public/assets/audio/m_v8_10.mp3": {
+   "h": "83f261b43f64",
+   "b": 53961
+  },
+  "viterbo-2027/public/assets/audio/m_v8_11.mp3": {
+   "h": "952e71f726cc",
+   "b": 53648
+  },
+  "viterbo-2027/public/assets/audio/m_v8_12.mp3": {
+   "h": "3efc30da5a0a",
+   "b": 53648
+  },
+  "viterbo-2027/public/assets/audio/m_v8_13.mp3": {
+   "h": "86dd52216e27",
+   "b": 58350
+  },
+  "viterbo-2027/public/assets/audio/m_v8_14.mp3": {
+   "h": "c6777da10107",
+   "b": 53648
+  },
+  "viterbo-2027/public/assets/audio/m_v8_2.mp3": {
+   "h": "1e060ff24905",
+   "b": 63365
+  },
+  "viterbo-2027/public/assets/audio/m_v8_3.mp3": {
+   "h": "1427e7c463ec",
+   "b": 53961
+  },
+  "viterbo-2027/public/assets/audio/m_v8_4.mp3": {
+   "h": "f148e6fc4a0c",
+   "b": 53648
+  },
+  "viterbo-2027/public/assets/audio/m_v8_5.mp3": {
+   "h": "4b707ab908b9",
+   "b": 53648
+  },
+  "viterbo-2027/public/assets/audio/m_v8_6.mp3": {
+   "h": "62f42f2ab07a",
+   "b": 53648
+  },
+  "viterbo-2027/public/assets/audio/m_v8_7.mp3": {
+   "h": "46ccd56ba70e",
+   "b": 53648
+  },
+  "viterbo-2027/public/assets/audio/m_v8_8.mp3": {
+   "h": "e5cb03c1c7cf",
+   "b": 53648
+  },
+  "viterbo-2027/public/assets/audio/m_v8_9.mp3": {
+   "h": "60af98eb8f69",
+   "b": 63365
+  },
+  "viterbo-2027/public/assets/audio/m_vespa_0.mp3": {
+   "h": "36807e2f6e46",
+   "b": 74755
+  },
+  "viterbo-2027/public/assets/audio/m_vespa_1.mp3": {
+   "h": "c97fd5e1e914",
+   "b": 54641
+  },
+  "viterbo-2027/public/assets/audio/m_vespa_10.mp3": {
+   "h": "d9b588148b20",
+   "b": 44453
+  },
+  "viterbo-2027/public/assets/audio/m_vespa_11.mp3": {
+   "h": "d85db39b0959",
+   "b": 44453
+  },
+  "viterbo-2027/public/assets/audio/m_vespa_12.mp3": {
+   "h": "a564f78e48ef",
+   "b": 44714
+  },
+  "viterbo-2027/public/assets/audio/m_vespa_13.mp3": {
+   "h": "01ee0d39f2ee",
+   "b": 44714
+  },
+  "viterbo-2027/public/assets/audio/m_vespa_14.mp3": {
+   "h": "bcc12c9ec3d6",
+   "b": 44714
+  },
+  "viterbo-2027/public/assets/audio/m_vespa_15.mp3": {
+   "h": "233f9fe6087c",
+   "b": 44714
+  },
+  "viterbo-2027/public/assets/audio/m_vespa_2.mp3": {
+   "h": "7e1675ac533f",
+   "b": 44453
+  },
+  "viterbo-2027/public/assets/audio/m_vespa_3.mp3": {
+   "h": "fd023a01740c",
+   "b": 44714
+  },
+  "viterbo-2027/public/assets/audio/m_vespa_4.mp3": {
+   "h": "1108cbd6f173",
+   "b": 44453
+  },
+  "viterbo-2027/public/assets/audio/m_vespa_5.mp3": {
+   "h": "9f6de4e3af64",
+   "b": 58350
+  },
+  "viterbo-2027/public/assets/audio/m_vespa_6.mp3": {
+   "h": "78b27a1f89b5",
+   "b": 44714
+  },
+  "viterbo-2027/public/assets/audio/m_vespa_7.mp3": {
+   "h": "fea2c283d291",
+   "b": 44714
+  },
+  "viterbo-2027/public/assets/audio/m_vespa_8.mp3": {
+   "h": "18e1e318b079",
+   "b": 44714
+  },
+  "viterbo-2027/public/assets/audio/m_vespa_9.mp3": {
+   "h": "d16b15674d41",
+   "b": 44714
+  },
+  "viterbo-2027/public/assets/audio/m_vespa_corsa_0.mp3": {
+   "h": "879939fdf9a6",
+   "b": 89383
+  },
+  "viterbo-2027/public/assets/audio/m_vespa_corsa_1.mp3": {
+   "h": "71e348d42c64",
+   "b": 65560
+  },
+  "viterbo-2027/public/assets/audio/m_vespa_corsa_10.mp3": {
+   "h": "40c9bb81221b",
+   "b": 53334
+  },
+  "viterbo-2027/public/assets/audio/m_vespa_corsa_11.mp3": {
+   "h": "bdac08614f21",
+   "b": 53648
+  },
+  "viterbo-2027/public/assets/audio/m_vespa_corsa_12.mp3": {
+   "h": "62189affc351",
+   "b": 53648
+  },
+  "viterbo-2027/public/assets/audio/m_vespa_corsa_13.mp3": {
+   "h": "b23440b64b6b",
+   "b": 53648
+  },
+  "viterbo-2027/public/assets/audio/m_vespa_corsa_14.mp3": {
+   "h": "03c7cc07ca8d",
+   "b": 53648
+  },
+  "viterbo-2027/public/assets/audio/m_vespa_corsa_15.mp3": {
+   "h": "74bd206bcc90",
+   "b": 53648
+  },
+  "viterbo-2027/public/assets/audio/m_vespa_corsa_2.mp3": {
+   "h": "d131378d067d",
+   "b": 53334
+  },
+  "viterbo-2027/public/assets/audio/m_vespa_corsa_3.mp3": {
+   "h": "7fcbfb6b5f5e",
+   "b": 53648
+  },
+  "viterbo-2027/public/assets/audio/m_vespa_corsa_4.mp3": {
+   "h": "0bf2e9b41fd6",
+   "b": 53648
+  },
+  "viterbo-2027/public/assets/audio/m_vespa_corsa_5.mp3": {
+   "h": "c62e893781a4",
+   "b": 53648
+  },
+  "viterbo-2027/public/assets/audio/m_vespa_corsa_6.mp3": {
+   "h": "693a875f5ab6",
+   "b": 53648
+  },
+  "viterbo-2027/public/assets/audio/m_vespa_corsa_7.mp3": {
+   "h": "3f62fea8c68e",
+   "b": 53648
+  },
+  "viterbo-2027/public/assets/audio/m_vespa_corsa_8.mp3": {
+   "h": "073262dc3e06",
+   "b": 53648
+  },
+  "viterbo-2027/public/assets/audio/m_vespa_corsa_9.mp3": {
+   "h": "2fc580d0969c",
+   "b": 53648
+  },
+  "viterbo-2027/public/assets/audio/suoni.json": {
+   "h": "febdb602f432",
+   "b": 12129
+  },
+  "viterbo-2027/public/assets/models/bici.glb": {
+   "h": "637beaa546e0",
+   "b": 653536
+  },
+  "viterbo-2027/public/assets/models/caschi.glb": {
+   "h": "cbb161ab85c0",
+   "b": 86852
+  },
+  "viterbo-2027/public/assets/models/donna1.glb": {
+   "h": "3b6b88421e3f",
+   "b": 794572
+  },
+  "viterbo-2027/public/assets/models/donna2.glb": {
+   "h": "a6508b04c0ba",
+   "b": 722568
+  },
+  "viterbo-2027/public/assets/models/donna3.glb": {
+   "h": "3153c2733860",
+   "b": 766288
+  },
+  "viterbo-2027/public/assets/models/donna4.glb": {
+   "h": "22dfc7d847e2",
+   "b": 736384
+  },
+  "viterbo-2027/public/assets/models/donna5.glb": {
+   "h": "cf6afbeda835",
+   "b": 705728
+  },
+  "viterbo-2027/public/assets/models/elettrici.glb": {
+   "h": "20b384bf8a8f",
+   "b": 1138828
+  },
+  "viterbo-2027/public/assets/models/gatto.glb": {
+   "h": "04dc66caf258",
+   "b": 320560
+  },
+  "viterbo-2027/public/assets/models/landmark.glb": {
+   "h": "a4be4f26f86c",
+   "b": 4533156
+  },
+  "viterbo-2027/public/assets/models/moto.glb": {
+   "h": "24e1f84c5ff4",
+   "b": 849768
+  },
+  "viterbo-2027/public/assets/models/palazzi.glb": {
+   "h": "9b2664ac974d",
+   "b": 1330512
+  },
+  "viterbo-2027/public/assets/models/palazzi.webp": {
+   "h": "19a6221ba33d",
+   "b": 64590
+  },
+  "viterbo-2027/public/assets/models/parco_nostro.glb": {
+   "h": "d04b69ff0ef6",
+   "b": 2525840
+  },
+  "viterbo-2027/public/assets/models/parco.glb": {
+   "h": "31be6fdb56d5",
+   "b": 646960
+  },
+  "viterbo-2027/public/assets/models/uomo1.glb": {
+   "h": "9d53a87ae3dc",
+   "b": 973080
+  },
+  "viterbo-2027/public/assets/models/uomo2.glb": {
+   "h": "679b1be10ff4",
+   "b": 748360
+  },
+  "viterbo-2027/public/assets/models/uomo3.glb": {
+   "h": "30fdb30b7037",
+   "b": 790592
+  },
+  "viterbo-2027/public/assets/models/uomo4.glb": {
+   "h": "eb3aa7f84088",
+   "b": 737724
+  },
+  "viterbo-2027/public/assets/models/uomo5.glb": {
+   "h": "7a73b63080a6",
+   "b": 674972
+  },
+  "viterbo-2027/public/assets/models/uomo6.glb": {
+   "h": "f2cfc0b8d459",
+   "b": 763380
+  },
+  "viterbo-2027/public/assets/models/uomo7.glb": {
+   "h": "c3ff6b397dfe",
+   "b": 725412
+  },
+  "viterbo-2027/public/assets/models/verde.glb": {
+   "h": "ed14b20cc852",
+   "b": 68060
+  },
+  "viterbo-2027/public/assets/monuments/duomo.jpg": {
+   "h": "1641a0358070",
+   "b": 255294
+  },
+  "viterbo-2027/public/assets/monuments/palazzo_papi.jpg": {
+   "h": "7d846c74c69a",
+   "b": 194394
+  },
+  "viterbo-2027/public/assets/monuments/palazzo_priori.jpg": {
+   "h": "a8c0aed791c1",
+   "b": 46347
+  },
+  "viterbo-2027/public/assets/monuments/porta_fiorentina.jpg": {
+   "h": "4ecf24ff9c08",
+   "b": 351985
+  },
+  "viterbo-2027/public/assets/monuments/porta_romana.jpg": {
+   "h": "cc45ef6a4a9c",
+   "b": 170342
+  },
+  "viterbo-2027/public/assets/monuments/porta_san_pietro.jpg": {
+   "h": "dc50d361329d",
+   "b": 431143
+  },
+  "viterbo-2027/public/assets/monuments/santa_rosa.jpg": {
+   "h": "b9e71be0658a",
+   "b": 157675
+  },
+  "viterbo-2027/public/data/suolo/c-1_-1.webp": {
+   "h": "4c868ba4e78f",
+   "b": 10184
+  },
+  "viterbo-2027/public/data/suolo/c-1_-2.webp": {
+   "h": "32485cb16911",
+   "b": 9846
+  },
+  "viterbo-2027/public/data/suolo/c-1_-3.webp": {
+   "h": "09d63f74f049",
+   "b": 10974
+  },
+  "viterbo-2027/public/data/suolo/c-1_-4.webp": {
+   "h": "2c20fd605bca",
+   "b": 10414
+  },
+  "viterbo-2027/public/data/suolo/c-1_-5.webp": {
+   "h": "57bf2ad70e50",
+   "b": 8996
+  },
+  "viterbo-2027/public/data/suolo/c-1_-6.webp": {
+   "h": "898c08c11827",
+   "b": 7854
+  },
+  "viterbo-2027/public/data/suolo/c-1_-7.webp": {
+   "h": "ff3f777549a8",
+   "b": 3220
+  },
+  "viterbo-2027/public/data/suolo/c-1_0.webp": {
+   "h": "786b5a4d6f52",
+   "b": 11938
+  },
+  "viterbo-2027/public/data/suolo/c-1_1.webp": {
+   "h": "7a58046b6039",
+   "b": 14442
+  },
+  "viterbo-2027/public/data/suolo/c-1_2.webp": {
+   "h": "5f32494eed26",
+   "b": 11884
+  },
+  "viterbo-2027/public/data/suolo/c-1_3.webp": {
+   "h": "b93a29435a05",
+   "b": 8598
+  },
+  "viterbo-2027/public/data/suolo/c-1_4.webp": {
+   "h": "d86b11f4c8e5",
+   "b": 4212
+  },
+  "viterbo-2027/public/data/suolo/c-1_5.webp": {
+   "h": "09322420492a",
+   "b": 1818
+  },
+  "viterbo-2027/public/data/suolo/c-2_-1.webp": {
+   "h": "ad37f50928ce",
+   "b": 11340
+  },
+  "viterbo-2027/public/data/suolo/c-2_-2.webp": {
+   "h": "66b83a5e87c5",
+   "b": 7936
+  },
+  "viterbo-2027/public/data/suolo/c-2_-3.webp": {
+   "h": "c3dbc81fb8ff",
+   "b": 9818
+  },
+  "viterbo-2027/public/data/suolo/c-2_-4.webp": {
+   "h": "1ffc53d18763",
+   "b": 9510
+  },
+  "viterbo-2027/public/data/suolo/c-2_-5.webp": {
+   "h": "bd764624fa34",
+   "b": 8564
+  },
+  "viterbo-2027/public/data/suolo/c-2_-6.webp": {
+   "h": "3df417728ad5",
+   "b": 11974
+  },
+  "viterbo-2027/public/data/suolo/c-2_-7.webp": {
+   "h": "cf7852abf133",
+   "b": 4082
+  },
+  "viterbo-2027/public/data/suolo/c-2_0.webp": {
+   "h": "4f4bffcfe893",
+   "b": 7966
+  },
+  "viterbo-2027/public/data/suolo/c-2_1.webp": {
+   "h": "a21d11464fa6",
+   "b": 11554
+  },
+  "viterbo-2027/public/data/suolo/c-2_2.webp": {
+   "h": "47852df06bf6",
+   "b": 8288
+  },
+  "viterbo-2027/public/data/suolo/c-2_3.webp": {
+   "h": "8e176ed76ba4",
+   "b": 5250
+  },
+  "viterbo-2027/public/data/suolo/c-2_4.webp": {
+   "h": "c0088e0c4d88",
+   "b": 3718
+  },
+  "viterbo-2027/public/data/suolo/c-2_5.webp": {
+   "h": "f7d4a9693f5f",
+   "b": 1466
+  },
+  "viterbo-2027/public/data/suolo/c-3_-1.webp": {
+   "h": "d3182e80da8e",
+   "b": 7852
+  },
+  "viterbo-2027/public/data/suolo/c-3_-2.webp": {
+   "h": "557539242585",
+   "b": 11332
+  },
+  "viterbo-2027/public/data/suolo/c-3_-3.webp": {
+   "h": "ab924e6d52d9",
+   "b": 9446
+  },
+  "viterbo-2027/public/data/suolo/c-3_-4.webp": {
+   "h": "7da2372b02f9",
+   "b": 9066
+  },
+  "viterbo-2027/public/data/suolo/c-3_-5.webp": {
+   "h": "76f3a2c4e372",
+   "b": 9146
+  },
+  "viterbo-2027/public/data/suolo/c-3_-6.webp": {
+   "h": "915e00fa5e1e",
+   "b": 6374
+  },
+  "viterbo-2027/public/data/suolo/c-3_-7.webp": {
+   "h": "7afd3538d851",
+   "b": 4294
+  },
+  "viterbo-2027/public/data/suolo/c-3_0.webp": {
+   "h": "fa3de0eaaba9",
+   "b": 6776
+  },
+  "viterbo-2027/public/data/suolo/c-3_1.webp": {
+   "h": "4c1c88db724c",
+   "b": 8514
+  },
+  "viterbo-2027/public/data/suolo/c-3_2.webp": {
+   "h": "e16540cefa5f",
+   "b": 8346
+  },
+  "viterbo-2027/public/data/suolo/c-3_3.webp": {
+   "h": "c829efc7fc1b",
+   "b": 5448
+  },
+  "viterbo-2027/public/data/suolo/c-3_4.webp": {
+   "h": "ef1db5c3c1b3",
+   "b": 2578
+  },
+  "viterbo-2027/public/data/suolo/c-3_5.webp": {
+   "h": "0595eb5f521c",
+   "b": 996
+  },
+  "viterbo-2027/public/data/suolo/c-4_-1.webp": {
+   "h": "bea2cbbd31b6",
+   "b": 2186
+  },
+  "viterbo-2027/public/data/suolo/c-4_-2.webp": {
+   "h": "b74b08ecf373",
+   "b": 6196
+  },
+  "viterbo-2027/public/data/suolo/c-4_-3.webp": {
+   "h": "a601289c56a4",
+   "b": 6772
+  },
+  "viterbo-2027/public/data/suolo/c-4_-4.webp": {
+   "h": "6ff4f6a0a258",
+   "b": 8230
+  },
+  "viterbo-2027/public/data/suolo/c-4_-5.webp": {
+   "h": "d08cd00d9837",
+   "b": 11006
+  },
+  "viterbo-2027/public/data/suolo/c-4_-6.webp": {
+   "h": "702b9d996bc3",
+   "b": 16094
+  },
+  "viterbo-2027/public/data/suolo/c-4_-7.webp": {
+   "h": "8114d1749198",
+   "b": 1108
+  },
+  "viterbo-2027/public/data/suolo/c-4_0.webp": {
+   "h": "e39acc21de2a",
+   "b": 3532
+  },
+  "viterbo-2027/public/data/suolo/c-4_1.webp": {
+   "h": "687594270354",
+   "b": 4754
+  },
+  "viterbo-2027/public/data/suolo/c-4_2.webp": {
+   "h": "a40b72bef0c5",
+   "b": 4048
+  },
+  "viterbo-2027/public/data/suolo/c-4_3.webp": {
+   "h": "23ec559b7166",
+   "b": 3470
+  },
+  "viterbo-2027/public/data/suolo/c-4_4.webp": {
+   "h": "0e468ef8064f",
+   "b": 3510
+  },
+  "viterbo-2027/public/data/suolo/c-4_5.webp": {
+   "h": "cee4f5eea674",
+   "b": 1060
+  },
+  "viterbo-2027/public/data/suolo/c-5_-1.webp": {
+   "h": "c673c8fde3d6",
+   "b": 1104
+  },
+  "viterbo-2027/public/data/suolo/c-5_-2.webp": {
+   "h": "2cbd5b1b8694",
+   "b": 1742
+  },
+  "viterbo-2027/public/data/suolo/c-5_-3.webp": {
+   "h": "ea2935bd209a",
+   "b": 2922
+  },
+  "viterbo-2027/public/data/suolo/c-5_-4.webp": {
+   "h": "cafa86e3678c",
+   "b": 6450
+  },
+  "viterbo-2027/public/data/suolo/c-5_-5.webp": {
+   "h": "324a10e915e4",
+   "b": 6090
+  },
+  "viterbo-2027/public/data/suolo/c-5_-6.webp": {
+   "h": "fcca8070cc4a",
+   "b": 5400
+  },
+  "viterbo-2027/public/data/suolo/c-5_-7.webp": {
+   "h": "06c5151e8e1a",
+   "b": 510
+  },
+  "viterbo-2027/public/data/suolo/c-5_0.webp": {
+   "h": "9b9f4da00e12",
+   "b": 3486
+  },
+  "viterbo-2027/public/data/suolo/c-5_1.webp": {
+   "h": "74f3682c0c18",
+   "b": 1868
+  },
+  "viterbo-2027/public/data/suolo/c-5_2.webp": {
+   "h": "fd7c6554b8f0",
+   "b": 2456
+  },
+  "viterbo-2027/public/data/suolo/c-5_3.webp": {
+   "h": "57c9fd40d90f",
+   "b": 3044
+  },
+  "viterbo-2027/public/data/suolo/c-5_4.webp": {
+   "h": "4b7c9005ae8f",
+   "b": 3886
+  },
+  "viterbo-2027/public/data/suolo/c-5_5.webp": {
+   "h": "b8e1c92d477d",
+   "b": 1318
+  },
+  "viterbo-2027/public/data/suolo/c-6_-1.webp": {
+   "h": "09e837025b47",
+   "b": 2592
+  },
+  "viterbo-2027/public/data/suolo/c-6_-2.webp": {
+   "h": "4b7acd7f47d8",
+   "b": 2120
+  },
+  "viterbo-2027/public/data/suolo/c-6_-3.webp": {
+   "h": "c077e98f753d",
+   "b": 2994
+  },
+  "viterbo-2027/public/data/suolo/c-6_-4.webp": {
+   "h": "b5761082c20d",
+   "b": 4914
+  },
+  "viterbo-2027/public/data/suolo/c-6_-5.webp": {
+   "h": "dd214406d6fb",
+   "b": 2320
+  },
+  "viterbo-2027/public/data/suolo/c-6_-6.webp": {
+   "h": "6ad2e04ac63e",
+   "b": 2268
+  },
+  "viterbo-2027/public/data/suolo/c-6_-7.webp": {
+   "h": "5a5d2e379949",
+   "b": 1300
+  },
+  "viterbo-2027/public/data/suolo/c-6_0.webp": {
+   "h": "4e3c75ad06bb",
+   "b": 1716
+  },
+  "viterbo-2027/public/data/suolo/c-6_1.webp": {
+   "h": "8f64f116991f",
+   "b": 580
+  },
+  "viterbo-2027/public/data/suolo/c-6_2.webp": {
+   "h": "b9870b32931f",
+   "b": 1964
+  },
+  "viterbo-2027/public/data/suolo/c-6_3.webp": {
+   "h": "d0e92f048ea8",
+   "b": 3470
+  },
+  "viterbo-2027/public/data/suolo/c-6_4.webp": {
+   "h": "3dd1c9d977f5",
+   "b": 2902
+  },
+  "viterbo-2027/public/data/suolo/c-6_5.webp": {
+   "h": "4e7e4ef48942",
+   "b": 970
+  },
+  "viterbo-2027/public/data/suolo/c0_-1.webp": {
+   "h": "3f8400238651",
+   "b": 11298
+  },
+  "viterbo-2027/public/data/suolo/c0_-2.webp": {
+   "h": "9943c95a64d8",
+   "b": 11364
+  },
+  "viterbo-2027/public/data/suolo/c0_-3.webp": {
+   "h": "5f57f04cdb6e",
+   "b": 12984
+  },
+  "viterbo-2027/public/data/suolo/c0_-4.webp": {
+   "h": "c37f69084cc6",
+   "b": 11204
+  },
+  "viterbo-2027/public/data/suolo/c0_-5.webp": {
+   "h": "39bc08b834a3",
+   "b": 7530
+  },
+  "viterbo-2027/public/data/suolo/c0_-6.webp": {
+   "h": "796141c8d009",
+   "b": 6086
+  },
+  "viterbo-2027/public/data/suolo/c0_-7.webp": {
+   "h": "7d8281825d43",
+   "b": 1130
+  },
+  "viterbo-2027/public/data/suolo/c0_0.webp": {
+   "h": "89770118d120",
+   "b": 11206
+  },
+  "viterbo-2027/public/data/suolo/c0_1.webp": {
+   "h": "8e77b5c4e557",
+   "b": 11170
+  },
+  "viterbo-2027/public/data/suolo/c0_2.webp": {
+   "h": "4cee4626b50e",
+   "b": 10758
+  },
+  "viterbo-2027/public/data/suolo/c0_3.webp": {
+   "h": "5c6a36b9ea81",
+   "b": 8180
+  },
+  "viterbo-2027/public/data/suolo/c0_4.webp": {
+   "h": "ccbeabe2e056",
+   "b": 4826
+  },
+  "viterbo-2027/public/data/suolo/c0_5.webp": {
+   "h": "d8b3145dec7a",
+   "b": 2560
+  },
+  "viterbo-2027/public/data/suolo/c1_-1.webp": {
+   "h": "278b8eabceac",
+   "b": 14588
+  },
+  "viterbo-2027/public/data/suolo/c1_-2.webp": {
+   "h": "ac6c8e235abc",
+   "b": 10632
+  },
+  "viterbo-2027/public/data/suolo/c1_-3.webp": {
+   "h": "1f850030c111",
+   "b": 14698
+  },
+  "viterbo-2027/public/data/suolo/c1_-4.webp": {
+   "h": "f1f069652208",
+   "b": 11566
+  },
+  "viterbo-2027/public/data/suolo/c1_-5.webp": {
+   "h": "965f1d3bc577",
+   "b": 10098
+  },
+  "viterbo-2027/public/data/suolo/c1_-6.webp": {
+   "h": "a6a1c411b338",
+   "b": 5588
+  },
+  "viterbo-2027/public/data/suolo/c1_-7.webp": {
+   "h": "9c02cb5d16e1",
+   "b": 616
+  },
+  "viterbo-2027/public/data/suolo/c1_0.webp": {
+   "h": "c260fbbba6ec",
+   "b": 13418
+  },
+  "viterbo-2027/public/data/suolo/c1_1.webp": {
+   "h": "0a7c6c212d7f",
+   "b": 13018
+  },
+  "viterbo-2027/public/data/suolo/c1_2.webp": {
+   "h": "3ee9d572d765",
+   "b": 11620
+  },
+  "viterbo-2027/public/data/suolo/c1_3.webp": {
+   "h": "5e9371eed7eb",
+   "b": 10354
+  },
+  "viterbo-2027/public/data/suolo/c1_4.webp": {
+   "h": "f29f7104a3d4",
+   "b": 10250
+  },
+  "viterbo-2027/public/data/suolo/c1_5.webp": {
+   "h": "5e22e942f25a",
+   "b": 2504
+  },
+  "viterbo-2027/public/data/suolo/c2_-1.webp": {
+   "h": "d680af69e98e",
+   "b": 10290
+  },
+  "viterbo-2027/public/data/suolo/c2_-2.webp": {
+   "h": "73259c6e9b51",
+   "b": 6604
+  },
+  "viterbo-2027/public/data/suolo/c2_-3.webp": {
+   "h": "c8744bf13b53",
+   "b": 12654
+  },
+  "viterbo-2027/public/data/suolo/c2_-4.webp": {
+   "h": "f73bba515e0c",
+   "b": 9044
+  },
+  "viterbo-2027/public/data/suolo/c2_-5.webp": {
+   "h": "c5a0c453d608",
+   "b": 5426
+  },
+  "viterbo-2027/public/data/suolo/c2_-6.webp": {
+   "h": "dca30dcb8c83",
+   "b": 5700
+  },
+  "viterbo-2027/public/data/suolo/c2_-7.webp": {
+   "h": "f0b666bc2ace",
+   "b": 1466
+  },
+  "viterbo-2027/public/data/suolo/c2_0.webp": {
+   "h": "69c77cd29b54",
+   "b": 13378
+  },
+  "viterbo-2027/public/data/suolo/c2_1.webp": {
+   "h": "9d5fb0b263a0",
+   "b": 9964
+  },
+  "viterbo-2027/public/data/suolo/c2_2.webp": {
+   "h": "e5b6883e5ef9",
+   "b": 9660
+  },
+  "viterbo-2027/public/data/suolo/c2_3.webp": {
+   "h": "224f2a663ee2",
+   "b": 10180
+  },
+  "viterbo-2027/public/data/suolo/c2_4.webp": {
+   "h": "6c801a8f159b",
+   "b": 6748
+  },
+  "viterbo-2027/public/data/suolo/c2_5.webp": {
+   "h": "266759424aaa",
+   "b": 1864
+  },
+  "viterbo-2027/public/data/suolo/c3_-1.webp": {
+   "h": "2ed0a790f31e",
+   "b": 8680
+  },
+  "viterbo-2027/public/data/suolo/c3_-2.webp": {
+   "h": "6cbd5e27bc86",
+   "b": 3932
+  },
+  "viterbo-2027/public/data/suolo/c3_-3.webp": {
+   "h": "d860d90c0e3e",
+   "b": 9342
+  },
+  "viterbo-2027/public/data/suolo/c3_-4.webp": {
+   "h": "591921bc2df0",
+   "b": 7578
+  },
+  "viterbo-2027/public/data/suolo/c3_-5.webp": {
+   "h": "e83ab85e19c8",
+   "b": 7416
+  },
+  "viterbo-2027/public/data/suolo/c3_-6.webp": {
+   "h": "a38160189256",
+   "b": 2270
+  },
+  "viterbo-2027/public/data/suolo/c3_-7.webp": {
+   "h": "ef4d0f30b88b",
+   "b": 1442
+  },
+  "viterbo-2027/public/data/suolo/c3_0.webp": {
+   "h": "a1bc1ae748d5",
+   "b": 11064
+  },
+  "viterbo-2027/public/data/suolo/c3_1.webp": {
+   "h": "e563df4df4ca",
+   "b": 9662
+  },
+  "viterbo-2027/public/data/suolo/c3_2.webp": {
+   "h": "bfda7f82cd42",
+   "b": 8636
+  },
+  "viterbo-2027/public/data/suolo/c3_3.webp": {
+   "h": "395bb51318ac",
+   "b": 9832
+  },
+  "viterbo-2027/public/data/suolo/c3_4.webp": {
+   "h": "25e38111a3ff",
+   "b": 8132
+  },
+  "viterbo-2027/public/data/suolo/c3_5.webp": {
+   "h": "326ecf66e858",
+   "b": 1554
+  },
+  "viterbo-2027/public/data/suolo/c4_-1.webp": {
+   "h": "6798d776283e",
+   "b": 3700
+  },
+  "viterbo-2027/public/data/suolo/c4_-2.webp": {
+   "h": "5d296552685d",
+   "b": 4098
+  },
+  "viterbo-2027/public/data/suolo/c4_-3.webp": {
+   "h": "d0e8c4b7ee58",
+   "b": 4934
+  },
+  "viterbo-2027/public/data/suolo/c4_-4.webp": {
+   "h": "7848b176db6b",
+   "b": 8432
+  },
+  "viterbo-2027/public/data/suolo/c4_-5.webp": {
+   "h": "bff055b29f04",
+   "b": 5988
+  },
+  "viterbo-2027/public/data/suolo/c4_-6.webp": {
+   "h": "36931b0590b6",
+   "b": 3422
+  },
+  "viterbo-2027/public/data/suolo/c4_-7.webp": {
+   "h": "d461f709a54c",
+   "b": 2110
+  },
+  "viterbo-2027/public/data/suolo/c4_0.webp": {
+   "h": "4af50dc507f8",
+   "b": 7794
+  },
+  "viterbo-2027/public/data/suolo/c4_1.webp": {
+   "h": "0600e5a81db0",
+   "b": 11072
+  },
+  "viterbo-2027/public/data/suolo/c4_2.webp": {
+   "h": "e933afac0185",
+   "b": 8232
+  },
+  "viterbo-2027/public/data/suolo/c4_3.webp": {
+   "h": "059361a53c26",
+   "b": 6460
+  },
+  "viterbo-2027/public/data/suolo/c4_4.webp": {
+   "h": "5dc9707d5268",
+   "b": 3176
+  },
+  "viterbo-2027/public/data/suolo/c4_5.webp": {
+   "h": "6a86d320e6a4",
+   "b": 1956
+  },
+  "viterbo-2027/public/data/suolo/c5_-1.webp": {
+   "h": "573a24b8bd07",
+   "b": 1622
+  },
+  "viterbo-2027/public/data/suolo/c5_-2.webp": {
+   "h": "f697ee1fdd32",
+   "b": 1584
+  },
+  "viterbo-2027/public/data/suolo/c5_-3.webp": {
+   "h": "476c1336c299",
+   "b": 1762
+  },
+  "viterbo-2027/public/data/suolo/c5_-4.webp": {
+   "h": "012c34323229",
+   "b": 1590
+  },
+  "viterbo-2027/public/data/suolo/c5_-5.webp": {
+   "h": "fef0097e5c7a",
+   "b": 4428
+  },
+  "viterbo-2027/public/data/suolo/c5_-6.webp": {
+   "h": "83ba2e24b04c",
+   "b": 2882
+  },
+  "viterbo-2027/public/data/suolo/c5_-7.webp": {
+   "h": "5126a4a3b02b",
+   "b": 1198
+  },
+  "viterbo-2027/public/data/suolo/c5_0.webp": {
+   "h": "81cf1bc1b85a",
+   "b": 2452
+  },
+  "viterbo-2027/public/data/suolo/c5_1.webp": {
+   "h": "fa2d1d72f0eb",
+   "b": 3912
+  },
+  "viterbo-2027/public/data/suolo/c5_2.webp": {
+   "h": "96f0158a1034",
+   "b": 1668
+  },
+  "viterbo-2027/public/data/suolo/c5_3.webp": {
+   "h": "6619983f17c6",
+   "b": 2804
+  },
+  "viterbo-2027/public/data/suolo/c5_4.webp": {
+   "h": "62c09f2e1dc5",
+   "b": 1256
+  },
+  "viterbo-2027/public/data/suolo/c5_5.webp": {
+   "h": "f1af01488eb0",
+   "b": 1470
+  },
+  "viterbo-2027/public/data/suolo/indice.json": {
+   "h": "dcc3528f8ac5",
+   "b": 2533
+  },
+  "viterbo-2027/public/data/suolo/s-1_-1.webp": {
+   "h": "691947e24771",
+   "b": 51748
+  },
+  "viterbo-2027/public/data/suolo/s-1_-2.webp": {
+   "h": "e7a9e299f6a1",
+   "b": 39694
+  },
+  "viterbo-2027/public/data/suolo/s-1_-3.webp": {
+   "h": "549de6150533",
+   "b": 47630
+  },
+  "viterbo-2027/public/data/suolo/s-1_-4.webp": {
+   "h": "5c5f269ca010",
+   "b": 41326
+  },
+  "viterbo-2027/public/data/suolo/s-1_-5.webp": {
+   "h": "98403b0d0943",
+   "b": 38184
+  },
+  "viterbo-2027/public/data/suolo/s-1_-6.webp": {
+   "h": "f306856a79a7",
+   "b": 36816
+  },
+  "viterbo-2027/public/data/suolo/s-1_-7.webp": {
+   "h": "01dcada6e6cf",
+   "b": 22006
+  },
+  "viterbo-2027/public/data/suolo/s-1_0.webp": {
+   "h": "30b71970e26c",
+   "b": 49208
+  },
+  "viterbo-2027/public/data/suolo/s-1_1.webp": {
+   "h": "7cd19503c1bf",
+   "b": 60392
+  },
+  "viterbo-2027/public/data/suolo/s-1_2.webp": {
+   "h": "52313aae5b80",
+   "b": 51448
+  },
+  "viterbo-2027/public/data/suolo/s-1_3.webp": {
+   "h": "8cbdbd6a43aa",
+   "b": 34326
+  },
+  "viterbo-2027/public/data/suolo/s-1_4.webp": {
+   "h": "d0a6fd9720a8",
+   "b": 11838
+  },
+  "viterbo-2027/public/data/suolo/s-1_5.webp": {
+   "h": "c017ddb61867",
+   "b": 14152
+  },
+  "viterbo-2027/public/data/suolo/s-2_-1.webp": {
+   "h": "47c6e5d5afc4",
+   "b": 66222
+  },
+  "viterbo-2027/public/data/suolo/s-2_-2.webp": {
+   "h": "d4a123c17489",
+   "b": 52486
+  },
+  "viterbo-2027/public/data/suolo/s-2_-3.webp": {
+   "h": "b0b8d29911d4",
+   "b": 46042
+  },
+  "viterbo-2027/public/data/suolo/s-2_-4.webp": {
+   "h": "3e78655e8473",
+   "b": 37792
+  },
+  "viterbo-2027/public/data/suolo/s-2_-5.webp": {
+   "h": "61509ebb337d",
+   "b": 35402
+  },
+  "viterbo-2027/public/data/suolo/s-2_-6.webp": {
+   "h": "0ad9d7a97140",
+   "b": 39732
+  },
+  "viterbo-2027/public/data/suolo/s-2_-7.webp": {
+   "h": "a7f77b42fb6a",
+   "b": 23314
+  },
+  "viterbo-2027/public/data/suolo/s-2_0.webp": {
+   "h": "31cfc9b5c078",
+   "b": 74182
+  },
+  "viterbo-2027/public/data/suolo/s-2_1.webp": {
+   "h": "204c6684016a",
+   "b": 60628
+  },
+  "viterbo-2027/public/data/suolo/s-2_2.webp": {
+   "h": "b470f8d2b99d",
+   "b": 37020
+  },
+  "viterbo-2027/public/data/suolo/s-2_3.webp": {
+   "h": "204fc495bc60",
+   "b": 30598
+  },
+  "viterbo-2027/public/data/suolo/s-2_4.webp": {
+   "h": "5d7e1f7c3381",
+   "b": 9420
+  },
+  "viterbo-2027/public/data/suolo/s-2_5.webp": {
+   "h": "8819096d79e4",
+   "b": 6896
+  },
+  "viterbo-2027/public/data/suolo/s-3_-1.webp": {
+   "h": "e8199e3c9034",
+   "b": 38640
+  },
+  "viterbo-2027/public/data/suolo/s-3_-2.webp": {
+   "h": "f87352ce4203",
+   "b": 46554
+  },
+  "viterbo-2027/public/data/suolo/s-3_-3.webp": {
+   "h": "82e24f3910f4",
+   "b": 50318
+  },
+  "viterbo-2027/public/data/suolo/s-3_-4.webp": {
+   "h": "ea29cf88bbbd",
+   "b": 32060
+  },
+  "viterbo-2027/public/data/suolo/s-3_-5.webp": {
+   "h": "55c5777fea1a",
+   "b": 46256
+  },
+  "viterbo-2027/public/data/suolo/s-3_-6.webp": {
+   "h": "fb9a9e5903b5",
+   "b": 33214
+  },
+  "viterbo-2027/public/data/suolo/s-3_-7.webp": {
+   "h": "283d6a8139dd",
+   "b": 21866
+  },
+  "viterbo-2027/public/data/suolo/s-3_0.webp": {
+   "h": "3899bf5a707f",
+   "b": 50934
+  },
+  "viterbo-2027/public/data/suolo/s-3_1.webp": {
+   "h": "e348ff303402",
+   "b": 48942
+  },
+  "viterbo-2027/public/data/suolo/s-3_2.webp": {
+   "h": "65f048908cde",
+   "b": 39062
+  },
+  "viterbo-2027/public/data/suolo/s-3_3.webp": {
+   "h": "caeae8ec03ec",
+   "b": 30054
+  },
+  "viterbo-2027/public/data/suolo/s-3_4.webp": {
+   "h": "6a4046789ad8",
+   "b": 2724
+  },
+  "viterbo-2027/public/data/suolo/s-3_5.webp": {
+   "h": "bb3d7ba7d139",
+   "b": 4914
+  },
+  "viterbo-2027/public/data/suolo/s-4_-1.webp": {
+   "h": "f14bc8360418",
+   "b": 16772
+  },
+  "viterbo-2027/public/data/suolo/s-4_-2.webp": {
+   "h": "586c611fd512",
+   "b": 31524
+  },
+  "viterbo-2027/public/data/suolo/s-4_-3.webp": {
+   "h": "49a3b4810c0d",
+   "b": 29644
+  },
+  "viterbo-2027/public/data/suolo/s-4_-4.webp": {
+   "h": "fff5d3424b7b",
+   "b": 43782
+  },
+  "viterbo-2027/public/data/suolo/s-4_-5.webp": {
+   "h": "65e91b4d374f",
+   "b": 49524
+  },
+  "viterbo-2027/public/data/suolo/s-4_-6.webp": {
+   "h": "cfc11e64623f",
+   "b": 78898
+  },
+  "viterbo-2027/public/data/suolo/s-4_-7.webp": {
+   "h": "691caae99590",
+   "b": 18726
+  },
+  "viterbo-2027/public/data/suolo/s-4_0.webp": {
+   "h": "66a8a99806ea",
+   "b": 16498
+  },
+  "viterbo-2027/public/data/suolo/s-4_1.webp": {
+   "h": "df49ae981605",
+   "b": 19910
+  },
+  "viterbo-2027/public/data/suolo/s-4_2.webp": {
+   "h": "7da2e8db43d5",
+   "b": 23178
+  },
+  "viterbo-2027/public/data/suolo/s-4_3.webp": {
+   "h": "977a084ec36a",
+   "b": 24444
+  },
+  "viterbo-2027/public/data/suolo/s-4_4.webp": {
+   "h": "0a30d0b51492",
+   "b": 18046
+  },
+  "viterbo-2027/public/data/suolo/s-4_5.webp": {
+   "h": "db4310e606de",
+   "b": 13248
+  },
+  "viterbo-2027/public/data/suolo/s-5_-1.webp": {
+   "h": "0ab1fbf9dc98",
+   "b": 10252
+  },
+  "viterbo-2027/public/data/suolo/s-5_-2.webp": {
+   "h": "0503b4c49412",
+   "b": 4412
+  },
+  "viterbo-2027/public/data/suolo/s-5_-3.webp": {
+   "h": "d85125d568c1",
+   "b": 14658
+  },
+  "viterbo-2027/public/data/suolo/s-5_-4.webp": {
+   "h": "46aea735a576",
+   "b": 43880
+  },
+  "viterbo-2027/public/data/suolo/s-5_-5.webp": {
+   "h": "89e3cb00e3c2",
+   "b": 24904
+  },
+  "viterbo-2027/public/data/suolo/s-5_-6.webp": {
+   "h": "4b22457566e9",
+   "b": 33728
+  },
+  "viterbo-2027/public/data/suolo/s-5_-7.webp": {
+   "h": "99f95bb1291d",
+   "b": 19352
+  },
+  "viterbo-2027/public/data/suolo/s-5_0.webp": {
+   "h": "2104e273e28e",
+   "b": 10466
+  },
+  "viterbo-2027/public/data/suolo/s-5_1.webp": {
+   "h": "fd8e4e8667f3",
+   "b": 10656
+  },
+  "viterbo-2027/public/data/suolo/s-5_2.webp": {
+   "h": "733a08764b22",
+   "b": 13288
+  },
+  "viterbo-2027/public/data/suolo/s-5_3.webp": {
+   "h": "d7f7ca678435",
+   "b": 16594
+  },
+  "viterbo-2027/public/data/suolo/s-5_4.webp": {
+   "h": "172d0b923bd9",
+   "b": 26650
+  },
+  "viterbo-2027/public/data/suolo/s-5_5.webp": {
+   "h": "d974b3af4a7b",
+   "b": 2762
+  },
+  "viterbo-2027/public/data/suolo/s-6_-1.webp": {
+   "h": "8aa9ba7614ee",
+   "b": 8786
+  },
+  "viterbo-2027/public/data/suolo/s-6_-2.webp": {
+   "h": "bc2840f95f45",
+   "b": 6346
+  },
+  "viterbo-2027/public/data/suolo/s-6_-3.webp": {
+   "h": "b95cd14e0e7c",
+   "b": 15726
+  },
+  "viterbo-2027/public/data/suolo/s-6_-4.webp": {
+   "h": "ab660ca208b9",
+   "b": 34146
+  },
+  "viterbo-2027/public/data/suolo/s-6_-5.webp": {
+   "h": "04c9cf3554d5",
+   "b": 17362
+  },
+  "viterbo-2027/public/data/suolo/s-6_-6.webp": {
+   "h": "2589c7637bb2",
+   "b": 16286
+  },
+  "viterbo-2027/public/data/suolo/s-6_-7.webp": {
+   "h": "5c4818647b75",
+   "b": 2914
+  },
+  "viterbo-2027/public/data/suolo/s-6_0.webp": {
+   "h": "1ea1d9de0d3c",
+   "b": 3790
+  },
+  "viterbo-2027/public/data/suolo/s-6_1.webp": {
+   "h": "384d78a48523",
+   "b": 7420
+  },
+  "viterbo-2027/public/data/suolo/s-6_2.webp": {
+   "h": "e1fe98ae413a",
+   "b": 9710
+  },
+  "viterbo-2027/public/data/suolo/s-6_3.webp": {
+   "h": "ffc252427b52",
+   "b": 19136
+  },
+  "viterbo-2027/public/data/suolo/s-6_4.webp": {
+   "h": "ce5ec9c831d3",
+   "b": 13100
+  },
+  "viterbo-2027/public/data/suolo/s-6_5.webp": {
+   "h": "616670bcec8a",
+   "b": 1212
+  },
+  "viterbo-2027/public/data/suolo/s0_-1.webp": {
+   "h": "a699670b9ebf",
+   "b": 56808
+  },
+  "viterbo-2027/public/data/suolo/s0_-2.webp": {
+   "h": "2da7a1ebf010",
+   "b": 47844
+  },
+  "viterbo-2027/public/data/suolo/s0_-3.webp": {
+   "h": "981afb0a92b0",
+   "b": 49194
+  },
+  "viterbo-2027/public/data/suolo/s0_-4.webp": {
+   "h": "fdb723902182",
+   "b": 54856
+  },
+  "viterbo-2027/public/data/suolo/s0_-5.webp": {
+   "h": "174be23a1183",
+   "b": 42928
+  },
+  "viterbo-2027/public/data/suolo/s0_-6.webp": {
+   "h": "25db55b4ac64",
+   "b": 31752
+  },
+  "viterbo-2027/public/data/suolo/s0_-7.webp": {
+   "h": "74e4466819d4",
+   "b": 19808
+  },
+  "viterbo-2027/public/data/suolo/s0_0.webp": {
+   "h": "f61a16c7d123",
+   "b": 57216
+  },
+  "viterbo-2027/public/data/suolo/s0_1.webp": {
+   "h": "c4bab598527d",
+   "b": 52724
+  },
+  "viterbo-2027/public/data/suolo/s0_2.webp": {
+   "h": "cd9b09c4f9e1",
+   "b": 48718
+  },
+  "viterbo-2027/public/data/suolo/s0_3.webp": {
+   "h": "9f2b7ef4ac93",
+   "b": 44334
+  },
+  "viterbo-2027/public/data/suolo/s0_4.webp": {
+   "h": "8077e4ad667d",
+   "b": 25040
+  },
+  "viterbo-2027/public/data/suolo/s0_5.webp": {
+   "h": "55d5c854ca1d",
+   "b": 14240
+  },
+  "viterbo-2027/public/data/suolo/s1_-1.webp": {
+   "h": "2a3163b3fdf7",
+   "b": 47082
+  },
+  "viterbo-2027/public/data/suolo/s1_-2.webp": {
+   "h": "7399acba9775",
+   "b": 38178
+  },
+  "viterbo-2027/public/data/suolo/s1_-3.webp": {
+   "h": "00cbe7445e4a",
+   "b": 50128
+  },
+  "viterbo-2027/public/data/suolo/s1_-4.webp": {
+   "h": "f92bebf8999f",
+   "b": 42118
+  },
+  "viterbo-2027/public/data/suolo/s1_-5.webp": {
+   "h": "334c2e371364",
+   "b": 37334
+  },
+  "viterbo-2027/public/data/suolo/s1_-6.webp": {
+   "h": "e9a5eddeed6f",
+   "b": 30418
+  },
+  "viterbo-2027/public/data/suolo/s1_-7.webp": {
+   "h": "0fc733e42fcc",
+   "b": 6386
+  },
+  "viterbo-2027/public/data/suolo/s1_0.webp": {
+   "h": "27f6e51d37f5",
+   "b": 42216
+  },
+  "viterbo-2027/public/data/suolo/s1_1.webp": {
+   "h": "6df07f948bad",
+   "b": 52444
+  },
+  "viterbo-2027/public/data/suolo/s1_2.webp": {
+   "h": "1d68034a3ec8",
+   "b": 45974
+  },
+  "viterbo-2027/public/data/suolo/s1_3.webp": {
+   "h": "cbeeb76e3785",
+   "b": 39906
+  },
+  "viterbo-2027/public/data/suolo/s1_4.webp": {
+   "h": "f82f688fe579",
+   "b": 31938
+  },
+  "viterbo-2027/public/data/suolo/s1_5.webp": {
+   "h": "64797b00b41d",
+   "b": 8194
+  },
+  "viterbo-2027/public/data/suolo/s2_-1.webp": {
+   "h": "69630d15e102",
+   "b": 35356
+  },
+  "viterbo-2027/public/data/suolo/s2_-2.webp": {
+   "h": "24f1d62c349b",
+   "b": 24248
+  },
+  "viterbo-2027/public/data/suolo/s2_-3.webp": {
+   "h": "d8da5086392c",
+   "b": 44664
+  },
+  "viterbo-2027/public/data/suolo/s2_-4.webp": {
+   "h": "80d9e42740b2",
+   "b": 24956
+  },
+  "viterbo-2027/public/data/suolo/s2_-5.webp": {
+   "h": "b731ae457cc5",
+   "b": 31750
+  },
+  "viterbo-2027/public/data/suolo/s2_-6.webp": {
+   "h": "65f1169ec371",
+   "b": 15222
+  },
+  "viterbo-2027/public/data/suolo/s2_-7.webp": {
+   "h": "38d6564139e4",
+   "b": 14086
+  },
+  "viterbo-2027/public/data/suolo/s2_0.webp": {
+   "h": "a7e55bbbf3c5",
+   "b": 47332
+  },
+  "viterbo-2027/public/data/suolo/s2_1.webp": {
+   "h": "6c49230e656a",
+   "b": 42098
+  },
+  "viterbo-2027/public/data/suolo/s2_2.webp": {
+   "h": "0553059edd89",
+   "b": 39726
+  },
+  "viterbo-2027/public/data/suolo/s2_3.webp": {
+   "h": "e0acefdb414c",
+   "b": 41292
+  },
+  "viterbo-2027/public/data/suolo/s2_4.webp": {
+   "h": "33a7e81c794f",
+   "b": 25640
+  },
+  "viterbo-2027/public/data/suolo/s2_5.webp": {
+   "h": "dfa1dab742ea",
+   "b": 10296
+  },
+  "viterbo-2027/public/data/suolo/s3_-1.webp": {
+   "h": "95aab50ec076",
+   "b": 41906
+  },
+  "viterbo-2027/public/data/suolo/s3_-2.webp": {
+   "h": "ec2f0aa7f3f6",
+   "b": 11450
+  },
+  "viterbo-2027/public/data/suolo/s3_-3.webp": {
+   "h": "22047d85857c",
+   "b": 41256
+  },
+  "viterbo-2027/public/data/suolo/s3_-4.webp": {
+   "h": "23ec1c85b483",
+   "b": 35244
+  },
+  "viterbo-2027/public/data/suolo/s3_-5.webp": {
+   "h": "4a597f3b3b94",
+   "b": 36888
+  },
+  "viterbo-2027/public/data/suolo/s3_-6.webp": {
+   "h": "c666a174e68f",
+   "b": 14686
+  },
+  "viterbo-2027/public/data/suolo/s3_-7.webp": {
+   "h": "d2efbd7325ef",
+   "b": 3422
+  },
+  "viterbo-2027/public/data/suolo/s3_0.webp": {
+   "h": "f7b155ebbd49",
+   "b": 49106
+  },
+  "viterbo-2027/public/data/suolo/s3_1.webp": {
+   "h": "4488c6db262f",
+   "b": 40966
+  },
+  "viterbo-2027/public/data/suolo/s3_2.webp": {
+   "h": "d5d5624f19c5",
+   "b": 41758
+  },
+  "viterbo-2027/public/data/suolo/s3_3.webp": {
+   "h": "3de550f44bb6",
+   "b": 31860
+  },
+  "viterbo-2027/public/data/suolo/s3_4.webp": {
+   "h": "f88c1d5adea3",
+   "b": 27168
+  },
+  "viterbo-2027/public/data/suolo/s3_5.webp": {
+   "h": "fda110ea7508",
+   "b": 7484
+  },
+  "viterbo-2027/public/data/suolo/s4_-1.webp": {
+   "h": "d121fe53a23d",
+   "b": 21712
+  },
+  "viterbo-2027/public/data/suolo/s4_-2.webp": {
+   "h": "7d8a0b5e9165",
+   "b": 22402
+  },
+  "viterbo-2027/public/data/suolo/s4_-3.webp": {
+   "h": "235022db3474",
+   "b": 19374
+  },
+  "viterbo-2027/public/data/suolo/s4_-4.webp": {
+   "h": "a8e577bfd133",
+   "b": 35014
+  },
+  "viterbo-2027/public/data/suolo/s4_-5.webp": {
+   "h": "9079fd01303a",
+   "b": 23522
+  },
+  "viterbo-2027/public/data/suolo/s4_-6.webp": {
+   "h": "50875f58a70d",
+   "b": 16512
+  },
+  "viterbo-2027/public/data/suolo/s4_-7.webp": {
+   "h": "fb7367023c14",
+   "b": 11566
+  },
+  "viterbo-2027/public/data/suolo/s4_0.webp": {
+   "h": "dab852c2f4ef",
+   "b": 33842
+  },
+  "viterbo-2027/public/data/suolo/s4_1.webp": {
+   "h": "f723f35885f3",
+   "b": 35874
+  },
+  "viterbo-2027/public/data/suolo/s4_2.webp": {
+   "h": "9dcc3f841310",
+   "b": 42554
+  },
+  "viterbo-2027/public/data/suolo/s4_3.webp": {
+   "h": "de374c217d14",
+   "b": 32506
+  },
+  "viterbo-2027/public/data/suolo/s4_4.webp": {
+   "h": "6f117a66ae79",
+   "b": 17302
+  },
+  "viterbo-2027/public/data/suolo/s4_5.webp": {
+   "h": "87d738dde274",
+   "b": 9044
+  },
+  "viterbo-2027/public/data/suolo/s5_-1.webp": {
+   "h": "76df7a198ebc",
+   "b": 8544
+  },
+  "viterbo-2027/public/data/suolo/s5_-2.webp": {
+   "h": "828eb88c1edc",
+   "b": 15792
+  },
+  "viterbo-2027/public/data/suolo/s5_-3.webp": {
+   "h": "275c80841e88",
+   "b": 12928
+  },
+  "viterbo-2027/public/data/suolo/s5_-4.webp": {
+   "h": "78e29f76414a",
+   "b": 8230
+  },
+  "viterbo-2027/public/data/suolo/s5_-5.webp": {
+   "h": "442b2778a371",
+   "b": 16566
+  },
+  "viterbo-2027/public/data/suolo/s5_-6.webp": {
+   "h": "28c45118d6bf",
+   "b": 11432
+  },
+  "viterbo-2027/public/data/suolo/s5_-7.webp": {
+   "h": "bdfe99a79d15",
+   "b": 7950
+  },
+  "viterbo-2027/public/data/suolo/s5_0.webp": {
+   "h": "c5fd82a770b6",
+   "b": 13898
+  },
+  "viterbo-2027/public/data/suolo/s5_1.webp": {
+   "h": "2edc73099d27",
+   "b": 24494
+  },
+  "viterbo-2027/public/data/suolo/s5_2.webp": {
+   "h": "7696b43df103",
+   "b": 8704
+  },
+  "viterbo-2027/public/data/suolo/s5_3.webp": {
+   "h": "63412c8400b8",
+   "b": 20052
+  },
+  "viterbo-2027/public/data/suolo/s5_4.webp": {
+   "h": "2e5691775a23",
+   "b": 8732
+  },
+  "viterbo-2027/public/data/suolo/s5_5.webp": {
+   "h": "38e965466e49",
+   "b": 11276
+  },
+  "viterbo-2027/public/data/viterbo-attivita.json": {
+   "h": "45dc0a59fa18",
+   "b": 96461
+  },
+  "viterbo-2027/public/data/viterbo-carreggiate.bin": {
+   "h": "7431134c03db",
+   "b": 446516
+  },
+  "viterbo-2027/public/data/viterbo-carta.bin": {
+   "h": "0239a616e50c",
+   "b": 2886100
+  },
+  "viterbo-2027/public/data/viterbo-citta.json": {
+   "h": "f0c84a8ac049",
+   "b": 214024
+  },
+  "viterbo-2027/public/data/viterbo-frasi.json": {
+   "h": "3e7bf368b08d",
+   "b": 46138
+  },
+  "viterbo-2027/public/data/viterbo-luoghisuono.json": {
+   "h": "d02e8c959fe1",
+   "b": 1256
+  },
+  "viterbo-2027/public/data/viterbo-orari.json": {
+   "h": "80d50f83bf10",
+   "b": 92284
+  },
+  "viterbo-2027/public/data/viterbo-orizzonte.bin": {
+   "h": "df75470a57ce",
+   "b": 138460
+  },
+  "viterbo-2027/public/data/viterbo-percorsi.bin": {
+   "h": "b68510690d33",
+   "b": 68294
+  },
+  "viterbo-2027/public/data/viterbo-shops.json": {
+   "h": "65b2cf162924",
+   "b": 19775
+  },
+  "viterbo-2027/public/data/viterbo-terreno.bin": {
+   "h": "09e992a33afa",
+   "b": 2009683
+  },
+  "viterbo-2027/public/data/viterbo-trasporti.json": {
+   "h": "9af06227a516",
+   "b": 39263
+  },
+  "viterbo-2027/public/data/viterbo-vernice.bin": {
+   "h": "3e133fec63d7",
+   "b": 406022
+  },
+  "viterbo-2027/public/fonts/barlow-400.woff2": {
+   "h": "4f0f26f139db",
+   "b": 22196
+  },
+  "viterbo-2027/public/fonts/barlow-500.woff2": {
+   "h": "ad8e9490a983",
+   "b": 22008
+  },
+  "viterbo-2027/public/fonts/barlow-600.woff2": {
+   "h": "800311e32df4",
+   "b": 22772
+  },
+  "viterbo-2027/public/fonts/barlow-700.woff2": {
+   "h": "25ba8a978a3a",
+   "b": 22788
+  },
+  "viterbo-2027/public/fonts/barlow-condensed-600.woff2": {
+   "h": "0a7db4011ad8",
+   "b": 22308
+  },
+  "viterbo-2027/public/fonts/barlow-condensed-700.woff2": {
+   "h": "05ba48a1a662",
+   "b": 22444
+  },
+  "viterbo-2027/public/fonts/barlow-condensed-800.woff2": {
+   "h": "db5ae3568cf2",
+   "b": 22464
+  },
+  "viterbo-2027/public/fonts/caratteri.css": {
+   "h": "71bae7fead1b",
+   "b": 3255
+  },
+  "viterbo-2027/public/fonts/londrina-solid-400.woff2": {
+   "h": "fb9365c5713f",
+   "b": 30892
+  },
+  "viterbo-2027/public/fonts/londrina-solid-900.woff2": {
+   "h": "83ee345a304d",
+   "b": 32452
+  },
+  "viterbo-2027/public/icona.svg": {
+   "h": "65fe9f7b0485",
+   "b": 259
+  },
+  "viterbo-2027/README.md": {
+   "h": "deddbc11024d",
+   "b": 5599
+  },
+  "viterbo-2027/src/appoggio.js": {
+   "h": "31415831f81a",
+   "b": 1726
+  },
+  "viterbo-2027/src/aptico.js": {
+   "h": "5b919e2581af",
+   "b": 1140
+  },
+  "viterbo-2027/src/archi.js": {
+   "h": "8b12c98027d8",
+   "b": 10093
+  },
+  "viterbo-2027/src/assets.js": {
+   "h": "1a372ff8ced4",
+   "b": 525
+  },
+  "viterbo-2027/src/atmosfera.js": {
+   "h": "c0ddc37d5969",
+   "b": 7612
+  },
+  "viterbo-2027/src/bambola.js": {
+   "h": "089880043792",
+   "b": 22181
+  },
+  "viterbo-2027/src/bannella.js": {
+   "h": "d84de9b36afe",
+   "b": 8076
+  },
+  "viterbo-2027/src/bottega.js": {
+   "h": "c6e262366035",
+   "b": 9624
+  },
+  "viterbo-2027/src/cadute.js": {
+   "h": "3de052bb19dd",
+   "b": 8197
+  },
+  "viterbo-2027/src/camera.js": {
+   "h": "e205be13a517",
+   "b": 9894
+  },
+  "viterbo-2027/src/carreggiate.js": {
+   "h": "86589fb21c08",
+   "b": 644
+  },
+  "viterbo-2027/src/carta.js": {
+   "h": "17cfbd24a52a",
+   "b": 37616
+  },
+  "viterbo-2027/src/cartelli.js": {
+   "h": "0a8f36a65412",
+   "b": 6844
+  },
+  "viterbo-2027/src/casa.css": {
+   "h": "7c0b652781a6",
+   "b": 9665
+  },
+  "viterbo-2027/src/casco.js": {
+   "h": "f06afbe8e0c4",
+   "b": 5554
+  },
+  "viterbo-2027/src/cat.js": {
+   "h": "28bc7730f1a0",
+   "b": 18935
+  },
+  "viterbo-2027/src/catalogo.js": {
+   "h": "5604b17c123f",
+   "b": 10882
+  },
+  "viterbo-2027/src/city.js": {
+   "h": "19545a4a7b93",
+   "b": 32101
+  },
+  "viterbo-2027/src/comandi.js": {
+   "h": "61fa99545424",
+   "b": 4151
+  },
+  "viterbo-2027/src/comparse.js": {
+   "h": "bf90e8d65372",
+   "b": 7692
+  },
+  "viterbo-2027/src/contatto.js": {
+   "h": "2098968b1d6d",
+   "b": 3689
+  },
+  "viterbo-2027/src/crispi.js": {
+   "h": "c760d1048425",
+   "b": 6758
+  },
+  "viterbo-2027/src/danni.js": {
+   "h": "ee9b9111843e",
+   "b": 11199
+  },
+  "viterbo-2027/src/dante.js": {
+   "h": "b299de61b202",
+   "b": 9239
+  },
+  "viterbo-2027/src/day.js": {
+   "h": "0c96c4f2d695",
+   "b": 12658
+  },
+  "viterbo-2027/src/dem.js": {
+   "h": "409fd3dd0fce",
+   "b": 5488
+  },
+  "viterbo-2027/src/dopoguerra.js": {
+   "h": "677ac0e5101b",
+   "b": 5525
+  },
+  "viterbo-2027/src/eco.js": {
+   "h": "09449e080b85",
+   "b": 4710
+  },
+  "viterbo-2027/src/epoche.js": {
+   "h": "9dfcfb94d2b4",
+   "b": 3723
+  },
+  "viterbo-2027/src/erbacce.js": {
+   "h": "4e66e2bef589",
+   "b": 4199
+  },
+  "viterbo-2027/src/facciate.js": {
+   "h": "d2c0be056060",
+   "b": 10325
+  },
+  "viterbo-2027/src/fasce.js": {
+   "h": "ec852caa2095",
+   "b": 2412
+  },
+  "viterbo-2027/src/ferrovia.js": {
+   "h": "e1f326b72d6c",
+   "b": 24268
+  },
+  "viterbo-2027/src/frasi.js": {
+   "h": "34b67408e593",
+   "b": 1080
+  },
+  "viterbo-2027/src/frasi.lavoro.js": {
+   "h": "f0bedfbde2fb",
+   "b": 3837
+  },
+  "viterbo-2027/src/giardini.js": {
+   "h": "3348d6bd75b2",
+   "b": 10387
+  },
+  "viterbo-2027/src/gradini.js": {
+   "h": "90e0080ad50e",
+   "b": 6487
+  },
+  "viterbo-2027/src/guardrail.js": {
+   "h": "616487edfb69",
+   "b": 7945
+  },
+  "viterbo-2027/src/impalcati.js": {
+   "h": "c56936af7dc3",
+   "b": 2657
+  },
+  "viterbo-2027/src/incroci.js": {
+   "h": "484ed95f5726",
+   "b": 11655
+  },
+  "viterbo-2027/src/instcull.js": {
+   "h": "c28b7c238288",
+   "b": 1179
+  },
+  "viterbo-2027/src/irregolare.js": {
+   "h": "726c85f9c5f8",
+   "b": 1342
+  },
+  "viterbo-2027/src/landmark.js": {
+   "h": "d3f17ea9bb1b",
+   "b": 6044
+  },
+  "viterbo-2027/src/landmarks.js": {
+   "h": "360a7a963703",
+   "b": 3148
+  },
+  "viterbo-2027/src/leggeri.js": {
+   "h": "38c8b46e4264",
+   "b": 15750
+  },
+  "viterbo-2027/src/libera.js": {
+   "h": "7d4bf81bfbe6",
+   "b": 4682
+  },
+  "viterbo-2027/src/life.js": {
+   "h": "2c1d97fe0a1a",
+   "b": 29957
+  },
+  "viterbo-2027/src/luci.js": {
+   "h": "741475d0815f",
+   "b": 5611
+  },
+  "viterbo-2027/src/main.js": {
+   "h": "62928574cd05",
+   "b": 11663
+  },
+  "viterbo-2027/src/marciapiedi.js": {
+   "h": "c0710c783f6c",
+   "b": 2412
+  },
+  "viterbo-2027/src/memoria.js": {
+   "h": "43515f7935f1",
+   "b": 2614
+  },
+  "viterbo-2027/src/merge.js": {
+   "h": "5683fe9d7695",
+   "b": 4570
+  },
+  "viterbo-2027/src/meteo.js": {
+   "h": "79ba87b2cc6c",
+   "b": 3005
+  },
+  "viterbo-2027/src/mezzi.js": {
+   "h": "ed979f3f051c",
+   "b": 34202
+  },
+  "viterbo-2027/src/naviga.js": {
+   "h": "98d15d9825bb",
+   "b": 13214
+  },
+  "viterbo-2027/src/nebbia.js": {
+   "h": "25b5f42db8fc",
+   "b": 10376
+  },
+  "viterbo-2027/src/norma.js": {
+   "h": "02e5960c6f9f",
+   "b": 7669
+  },
+  "viterbo-2027/src/officina.js": {
+   "h": "6b9339b61cdc",
+   "b": 8829
+  },
+  "viterbo-2027/src/orizzonte.js": {
+   "h": "5fe71b5e446f",
+   "b": 7860
+  },
+  "viterbo-2027/src/osm.js": {
+   "h": "8b9581ad1a42",
+   "b": 2122
+  },
+  "viterbo-2027/src/palazzi.dati.js": {
+   "h": "24c93fe2a50d",
+   "b": 295
+  },
+  "viterbo-2027/src/palazzi.js": {
+   "h": "bf7d07b7c3ac",
+   "b": 15206
+  },
+  "viterbo-2027/src/palazzogatti.js": {
+   "h": "4ea86dd54b3b",
+   "b": 15337
+  },
+  "viterbo-2027/src/panorama.js": {
+   "h": "6d8b417cdad0",
+   "b": 6765
+  },
+  "viterbo-2027/src/panoramax.js": {
+   "h": "284bf07b9478",
+   "b": 2546
+  },
+  "viterbo-2027/src/partita.js": {
+   "h": "1752b51cd687",
+   "b": 11961
+  },
+  "viterbo-2027/src/pellegrino.js": {
+   "h": "0abab355d719",
+   "b": 30784
+  },
+  "viterbo-2027/src/people.js": {
+   "h": "04a3eac91ce9",
+   "b": 28415
+  },
+  "viterbo-2027/src/physics/surfaces.js": {
+   "h": "ad7c832ec637",
+   "b": 3062
+  },
+  "viterbo-2027/src/physics/varianti.js": {
+   "h": "579a424c3506",
+   "b": 3651
+  },
+  "viterbo-2027/src/physics/vehicle.js": {
+   "h": "0fe83f8836ff",
+   "b": 12602
+  },
+  "viterbo-2027/src/piazzaduomo.js": {
+   "h": "cc8ae55f0c73",
+   "b": 25386
+  },
+  "viterbo-2027/src/piazzagesu.js": {
+   "h": "d7e48a4caec0",
+   "b": 5071
+  },
+  "viterbo-2027/src/piazzamorte.js": {
+   "h": "cf926d519dc1",
+   "b": 9062
+  },
+  "viterbo-2027/src/pisciacane.js": {
+   "h": "986ab048ae2a",
+   "b": 12452
+  },
+  "viterbo-2027/src/plancia.js": {
+   "h": "b33338a82d45",
+   "b": 17060
+  },
+  "viterbo-2027/src/play.js": {
+   "h": "18fbeb198070",
+   "b": 170661
+  },
+  "viterbo-2027/src/pontedelduomo.js": {
+   "h": "38faeec815fe",
+   "b": 7706
+  },
+  "viterbo-2027/src/ponti.js": {
+   "h": "afa519be9acb",
+   "b": 3510
+  },
+  "viterbo-2027/src/porte.js": {
+   "h": "b18be975d86c",
+   "b": 17755
+  },
+  "viterbo-2027/src/posa.js": {
+   "h": "df92d2afc383",
+   "b": 7835
+  },
+  "viterbo-2027/src/procedurali.js": {
+   "h": "df3a2e61249d",
+   "b": 14404
+  },
+  "viterbo-2027/src/real.js": {
+   "h": "78a6e74a5411",
+   "b": 51041
+  },
+  "viterbo-2027/src/render/debug.js": {
+   "h": "3363360a8d67",
+   "b": 7819
+  },
+  "viterbo-2027/src/render/lume.js": {
+   "h": "2fef39fa8bc5",
+   "b": 4893
+  },
+  "viterbo-2027/src/render/ombre.js": {
+   "h": "53740a50f003",
+   "b": 4117
+  },
+  "viterbo-2027/src/render/phases.js": {
+   "h": "52894b657a6a",
+   "b": 3289
+  },
+  "viterbo-2027/src/render/pipeline.js": {
+   "h": "f3a7bfbb360e",
+   "b": 16636
+  },
+  "viterbo-2027/src/render/reflection.js": {
+   "h": "744c59a1ab9b",
+   "b": 4378
+  },
+  "viterbo-2027/src/render/shaders.js": {
+   "h": "19f9a823f1c8",
+   "b": 11705
+  },
+  "viterbo-2027/src/rientro.js": {
+   "h": "454243bf8d43",
+   "b": 10203
+  },
+  "viterbo-2027/src/ringhiere.js": {
+   "h": "77918e6d5596",
+   "b": 2675
+  },
+  "viterbo-2027/src/rumore.js": {
+   "h": "b6233295df93",
+   "b": 532
+  },
+  "viterbo-2027/src/sacrario.js": {
+   "h": "43d044fd24f8",
+   "b": 8719
+  },
+  "viterbo-2027/src/salita.js": {
+   "h": "9a9c139d8bf0",
+   "b": 1366
+  },
+  "viterbo-2027/src/scaladuomo.js": {
+   "h": "8abcaed404ab",
+   "b": 3876
+  },
+  "viterbo-2027/src/scie.js": {
+   "h": "d5f658d64a7c",
+   "b": 4646
+  },
+  "viterbo-2027/src/scorci.js": {
+   "h": "2442d40cc62f",
+   "b": 3326
+  },
+  "viterbo-2027/src/segnaletica.js": {
+   "h": "024600b97767",
+   "b": 21198
+  },
+  "viterbo-2027/src/segnali.js": {
+   "h": "440e385b418e",
+   "b": 15394
+  },
+  "viterbo-2027/src/sfide.js": {
+   "h": "e9a60b17c976",
+   "b": 20361
+  },
+  "viterbo-2027/src/sgombra.js": {
+   "h": "74e0bda16a6c",
+   "b": 7308
+  },
+  "viterbo-2027/src/soste.js": {
+   "h": "b1970fdd6eb2",
+   "b": 8840
+  },
+  "viterbo-2027/src/sottopasso.js": {
+   "h": "d853e46daa78",
+   "b": 22515
+  },
+  "viterbo-2027/src/sound.js": {
+   "h": "6d6041413a66",
+   "b": 28755
+  },
+  "viterbo-2027/src/speciali.js": {
+   "h": "c0020662aec7",
+   "b": 35161
+  },
+  "viterbo-2027/src/stagioni.js": {
+   "h": "b4569a484577",
+   "b": 2832
+  },
+  "viterbo-2027/src/storefronts.js": {
+   "h": "2af3da334c82",
+   "b": 25824
+  },
+  "viterbo-2027/src/style.css": {
+   "h": "941553b7731e",
+   "b": 31299
+  },
+  "viterbo-2027/src/suolo.js": {
+   "h": "ce5b73117cdc",
+   "b": 1079
+  },
+  "viterbo-2027/src/suolo.worker.js": {
+   "h": "8e09c74a58d2",
+   "b": 4229
+  },
+  "viterbo-2027/src/suolocotto.js": {
+   "h": "a8cf181c26f8",
+   "b": 1833
+  },
+  "viterbo-2027/src/telefono.css": {
+   "h": "1942e4600b4d",
+   "b": 9449
+  },
+  "viterbo-2027/src/testate.js": {
+   "h": "2361dce398e4",
+   "b": 4826
+  },
+  "viterbo-2027/src/textures.js": {
+   "h": "5246dfd2c53d",
+   "b": 22839
+  },
+  "viterbo-2027/src/things.js": {
+   "h": "be6ababcb99e",
+   "b": 25992
+  },
+  "viterbo-2027/src/tombini.js": {
+   "h": "92bf21cd480b",
+   "b": 4554
+  },
+  "viterbo-2027/src/traffico.js": {
+   "h": "3722b354c76f",
+   "b": 35979
+  },
+  "viterbo-2027/src/trasporti.js": {
+   "h": "fdeaa99124f5",
+   "b": 24608
+  },
+  "viterbo-2027/src/urban.js": {
+   "h": "a7ead03b7ce2",
+   "b": 9550
+  },
+  "viterbo-2027/src/urti.js": {
+   "h": "6f7794f2ed21",
+   "b": 8362
+  },
+  "viterbo-2027/src/varchi.js": {
+   "h": "656eeb479ac4",
+   "b": 3224
+  },
+  "viterbo-2027/src/vehicles.js": {
+   "h": "51b7efb316e5",
+   "b": 54172
+  },
+  "viterbo-2027/src/veneto.js": {
+   "h": "ac388a8ed748",
+   "b": 3759
+  },
+  "viterbo-2027/src/verde.js": {
+   "h": "6a1b3e01aee6",
+   "b": 12316
+  },
+  "viterbo-2027/src/vernice.js": {
+   "h": "8a0d852d9997",
+   "b": 1736
+  },
+  "viterbo-2027/src/vista.js": {
+   "h": "15b18c306dc2",
+   "b": 4896
+  },
+  "viterbo-2027/src/weather.js": {
+   "h": "c42c78b276c1",
+   "b": 2447
+  },
+  "viterbo-2027/src/ztl.js": {
+   "h": "3d9ef7d1f32e",
+   "b": 3998
+  },
+  "viterbo-2027/tools/ab.mjs": {
+   "h": "82e86cdf3105",
+   "b": 1328
+  },
+  "viterbo-2027/tools/aperte.mjs": {
+   "h": "1a6ecbced0d7",
+   "b": 3180
+  },
+  "viterbo-2027/tools/appoggio.mjs": {
+   "h": "d9eab37bb927",
+   "b": 3915
+  },
+  "viterbo-2027/tools/attivita.mjs": {
+   "h": "9e98f78e46f7",
+   "b": 1566
+  },
+  "viterbo-2027/tools/attraversa.mjs": {
+   "h": "86124339ef2d",
+   "b": 2746
+  },
+  "viterbo-2027/tools/audio/aggiungi.py": {
+   "h": "20bdcd1e61ce",
+   "b": 1124
+  },
+  "viterbo-2027/tools/audio/ambiente.py": {
+   "h": "5582aa46948b",
+   "b": 2602
+  },
+  "viterbo-2027/tools/audio/battito.py": {
+   "h": "33b5876a0bdf",
+   "b": 2428
+  },
+  "viterbo-2027/tools/audio/crediti.py": {
+   "h": "bd2bea8913d2",
+   "b": 931
+  },
+  "viterbo-2027/tools/audio/ducati.py": {
+   "h": "d54e7e79b42d",
+   "b": 3953
+  },
+  "viterbo-2027/tools/audio/motori.py": {
+   "h": "27238264181d",
+   "b": 3926
+  },
+  "viterbo-2027/tools/audio/scelte.py": {
+   "h": "1a8f71eba34e",
+   "b": 4947
+  },
+  "viterbo-2027/tools/audio/scuderia.py": {
+   "h": "f58789d49b1e",
+   "b": 4601
+  },
+  "viterbo-2027/tools/audio/taglia.py": {
+   "h": "0d863b55e228",
+   "b": 10605
+  },
+  "viterbo-2027/tools/audio/v8.py": {
+   "h": "e31c5cada161",
+   "b": 2616
+  },
+  "viterbo-2027/tools/audio/vespa.py": {
+   "h": "1a16dacb42ff",
+   "b": 5321
+  },
+  "viterbo-2027/tools/bambolafoto.mjs": {
+   "h": "64d5f1254319",
+   "b": 2775
+  },
+  "viterbo-2027/tools/blender/bl.sh": {
+   "h": "391eb2d66bf1",
+   "b": 333
+  },
+  "viterbo-2027/tools/blender/da_classi.py": {
+   "h": "6f6190fc33ff",
+   "b": 920
+  },
+  "viterbo-2027/tools/blender/elettrici.py": {
+   "h": "9f2621ea0e8a",
+   "b": 15681
+  },
+  "viterbo-2027/tools/blender/gatto.py": {
+   "h": "fe23afad0e81",
+   "b": 5099
+  },
+  "viterbo-2027/tools/blender/guscio.py": {
+   "h": "7cf5a1053630",
+   "b": 7242
+  },
+  "viterbo-2027/tools/blender/kit.py": {
+   "h": "be838bbf2beb",
+   "b": 16395
+  },
+  "viterbo-2027/tools/blender/landmark_luoghi.py": {
+   "h": "0c2a7a4066af",
+   "b": 61863
+  },
+  "viterbo-2027/tools/blender/landmark_suolo.json": {
+   "h": "0596c472ac36",
+   "b": 191336
+  },
+  "viterbo-2027/tools/blender/landmark.py": {
+   "h": "db6578e26cc1",
+   "b": 28859
+  },
+  "viterbo-2027/tools/blender/landmark.sh": {
+   "h": "338a40180a72",
+   "b": 515
+  },
+  "viterbo-2027/tools/blender/mezzi.py": {
+   "h": "8b32a735c4c9",
+   "b": 13553
+  },
+  "viterbo-2027/tools/blender/p206_classi.py": {
+   "h": "60fd031d8143",
+   "b": 2148
+  },
+  "viterbo-2027/tools/blender/palazzi_rilievo.json": {
+   "h": "f494c249f113",
+   "b": 23151
+  },
+  "viterbo-2027/tools/blender/palazzi.json": {
+   "h": "a55902d836aa",
+   "b": 6304
+  },
+  "viterbo-2027/tools/blender/palazzi.py": {
+   "h": "c42691418201",
+   "b": 23131
+  },
+  "viterbo-2027/tools/blender/palazzi.sh": {
+   "h": "f4f01f59b7e6",
+   "b": 927
+  },
+  "viterbo-2027/tools/blender/panda16_classi.py": {
+   "h": "7f3ceecb3ff2",
+   "b": 5294
+  },
+  "viterbo-2027/tools/blender/parco_foto.py": {
+   "h": "cbe0ace7c9ba",
+   "b": 2983
+  },
+  "viterbo-2027/tools/blender/parco_nostro.py": {
+   "h": "c3784de416f6",
+   "b": 21066
+  },
+  "viterbo-2027/tools/blender/parco.py": {
+   "h": "daaefb5850d9",
+   "b": 20872
+  },
+  "viterbo-2027/tools/blender/persone.py": {
+   "h": "3f31861d628e",
+   "b": 19771
+  },
+  "viterbo-2027/tools/blender/prova_scultura.py": {
+   "h": "0eef8d170921",
+   "b": 1757
+  },
+  "viterbo-2027/tools/blender/rifinisci.py": {
+   "h": "3d0113f65f49",
+   "b": 5353
+  },
+  "viterbo-2027/tools/blender/taglio.py": {
+   "h": "7da9ba946d1e",
+   "b": 3130
+  },
+  "viterbo-2027/tools/blender/verde.py": {
+   "h": "34308c85052b",
+   "b": 4795
+  },
+  "viterbo-2027/tools/build-prova.sh": {
+   "h": "1b2f74d5a476",
+   "b": 219
+  },
+  "viterbo-2027/tools/cadutafoto.mjs": {
+   "h": "7a11f6667863",
+   "b": 3227
+  },
+  "viterbo-2027/tools/cadute.mjs": {
+   "h": "1286a06c79d5",
+   "b": 1296
+  },
+  "viterbo-2027/tools/camera.mjs": {
+   "h": "209287c4b858",
+   "b": 2780
+  },
+  "viterbo-2027/tools/cammina.mjs": {
+   "h": "a48d8d294862",
+   "b": 2027
+  },
+  "viterbo-2027/tools/carreggiate_cuoci.mjs": {
+   "h": "dd70eb8b8379",
+   "b": 13411
+  },
+  "viterbo-2027/tools/carta/altre_attivita.py": {
+   "h": "c2de5887ffda",
+   "b": 5852
+  },
+  "viterbo-2027/tools/carta/attivita.py": {
+   "h": "8fe9f1463f14",
+   "b": 8037
+  },
+  "viterbo-2027/tools/carta/auto_viste.py": {
+   "h": "58b219fb1798",
+   "b": 2084
+  },
+  "viterbo-2027/tools/carta/base.py": {
+   "h": "473e9e1b6aa8",
+   "b": 5585
+  },
+  "viterbo-2027/tools/carta/carta.py": {
+   "h": "2179383e9de9",
+   "b": 17237
+  },
+  "viterbo-2027/tools/carta/chiome.py": {
+   "h": "906559404f4a",
+   "b": 5527
+  },
+  "viterbo-2027/tools/carta/collocate.py": {
+   "h": "4f3726592603",
+   "b": 3738
+  },
+  "viterbo-2027/tools/carta/epoche.py": {
+   "h": "c10b91615df8",
+   "b": 2711
+  },
+  "viterbo-2027/tools/carta/gobbe.py": {
+   "h": "317738bbbae7",
+   "b": 2259
+  },
+  "viterbo-2027/tools/carta/leggeri.py": {
+   "h": "3e450c2d0090",
+   "b": 6338
+  },
+  "viterbo-2027/tools/carta/liscia.py": {
+   "h": "75538aa5137d",
+   "b": 7525
+  },
+  "viterbo-2027/tools/carta/livelli.py": {
+   "h": "ab16a4d44f27",
+   "b": 3175
+  },
+  "viterbo-2027/tools/carta/marciapiedi_prova.py": {
+   "h": "ae0a3d123c16",
+   "b": 1888
+  },
+  "viterbo-2027/tools/carta/marciapiedi.py": {
+   "h": "471132b40856",
+   "b": 4314
+  },
+  "viterbo-2027/tools/carta/orari.py": {
+   "h": "4c577001653c",
+   "b": 11953
+  },
+  "viterbo-2027/tools/carta/orizzonte.py": {
+   "h": "d069c8b01939",
+   "b": 4448
+  },
+  "viterbo-2027/tools/carta/posti.py": {
+   "h": "b4b83b95c4c7",
+   "b": 1401
+  },
+  "viterbo-2027/tools/carta/prova_pend.py": {
+   "h": "f3c1ba61ff28",
+   "b": 1532
+  },
+  "viterbo-2027/tools/carta/quote.py": {
+   "h": "78cd7deaa024",
+   "b": 1362
+  },
+  "viterbo-2027/tools/carta/raddrizza.py": {
+   "h": "4170c5009555",
+   "b": 4251
+  },
+  "viterbo-2027/tools/carta/salti.py": {
+   "h": "c8a94e846fe1",
+   "b": 1045
+  },
+  "viterbo-2027/tools/carta/semafori.py": {
+   "h": "9dbeaa814372",
+   "b": 2397
+  },
+  "viterbo-2027/tools/carta/sfalsati.py": {
+   "h": "8be183d7180d",
+   "b": 11128
+  },
+  "viterbo-2027/tools/carta/soste_fila.py": {
+   "h": "6141f66baa78",
+   "b": 14260
+  },
+  "viterbo-2027/tools/carta/soste_piu.py": {
+   "h": "0c0d51384bd6",
+   "b": 4543
+  },
+  "viterbo-2027/tools/carta/soste_viste.py": {
+   "h": "2527113a80ac",
+   "b": 5527
+  },
+  "viterbo-2027/tools/carta/soste.py": {
+   "h": "e4ffb0424288",
+   "b": 9072
+  },
+  "viterbo-2027/tools/carta/sostebuone.py": {
+   "h": "7a0a5f8c1971",
+   "b": 4845
+  },
+  "viterbo-2027/tools/carta/spiana.py": {
+   "h": "12322a281062",
+   "b": 6881
+  },
+  "viterbo-2027/tools/carta/terreno.py": {
+   "h": "2a0352e3ec3a",
+   "b": 19347
+  },
+  "viterbo-2027/tools/carta/testate.py": {
+   "h": "ad2774d84a27",
+   "b": 5822
+  },
+  "viterbo-2027/tools/carta/trasporti.py": {
+   "h": "d1acd1bd15a5",
+   "b": 11777
+  },
+  "viterbo-2027/tools/carta/uscite.py": {
+   "h": "9f60e15778ce",
+   "b": 52242
+  },
+  "viterbo-2027/tools/carta/viali.py": {
+   "h": "445ce1a02d52",
+   "b": 6298
+  },
+  "viterbo-2027/tools/carta/vie.py": {
+   "h": "95020016984f",
+   "b": 5215
+  },
+  "viterbo-2027/tools/carta/zone_suoni.py": {
+   "h": "217f4d4de02d",
+   "b": 950
+  },
+  "viterbo-2027/tools/cdp.mjs": {
+   "h": "945574d0e4fc",
+   "b": 4706
+  },
+  "viterbo-2027/tools/cielo/aggiorna.sh": {
+   "h": "b0ab28dca108",
+   "b": 2333
+  },
+  "viterbo-2027/tools/cielo/carico.mjs": {
+   "h": "556968ffd2a7",
+   "b": 1397
+  },
+  "viterbo-2027/tools/cielo/cielo_citta.py": {
+   "h": "ca30ca7083a9",
+   "b": 8945
+  },
+  "viterbo-2027/tools/cielo/cielo.py": {
+   "h": "93ab826be1da",
+   "b": 5210
+  },
+  "viterbo-2027/tools/cielo/confronta.mjs": {
+   "h": "28024bb88dbb",
+   "b": 1044
+  },
+  "viterbo-2027/tools/cielo/esporta_citta.mjs": {
+   "h": "67a794bbd7b5",
+   "b": 2197
+  },
+  "viterbo-2027/tools/cielo/esporta.mjs": {
+   "h": "a2b5a8831d5c",
+   "b": 2000
+  },
+  "viterbo-2027/tools/cielo/impacchetta.py": {
+   "h": "5b5daea9ad56",
+   "b": 2144
+  },
+  "viterbo-2027/tools/cielo/taratura.mjs": {
+   "h": "9546a0ad1d7b",
+   "b": 894
+  },
+  "viterbo-2027/tools/cielo/verifica.mjs": {
+   "h": "46bceabfaacc",
+   "b": 1049
+  },
+  "viterbo-2027/tools/complanari.mjs": {
+   "h": "7a5d21ea476c",
+   "b": 4131
+  },
+  "viterbo-2027/tools/comprimi.sh": {
+   "h": "34b684376f5c",
+   "b": 527
+  },
+  "viterbo-2027/tools/continuo.mjs": {
+   "h": "8ed7aacc0a8e",
+   "b": 4316
+  },
+  "viterbo-2027/tools/corsia.mjs": {
+   "h": "570cf5baa3c5",
+   "b": 2931
+  },
+  "viterbo-2027/tools/costo.mjs": {
+   "h": "f173f47ed182",
+   "b": 1679
+  },
+  "viterbo-2027/tools/cpu.mjs": {
+   "h": "1c0b61d8c0f5",
+   "b": 1560
+  },
+  "viterbo-2027/tools/danni.mjs": {
+   "h": "0ef883eb7c86",
+   "b": 3605
+  },
+  "viterbo-2027/tools/discesa.mjs": {
+   "h": "cd79922ad21c",
+   "b": 2379
+  },
+  "viterbo-2027/tools/dossi_cuoci.mjs": {
+   "h": "d8b788d42154",
+   "b": 12295
+  },
+  "viterbo-2027/tools/drone.mjs": {
+   "h": "e5c69a1729be",
+   "b": 2396
+  },
+  "viterbo-2027/tools/fasi.mjs": {
+   "h": "680afef47475",
+   "b": 1005
+  },
+  "viterbo-2027/tools/ff.mjs": {
+   "h": "2db8fd7d3fda",
+   "b": 4025
+  },
+  "viterbo-2027/tools/foto/posa.py": {
+   "h": "33201ae84129",
+   "b": 2657
+  },
+  "viterbo-2027/tools/foto.mjs": {
+   "h": "6c8ab473204b",
+   "b": 736
+  },
+  "viterbo-2027/tools/fotop.mjs": {
+   "h": "f169f8ef71b3",
+   "b": 1118
+  },
+  "viterbo-2027/tools/fps.mjs": {
+   "h": "001018848e1c",
+   "b": 766
+  },
+  "viterbo-2027/tools/gattofoto.mjs": {
+   "h": "af4f7824b950",
+   "b": 1588
+  },
+  "viterbo-2027/tools/gpu.mjs": {
+   "h": "f0f0cf0cc480",
+   "b": 1970
+  },
+  "viterbo-2027/tools/guarda.mjs": {
+   "h": "360b9a25d1b0",
+   "b": 1438
+  },
+  "viterbo-2027/tools/guida.mjs": {
+   "h": "3cabd3574317",
+   "b": 1701
+  },
+  "viterbo-2027/tools/home.mjs": {
+   "h": "bc0098f6317d",
+   "b": 1930
+  },
+  "viterbo-2027/tools/incastro.mjs": {
+   "h": "b0a860dc067b",
+   "b": 1549
+  },
+  "viterbo-2027/tools/indice.mjs": {
+   "h": "21cf56968c57",
+   "b": 8672
+  },
+  "viterbo-2027/tools/invisibili.mjs": {
+   "h": "ccdc91f86db2",
+   "b": 3314
+  },
+  "viterbo-2027/tools/linea.mjs": {
+   "h": "416329505196",
+   "b": 2174
+  },
+  "viterbo-2027/tools/luoghi.mjs": {
+   "h": "a8bc50107afe",
+   "b": 2671
+  },
+  "viterbo-2027/tools/meteo.mjs": {
+   "h": "8d606f70e844",
+   "b": 1934
+  },
+  "viterbo-2027/tools/mezzi.mjs": {
+   "h": "1ab24621dd2a",
+   "b": 1935
+  },
+  "viterbo-2027/tools/mosso.mjs": {
+   "h": "a76ee0cb089b",
+   "b": 1317
+  },
+  "viterbo-2027/tools/naviga.mjs": {
+   "h": "dd3fcf4613f4",
+   "b": 2399
+  },
+  "viterbo-2027/tools/occlusione.mjs": {
+   "h": "75f8bc8b6dd2",
+   "b": 2242
+  },
+  "viterbo-2027/tools/ombre.mjs": {
+   "h": "f13c53f3a588",
+   "b": 2593
+  },
+  "viterbo-2027/tools/ostacoli.mjs": {
+   "h": "7ad6e5435606",
+   "b": 2031
+  },
+  "viterbo-2027/tools/palazzi_foto.mjs": {
+   "h": "2f9c1f5ff8af",
+   "b": 1422
+  },
+  "viterbo-2027/tools/palazzi.mjs": {
+   "h": "d99c89a1de2b",
+   "b": 1573
+  },
+  "viterbo-2027/tools/pannello.mjs": {
+   "h": "a2f7034afb03",
+   "b": 1118
+  },
+  "viterbo-2027/tools/passanti.mjs": {
+   "h": "d85892c30035",
+   "b": 1673
+  },
+  "viterbo-2027/tools/passi.mjs": {
+   "h": "76e4bb0c206b",
+   "b": 2512
+  },
+  "viterbo-2027/tools/pedala.mjs": {
+   "h": "db8f61655e56",
+   "b": 721
+  },
+  "viterbo-2027/tools/pedali.mjs": {
+   "h": "f3be8d4ce79d",
+   "b": 1458
+  },
+  "viterbo-2027/tools/pedoni.mjs": {
+   "h": "dd2f4b06ef6b",
+   "b": 2610
+  },
+  "viterbo-2027/tools/percorsi_cuoci.mjs": {
+   "h": "244a8effacf6",
+   "b": 1841
+  },
+  "viterbo-2027/tools/percorsi.mjs": {
+   "h": "aa3d5fc16a1d",
+   "b": 2850
+  },
+  "viterbo-2027/tools/permea.mjs": {
+   "h": "5ded1ae5c788",
+   "b": 2292
+  },
+  "viterbo-2027/tools/permea.py": {
+   "h": "8f54a79e2f07",
+   "b": 2477
+  },
+  "viterbo-2027/tools/permeabile.mjs": {
+   "h": "f371989d0558",
+   "b": 3613
+  },
+  "viterbo-2027/tools/persone.sh": {
+   "h": "9cf26540328a",
+   "b": 661
+  },
+  "viterbo-2027/tools/piane.mjs": {
+   "h": "3a7b6ca9d538",
+   "b": 2135
+  },
+  "viterbo-2027/tools/porte.mjs": {
+   "h": "1383105c2ad0",
+   "b": 2346
+  },
+  "viterbo-2027/tools/profilo.mjs": {
+   "h": "62608a9b5bcd",
+   "b": 2738
+  },
+  "viterbo-2027/tools/prova_sfide.mjs": {
+   "h": "0e9729a049bc",
+   "b": 971
+  },
+  "viterbo-2027/tools/punti.mjs": {
+   "h": "b3e9858a7d1b",
+   "b": 1168
+  },
+  "viterbo-2027/tools/riapri.mjs": {
+   "h": "2981dc48b4b6",
+   "b": 3732
+  },
+  "viterbo-2027/tools/rientro.mjs": {
+   "h": "1a2a92126aab",
+   "b": 3526
+  },
+  "viterbo-2027/tools/riflesso.mjs": {
+   "h": "bd1e847872cd",
+   "b": 1282
+  },
+  "viterbo-2027/tools/rilievo.mjs": {
+   "h": "544d5cd609d8",
+   "b": 3869
+  },
+  "viterbo-2027/tools/risalita.mjs": {
+   "h": "8e9470cd2af5",
+   "b": 2697
+  },
+  "viterbo-2027/tools/ruvido.mjs": {
+   "h": "2d2eaad764a9",
+   "b": 2588
+  },
+  "viterbo-2027/tools/salti.mjs": {
+   "h": "60b35cb423e7",
+   "b": 3574
+  },
+  "viterbo-2027/tools/scala.mjs": {
+   "h": "36856e5dbe5e",
+   "b": 2728
+  },
+  "viterbo-2027/tools/scatti.mjs": {
+   "h": "d51e5b015683",
+   "b": 5344
+  },
+  "viterbo-2027/tools/scorci.mjs": {
+   "h": "ce3800a7c6b7",
+   "b": 1029
+  },
+  "viterbo-2027/tools/semafori.mjs": {
+   "h": "fe246abbd3a1",
+   "b": 3120
+  },
+  "viterbo-2027/tools/sfide.mjs": {
+   "h": "e3029c1df281",
+   "b": 3340
+  },
+  "viterbo-2027/tools/solopiedi.mjs": {
+   "h": "c328fd82634a",
+   "b": 1009
+  },
+  "viterbo-2027/tools/sorvolo.mjs": {
+   "h": "943ea1f85cdf",
+   "b": 3151
+  },
+  "viterbo-2027/tools/soste_controllo.mjs": {
+   "h": "d03610310a17",
+   "b": 4675
+  },
+  "viterbo-2027/tools/stagioni.mjs": {
+   "h": "b34a4c39cee5",
+   "b": 1382
+  },
+  "viterbo-2027/tools/studio-gatto.mjs": {
+   "h": "943caf9c7027",
+   "b": 1331
+  },
+  "viterbo-2027/tools/studio-glb.mjs": {
+   "h": "a5bf10efb658",
+   "b": 1123
+  },
+  "viterbo-2027/tools/studio-parco.mjs": {
+   "h": "032ec5d5ef9f",
+   "b": 1697
+  },
+  "viterbo-2027/tools/studio-persone.mjs": {
+   "h": "ff2b674bcbda",
+   "b": 1919
+  },
+  "viterbo-2027/tools/studio.js": {
+   "h": "59e945fa5fa5",
+   "b": 2065
+  },
+  "viterbo-2027/tools/suoni.mjs": {
+   "h": "e1c8e0f1a9a1",
+   "b": 3074
+  },
+  "viterbo-2027/tools/targhe.mjs": {
+   "h": "0465f0301744",
+   "b": 1914
+  },
+  "viterbo-2027/tools/tavola.sh": {
+   "h": "bef338127566",
+   "b": 300
+  },
+  "viterbo-2027/tools/test/massime.mjs": {
+   "h": "68cd2947abe7",
+   "b": 3140
+  },
+  "viterbo-2027/tools/test/veicolo.mjs": {
+   "h": "07d966289ea3",
+   "b": 6339
+  },
+  "viterbo-2027/tools/tetti.mjs": {
+   "h": "efcfba11482e",
+   "b": 2124
+  },
+  "viterbo-2027/tools/tettifoto.mjs": {
+   "h": "66951375732b",
+   "b": 1980
+  },
+  "viterbo-2027/tools/traffico.mjs": {
+   "h": "428ae367e53e",
+   "b": 1845
+  },
+  "viterbo-2027/tools/unita.mjs": {
+   "h": "ae52bbf269f9",
+   "b": 1582
+  },
+  "viterbo-2027/tools/urti.mjs": {
+   "h": "3f7492826a1d",
+   "b": 3665
+  },
+  "viterbo-2027/tools/varchi.mjs": {
+   "h": "ef4dfe41aa76",
+   "b": 2776
+  },
+  "viterbo-2027/tools/vernice_cuoci.mjs": {
+   "h": "f9fd034c7983",
+   "b": 1299
+  },
+  "viterbo-2027/tools/vernice.mjs": {
+   "h": "f08c0bb3fc6b",
+   "b": 1346
+  },
+  "viterbo-2027/tools/vespafoto.mjs": {
+   "h": "ac78f4c383be",
+   "b": 2045
+  },
+  "viterbo-2027/tools/viste.mjs": {
+   "h": "8474993f1c89",
+   "b": 747
+  },
+  "viterbo-2027/tools/zombie.mjs": {
+   "h": "0711214c3ea6",
+   "b": 2639
+  },
+  "viterbo-2027/vite.config.js": {
+   "h": "6eadb84c6d8f",
+   "b": 426
+  }
+ }
+}

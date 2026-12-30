@@ -1,0 +1,3 @@
+// Le inquadrature di ogni mezzo, vicina e larga: viste.mjs → tools/out/shots/vista0..5.jpg
+import { apri } from './cdp.mjs'; const b = await apri({ gioco: true, w: 1100, h: 640 }); let n = 0;
+for (const m of ['moto', 'bici', 'auto']) for (const k of [0, 1]) { console.log(n, m, await b.ev(`(()=>{const g=__g;self.__fermo=true;g.day.speed=0;g.day.set(11);if(!${k}){g.enter('${m}');const v=g.vaiA;}else dispatchEvent(new KeyboardEvent('keydown',{code:'KeyV'}));g.key.up=1;for(let i=0;i<90;i++)g.frame(1/60,i>80);g.key.up=0;if(${k})dispatchEvent(new KeyboardEvent('keydown',{code:'KeyV'}));return [g.mode,g.P['${m}'].tipo,g.P['${m}'].S.v.toFixed(1),g.camera.dist.toFixed(1),g.cam.near].join(' ')})()`)); await b.foto('vista' + n++); } b.chiudi();

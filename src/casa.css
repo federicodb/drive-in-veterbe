@@ -1,0 +1,108 @@
+/* Home: la città dal vivo a tutto schermo (scorci.js), il titolo in alto e i comandi in basso a sinistra. */
+#menu {
+  --peperino: #17130f;
+  --carta: #fbf1dc;
+  --mattone: #f0561d;
+  --sole: #ffc23d;
+  position: fixed; inset: 0; overflow: hidden; color: var(--carta);
+}
+/* un'ombra dietro alle scritte, perché si leggano su qualunque scorcio */
+#menu::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(120% 130% at 0% 100%, rgb(16 12 9 / .82) 0, rgb(16 12 9 / .66) 22%, rgb(16 12 9 / .38) 42%, rgb(16 12 9 / .14) 58%, rgb(16 12 9 / 0) 72%); transition: background-color 1.2s; }
+#copertina {
+  position: absolute; inset: 0 auto 0 0; width: min(50vw, 700px); display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; pointer-events: none;
+  padding: max(22px, env(safe-area-inset-top)) 0 max(34px, env(safe-area-inset-bottom)) max(clamp(20px, 3.4vw, 60px), env(safe-area-inset-left));
+}
+#copertina > * { flex: none; pointer-events: auto; }
+#h1 { margin: 0 0 auto; pointer-events: none; font: 900 clamp(48px, min(10.6vw, 23vh), 215px)/.80 "Londrina Solid", "Barlow Condensed", sans-serif; letter-spacing: -.012em; color: var(--carta); padding-top: .1em; filter: drop-shadow(0 .02em .10em rgb(10 7 5 / .55)); }
+#h1 span { display: block; width: max-content; }
+#h1 span:first-child { font-size: .62em; margin: 0 0 .06em .05em; }
+#h1 span + span { color: var(--mattone); }
+/* la riga che segue la scelta ha sempre lo stesso spazio: una riga in orizzontale, due sul telefono dritto. Il detto sopra e i tasti sotto non si muovono mai */
+#invito { margin: 0 0 18px; height: 1.25em; line-height: 1.25; white-space: nowrap; font: 400 clamp(19px, 1.65vw, 25px)/1.25 "Londrina Solid", sans-serif; letter-spacing: .01em; }
+#via { display: grid; justify-items: start; align-items: start; max-width: 100%; }
+#via > * { grid-area: 1 / 1; }
+#signs { display: flex; flex-wrap: nowrap; white-space: nowrap; gap: 0 clamp(12px, 1.25vw, 20px); margin: 16px 0 0; }
+#signs .sg { padding: 0; font: 400 clamp(19px, 1.65vw, 27px)/1 "Londrina Solid", sans-serif; color: var(--carta); min-block-size: max(38px, var(--target-size)); border-bottom: 3px solid transparent; }
+#signs .sg:hover:not(:disabled), #signs .sg:focus-visible { color: var(--sole); border-color: var(--sole); }
+#signs .sg.chiusa { color: #b9ab98; }
+#signs .sg.chiusa::after { content: ""; display: inline-block; width: .5em; height: .62em; margin-left: .22em; background: currentColor; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 13'%3E%3Cpath d='M0 5h10v8H0z'/%3E%3Cpath d='M2 6V3.6a3 3 0 0 1 6 0V6' fill='none' stroke='%23000' stroke-width='1.8'/%3E%3C/svg%3E") center / contain no-repeat; }
+#menu .sg:disabled { cursor: progress; }
+#scorcio { position: absolute; right: max(26px, env(safe-area-inset-right)); bottom: max(26px, env(safe-area-inset-bottom)); margin: 0; font: 400 21px/1 "Londrina Solid", sans-serif; color: var(--carta); text-shadow: 0 1px 6px rgb(0 0 0 / .7); }
+
+#gioca { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; padding: 13px 40px 14px 20px; background: var(--mattone); color: #fff; text-align: left; clip-path: polygon(0 5%, 98% 0, 100% 91%, 1.5% 100%); max-width: 100%; transition: background .15s, transform .15s; }
+#gioca b { font: 900 clamp(44px, 4.3vw, 62px)/.86 "Londrina Solid", sans-serif; }
+#gioca span { font-size: 15px; font-weight: 600; line-height: 1.2; }
+#gioca span { min-height: 1.2em; }
+#gioca:hover:not(:disabled) { background: #f36a35; transform: translateX(6px); }
+#gioca:active:not(:disabled) { transform: translateX(6px) scale(.985); }
+
+#voci { display: flex; flex-wrap: wrap; gap: 0 20px; margin-top: 14px; }
+#voci button { padding: 0; font-size: 15px; font-weight: 600; color: #cfc2ae; min-block-size: max(34px, var(--target-size)); text-underline-offset: 4px; }
+#voci button:hover, #voci button[aria-expanded=true] { color: var(--carta); text-decoration: underline 2px; }
+
+/* in attesa: la barra prende il posto dei comandi */
+#attesa { width: 330px; max-width: 100%; }
+#attesa:has(#load[hidden]) { display: none; }
+#load { height: 12px; background: #3a3336; clip-path: polygon(0 12%, 99.4% 0, 100% 88%, .6% 100%); }
+#load i { display: block; height: 100%; width: 4%; background: var(--sole); transition: width .3s ease; }
+#msg { margin: 8px 0 14px; font-weight: 600; }
+#menu:has(#gioca:disabled) :is(#invito, #gioca, #voci, #signs, #scorcio) { visibility: hidden; }   /* nascosti ma già al loro posto */
+#menu:has(#gioca:disabled)::before { background-color: var(--peperino); }
+#menu:not([hidden]) ~ #hud { visibility: hidden; }
+
+/* fogli laterali */
+.foglio { position: absolute; z-index: 2; right: 0; top: 0; bottom: 0; width: min(440px, 100%); overflow: auto; overscroll-behavior: contain; padding: max(24px, env(safe-area-inset-top)) max(28px, env(safe-area-inset-right)) max(28px, env(safe-area-inset-bottom)) 30px; background: var(--peperino); color: var(--carta); font-size: 15px; animation: entra .22s ease-out; }
+@keyframes entra { from { transform: translateX(40px); opacity: 0; } }
+.foglio header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.foglio h2 { margin: 0; font: 900 40px/1 "Londrina Solid", sans-serif; }
+.foglio h3 { margin: 20px 0 2px; font: 400 22px/1.1 "Londrina Solid", sans-serif; color: var(--sole); }
+.foglio p { margin: 4px 0; line-height: 1.5; max-width: 60ch; }
+.foglio a { color: var(--sole); text-underline-offset: 3px; }
+.foglio .chiudi { width: 44px; height: 44px; margin-right: -12px; font-size: 30px; line-height: 1; }
+.foglio .chiudi:hover { color: var(--sole); }
+#menu :is(.bt, .chip, #mapw, #map, select, input[type=search], .map-zoom button) { border-radius: 3px; }
+#menu .bt { background: var(--mattone); }
+#menu .bt-sec { background: #3a3336; }
+#menu #where { color: var(--carta); font-size: 16px; }
+#opts label { display: flex; align-items: center; gap: 12px; min-block-size: 46px; border-top: 1px solid #3a3336; cursor: pointer; }
+#opts label small { color: var(--muted); font-size: 13px; }
+#opts input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--mattone); }
+#opts input[type=range] { width: 150px; accent-color: var(--mattone); }
+
+/* telefono di traverso */
+@media (max-height: 520px) {
+  #copertina { width: 54vw; padding-top: 6px; padding-bottom: 10px; } #h1 { font-size: 15vh; } #h1 span { display: inline-block; } #h1 span:first-child { font-size: 1em; margin: 0; }
+  #invito { font-size: 17px; }
+  #gioca { padding: 9px 30px 10px 16px; } #gioca b { font-size: 34px; } #gioca span { font-size: 13px; }
+  #signs { margin-top: 4px; gap: 0 12px; } #signs .sg { font-size: 21px; } #voci { margin-top: 0; gap: 0 16px; } #voci button { font-size: 14px; }
+}
+/* telefono dritto: la città sta sopra, i comandi sotto */
+@media (max-aspect-ratio: 4/5) {
+  #menu::before { background: linear-gradient(0deg, rgb(16 12 9 / .86) 0, rgb(16 12 9 / .70) 34%, rgb(16 12 9 / 0) 60%, rgb(16 12 9 / 0) 74%, rgb(16 12 9 / .55) 100%); }
+  #copertina { width: 100%; padding-right: 20px; padding-left: 20px; } #h1 { font-size: min(27vw, 14vh); }
+  #invito { height: 2.5em; white-space: normal; max-width: 100%; margin-bottom: 12px; } #signs { display: grid; grid-template-columns: repeat(3, auto); justify-items: start; gap: 0 26px; } #signs .sg { font-size: 24px; }
+  #scorcio { top: max(26px, env(safe-area-inset-top)); bottom: auto; right: 20px; max-width: 26vw; text-align: right; font-size: 17px; }
+}
+@media (prefers-reduced-motion: reduce) { .foglio { animation: none; } #gioca, #load i { transition: none; } }
+
+/* in gioco: i pulsanti in alto si fanno da parte appena ci si muove; restano i tasti */
+@media (pointer: fine) { #tabs { transition: opacity .4s; } #hud.via #tabs:not(:hover):not(:focus-within) { opacity: 0; } }
+
+/* mezzi pubblici: tabellone della fermata e del viaggio */
+#corsa { position: absolute; right: max(24px, env(safe-area-inset-right)); bottom: max(26px, env(safe-area-inset-bottom)); min-width: 264px; max-width: min(380px, 80vw); padding: 11px 14px 12px; border-radius: 6px; background: rgba(14, 16, 20, .88); color: #f3efe6; border-top: 3px solid var(--accent); pointer-events: auto; }
+#corsa[hidden] { display: none; }
+#corsa strong { display: block; font: 700 19px/1.15 "Barlow Condensed", sans-serif; }
+#corsa ul { list-style: none; margin: 7px 0 0; padding: 0; font-size: 14.5px; line-height: 1.5; }
+#corsa li { display: flex; gap: 10px; }
+#corsa li b { flex: none; min-width: 42px; font-weight: 600; color: var(--gold); font-variant-numeric: tabular-nums; }
+#corsa li b:empty { display: none; }
+#corsa li span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#corsa button { width: 100%; min-height: 42px; margin-top: 10px; border: 0; border-radius: 4px; background: var(--accent); color: #fff; font: 600 15px "Barlow", sans-serif; cursor: pointer; }
+#corsa button:hover { filter: brightness(1.1); }
+#corsa button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+/* frasi in viterbese: durante il caricamento cambiano una lettera per volta, poi resta l'ultima */
+#frase { display: block; width: min(560px, 100%); height: 86px; margin: 4px 0 10px; color: var(--carta); font: 900 30px/1.16 "Londrina Solid", sans-serif; }
+
+@media (max-height: 820px) { #frase { height: 74px; margin-bottom: 6px; } #invito { margin-bottom: 12px; } #signs { margin-top: 10px; } #voci { margin-top: 6px; } }
+@media (max-height: 520px) { #frase { height: 48px; margin: 0 0 2px; } #invito { margin-bottom: 6px; } #signs { margin-top: 4px; } #voci { margin-top: 0; } }

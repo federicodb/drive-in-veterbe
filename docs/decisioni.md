@@ -1,0 +1,84 @@
+# Decisioni
+
+Scelte che escludono alternative, con il perché. Vedi anche: [Cronistoria](cronistoria.md) · [Efficienza e librerie](librerie.md) · torna alla [mappa](mappa.md)
+
+## Il gioco
+
+| Decisione | Perché |
+|---|---|
+| Browser e telefono, senza schede video potenti | Deve potersi aprire con un link |
+| La Viterbo di oggi, non una cartolina medievale | È l'esperienza di chi ci vive |
+| Proporzioni 1:1; lo spazio lo dà la prospettiva | Allargare le vie falserebbe la città: si allarga l'angolo di ripresa |
+| Non si inventa nulla: né strade né varchi né aperture nelle mura | Un errore si nota subito. Il dubbio va in [Domande](domande.md) |
+| I giardini privati non sono accessibili | Nella realtà non lo sono |
+| In bicicletta nessun senso unico; ZTL e pedonali valgono per le auto | Permeabilità realistica |
+| Porta San Marco solo a piedi, Porta Fiorita aperta | Indicazione di chi conosce la città |
+| Sampietrini neri ad archi in centro, asfalto fuori, lastre di peperino a San Pellegrino | Come nella realtà; i marciapiedi hanno un materiale proprio |
+| Low poly con rifiniture | Regge su un telefono; la fedeltà sta in misure, luce e materiali |
+| Texture procedurali | Niente ripetizioni visibili, niente file da scaricare |
+| Notte a LED senza bagliori | Così è illuminata Viterbo; il bagliore abbaglia e nasconde |
+| Nessun riferimento ad altri giochi nell'interfaccia | Identità propria e nessun rischio legale |
+
+## La tecnica
+
+| Decisione | Alternativa scartata | Perché |
+|---|---|---|
+| WebGL 2 | WebGPU | Shader innestati nei materiali da riscrivere, telefoni meno recenti esclusi. [Quando riconsiderarla](librerie.md#webgpu) |
+| Carta regionale 1:5000 | Terreno SRTM a 30 m | Salite e discese non corrispondevano |
+| Solver dei veicoli proprio | Controller di Rapier | Aderenza e sospensioni misurabili a 120 Hz e provabili senza grafica |
+| Pianta 2D per la visibilità | Occlusione sulla GPU | Costa poco e non arriva un fotogramma in ritardo |
+| Tracciati cotti | Evitare gli ostacoli al volo | Niente incastri: ogni via è provata prima |
+| Calcoli impegnativi cotti prima, sulle GPU di Colab | Calcolarli sul portatile o durante il gioco | Il portatile si scalda e chi gioca non deve aspettare. [Procedura](calcoli-pesanti.md) |
+| Memoria in `localStorage` | Account e server | Nessun dato personale lascia il browser |
+| Un'unica Viterbo estesa | Due mappe, centro ed estesa | Le correzioni valevano su una sola delle due |
+
+## Licenza del codice
+
+**AGPL-3.0**, scelta il 29 dicembre 2026 (testo in [LICENSE](../LICENSE), `AGPL-3.0-only` in package.json, dichiarata nei crediti del gioco). È pensata per il software usato in rete: chi fa «un'altra Viterbo» e la pubblica deve dare il codice, quindi i miglioramenti tornano.
+
+| Alternativa scartata | Perché |
+|---|---|
+| GPL-3.0 | L'obbligo scatta solo quando si distribuisce il programma, non quando lo si usa da un server |
+| MIT | Permette versioni chiuse, senza garanzia di ritorno |
+
+Vale per il solo codice. I dati derivati da OpenStreetMap restano ODbL, i modelli CC BY 4.0, i caratteri OFL, three.js MIT e Rapier Apache-2.0 (entrambe compatibili). Il repository pubblico è https://github.com/federicodb/drive-in-veterbe, indicato nei crediti del gioco accanto alla licenza. La sua storia parte dal 30 dicembre 2026: i commit precedenti contengono foto senza autore indicato e restano solo in locale. Fonti: [elenco delle licenze GNU](https://www.gnu.org/licenses/license-list.html), [compatibilità secondo la OSM Foundation](https://osmfoundation.org/wiki/Licence/Licence_Compatibility). Non è un parere legale.
+
+## Home con gli scorci dal vivo
+
+La home mostra la città vera del gioco che si muove, ogni volta da uno scorcio diverso ([scorci.js](../src/scorci.js)). Provati e scartati: il filtro a inchiostro e le copertine fisse.
+
+## Scorrimento a pezzi
+
+Tutto ciò che si prepara muovendosi (suolo, vernice, muretti, mappa delle superfici) è un generatore con un tempo massimo per fotogramma, e si scambia quando è completo. Una funzione nuova che lavora per celle deve fare lo stesso.
+
+## Cadute
+
+Nessuna messa in scena (rallentatore, bande): solo quantità di moto, tono muscolare e limiti delle articolazioni.
+
+## Parco mezzi
+
+Tutte le auto sono forme nostre generate da Blender ([kit.py](../tools/blender/kit.py), [parco_nostro.py](../tools/blender/parco_nostro.py), [elettrici.py](../tools/blender/elettrici.py)): i modelli scaricati avevano marchi veri e difetti di decimazione. **Niente marchi sulle carrozzerie.** In strada ci sono 25 forme a quattro ruote in 47 tinte, più Apecar, due ruote e autobus: sono 25 modelli, non 50. Le Apecar circolano solo fuori dal centro.
+
+- Un modello nuovo è una scheda di misure in `parco_nostro.py`; diventa guidabile con una riga in [catalogo.js](../src/catalogo.js) e una voce in [sound.js](../src/sound.js).
+- Le velocità massime si provano senza grafica con [massime.mjs](../tools/test/massime.mjs).
+- Enduro, sportiva, cross ed elettrica sono costruite in [speciali.js](../src/speciali.js). I mezzi futuristici seguono progetti aperti, citati in [CREDITS.md](../CREDITS.md).
+- La vernice si cambia nel garage ([vernice.js](../src/vernice.js)): solo la lamiera, mai vetri e gomme.
+- Le viste dall'interno e dal manubrio sono state tolte: non reggevano il confronto con il resto.
+
+## Suoni
+
+Solo registrazioni vere ([sound.js](../src/sound.js)), da FSD50K con licenze CC0 e CC BY. Nessun oscillatore. Freesound, OpenGameArt e BigSoundBank vietano lo scaricamento automatico: non si usano da script.
+
+## Telefono
+
+Deciso il 30 dicembre 2026. Stile in `src/telefono.css`.
+
+- **Solo in orizzontale**: dritto compare «Gira il telefono» e il gioco aspetta. Su Android «Gioca» mette a schermo intero e blocca l'orizzontale; iPhone non lo permette, decide chi lo tiene in mano.
+- **In vista solo l'essenziale**: minimappa, velocità, via, ora e soldi, meta. Il resto sta in un menu a tutto schermo che mette in pausa.
+- **Comandi sotto i pollici**: la leva nasce dove si appoggia il dito, il comando più usato è il più grande, nell'angolo.
+- **Testi che cambiano**: carattere di misura fissa e spazio riservato, niente si sposta. La frase in viterbese usa per tutte la misura della più lunga.
+- **Vibrazione quasi assente**: 10–18 ms per gli urti forti, 12 ms per una vittoria, mai due in 1,2 secondi. Niente selciato, tasti, clacson.
+
+## Volo e notte dall'alto
+
+Il quadricottero vede la città intera: il paesaggio lontano e le chiazze dei lampioni stanno in una sola immagine per il terreno ([panorama.js](../src/panorama.js)). In quota un fotogramma costa circa 18 ms di giorno e 22 di notte. I lampioni che la carta non riporta sono **stimati** ogni 30 metri.

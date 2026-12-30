@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <title>Drive in Veterbe</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+  <meta name="description" content="Viterbo in scala reale, da girare a piedi, in Vespa, in bici, in auto o da gatto. Nel browser, senza installare niente.">
+  <meta name="theme-color" content="#1e1a1c">
+  <link rel="icon" href="/icona.svg" type="image/svg+xml">
+  <link rel="preload" href="/fonts/londrina-solid-900.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/fonts/caratteri.css">
+  <link rel="stylesheet" href="/src/style.css">
+  <link rel="stylesheet" href="/src/casa.css">
+  <link rel="stylesheet" href="/src/telefono.css">
+  <link rel="manifest" href="/app.webmanifest">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+</head>
+<body>
+  <canvas id="c" aria-label="Scena 3D di Viterbo"></canvas>
+
+  <main id="menu">
+    <div id="copertina">
+      <h1 id="h1"><span>Drive in</span> <span>Veterbe</span></h1>
+      <canvas id="frase" role="img" aria-label="le facjole colle sasse, le carabbinière colle baffe"></canvas>
+      <p id="invito">Prendi una Vespa, un vicolo sbagliato e mezz’ora di tramonto.</p>
+
+      <!-- barra e tasto stanno nello stesso posto: quando il gioco è pronto non si sposta niente -->
+      <div id="via">
+        <div id="attesa">
+          <div id="load"><i></i></div>
+          <p id="msg" role="status">Un momento…</p>
+        </div>
+        <button id="gioca" class="sg" disabled><b>Gioca</b><span id="gioca-da"></span></button>
+      </div>
+
+      <div id="signs" role="group" aria-label="Scegli come muoverti">
+        <button class="sg" data-m="piedi" data-t="I vicoli si imparano camminando." disabled>A piedi</button>
+        <button class="sg" data-m="moto" data-t="Il giro delle mura, tutto d’un fiato." disabled>In moto</button>
+        <button class="sg" data-m="bici" data-t="Nei vicoli non ti ferma nessuno." disabled>In bici</button>
+        <button class="sg" data-m="auto" data-t="Finestrino giù, Cassia davanti." disabled>In auto</button>
+        <button class="sg" data-m="gatto" data-t="Muretti, tetti, nessuna regola." disabled>Da gatto</button>
+        <button class="sg" data-m="drone" data-t="Viterbo tutta intera, sotto i piedi." disabled>In volo</button>
+      </div>
+
+      <nav id="voci" aria-label="Altro">
+        <button data-f="panel" aria-expanded="false" aria-controls="panel">Da dove parti</button>
+        <button data-f="opts" aria-expanded="false" aria-controls="opts">Opzioni</button>
+        <button data-f="crediti" aria-expanded="false" aria-controls="crediti">Crediti e licenze</button>
+      </nav>
+    </div>
+
+    <p id="scorcio" aria-hidden="true"></p>
+
+    <section id="panel" class="foglio" hidden aria-label="Punto di partenza e ora del giorno">
+      <header><h2>Da dove parti</h2><button class="chiudi" aria-label="Chiudi">×</button></header>
+      <div id="mapw">
+        <canvas id="map" aria-label="Mappa di Viterbo: tocca per scegliere la partenza"></canvas>
+        <div class="map-zoom">
+          <button id="zo" aria-label="Riduci mappa">−</button>
+          <button id="zi" aria-label="Ingrandisci mappa">+</button>
+        </div>
+      </div>
+      <p id="where" role="status">Tocca la mappa per scegliere da dove partire</p>
+      <p id="scoperta" class="muted"></p>
+      <div id="landmarks" class="chips" aria-label="Luoghi di Viterbo"></div>
+      <div class="row">
+        <input type="search" id="find" list="names" placeholder="Cerca una via o una piazza" aria-label="Cerca una via o una piazza">
+        <datalist id="names"></datalist>
+      </div>
+      <div class="row quando">
+        <label for="periodo">Giorno</label>
+        <select id="periodo"><option value="oggi">Oggi</option><option value="primavera">Primavera</option><option value="estate">Estate</option><option value="autunno">Autunno</option><option value="inverno">Inverno</option><option value="data">Un'altra data</option></select>
+        <input type="date" id="giorno" aria-label="Data" min="2020-01-01" max="2035-12-31">
+      </div>
+      <div class="row time-row">
+        <span id="hh">17:18</span>
+        <input type="range" id="hour" min="0" max="23.98" step="0.05" aria-label="Ora del giorno">
+        <button class="bt" id="now">Adesso</button>
+      </div>
+      <div class="row">
+        <label for="rate">Il tempo scorre</label>
+        <select id="rate">
+          <option value="1" selected>come nella realtà</option>
+          <option value="45">veloce</option>
+          <option value="180">molto veloce</option>
+          <option value="0">per niente</option>
+        </select>
+        <span id="sunt" class="muted"></span>
+      </div>
+      <div class="row">
+        <label for="meteo">Che tempo fa</label>
+        <select id="meteo">
+          <option value="vero" selected>quello vero, adesso</option>
+          <option value="auto">cambia da solo</option>
+          <option value="sereno">sereno</option>
+          <option value="velato">velato</option>
+          <option value="coperto">coperto</option>
+          <option value="pioggia">pioggia</option>
+          <option value="schiarita">schiarita</option>
+        </select>
+        <span id="meteo-fonte" class="muted"></span>
+      </div>
+    </section>
+
+    <section id="opts" class="foglio" hidden aria-label="Opzioni">
+      <header><h2>Opzioni</h2><button class="chiudi" aria-label="Chiudi">×</button></header>
+      <label><input type="checkbox" id="snd" checked>Audio</label>
+      <label class="bilancia">Suoni <span><i>motore</i><input type="range" min="-100" max="100" step="5" value="0" aria-label="Equilibrio fra motore e città"><i>città</i></span></label>
+      <label><input type="checkbox" id="gente" checked>Voci della gente <small>registrate nelle vie di Roma, quando vai piano</small></label>
+      <label><input type="checkbox" id="soste" checked>Auto in sosta in centro</label>
+      <label><input type="checkbox" id="fx" checked>Luci e ombre ricche <small>toglile se il gioco va a scatti</small></label>
+    </section>
+
+    <section id="crediti" class="foglio" hidden aria-label="Crediti e licenze">
+      <header><h2>Crediti e licenze</h2><button class="chiudi" aria-label="Chiudi">×</button></header>
+      <p>Drive in Veterbe è un progetto indipendente. <span id="licenza">Il codice è software libero, licenza <a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noopener">GNU AGPL 3.0</a>: puoi usarlo, studiarlo e modificarlo; se pubblichi una tua versione, devi renderne disponibile il codice. Il sorgente è su <a href="https://github.com/federicodb/drive-in-veterbe" target="_blank" rel="noopener">GitHub</a>. È distribuito senza garanzia.</span></p>
+      <h3>La città</h3>
+      <p>Strade e luoghi: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">contributori di OpenStreetMap</a>, licenza ODbL. Edifici, muri e quote: Regione Lazio, Carta Tecnica Regionale e modello del terreno, CC BY 4.0, rielaborati.</p>
+      <h3>I mezzi e il gatto</h3>
+      <p id="attr">Gatto: <a href="https://sketchfab.com/3d-models/fc6e597a81ce4dc291dcca6a9e6888ba" target="_blank" rel="noopener">syaharanichan</a>; auto: <a href="https://sketchfab.com/3d-models/20f9af9b8a404d5cb022ac6fe87f21f5" target="_blank" rel="noopener">comrade1280</a>; moto: <a href="https://sketchfab.com/3d-models/70cecfa5568347428c5ad72e9a156be9" target="_blank" rel="noopener">EmanuelRestrepoVelez</a>; bici: <a href="https://sketchfab.com/3d-models/d5c7ab157aa84eb08e2deaee6165e764" target="_blank" rel="noopener">Saushkin</a>; Vespa: <a href="https://sketchfab.com/3d-models/bf3699774a564ecb9671146281859b41" target="_blank" rel="noopener">Stéphane Agullo</a>; scooter: <a href="https://sketchfab.com/3d-models/1f287cf20d824bceba323a2a16ee044d" target="_blank" rel="noopener">trisutrisno</a>; ciclomotore: <a href="https://sketchfab.com/3d-models/fe75689a108744b7acf5003d677d4c8e" target="_blank" rel="noopener">Tomaso</a>; Panda: <a href="https://sketchfab.com/3d-models/72669ecac7564a389f2c7714a16f71fb" target="_blank" rel="noopener">Bratva02</a>; 500: <a href="https://sketchfab.com/3d-models/c14dac5368f94dc886dbdd78e0cd9644" target="_blank" rel="noopener">attix84work</a>; Golf: <a href="https://sketchfab.com/3d-models/8171332b39be45e896a7fdf3c3e66354" target="_blank" rel="noopener">Nick Broad</a>; Punto: <a href="https://sketchfab.com/3d-models/48db6facb4b64e99b60f36b8c01185e1" target="_blank" rel="noopener">Lionsharp Studios</a>; 208: <a href="https://sketchfab.com/3d-models/3d4a1578573645de9a2915e93b7edcf7" target="_blank" rel="noopener">Gruny</a>; Renegade: <a href="https://sketchfab.com/3d-models/192f7e81dce84c6780434f692a0f96c5" target="_blank" rel="noopener">Jose Bronze</a>; citycar e SUV: <a href="https://sketchfab.com/3d-models/25c6874d173a4f6ca63e150bbd505686" target="_blank" rel="noopener">Daniel Zhabotinsky</a>; furgone e Duster: <a href="https://sketchfab.com/3d-models/8a651ad182414bb0a8b6c6d8d5bd7c01" target="_blank" rel="noopener">razor24</a>; Focus: <a href="https://sketchfab.com/3d-models/9a4b0859a3484e2ebfbc9eb54537b5eb" target="_blank" rel="noopener">Savelliy 07</a>. Tutti CC BY 4.0, modificati.</p>
+      <h3>Le persone</h3>
+      <p>Corpi e abiti di MakeHuman, movimenti di Quaternius: pubblico dominio (CC0).</p>
+      <h3>Treni e autobus</h3>
+      <p>Orari di <a href="https://www.francigena.vt.it/it/linee/" target="_blank" rel="noopener">Francigena</a>, <a href="https://cotralspa.it/open-data/" target="_blank" rel="noopener">Cotral</a> e <a href="http://www.viaggiatreno.it" target="_blank" rel="noopener">ViaggiaTreno</a>, raccolti a dicembre 2026. Per viaggiare davvero, controlla quelli ufficiali.</p>
+      <h3>Il tempo che fa</h3>
+      <p>Condizioni attuali: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>, CC BY 4.0, oppure <a href="https://openweathermap.org/" target="_blank" rel="noopener">OpenWeather</a>.</p>
+      <h3>I caratteri</h3>
+      <p>Londrina Solid di Marcelo Magalhães, Barlow di Jeremy Tribby: SIL Open Font License.</p>
+      <p id="src" role="status" class="muted"></p>
+      <div class="row">
+        <button class="bt" id="btn-viterbo" hidden>Torna a Viterbo</button>
+        <button class="bt bt-sec" id="back0" hidden>Quartiere di prova</button>
+      </div>
+    </section>
+  </main>
+
+  <div id="gira" role="dialog" aria-label="Gira il telefono">
+    <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="22" width="34" height="19" rx="3.5"/><path d="M22 7a15 15 0 0 1 17 9M39 7v9h-9"/></svg>
+    <strong>Gira il telefono</strong>
+    <p>Viterbo si gira in orizzontale. Se lo schermo non ruota, togli il blocco della rotazione.</p>
+    <button id="gira-via" hidden>Metti in orizzontale</button>
+  </div>
+
+  <section id="hud" hidden aria-label="HUD di gioco">
+    <div id="tabs" role="toolbar" aria-label="Cambia andatura">
+      <button data-m="piedi"><span class="k">1 </span>A piedi</button>
+      <button data-m="moto"><span class="k">2 </span>Moto</button>
+      <button data-m="bici"><span class="k">3 </span>Bici</button>
+      <button data-m="auto"><span class="k">4 </span>Auto</button>
+      <button data-m="gatto"><span class="k">5 </span>Gatto</button>
+      <button data-m="drone"><span class="k">6 </span>Drone</button>
+      <span class="stacco"></span>
+      <button id="btn-mappa" class="menu-btn" title="Mappa, sfide, distintivi e garage: il gioco va in pausa (M)">Mappa<span class="k"> (M)</span></button>
+      <button id="btn-sfide" class="menu-btn" title="Sfide (L)">Sfide<span class="k"> (L)</span></button>
+      <button id="btn-garage" class="menu-btn" title="Garage: scegli fra i mezzi sbloccati (B)">Garage<span class="k"> (B)</span></button>
+      <button id="btn-photo" class="menu-btn" title="Foto stradale reale Panoramax (P)">Foto<span class="k"> (P)</span></button>
+      <button id="btn-dove" class="menu-btn" aria-expanded="false" aria-controls="dove" title="Scegli una meta (G)">Dove?<span class="k"> (G)</span></button>
+      <button id="btn-audio" class="menu-btn" aria-pressed="true" title="Attiva o disattiva l'audio (U)">Audio sì<span class="k"> (U)</span></button>
+      <button id="btn-comandi" class="menu-btn" title="Elenco dei comandi (H)">Comandi<span class="k"> (H)</span></button>
+      <button id="btn-vista" class="menu-btn solo-dito">Visuale</button>
+      <button id="btn-strada" class="menu-btn solo-dito">Rimettimi in strada</button>
+      <button id="back" class="menu-btn">Menu</button>
+    </div>
+    <button id="btn-menu" type="button" aria-label="Menu di gioco" aria-expanded="false" aria-controls="tabs"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path class="apri-m" d="M4 7h16M4 12h16M4 17h16"/><path class="chiudi-m" d="M6 6l12 12M18 6L6 18"/></svg></button>
+
+    <div id="segni" aria-hidden="true"></div>
+
+    <div id="guida" hidden>
+      <svg viewBox="0 0 48 48" aria-hidden="true"><path id="guida-freccia" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+      <div>
+        <strong id="guida-fra"></strong>
+        <span id="guida-testo" role="status"></span>
+        <small id="guida-poi"></small>
+      </div>
+    </div>
+
+    <form id="dove" hidden aria-label="Scegli una meta">
+      <label for="dove-nome">Dove andiamo?</label>
+      <div class="row">
+        <input type="search" id="dove-nome" list="names" placeholder="Via, piazza o monumento" autocomplete="off">
+        <button class="bt" type="submit">Vai</button>
+      </div>
+      <div id="dove-vicini" class="chips"></div>
+      <label class="spunta"><input type="checkbox" id="opz-percorso" checked>Percorso disegnato a terra</label>
+      <label class="spunta"><input type="checkbox" id="opz-luoghi" checked>Nomi dei luoghi</label>
+      <label class="spunta" id="opz-aptico-l" hidden><input type="checkbox" id="opz-aptico" checked>Vibrazione</label>
+    </form>
+
+    <aside id="real-photo" hidden aria-label="Foto reale di Viterbo da Panoramax">
+      <div class="rp-head">
+        <span id="rp-meta">Panoramax · Viterbo</span>
+        <button id="rp-close" aria-label="Chiudi foto">×</button>
+      </div>
+      <img id="rp-img" alt="Foto stradale reale di Viterbo">
+      <small class="rp-attr">Foto open-source © contributori Panoramax / OSM</small>
+    </aside>
+
+    <div id="goal">
+      <span class="num">
+        <svg id="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8 19-8-5-8 5z" fill="#ffb84d"/></svg>
+        <span id="dist">0 m</span>
+      </span>
+      <small id="leg"></small>
+      <small><i id="goal-md"></i><span id="time"></span></small>
+    </div>
+
+    <div id="loc-pill">
+      <span id="orologio"><b id="or-ora">00:00</b> <span id="or-data"></span> <b id="borsa" title="Soldi in tasca"></b></span>
+      <strong id="loc-street">Viterbo</strong>
+      <small id="loc-zone">Centro storico</small>
+    </div>
+
+    <button id="minimap-wrap" type="button" title="Zoom della minimappa (Z)">
+      <canvas id="minimap"></canvas><span id="mm-zoom">Auto</span>
+    </button>
+
+    <div id="speed">
+      <span class="num" id="kmh">0</span>
+      <small id="info">km/h</small>
+      <div id="odo" title="Strada percorsa in tutto"><span id="odo-cifre" aria-hidden="true"></span><span>km</span><small id="odo-mezzo"></small></div>
+    </div>
+
+    <div id="sospeso" hidden>In pausa: tocca per riprendere</div>
+    <aside id="corsa" hidden aria-label="Mezzi pubblici"><strong id="corsa-dove"></strong><ul id="corsa-lista"></ul><button id="corsa-fai" type="button" hidden></button></aside>
+    <button id="entra" type="button" hidden><kbd class="k">F</kbd><span><strong></strong><small></small></span></button>
+    <div id="note" role="status"></div>
+    <div id="azioni" role="status" hidden></div>
+    <div id="premio" role="status"><span class="gettone"><b></b></span><div><strong></strong><small></small></div></div>
+    <div id="osd" hidden></div>
+
+    <div id="pad">
+      <div id="leva"><div id="stick"><i></i></div></div>
+      <button id="btn-clacson" title="Clacson o campanello (C)" aria-label="Clacson"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 10v4h4l8 5V5L7 10zM18 8a6 6 0 0 1 0 8M20.5 5.5a10 10 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg></button>
+      <div id="btns">
+        <button data-k="act">Salto</button>
+        <button data-k="run">Corsa</button>
+        <button data-k="brk">Freno</button>
+        <button data-k="gas">Gas</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="plancia" hidden tabindex="-1" role="dialog" aria-modal="true" aria-label="Pausa: mappa, sfide, distintivi e garage">
+    <header id="pl-testa">
+      <div role="tablist" aria-label="Sezioni">
+        <button role="tab" data-t="mappa">Mappa</button>
+        <button role="tab" data-t="sfide">Sfide</button>
+        <button role="tab" data-t="distintivi">Distintivi</button>
+        <button role="tab" data-t="garage">Garage</button>
+        <button role="tab" data-t="comandi">Comandi</button>
+      </div>
+      <p id="pl-stato"><span><b id="pl-soldi"></b> in tasca</span><span><b id="pl-perc">0%</b> di Viterbo scoperta</span><span><b id="pl-luo">0</b> luoghi</span></p>
+      <button id="pl-chiudi" class="bt">Riprendi<span class="k"> (M)</span></button>
+    </header>
+
+    <div data-s="mappa" id="pl-m">
+      <canvas id="pl-mappa" aria-label="Mappa di Viterbo scoperta finora: tocca un punto per sceglierlo come meta"></canvas>
+      <div class="map-zoom">
+        <button id="pl-io" aria-label="Torna alla tua posizione"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3l7 17-7-4-7 4z" fill="currentColor"/></svg></button>
+        <button id="pl-meno" aria-label="Riduci mappa">−</button>
+        <button id="pl-piu" aria-label="Ingrandisci mappa">+</button>
+      </div>
+      <div id="pl-scelta" hidden><strong id="pl-nome"></strong><button class="bt" id="pl-vai">Vai qui</button></div>
+    </div>
+
+    <div data-s="sfide" class="pl-corpo" hidden>
+      <div class="pl-riga"><h2>Sfide</h2><p id="pl-medaglie"></p><button class="bt bt-sec" id="pl-altre">Altre sfide</button></div>
+      <button class="bt" id="pl-premio" hidden>Hai un premio da scegliere</button>
+      <div id="pl-attiva" hidden><span>In corso: <strong id="pl-attiva-nome"></strong></span><button class="bt bt-sec" id="pl-riparti">Ricomincia</button><button class="bt bt-sec" id="pl-lascia">Abbandona</button></div>
+      <div id="pl-lista"></div>
+    </div>
+
+    <div data-s="comandi" class="pl-corpo" hidden>
+      <label class="bilancia">Suoni <span><i>motore</i><input type="range" min="-100" max="100" step="5" value="0" aria-label="Equilibrio fra motore e città"><i>città</i></span></label>
+      <div id="pl-comandi"></div>
+    </div>
+
+    <div data-s="distintivi" class="pl-corpo" hidden>
+      <div class="pl-riga"><h2>Distintivi</h2><p id="pl-dist-n"></p></div>
+      <ul id="pl-dist"></ul>
+      <dl id="pl-num"></dl>
+    </div>
+
+    <div data-s="garage" class="pl-corpo" hidden>
+      <div class="pl-riga"><h2>Garage e guardaroba</h2><p id="pl-gar-n"></p></div>
+      <div id="pl-garage"></div>
+    </div>
+
+    <div data-s="bottega" class="pl-corpo" id="pl-bottega" hidden>
+      <div class="pl-riga"><h2 id="bt-nome"></h2><p id="bt-via"></p><p class="bt-borsa">In tasca <b id="bt-saldo"></b></p></div>
+      <div id="bt-corpo"></div>
+      <p id="bt-esito" role="status"></p>
+    </div>
+
+    <div data-s="fine" class="pl-corpo" id="pl-fine" hidden>
+      <i id="fi-medaglia" class="md grande"></i>
+      <h2 id="fi-titolo"></h2>
+      <p id="fi-soldi" hidden></p>
+      <p id="fi-testo"></p>
+      <div id="fi-premi" hidden><h3 id="fi-invito"></h3><div id="fi-lista" class="voci"></div></div>
+      <div class="pl-riga fi-tasti"><button class="bt" id="fi-riprova">Riprova</button><button class="bt" id="fi-altre">Altre sfide</button><button class="bt bt-sec" id="fi-gioca">Continua a girare</button></div>
+    </div>
+  </section>
+
+  <script>
+    addEventListener('error', e => { const m = document.getElementById('msg'); if (m && !self.__ready) m.textContent = 'Errore: ' + (e.message || 'caricamento modulo'); }, true);
+    addEventListener('unhandledrejection', e => { const m = document.getElementById('msg'); if (m && !self.__ready) m.textContent = 'Errore: ' + (e.reason?.message || e.reason); });
+  </script>
+  <script type="module" src="/src/frasi.js"></script>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

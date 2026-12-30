@@ -1,0 +1,70 @@
+# Cronistoria
+
+Le tappe in breve sono nel [README](../README.md). Qui che cosa si è imparato. Elenco completo: `git log`. File per file: [Novità](novita.md). Torna alla [mappa](mappa.md).
+
+## 27 dicembre 2026 — dal quartiere alla città
+
+- **Stato iniziale** (`210f738`), poi flotta di auto di oggi, gatto con scheletro, pipeline in 12 fasi, persone a 53 ossa.
+- **La svolta** (`cb28556`): «salite e discese non mi corrispondono, sono di Viterbo». Il terreno satellitare a 30 m appiattiva i colli. Si passa alla carta regionale 1:5000: quote, muri, edifici e proprietà diventano veri.
+- *Imparato*: la fedeltà della base vale più di qualsiasi effetto.
+
+## 28 dicembre — vie percorribili e gioco
+
+- **Livelli delle strade** (`e4b7149`): viale Capocci torna in piano, le vie del centro perdono argini mai esistiti.
+- **Una sola quota e una sola camera** (`04f21df`): finiscono le ruote sprofondate.
+- **Navigatore e segnali nel mondo** (`0c759e1`), **palazzi di via Garibaldi** modellati in Blender dalle foto (`83515df`, `e8e52a0`).
+- **Tracciati liberi** (`e738c99`): un'uscita di piazza del Plebiscito era chiusa per errore. Da qui la regola: ogni modifica alla carta si prova guidando il gioco su tutte le vie.
+- **Traffico** (`03e2222`) con ore di punta, ZTL, precedenze, semafori e urti.
+- **Una sola Viterbo** (`d0554f0`, `c8887b4`): centro e periferia nella stessa carta.
+- **Fluidità** (`0e6357f`) e **partita in memoria** (`b37f4a7`).
+- **Dossi** (`aded79a`): i tratti di strada con gobbe oltre 30 cm scendono da 1454 a 74 metri.
+
+## 29 dicembre — realismo crudo
+
+- **Ombre indipendenti dallo sguardo** (`04f0f11`): un palazzo alle spalle fa ombra anche se non è inquadrato.
+- **Garage, contachilometri, vibrazione** (`b7a742e`).
+- **Vita della città** (`d48f22b`): soste a turni, passanti sui marciapiedi, clacson, notte a LED con fari che illuminano, segnaletica da Codice, minimappa a tre livelli.
+- **Muri alla gronda** (`05b7c82`): le impronte della carta sono i tetti, non i muri. Arretrandoli le vie del centro ritrovano la larghezza vera.
+- **Sottopasso di piazza Crispi e copertina illustrata** (`0c651f8`).
+- **Treni e autobus** (`7acce59`).
+- **Vie perdute** (`02ad2ed`): seguendo gli autobus si scopre che via Baracca e altre 87 vie erano escluse dal traffico, perché l'asse OpenStreetMap cade a lato della carreggiata rilevata.
+- *Imparato*: un sistema nuovo che usa i dati in altro modo è il miglior collaudo dei dati.
+- **Atmosfera e stagioni**: tempo variabile, data e ora sempre in vista, vegetazione che segue la stagione.
+- **Incroci sfalsati** (`1ef9862`): ponti e gallerie sui livelli del grafo stradale. La prima spianatura delle vie aveva però riempito l'avvallamento vero della strada della Porta della Verità, chiudendo il sottopasso di piazza Crispi: ora il profilo medio su 21 m resta quello rilevato.
+- **Gatto** (`a51be8d`) e **pisciacane** in peperino scheggiato (`69cb4d3`).
+- **Cadute** senza effetti da film: il corpo si protegge, si irrigidisce, si rialza (`810f244`).
+- **Scatti in velocità** (`810f244`): a 100 km/h il fotogramma peggiore passa da 744 a 73 ms, il 95° percentile da 37 a 29.
+- **Home a riquadri**: via il filtro disegnato, al suo posto cinque scene del gioco fotografate al tramonto.
+- *Imparato*: gli shader vanno preparati per il bersaglio su cui si disegna e dopo che esiste la luce d'ambiente; prima se ne preparano altri, inutili.
+- **Suoni veri** (`9d916c8`): via ogni suono sintetizzato; motori, passi e ambiente sono registrazioni con licenza aperta.
+- **Mezzi da progetti aperti** (`688bffc`, `db0c914`): cross, moto elettrica, tre veicoli elettrici e un quadricottero con cui sorvolare la città.
+- **Parco auto nostro** (`f6c8bac`): 25 carrozzerie generate con Blender al posto dei modelli scaricati, che portavano marchi veri. C'è la Panda del 2016 bicilindrica, di serie nel traffico ed elaborata nel garage.
+- **Enduro, sportiva e officina** (`311f5bc`, `e210896`): nel garage si scelgono tinta e finitura.
+- *Imparato*: prima di dare la colpa al codice per un calo di fluidità, si misura anche la versione precedente nello stesso momento; il portatile caldo dimezza i risultati di entrambe.
+- *Imparato*: il pacchetto finale va provato anche da una sottocartella; i percorsi che iniziano con `/` lì non funzionano.
+
+## 30 dicembre 2026
+
+- **Carreggiate piane** (`355af5d`): ogni via carrabile ha un piano di posa proprio; niente scalini sulle corsie, scale tagliate al bordo della sede.
+- **Sosta da foto e OpenStreetMap**: da 5.957 a 15.543 posti, poi 1.627 tolti (`95c0f28`) perché in corsia, agli incroci o su scarpate.
+- **Edifici per epoca**: fuori le mura intonaco, cortina e balconi secondo le sezioni ISTAT, non più pietra ovunque.
+- **Sfide**: una per ogni mezzo, elenco che si completa da solo; **comandi** su H.
+- **Suoni di zona**: ora, mese, traffico, bar, chiese, scuole; voci registrate a Roma quando si va piano.
+- **Codice della strada**: semafori con una fase per braccio, stop con fermata vera, precedenza a destra, giallo lampeggiante da mezzanotte alle 6:30; circa uno su dieci sgarra. Nessun palo in carreggiata.
+- **Sottopasso Crispi** in asse con la Porta della Verità; **chiusini** posati con le strade, mai a comparsa; **mosso** solo sopra i 35 km/h, dal bordo sfumato.
+- **Mai incastrati**: chi spinge e non si muove torna sulla via più vicina.
+- **Guida tollerante**: il mezzo scarta di poco verso il varco, le auto si stringono per farsi superare, di striscio non si cade.
+- *Imparato*: la distanza dall'asse non basta a dire se un'auto è in corsia; si misura il passaggio che resta fra le auto e i cigli, metro per metro.
+- *Imparato*: un elenco salvato a metà va completato, non solo riaperto.
+- **Città vera, luogo per luogo** (`857d999`): Plebiscito, Erbe, via Saffi, San Pellegrino, piazza Crispi, piazza Dante a due livelli e monumento ai caduti del mare modellati sulle foto; monti veri dal modello del terreno Copernicus; 818 attività con civico.
+- **Officina e soldi**: le modifiche Bannella cambiano davvero le prestazioni; ogni missione mostra il guadagno.
+- **Alberi via dall'asfalto**: 1.515 riportati sul ciglio, 131 tolti; restano quelli veri degli slarghi.
+- **Meno scatti** (`3f19605`): il passo più lento del caricamento scende da 43 a 18 ms; le facciate sfumano invece di comparire.
+- **Trinità, Liberatrice, San Bonaventura**: facciata barocca della Santissima Trinità, cipressi, lampioni, sampietrini; case basse del Beer Shock; intonaci al posto della pietra in tutto il quartiere.
+- **Porta Romana**: mura continue fino alla torre, arco ribassato per i pedoni, merli solo accanto alla porta, torre cieca.
+- **Plebiscito**: le fioriere segnano la corsia e non la occupano; il tracciato di OpenStreetMap ne attraversava una fila.
+- *Imparato*: un nodo di passaggio nelle mura non vuol dire mura aperte: serve la foto per sapere quanto è alto.
+- *Imparato*: una posizione ricavata da una sola foto è precisa di lato e incerta in profondità; va confrontata con la linea di marcia.
+- **Versione cotta nel gioco principale**: luce del cielo calcolata su Colab, dossi delle vie carrabili azzerati, ponte e scalinata del Duomo, piazza della Morte, interfaccia per telefono.
+- *Imparato*: ciò che funziona sul portatile può non vedersi altrove: contare le texture per materiale, provare su un secondo computer.
+- *Imparato*: se un pezzo precalcolato non arriva, il ripiego deve partire subito, non quando ci si sposta.

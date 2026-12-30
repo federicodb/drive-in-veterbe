@@ -1,0 +1,43 @@
+// Indice del second brain: elenca ogni file dello spazio cartella per cartella, dice che cosa è nuovo, modificato, spostato o eliminato rispetto all'ultima volta e controlla i collegamenti fra le note.
+// uso: npm run indice            aggiorna docs/INDICE.md, docs/novita.md e docs/indice.json
+//      npm run indice -- --prova  dice solo che cosa cambierebbe (esce con 1 se l'indice è vecchio o un collegamento è rotto)
+import fs from 'node:fs'; import path from 'node:path'; import crypto from 'node:crypto'; import { fileURLToPath } from 'node:url';
+const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), RADICE = path.resolve(REPO, '..'), DOCS = path.join(REPO, 'docs'), prova = process.argv.includes('--prova');
+const SALTA = new Set(['node_modules', '.git', 'dist', '.vite', '__pycache__', '.cache']), MAI = /^\.env(\..*)?$/, SUOI = new Set(['viterbo-2027/docs/INDICE.md', 'viterbo-2027/docs/novita.md', 'viterbo-2027/docs/indice.json']);
+const SOLO_SOMMA = new Set(['viterbo-2027/tools/out', 'viterbo-2027/assets-src']);      // materiale di lavoro non versionato: si conta, non si elenca
+const CARTELLE = {
+  '.': 'Lo spazio di lavoro: contiene il progetto e la porta d\'ingresso alle note.',
+  'viterbo-2027': 'Il progetto (repository git): pagina, configurazione, licenze.',
+  'viterbo-2027/docs': 'Le note del second brain. Si parte da [mappa.md](mappa.md).',
+  'viterbo-2027/public': 'File serviti così come sono.', 'viterbo-2027/public/assets': 'Modelli e risorse grafiche.', 'viterbo-2027/public/assets/models': 'Modelli GLB compressi (autori in CREDITS.md).', 'viterbo-2027/public/data': 'La città cotta: scritta dagli strumenti di tools/carta, mai a mano.', 'viterbo-2027/public/fonts': 'Caratteri OFL serviti in locale.',
+  'viterbo-2027/src': 'Il gioco. Un modulo per argomento; play.js li tiene insieme.', 'viterbo-2027/src/physics': 'Solver dei veicoli, indipendente da grafica e motore fisico.', 'viterbo-2027/src/render': 'Pipeline grafica: passaggi, shader, ombre, luce, riflessi.',
+  'viterbo-2027/tools': 'Prove automatiche nel browser e strumenti di misura.', 'viterbo-2027/tools/carta': 'Dalla cartografia pubblica ai file di public/data.', 'viterbo-2027/tools/blender': 'Generatori di modelli (Blender da riga di comando).', 'viterbo-2027/tools/test': 'Prove della fisica senza grafica.', 'viterbo-2027/tools/out': 'Sonde usa e getta, foto e registri delle prove (non versionato).', 'viterbo-2027/assets-src': 'Modelli originali scaricati, prima della conversione (non versionato).' };
+const testo = /\.(m?js|py|sh|css|html|md|json|svg|txt)$/, k = n => n < 1024 ? n + ' B' : n < 1048576 ? (n / 1024).toFixed(n < 10240 ? 1 : 0).replace('.', ',') + ' KB' : (n / 1048576).toFixed(1).replace('.', ',') + ' MB';
+const F = {}, D = {}, somma = {};
+(function giro(d) { const r = path.relative(RADICE, d).split(path.sep).join('/') || '.'; if (SOLO_SOMMA.has(r)) { let n = 0, b = 0; (function s(q) { for (const e of fs.readdirSync(q, { withFileTypes: true })) { const p = path.join(q, e.name); if (e.isDirectory()) s(p); else if (e.isFile()) { n++; b += fs.statSync(p).size; } } })(d); somma[r] = [n, b]; D[r] = []; return; }
+  D[r] = []; for (const e of fs.readdirSync(d, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) { if (SALTA.has(e.name) || MAI.test(e.name) || e.isSymbolicLink()) continue; const p = path.join(d, e.name), q = path.relative(RADICE, p).split(path.sep).join('/'); if (e.isDirectory()) { giro(p); continue; } if (!e.isFile() || SUOI.has(q)) continue;
+    const buf = fs.readFileSync(p), t = testo.test(e.name) && buf.length < 4e6 ? buf.toString('utf8') : null; F[q] = { b: buf.length, r: t && !/\.json$/.test(e.name) ? t.split('\n').length : 0, h: crypto.createHash('sha1').update(buf).digest('hex').slice(0, 12), d: dice(e.name, t) }; D[r].push(q); } })(RADICE);
+function dice(n, t) { // la prima riga di commento o il titolo: chi scrive un file nuovo si descrive da solo
+  if (!t) return ''; let m = n.endsWith('.md') ? /^#\s+(.+)$/m.exec(t) : /\.m?js$/.test(n) ? /^(?:import[^\n]*\n)*\s*(?:\/\/\s*(.+)|\/\*+\s*([^\n*]+))/.exec(t) : n.endsWith('.py') ? /^\s*(?:"""\s*([^\n]+)|#(?!!)\s*(.+))/.exec(t.replace(/^#!.*\n/, '')) : n.endsWith('.sh') ? /^#(?!!)\s*(.+)$/m.exec(t) : n.endsWith('.css') ? /\/\*+\s*([^\n*]+)/.exec(t) : n.endsWith('.html') ? /<title>([^<]+)/.exec(t) : null;
+  const s = (m && (m[1] || m[2]) || '').replace(/"""$/, '').replace(/\*\/\s*$/, '').replace(/\|/g, '/').trim(); return s.length > 170 ? s.slice(0, 167).replace(/\s\S*$/, '') + '…' : s; }
+
+const vecchio = fs.existsSync(path.join(DOCS, 'indice.json')) ? JSON.parse(fs.readFileSync(path.join(DOCS, 'indice.json'), 'utf8')) : { file: {} }, V = vecchio.file;
+let nuovi = Object.keys(F).filter(q => !V[q]), via = Object.keys(V).filter(q => !F[q]); const cambiati = Object.keys(F).filter(q => V[q] && V[q].h !== F[q].h), spostati = [];
+for (const q of [...via]) { const n = nuovi.find(n => F[n].h === V[q].h); if (n) { spostati.push([q, n]); nuovi = nuovi.filter(x => x !== n); via = via.filter(x => x !== q); } }
+const senza = Object.keys(F).filter(q => /\.(m?js|py|sh)$/.test(q) && !F[q].d);
+
+// collegamenti fra le note
+const rotti = []; for (const q of Object.keys(F).filter(q => q.endsWith('.md'))) { const t = fs.readFileSync(path.join(RADICE, q), 'utf8').replace(/```[\s\S]*?```/g, ''); for (const m of t.matchAll(/\]\((?!https?:|mailto:|#)([^)#\s]+)(?:#[^)]*)?\)/g)) if (!fs.existsSync(path.resolve(RADICE, path.dirname(q), decodeURI(m[1])))) rotti.push(q + ' → ' + m[1]); }
+const note = Object.keys(F).filter(q => /^viterbo-2027\/docs\/.+\.md$/.test(q)), citate = new Set(); for (const q of Object.keys(F).filter(q => q.endsWith('.md'))) for (const m of fs.readFileSync(path.join(RADICE, q), 'utf8').matchAll(/\]\(([^)#\s]+\.md)/g)) citate.add(path.relative(RADICE, path.resolve(RADICE, path.dirname(q), m[1])).split(path.sep).join('/')); const orfane = note.filter(q => !citate.has(q));
+
+const link = q => path.relative(DOCS, path.join(RADICE, q)).split(path.sep).join('/'), oggi = new Date().toISOString().slice(0, 10), cambia = nuovi.length + via.length + cambiati.length + spostati.length;
+console.log(`file ${Object.keys(F).length} · nuovi ${nuovi.length} · modificati ${cambiati.length} · spostati ${spostati.length} · eliminati ${via.length} · senza descrizione ${senza.length} · collegamenti rotti ${rotti.length} · note orfane ${orfane.length}`);
+for (const [n, l] of [['nuovo', nuovi], ['modificato', cambiati], ['eliminato', via], ['rotto', rotti], ['orfana', orfane], ['senza descrizione', senza]]) for (const q of l.slice(0, 40)) if (n !== 'nuovo' || vecchio.data) console.log('  ' + n + ': ' + q);
+if (prova) process.exit(cambia || rotti.length ? 1 : 0);
+
+let o = `# Indice dei file\n\nScritto da \`npm run indice\` il ${oggi}: non modificare a mano. Le descrizioni sono la prima riga di commento di ciascun file. Torna alla [mappa](mappa.md) o alle [novità](novita.md).\n\n**${Object.keys(F).length} file** in ${Object.keys(D).length} cartelle. Esclusi: \`node_modules\`, \`.git\`, \`dist\`, i file \`.env\`.\n`;
+for (const r of Object.keys(D).sort()) { const l = D[r]; if (!l.length && !somma[r]) continue; o += `\n## ${r === '.' ? 'drive_in_veterbe' : r}\n\n${CARTELLE[r] || ''}\n\n`; if (somma[r]) { o += `${somma[r][0]} file, ${k(somma[r][1])}.\n`; continue; } o += '| File | Che cosa fa | Righe | Peso |\n|---|---|--:|--:|\n' + l.map(q => `| [${path.basename(q)}](${link(q)}) | ${F[q].d} | ${F[q].r || ''} | ${k(F[q].b)} |`).join('\n') + '\n'; }
+fs.writeFileSync(path.join(DOCS, 'INDICE.md'), o);
+if (cambia) { const N = path.join(DOCS, 'novita.md'), testa = '# Novità dei file\n\nScritta da `npm run indice`: a ogni giro, che cosa è comparso, cambiato o sparito. Le ragioni stanno nella [cronistoria](cronistoria.md) e nei commit.\n', prima = fs.existsSync(N) ? fs.readFileSync(N, 'utf8').replace(testa, '') : ''; const riga = (n, l) => l.length ? `- **${n}** (${l.length}): ${l.slice(0, 60).map(q => '`' + (Array.isArray(q) ? q.join('` → `') : q).replaceAll('viterbo-2027/', '') + '`').join(', ')}${l.length > 60 ? '…' : ''}\n` : '';
+  const voce = vecchio.data ? riga('nuovi', nuovi) + riga('modificati', cambiati) + riga('spostati', spostati) + riga('eliminati', via) : `- primo indice: ${Object.keys(F).length} file\n`; fs.writeFileSync(N, testa + `\n## ${oggi} ${new Date().toTimeString().slice(0, 5)}\n\n${voce}` + prima.split(/(?=\n## )/).slice(0, 30).join('')); }
+fs.writeFileSync(path.join(DOCS, 'indice.json'), JSON.stringify({ data: oggi, file: Object.fromEntries(Object.entries(F).map(([q, f]) => [q, { h: f.h, b: f.b }])) }, null, 1) + '\n');

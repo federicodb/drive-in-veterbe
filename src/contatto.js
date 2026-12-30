@@ -1,0 +1,18 @@
+// Contatto col suolo di chi cammina: sotto ogni piede appoggiato un'ombra stretta e scura, che svanisce quando il piede si alza, e attorno al corpo il cielo coperto dalla persona.
+// Vale con ogni luce: con il sole velato è l'unica cosa che tiene i corpi a terra. Un disegno solo per tutti.
+import * as THREE from 'three';
+export const persone = new Set();   // si iscrivono da sole quando nascono (people.js)
+export function creaContatto(scene, H, quota, mobile, gatto = null) {
+  const MAX = mobile ? 60 : 180, g = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), forza = new THREE.InstancedBufferAttribute(new Float32Array(MAX), 1).setUsage(THREE.DynamicDrawUsage); g.setAttribute('forza', forza);
+  const mat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4, vertexShader: 'attribute float forza;varying vec2 q;varying float f;void main(){q=uv*2.-1.;f=forza;gl_Position=projectionMatrix*viewMatrix*instanceMatrix*vec4(position,1.);}', fragmentShader: 'varying vec2 q;varying float f;void main(){float t=max(0.,1.-dot(q,q));gl_FragColor=vec4(0.,0.,0.,f*t*t*(1.6-.6*t));}' });
+  const o = new THREE.InstancedMesh(g, mat, MAX); o.frustumCulled = false; o.renderOrder = 1; o.count = 0; scene.add(o); const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), Y = new THREE.Quaternion(), P = new THREE.Vector3(), S = new THREE.Vector3(), N = new THREE.Vector3(), SU = new THREE.Vector3(0, 1, 0), F = new THREE.Vector3(), T = new THREE.Vector3();
+  // a terra: chi cammina da sé (nella scena) o fra i passanti; chi guida ha già l'ombra del suo mezzo
+  const aTerra = p => { const a = p.G.parent; return !!a && p.G.visible && (a === scene || a.userData.passanti && a.visible); };
+  return { mesh: o, update(x, z, R = mobile ? 26 : 46) {
+    let n = 0; const metti = (px, py, pz, w, l, yaw, k) => { if (n >= MAX || k < .03) return; Y.setFromAxisAngle(SU, yaw); M.compose(P.set(px, py + .014, pz), Y.premultiply(Q), S.set(w, 1, l)); o.setMatrixAt(n, M); forza.setX(n++, k); };
+    for (const p of persone) { const e = p.G.matrixWorld.elements, X = e[12], Z = e[14], d = Math.hypot(X - x, Z - z); if (d > R || !aTerra(p)) continue; const mio = p.G.parent === scene, siede = p.G.userData.siede, vero = mio ? quota(X, Z, e[13] + .42) : siede ? H(X, Z) : e[13], su = siede ? 0 : Math.max(0, e[13] - vero); if (su > 3) continue; const y = vero, volo = 1 / (1 + su * 3), yaw = Math.atan2(e[8], e[10]), k = (1 - Math.max(0, d / R - .7) / .3) * volo, B = p.bones; N.set(H(X - .4, Z) - H(X + .4, Z), .8, H(X, Z - .4) - H(X, Z + .4)).normalize(); Q.setFromUnitVectors(SU, N); const suolo = (a, b) => y - ((a - X) * N.x + (b - Z) * N.z) / N.y;
+      metti(X, y, Z, 1.15, 1.15, 0, .56 * k); if (d > 24 || !B?.foot_l) { metti(X, y, Z, .5, .5, 0, .5 * k); continue; }
+      for (const s of ['l', 'r']) { F.setFromMatrixPosition(B['foot_' + s].matrixWorld); const t = B['ball_' + s]; if (t) { T.setFromMatrixPosition(t.matrixWorld); F.lerp(T, .55); } const h = suolo(F.x, F.z), alto = Math.max(0, F.y - h - .07); metti(F.x, h, F.z, .21 + alto * .5, .40 + alto * .5, t ? Math.atan2(T.x - B['foot_' + s].matrixWorld.elements[12], T.z - B['foot_' + s].matrixWorld.elements[14]) : yaw, .95 * k * Math.exp(-alto * 9)); } }
+    if (gatto?.G.visible && gatto.G.parent === scene) { const p = gatto.G.position, h = quota(p.x, p.z, p.y + .3), su = Math.max(0, p.y - h); if (su < 2 && Math.hypot(p.x - x, p.z - z) < R) { Q.identity(); metti(p.x, h, p.z, .30, .62, gatto.G.rotation.y, .8 / (1 + su * 4)); } }
+    o.count = n; o.visible = n > 0; if (n) { o.instanceMatrix.needsUpdate = true; forza.needsUpdate = true; } } };
+}

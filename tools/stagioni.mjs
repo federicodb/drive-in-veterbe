@@ -1,0 +1,6 @@
+// Le stagioni a confronto: stesso punto, più date, senza errori di shader. uso: stagioni.mjs x,z,yaw[,ora] … (NOME, PROFILO, DATE=primavera,estate,…)
+import { apri, sl } from './cdp.mjs'; const L = process.argv.slice(2).map(s => s.split(',').map(Number)), D = (process.env.DATE || 'primavera,estate,autunno,inverno').split(',');
+const mob = !!process.env.MOB, b = await apri({ gioco: true, w: mob ? 780 : 1000, h: mob ? 360 : 600, telefono: mob }), js = x => b.ev(`(()=>{const g=__g;${x}})()`); await sl(800); if (!process.env.HUD) await b.ev(`(()=>{const s=document.createElement('style');s.textContent='#hud,#hud *{opacity:0!important}';document.head.append(s)})()`);
+await js("g.day.speed=0;g.aria.scegli('sereno');g.aria.vai('sereno',true)");
+for (const [x, z, a, h = 12.5] of L) for (const d of D) { console.log(x, z, d, await js(`g.calendario.${/\d/.test(d) ? 'scegli' : 'periodo'}('${d}');g.day.set(${h});g.spawn(${x},${z});g.enter('piedi');const q=g.P.piedi;q.place(q.pos.clone(),${a});g.look.x=0;return [g.calendario.testo(),g.day.alt.toFixed(1),document.getElementById('orologio').innerText,document.querySelector('#hud').hidden].join(' | ')`)); await sl(1300); await js('g.frame(1/60,true)'); await b.foto(`${process.env.NOME || 'stag'}_${x}_${z}_${d}`); }
+console.log('errori', JSON.stringify(b.errori || [])); await js("g.calendario.scegli('oggi')"); b.chiudi();

@@ -1,0 +1,59 @@
+{
+  "nota": "Schede dei palazzi modellati. s = metri lungo il fronte dal primo vertice, y dei piani calcolata dalla quota di gronda rilevata. 'fonte' dice da dove viene ogni fronte: foto = letto sulla foto CC BY-SA 'VIterbo Via Garibaldi' (CryptKeeper, 8.5.2015); stimato = dedotto per continuità.",
+  "palazzi": {
+    "2278": {
+      "nome": "via Garibaldi, palazzo d'angolo rosa", "avvolgibili": true, "passo": 3.05, "piani": 4, "gronda": { "tipo": "soletta", "sporto": 0.55 }, "tetto": "#8d8b84",
+      "colori": { "muro": "#d8aa7e", "base": "#9a8a70", "scuri": "#3f7f68", "ringhiera": "#3f6f5e", "soletta": "#d8cdb6" },
+      "fronti": [
+        { "vertici": [3, 4], "fonte": "foto", "negozi": [[1.2, 3.9], [5.6, 8.6], [9.6, 11.0, "portone"], [12.6, 15.4], [17.0, 20.2, "tenda"], [21.6, 24.4]],
+          "campate": [[2.35, "A", 1.3], [6.25, "PB", 0.9, 5.2, 8.7], [7.5, "PB", 0.9], [11.05, "A", 0.95], [14.2, "A", 0.75], [17.8, "PB", 0.9, 16.5, 20.1], [19.3, "PB", 0.9], [24.1, "A", 0.95]] },
+        { "vertici": [0, 2], "stimato": true, "fonte": "foto per i primi 9 m dall'angolo (muro cieco), il resto stimato", "negozi": [[17.2, 19.6]], "campate": [[2.4, "A", 1.1], [6.2, "A", 1.1]] }
+      ]
+    },
+    "2279": {
+      "nome": "via Garibaldi, attico e corpo interno del palazzo rosa", "avvolgibili": true, "passo": 3.05, "piani": 5, "gronda": { "tipo": "soletta", "sporto": 0.35 }, "tetto": "#c9c8c4",
+      "colori": { "muro": "#d8aa7e", "base": "#9a8a70", "scuri": "#3f7f68", "ringhiera": "#3f6f5e", "soletta": "#d8cdb6" }, "fronti": []
+    },
+    "2081": {
+      "nome": "via Garibaldi, palazzo arancio e corpo in mattoni", "cornici": true, "passo": 3.35, "piani": 4, "gronda": { "tipo": "coppi", "sporto": 0.6 }, "tetto": "#cfccc4",
+      "colori": { "muro": "#d79a67", "base": "#8d7f68", "scuri": "#96948a", "ringhiera": "#d9d9d4", "pancia": true, "soletta": "#a7a298" },
+      "fronti": [
+        { "vertici": [15, 19], "stimato": true, "fonte": "foto da s=0 a s=26 (posizioni ricavate proiettando gli spigoli della carta sulla foto); il resto stimato per continuità del passo",
+          "tratti": [{ "da": 0, "a": 3.3, "muro": "#cf8a58", "ringhiera": "#33312f", "pancia": false, "soletta": "#8a5038" }, { "da": 3.3, "a": 12.62, "muro": "#86583f", "mattone": true, "ringhiera": "#33312f", "pancia": false, "soletta": "#d6d2c6" }],
+          "negozi": [[0.6, 2.8], [3.9, 6.0], [6.6, 8.8], [9.4, 12.0], [14.0, 16.4], [17.3, 19.8], [20.5, 22.9], [23.9, 27.6], [28.6, 30.0, "portone"], [31.0, 33.4], [34.2, 36.6]],
+          "campate": [[1.7, "PB", 1.0, 0.4, 3.0], [4.7, "PB", 0.95, 3.7, 5.7], [7.0, "PB", 0.95, 6.0, 8.0], [9.3, "PB", 0.95, 8.3, 10.3], [11.6, "PB", 0.95, 10.6, 12.55], [15.2, "PB", 1.0, 13.8, 16.6], [18.4, "F", 1.0], [21.6, "PB", 1.0, 20.2, 23.0], [24.9, "F", 1.0], [28.1, "PB", 1.0, 26.7, 29.5], [31.3, "F", 1.0], [34.5, "PB", 1.0, 33.1, 35.9]] },
+        { "vertici": [19, 21], "stimato": true, "fonte": "stimato", "negozi": [[1.5, 4.0], [5.4, 7.9], [9.8, 11.2, "portone"], [12.8, 15.4]], "campate": [[2.6, "F", 1.0], [6.4, "PB", 1.0, 5.0, 7.8], [10.2, "F", 1.0], [14.0, "F", 1.0]] }
+      ]
+    },
+    "2281": {
+      "nome": "via Garibaldi, palazzetto stretto dalle persiane azzurre", "passo": 3.1, "piani": 3, "gronda": { "tipo": "coppi", "sporto": 0.7 }, "tetto": "#a08a78",
+      "colori": { "muro": "#c08a78", "base": "#9a8f7e", "scuri": "#2f6f78", "ringhiera": "#3f7f62", "soletta": "#d6d0c2" },
+      "fronti": [ { "vertici": [2, 3], "fonte": "foto (di scorcio)", "negozi": [[0.7, 3.0], [3.9, 6.0]], "campate": [[1.7, "PB", 1.0, 0.5, 5.9], [4.5, "P", 0.95]] } ]
+    },
+    "2280": {
+      "nome": "via Garibaldi, palazzo giallo con la grande gronda", "avvolgibili": true, "passo": 3.55, "piani": 4, "gronda": { "tipo": "soletta", "sporto": 0.95 }, "tetto": "#a9b0ae",
+      "colori": { "muro": "#e2c98f", "base": "#a39782", "scuri": "#c2bba9", "ringhiera": "#8f908a", "soletta": "#e2d3a8" },
+      "fronti": [
+        { "vertici": [9, 10], "fonte": "foto (di scorcio): file di balconi e finestre ricavate per proiezione; negozi stimati", "negozi": [[0.8, 3.4], [4.4, 7.0], [8.0, 9.4, "portone"], [10.4, 13.0], [14.0, 16.6]],
+          "campate": [[1.5, "PB", 1.0, 0.4, 5.4], [4.6, "A", 0.95], [7.7, "PB", 1.0, 6.5, 11.5], [10.8, "A", 0.95], [13.7, "PB", 1.0, 12.5, 17.1], [16.4, "A", 0.95]] },
+        { "vertici": [10, 11], "stimato": true, "fonte": "foto per il colore, aperture stimate", "tratti": [{ "da": 0, "a": 6.5, "muro": "#dcb27c" }], "negozi": [[1.6, 4.6]], "campate": [[1.9, "A", 1.0], [4.6, "A", 1.0]] } ]
+    },
+    "2059": {
+      "nome": "via Garibaldi, palazzo chiaro dai balconi verdi", "avvolgibili": true, "passo": 3.1, "piani": 4, "gronda": { "tipo": "soletta", "sporto": 0.6 }, "tetto": "#a89f90",
+      "colori": { "muro": "#ead09c", "base": "#a59a86", "scuri": "#c8c1ae", "ringhiera": "#3f8a6c", "soletta": "#eee2c4" },
+      "fronti": [
+        { "vertici": [1, 2], "stimato": true, "fonte": "foto da lontano per colore, balconi e altezza; disposizione stimata", "negozi": [[1.0, 3.6], [4.8, 7.4], [8.4, 9.8, "portone"], [11.0, 13.6], [14.4, 16.8]],
+          "campate": [[2.2, "PB", 1.0, 0.6, 3.8], [5.6, "A", 1.0], [8.8, "PB", 1.0, 7.2, 10.4], [12.0, "A", 1.0], [15.3, "PB", 1.0, 13.7, 16.9]] } ]
+    },
+    "4014": {
+      "nome": "via Garibaldi, palazzo dai balconi verdi", "passo": 3.2, "piani": 4, "gronda": { "tipo": "soletta", "sporto": 0.5 }, "tetto": "#dcdad4",
+      "colori": { "muro": "#cfc2a6", "base": "#857862", "scuri": "#24483c", "scuri2": "#51657f", "ringhiera": "#2f8a6c", "soletta": "#d9d1bd", "mensole": true },
+      "fronti": [
+        { "vertici": [5, 7], "stimato": true, "fonte": "foto per i 6 m verso il vicolo, il resto stimato", "negozi": [[1.2, 4.4], [5.6, 7.0, "portone"], [8.0, 10.9], [12.0, 13.5]],
+          "campate": [[2.3, "PB", 1.0, 0.6, 4.4], [6.3, "PB", 1.0, 5.0, 8.4], [10.4, "PB", 1.0, 9.1, 13.6], [12.8, "F2", 0.85]] },
+        { "vertici": [8, 9], "stimato": true, "fonte": "stimato", "negozi": [], "campate": [[3.0, "F", 0.9], [7.2, "F", 0.9], [11.4, "F", 0.9]] },
+        { "vertici": [4, 5], "stimato": true, "fonte": "stimato", "negozi": [[1.6, 4.4], [6.0, 8.8], [10.2, 13.0]], "campate": [[3.0, "PB", 1.0, 1.6, 4.4], [7.4, "F", 1.0], [11.6, "PB", 1.0, 10.2, 13.0]] }
+      ]
+    }
+  }
+}

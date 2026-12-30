@@ -1,0 +1,10 @@
+node_modules/
+dist/
+*.local
+.vite/
+tools/out/
+assets-src/
+__pycache__/
+# materiale di lavoro e foto di terzi: mai online
+inbox/
+.env*

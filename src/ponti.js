@@ -1,0 +1,17 @@
+// Ponti stradali: la carreggiata sull'impalcato è quella delle vie che vi arrivano, il resto fino al parapetto è marciapiede, e la soletta sale regolare da una testata all'altra.
+// Perché: sull'impalcato i raggi che misurano la larghezza libera arrivano ai parapetti (14 m, il tetto) e le quote del bordo rilevato appartengono a volte alla via di sotto. Misurato: vie e testate. STIMATO: i marciapiedi fino al parapetto.
+const di = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+/** Ponti la cui soletta rilevata fa un gradino: qui la quota si rifà lineare fra le due testate. Punto vicino al centro. */
+const LISCI = [[952, -997]];   // viale Trieste sulla circonvallazione, verso La Quercia
+export function sistemaPonti(carta) {
+  const fatti = []; carta.ponti.forEach((p, ip) => {
+    const su = carta.strade.filter(s => s.ponte === ip && s.car); if (!su.length) return; const cx = p.r.reduce((a, q) => a + q[0], 0) / p.r.length, cz = p.r.reduce((a, q) => a + q[1], 0) / p.r.length;
+    for (const nome of new Set(su.map(s => s.n))) { const mie = su.filter(s => s.n === nome), larghe = mie.filter(s => s.w >= 13.9); if (!larghe.length) continue; const capi = mie.flatMap(s => [s.p[0], s.p.at(-1)]);
+      const vie = carta.strade.filter(s => s.n === nome && s.ponte < 0 && s.w < 13 && [s.p[0], s.p.at(-1)].some(e => capi.some(c => di(c, e) < 1.5))); if (!vie.length) continue; const w = vie.reduce((a, s) => a + s.w, 0) / vie.length, o = vie.reduce((a, s) => a + (s.o || 0), 0) / vie.length;
+      for (const s of mie) { const a = s.p[0], b = s.p.at(-1), l = di(a, b) || 1, n = [-(b[1] - a[1]) / l, (b[0] - a[0]) / l]; let L = 0, R = 0; for (const q of p.r) { const t = ((q[0] - a[0]) * (b[0] - a[0]) + (q[1] - a[1]) * (b[1] - a[1])) / l, d = (q[0] - a[0]) * n[0] + (q[1] - a[1]) * n[1]; if (t < -12 || t > l + 12) continue; L = Math.min(L, d); R = Math.max(R, d); }
+        s.w = w; s.o = o; s.mL = Math.max(L, -14); s.mR = Math.min(R, 14); } fatti.push([ip, nome, +w.toFixed(1), +o.toFixed(1)]); }
+    if (LISCI.some(q => Math.hypot(q[0] - cx, q[1] - cz) < 12)) { // quota lineare lungo l'asse, fra le medie dei due lati corti
+      const asse = su.reduce((m, s) => di(s.p[0], s.p.at(-1)) > di(m.p[0], m.p.at(-1)) ? s : m), a = asse.p[0], b = asse.p.at(-1), l = di(a, b), u = [(b[0] - a[0]) / l, (b[1] - a[1]) / l], t = p.r.map(q => (q[0] - a[0]) * u[0] + (q[1] - a[1]) * u[1]), t0 = Math.min(...t), t1 = Math.max(...t), media = f => { const v = p.z.filter((_, i) => f(t[i])).sort((x, y) => x - y); return v[v.length >> 1]; }, z0 = media(x => x < t0 + 1.8), z1 = media(x => x > t1 - 1.8); p.z = t.map(x => z0 + (z1 - z0) * (x - t0) / (t1 - t0)); p.tri = null; p.liscio = true; fatti.push([ip, 'liscio', +z0.toFixed(2), +z1.toFixed(2)]); }
+  }); return carta.pontiSistemati = fatti; }
+/** Il terreno non deve bucare la soletta: sotto l'impalcato resta sei centimetri più basso. Dopo raccordaPonti, e di nuovo dopo le carreggiate che riscrivono quei nodi. */
+export function sottoIlPonte(carta, quotaSu) { const g = carta.griglia; for (const p of carta.ponti) { const xs = p.r.map(q => q[0]), zs = p.r.map(q => q[1]); for (let j = Math.floor((Math.min(...zs) - g.z) / g.p); j <= Math.ceil((Math.max(...zs) - g.z) / g.p); j++) for (let c = Math.floor((Math.min(...xs) - g.x) / g.p); c <= Math.ceil((Math.max(...xs) - g.x) / g.p); c++) { const y = quotaSu(p, g.x + c * g.p, g.z + j * g.p), k = j * g.nx + c; if (y !== null && g.h[k] > y - .06 && (p.liscio || g.h[k] < y + .8)) g.h[k] = y - .06; } } }

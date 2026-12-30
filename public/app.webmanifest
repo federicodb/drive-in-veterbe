@@ -1,0 +1,1 @@
+{ "name": "Drive in Veterbe", "short_name": "Veterbe", "lang": "it", "start_url": ".", "display": "fullscreen", "orientation": "landscape", "background_color": "#17130f", "theme_color": "#1e1a1c", "icons": [{ "src": "icona.svg", "sizes": "any", "type": "image/svg+xml" }] }

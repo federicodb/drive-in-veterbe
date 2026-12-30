@@ -1,0 +1,5 @@
+// Verifica del banco prova: apre il pannello guidando, vettori e collider accesi, commuta tutte le fasi e cerca errori.
+import { apri, sl } from './cdp.mjs'; const b = await apri({ gioco: true });
+await b.vai('Porta Romana', 12.5, 'auto'); await b.ev(`__g.banco().then(()=>{__g.sim.vettori=__g.sim.collider=true;0})`); await sl(400); await b.ev(`__g.key.up=1;0`); await sl(2300); await b.foto('pan_guida'); await b.ev(`__g.key.up=0;__g.key.dn=1;0`); await sl(500); await b.foto('pan_frena'); await b.ev(`__g.key.dn=0;__g.sim.attiva=false;__g.sim.vettori=__g.sim.collider=false;0`); await sl(1500); await b.foto('pan_demo');
+await b.ev(`(async()=>{const o=__g.postfx.o;for(const k in o)if(/^f\\d/.test(k)){o[k]=!o[k];await new Promise(r=>setTimeout(r,120));o[k]=!o[k]}})()`); await b.ev(`__g.sim.attiva=true;0`); await sl(500);
+await b.vai('Porta Romana', 12.5, 'gatto'); await b.foto('pan_gatto'); await b.ev(`dispatchEvent(new KeyboardEvent('keydown',{code:'KeyV'}));__g.key.up=1;0`); await sl(1500); await b.foto('pan_gatto2'); await b.ev(`__g.key.run=1;0`); await sl(1500); await b.foto('pan_gatto3'); b.chiudi();

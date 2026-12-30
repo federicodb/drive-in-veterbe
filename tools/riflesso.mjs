@@ -1,0 +1,6 @@
+// Mostra il buffer del riflesso planare accanto al fotogramma. uso: node tools/riflesso.mjs [luogo] [ora]
+import { apri } from './cdp.mjs';
+const [l = 'San Pellegrino', h = '12'] = process.argv.slice(2); const b = await apri({ gioco: true, w: 960, h: 540 });
+console.log(await b.vai(l, +h, 'auto')); await b.ev(`document.getElementById('hud').hidden=true;0`); await b.foto('rif_scena');
+const d = await b.ev(`(()=>{const g=__g,R=g.renderer,t=g.postfx.refl.rt,w=t.width,h=t.height,b=new Uint16Array(w*h*4);R.readRenderTargetPixels(t,0,0,w,h,b);const f=x=>{const e=x>>10&31,m=x&1023;return e===31?99:e?2**(e-15)*(1+m/1024):m*2**-24};const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d'),i=x.createImageData(w,h);let mx=0,al=0;for(let y=0;y<h;y++)for(let k=0;k<w;k++){const s=(y*w+k)*4,q=((h-1-y)*w+k)*4;for(let j=0;j<3;j++){const v=f(b[s+j]);mx=Math.max(mx,v);i.data[q+j]=255*Math.pow(Math.min(1,v),1/2.2)}al+=f(b[s+3]);i.data[q+3]=255}x.putImageData(i,0,0);const o=g.postfx.refl;return JSON.stringify({mx,al:al/w/h,N:o.N.toArray(),p:o.p.toArray(),cam:g.cam.position.toArray(),rc:o.cam.position.toArray(),calls:o.calls})+'|'+c.toDataURL('image/jpeg')})()`);
+const [i, u] = d.split('|'); console.log(i); if (u) b.salva('rif_buffer', u); b.chiudi();

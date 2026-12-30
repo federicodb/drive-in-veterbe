@@ -1,0 +1,9 @@
+// Un mezzo da vicino e i suoi numeri: tre viste (tre quarti davanti, dietro, fianco) e prova su strada dritta. uso: mezzi.mjs moto:cross auto:goccia … → tools/out/shots/mz_<id>_0..2.jpg
+import { apri } from './cdp.mjs'; const b = await apri({ gioco: true, w: 1000, h: 640 }), foto = !process.env.SOLO_NUMERI;
+for (const a of process.argv.slice(2)) { const [m, id] = a.split(':');
+  console.log(id, await b.ev(`(()=>{const g=__g;self.__fermo=true;g.occhio=null;g.day.speed=0;g.day.set(11);const V=g.city.roads.filter(r=>r.car&&r.n==='Circonvallazione Giorgio Almirante').sort((a,b)=>b.p.length-a.p.length)[0].p,X=V[1],Y=V[2],h=Math.atan2(Y[0]-X[0],Y[1]-X[1]);g.city.stream(X[0],X[1],0,true);
+   g.P['${m}'].monta?.('${id}');g.enter('${m}');g.P['${m}'].place(new g.THREE.Vector3(X[0],g.city.quota(X[0],X[1])+.05,X[1]),h);for(let i=0;i<60;i++)g.frame(1/60,i>50);
+   self.gira_=k=>{const p=g.P['${m}'].pos,w=h+[.75,Math.PI-.75,Math.PI/2][k],d='${m}'==='auto'?6.2:'${m}'==='moto'?2.3:9,y='${m}'==='auto'?.9:1.35;g.occhio=c=>{c.position.set(p.x+Math.sin(w)*d,p.y+y-('${m}'==='auto'?.2:0),p.z+Math.cos(w)*d);c.lookAt(p.x,p.y+('${m}'==='auto'?.15:.72),p.z);c.updateMatrixWorld()};g.frame(1/60,true);g.frame(1/60,true)};return [g.mode,g.P['${m}'].tipo].join()})()`));
+  if (foto) await b.ev(`document.querySelectorAll('body>*:not(canvas)').forEach(e=>{if(e.id!=='c'&&e.tagName!=='SCRIPT')e.style.visibility='hidden'})`); if (foto) for (const k of [0, 1, 2]) { await b.ev(`gira_(${k})`); await b.foto('mz_' + id + '_' + k); }
+  console.log('  ', await b.ev(`(()=>{const g=__g,P=g.P['${m}'];g.occhio=null;g.key.up=1;const t={};let mx=0;for(let i=0;i<2400;i++){g.frame(1/60,false);const v=P.S.v*3.6;mx=Math.max(mx,v);for(const k of[50,80,100])if(v>=k&&!t[k])t[k]=(i/60).toFixed(1)+'s'}g.key.up=0;return JSON.stringify({max:mx|0,...t,marcia:P.S.gear})})()`)); }
+console.log('errori', JSON.stringify(b.errori || []).slice(0, 600)); b.chiudi();

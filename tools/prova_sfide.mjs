@@ -1,0 +1,4 @@
+// Sfide: una per mezzo? quanto ci mette? E la schermata. uso: node tools/prova_sfide.mjs
+import { apri } from './cdp.mjs'; const b = await apri({ gioco: true, w: 1280, h: 720 });
+console.log(await b.ev(`(async()=>{const g=__g;g.plancia.apri('sfide');const t0=performance.now();let t10=0;for(let i=0;i<220;i++){await new Promise(r=>setTimeout(r,200));const n=document.querySelectorAll('.sfida').length;if(!t10&&n>=10)t10=performance.now()-t0;if(!document.getElementById('pl-altre').disabled)break}
+const S=g.memoria.d.proposte,v=document.getElementById('pl-lista').parentElement.getBoundingClientRect(),in_=[...document.querySelectorAll('.sfida')].filter(e=>{const r=e.getBoundingClientRect();return r.bottom<=innerHeight&&r.top>=0}).length;return 'sfide '+S.length+' mezzi '+new Set(S.map(s=>s.mezzo)).size+' prime 10 in '+(t10|0)+' ms, tutte in '+((performance.now()-t0)|0)+' ms, intere a schermo '+in_})()`)); await b.foto('sfide'); console.log(b.errori); b.chiudi();

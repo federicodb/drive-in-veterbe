@@ -1,0 +1,5 @@
+// Gli scorci della home a inizio, metà e fine corsa. uso: scorci.mjs da a (indici) (PROFILO, W, H) → tools/out/shots/sco_N_K.jpg
+import { apri, sl } from './cdp.mjs'; const [da, a] = [+(process.argv[2] || 0), +(process.argv[3] || 10)], b = await apri({ w: +(process.env.W || 800), h: +(process.env.H || 450), url: process.env.URL_GIOCO });
+for (let i = 0; i < 160; i++) { await sl(500); if (await b.ev('self.__ready===true') === true) break; } console.log('pronta', await b.ev("__g.day.h.toFixed(2)+' '+__g.scorci.nome+' menu '+!document.getElementById('menu').hidden"));
+for (let i = da; i < a; i++) { await b.ev(`__g.scorci.vai(${i},0);document.getElementById('scorcio').textContent=__g.scorci.nome`); await sl(4500); for (const k of [0, .5, 1]) { await b.ev(`__g.scorci.vai(${i},${k})`); await sl(1100); await b.foto(`sco_${i}_${k * 2}`); } console.log(i, await b.ev(`(()=>{const c=__g.cam.position;return __g.scorci.nome+' '+[c.x,c.y,c.z].map(v=>v.toFixed(1))+' dentro '+!!__g.city.solidAt(c.x,c.z)})()`)); }
+b.chiudi();
