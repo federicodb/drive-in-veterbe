@@ -2,6 +2,20 @@
 
 Scritta da `npm run indice`: a ogni giro, che cosa è comparso, cambiato o sparito. Le ragioni stanno nella [cronistoria](cronistoria.md) e nei commit.
 
+## 2026-12-30 23:17
+
+- **nuovi** (3): `src/sanbiele.js`, `tools/scia_foto.mjs`, `tools/test/scia.mjs`
+- **modificati** (9): `.obsidian/workspace.json`, `docs/decisioni.md`, `docs/frazioni.md`, `docs/frazioni.svg`, `docs/tabella-di-marcia.md`, `src/carta.js`, `src/real.js`, `src/scie.js`, `tools/salti.mjs`
+
+## 2026-12-30 22:41
+
+- **modificati** (3): `.obsidian/workspace.json`, `docs/frazioni.md`, `docs/tabella-di-marcia.md`
+
+## 2026-12-30 22:41
+
+- **nuovi** (6): `docs/frazioni.md`, `docs/frazioni.svg`, `public/assets/models/autoev.glb`, `tools/blender/autoev.py`, `tools/folle.mjs`, `tools/morbida.mjs`
+- **modificati** (16): `.obsidian/workspace.json`, `CREDITS.md`, `docs/decisioni.md`, `docs/mappa.md`, `docs/tabella-di-marcia.md`, `src/bannella.js`, `src/camera.js`, `src/catalogo.js`, `src/mezzi.js`, `src/officina.js`, `src/play.js`, `src/render/pipeline.js`, `src/render/shaders.js`, `src/sound.js`, `tools/blender/kit.py`, `tools/suoni.mjs`
+
 ## 2026-12-30 21:19
 
 - **nuovi** (3): `public/assets/audio/a_fruscio_ev.mp3`, `public/assets/audio/m_elettrico_1.mp3`, `tools/audio/elettrico.py`

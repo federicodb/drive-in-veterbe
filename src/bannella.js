@@ -57,5 +57,7 @@ export function pezziPandino(B) {
   for (const z of [1.075, -1.225]) for (const s of [-1, 1]) { const P = [], r = .350; for (let i = 0; i <= 18; i++) { const a = (-6 + i / 18 * 192) * Math.PI / 180, c = Math.cos(a), q = Math.sin(a); P.push([V(s * .795, .292 + q * (r + .034), z + c * (r + .034)), V(s * .842, .292 + q * (r + .020), z + c * (r + .020)), V(s * .858, .292 + q * r, z + c * r), V(s * .80, .292 + q * (r - .004), z + c * (r - .004))]); } B.grid(P, 'gloss', { out: V(s * .70, .292, z) }); }
   B.box(0, .955, 1.20, .17, .010, .055, 'black', .10).box(0, .955, 1.10, .17, .010, .020, 'black', .10);
 }
+/** Scritte della Saetta: porte e cofano. */
+export function scritteSaetta(corpo, giu) { const y = v => v + giu, L = []; for (const s of [-1, 1]) L.push(adesivo(corpo, 'scritta', V(s * 1.10, y(.50), -.02), V(-s, 0, 0), V(0, 0, -s), .56, .176)); L.push(adesivo(corpo, 'scritta', V(0, y(1.25), .98), V(0, -1, 0), V(1, 0, 0), .34, .106)); return L; }
 /** Scritte del Pandino. giu = quota del telaio rispetto a terra. */
 export function scrittePandino(corpo, giu) { const y = v => v + giu, L = []; for (const s of [-1, 1]) L.push(adesivo(corpo, 'scritta', V(s * 1.10, y(.62), -.10), V(-s, 0, 0), V(0, 0, -s), .62, .195)); L.push(adesivo(corpo, 'numero16', V(.44, y(1.25), 1.24), V(0, -1, 0), V(1, 0, 0), .20, .20)); return L; }

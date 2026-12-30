@@ -3,7 +3,7 @@
 import fs from 'node:fs'; import * as THREE from 'three'; import { loadCarta } from '../src/carta.js'; import { triangoli } from '../src/impalcati.js';
 const D = new URL('../public', import.meta.url).pathname; globalThis.fetch = async u => new Response(fs.readFileSync(D + u));   // il gioco legge i dati con fetch: qui vengono dal disco
 if (process.argv.includes('prima')) globalThis.__senzaRaccordi = true;
-const carta = await loadCarta(), H = carta.scavo?.H || carta.heightAt, solo = process.argv[2] === 'auto', P = [];
+const carta = await loadCarta(), sotto = carta.scavo?.H || carta.heightAt, H = (x, z) => carta.sanbiele?.dentro(x, z) ? carta.heightAt(x, z) : sotto(x, z), solo = process.argv[2] === 'auto', P = [];
 for (const [ip, p] of carta.ponti.entries()) { for (const t of triangoli(p)) P.push([ip, ...t.map(i => [p.r[i][0], p.z[i] ?? p.m, p.r[i][1]])]); }
 const cel = new Map(); for (const t of P) { const X = t.slice(1).map(q => q[0]), Z = t.slice(1).map(q => q[2]); for (let i = Math.floor(Math.min(...X) / 4); i <= Math.max(...X) / 4; i++) for (let j = Math.floor(Math.min(...Z) / 4); j <= Math.max(...Z) / 4; j++) { const k = i + ',' + j; if (!cel.has(k)) cel.set(k, []); cel.get(k).push(t); } }
 const livelli = (x, z) => { const o = [H(x, z)]; for (const [, a, b, c] of cel.get(Math.floor(x / 4) + ',' + Math.floor(z / 4)) || []) { const d = (b[2] - c[2]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[2] - c[2]), u = ((b[2] - c[2]) * (x - c[0]) + (c[0] - b[0]) * (z - c[2])) / d, v = ((c[2] - a[2]) * (x - c[0]) + (a[0] - c[0]) * (z - c[2])) / d; if (u >= -1e-3 && v >= -1e-3 && u + v <= 1.001) o.push(u * a[1] + v * b[1] + (1 - u - v) * c[1]); } return o; };

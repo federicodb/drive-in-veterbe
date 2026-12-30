@@ -130,7 +130,9 @@ export const finishMaterial = () => mk({ ...base(), tIn: { value: null }, uPx: {
     vec2 u=vUv;if(uDash>.5){vec2 q=(u-.5)*vec2(uAsp,1.);float r=dot(q,q)/(.25*(uAsp*uAsp+1.));u=.5+(u-.5)*(.82+.18*r);}
     vec2 dir=u-.5;float ca=(uDash*.0012)*smoothstep(.25,.78,length(dir));vec3 c=fxaa(u);
     if(ca>.00005){c.r=texture2D(tIn,u+dir*ca).r;c.b=texture2D(tIn,u-dir*ca).b;}
-    c*=1.-dot(dir,dir)*mix(.16,.65,uDash);
+    if(uSpeed>.01){                                                          // oltre i 200 all'ora: ai margini l'immagine si stira dal punto di fuga e i colori si separano appena; il centro, dove si guida, resta nitido
+      float r=smoothstep(.22,.72,length(dir*vec2(1.,.82))),k=uSpeed*r;if(k>.003){float j=ign(gl_FragCoord.xy);vec3 s=vec3(0.),q=s;for(int i=0;i<7;i++){float t=(float(i)+j)/7.;vec3 h=vec3(.8+.4*t,1.,1.2-.4*t);s+=texture2D(tIn,u-dir*t*.085*k).rgb*h;q+=h;}c=mix(c,s/q,min(1.,k*3.));}}
+    c*=1.-dot(dir,dir)*mix(.16+.34*uSpeed,.65,uDash);
     if(uDash>.5)c+=(fract(sin(dot(floor(vUv*vec2(uAsp,1.)*640.)+fract(uTime)*91.,vec2(12.9898,78.233)))*43758.5453)-.5)*.014;
     c+=(ign(gl_FragCoord.xy)-.5)/255.;                                        // dithering: niente bande nel cielo
     gl_FragColor=vec4(clamp(c,0.,1.),1.);

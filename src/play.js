@@ -169,11 +169,11 @@ export async function start(data) {
   sky.scale.setScalar(10);
   const memoria = creaMemoria(), scelte = memoria.d.scelte, vernici = memoria.d.vernici; let partita = null, plancia = null, bottega = null;
   if (!PERSONE[scelte.persona]) scelte.persona = 'uomo1';
-  const [gElettrici, gCaschi, gAuto, gParco, gMoto, gBici, gente] = await Promise.all([loadModel('elettrici'), loadModel('caschi').catch(() => null), loadModel('parco_nostro'), loadModel('parco'), loadModel('moto'), loadModel('bici'), loadPeople(['uomo1', scelte.persona])]);
+  const [gElettrici, gAutoev, gCaschi, gAuto, gParco, gMoto, gBici, gente] = await Promise.all([loadModel('elettrici'), loadModel('autoev'), loadModel('caschi').catch(() => null), loadModel('parco_nostro'), loadModel('parco'), loadModel('moto'), loadModel('bici'), loadPeople(['uomo1', scelte.persona])]);
   // chi si interpreta: personaggio e abito scelti nel guardaroba, uguali a piedi e su ogni mezzo
   const veste = () => (ABITI[scelte.abito] || ABITI.quotidiano), fascia = (M, c = veste().fascia) => { if (!c) return M; const B = new Builder(), n = 22, giro = (y, r) => Array.from({ length: n + 1 }, (_, i) => { const a = i / n * 6.2832; return V(Math.sin(a) * .172 * r, y, Math.cos(a) * .128 * r + .008); }); B.tube(giro(1.035, 1), .021, 'paint', 7, 1, 1.5).tube(giro(1.075, .985), .021, 'paint', 7, 1, 1.5).tube([V(.165, 1.04, .03), V(.185, .90, .05), V(.18, .74, .045)], [.020, .026, .030], 'paint', 7, .5, 1.4); const o = new THREE.Mesh(B.geometry(), vehicleMaterial(c)); o.castShadow = true; M.G.updateMatrixWorld(true); M.G.add(o); M.bones.pelvis.attach(o); return M; };
   const io = (o = {}) => fascia(makePerson(gente[scelte.persona] || gente.uomo1, { ...o, tinte: { ...o.tinte, ...veste().tinte } }));
-  if (gCaschi) usaCaschi(daBlender(gCaschi)); usaElettrici(gAuto); useCarLibrary(gParco, true); usaElettrici(gElettrici); mezziDiStrada(gente);
+  if (gCaschi) usaCaschi(daBlender(gCaschi)); usaElettrici(gAuto); useCarLibrary(gParco, true); usaElettrici(gElettrici); usaElettrici(gAutoev); mezziDiStrada(gente);
   const fleet = buildFleet(mobile);
   scene.add(fleet.root);
   const urbanGroup = buildUrban(city, T, RAPIER, world, fleet, mobile);
@@ -210,7 +210,7 @@ export async function start(data) {
   const danni = creaDanni({ scene, mobile }); danni.fari = fleet.mat.userData.u; fleet.danni = danni;
   const urti = creaUrti({ world, RAPIER, fleet, traffico: life.traffico, city, mobile, danni });
   const birds = K.pigeons(city);
-  scene.add(birds.root); const scie = creaScie(), luciScia = [new THREE.Vector3(), new THREE.Vector3()]; scene.add(scie.mesh); let slancio = 0;   // slancio: 0-1, segue la velocità con calma
+  scene.add(birds.root); const scie = creaScie(), luciScia = [new THREE.Vector3(), new THREE.Vector3()]; scene.add(scie.mesh); let slancio = 0, follia = 0;   // follia: 0-1 fra 200 e 330 all'ora.  slancio: 0-1, segue la velocità con calma
   const dust = K.particles();
   scene.add(dust.o);
   const weather = buildWeather(mobile);
@@ -723,8 +723,8 @@ export async function start(data) {
         vicinoA(.025);
         const vib = SW() * Math.max(0, sh - .2) * .1 /* l'immagine è ferma: trema solo per un urto vero */, f = V(Math.sin(y), 0, Math.cos(y));
         camera.esterna({
-          id: 'moto', base: V(q.x, q.y + .92, q.z), alto: .4, verso: y, svolta: -le * .12, rapido: 2.6 + Math.min(4, sp * .25), giro: look.x, el: .22 + look.y * .75, lungo: (3.35 + sp * .038) * (ampia ? 1.6 : 1), corto: 1.25, avanti: 2.2,
-          indietro: S.v < -1, segue: 24, r: .25, ex: w.b, dt, scossa: { x: 0, y: Math.sin(time.value * 64) * vib }, interno: V(q.x, q.y + 1.62, q.z).addScaledVector(f, .3)
+          id: 'moto', base: V(q.x, q.y + .92, q.z), alto: .4, verso: y, svolta: -le * .12, rapido: 2.6 + Math.min(4, sp * .25), giro: look.x, el: .22 - follia * .07 + look.y * .75, lungo: (3.35 + Math.min(70, sp) * .038 - follia * .9) * (ampia ? 1.6 : 1), corto: 1.25, avanti: 2.2,
+          indietro: S.v < -1, segue: 24 + follia * 30, r: .25, ex: w.b, dt, scossa: { x: 0, y: Math.sin(time.value * 64) * vib }, interno: V(q.x, q.y + 1.62, q.z).addScaledVector(f, .3)
         });
         M.rider.visible = cad.guida && camera.dentro < .5;
         this.fov = 69 + Math.min(5, sp * .09);
@@ -883,8 +883,8 @@ export async function start(data) {
         const vib = SW() * Math.max(0, kick - .15) * .14;
         vicinoA(.12);
         camera.esterna({
-          id: 'auto', base: p, alto: A.mis.alzo || Math.max(1.05, A.mis.H - .5), verso: yaw, svolta: steer * .22 * Math.min(1, sp / 5), rapido: 1.6 + Math.min(3.2, sp * .35), giro: look.x, el: .25 + look.y * .8, lungo: ((A.mis.lungo || Math.max(4.4, A.mis.L * 1.22)) + sp * .035) * (ampia ? 1.45 : 1), corto: Math.max(2.3, A.mis.L * .62), avanti: 1.6,
-          indietro: S.v < -1.5, segue: 22, r: .28, ex: A.b, dt, scossa: { x: Math.sin(time.value * 47) * vib, y: Math.sin(time.value * 61) * vib }, interno: p.clone().addScaledVector(f, A.mis.L > 6 ? 3.7 : A.mis.uno ? .55 : .95).add(V(0, Math.max(.70, A.mis.H * .56 - .05), 0))
+          id: 'auto', base: p, alto: A.mis.alzo || Math.max(1.05, A.mis.H - .5), verso: yaw, svolta: steer * .22 * Math.min(1, sp / 5), rapido: 1.6 + Math.min(3.2, sp * .35), giro: look.x, el: .25 - follia * .06 + look.y * .8, lungo: ((A.mis.lungo || Math.max(4.4, A.mis.L * 1.22)) + Math.min(70, sp) * .035 - follia * .8) * (ampia ? 1.45 : 1), corto: Math.max(2.3, A.mis.L * .62), avanti: 1.6,
+          indietro: S.v < -1.5, segue: 22 + follia * 30, r: .28, ex: A.b, dt, scossa: { x: Math.sin(time.value * 47) * vib, y: Math.sin(time.value * 61) * vib }, interno: p.clone().addScaledVector(f, A.mis.L > 6 ? 3.7 : A.mis.uno ? .55 : .95).add(V(0, Math.max(.70, A.mis.H * .56 - .05), 0))
         });
         this.fov = 69 + Math.min(4, sp * .08);
         return p;
@@ -1892,7 +1892,7 @@ export async function start(data) {
   let giaX = 0, giaZ = 0, corsaX = 0, corsaZ = 0, lavoro = 8;
   function frame(dt, draw = true) {
     time.value += dt;
-    acc += Math.min(dt, .05);                              // al più tre passi: recuperarne sei allungherebbe ancora il fotogramma lento
+    acc += Math.min(dt, follia > .02 && mode !== 'auto' ? .085 : .05);   // al più tre passi: recuperarne sei allungherebbe ancora il fotogramma lento. In moto e ad alta velocità i passi costano poco e perderli si vedrebbe come uno strappo
     if (sim.attiva) while (acc >= DT) { physics(); acc -= DT; }
     else { acc = 0; if (sim.orbita && mode === 'auto') { look.x = wrap(look.x + dt * .22); look.t = 1; } }
     const al = acc / DT;
@@ -2022,8 +2022,8 @@ export async function start(data) {
     sky.position.copy(cam.position);
     if (data && !hl.monti) hl.position.set(cam.position.x, 0, cam.position.z);
 
-    { const k = mode && !quieto ? cl((sp * 3.6 - 35) / 175, 0, 1) : 0; slancio = damp(slancio, k * k * (3 - 2 * k), slancio < k ? 1.1 : 2.2, dt); if (slancio < .001) slancio = 0; }
-    const fv = fovT ? fovT * (cam.aspect < 1 ? 1.12 : 1) : mode ? Math.min(100, (P[mode].fov + slancio * 7) * (cam.aspect < 1 ? 1.12 : 1) * campo()) : cam.aspect < 1 ? 62 : 46;   // le vie sono in scala 1:1: lo spazio lo dà la prospettiva
+    { const k = mode && !quieto ? cl((sp * 3.6 - 35) / 175, 0, 1) : 0; slancio = damp(slancio, k * k * (3 - 2 * k), slancio < k ? 1.1 : 2.2, dt); if (slancio < .001) slancio = 0; const f = mode && !quieto ? cl((sp * 3.6 - 200) / 130, 0, 1) : 0; follia = damp(follia, f * f * (3 - 2 * f), follia < f ? .9 : 1.8, dt); if (follia < .001) follia = 0; }
+    const fv = fovT ? fovT * (cam.aspect < 1 ? 1.12 : 1) : mode ? Math.min(106, (P[mode].fov + slancio * 7 + follia * 9) * (cam.aspect < 1 ? 1.12 : 1) * campo()) : cam.aspect < 1 ? 62 : 46;   // le vie sono in scala 1:1: lo spazio lo dà la prospettiva
     if (Math.abs(cam.fov - fv) > .02) cam.fov = damp(cam.fov, fv, 5, dt);
     cam.updateProjectionMatrix();
     self.__g?.occhio?.(cam); // inquadrature degli strumenti di prova
@@ -2087,7 +2087,7 @@ export async function start(data) {
       if (city.shared.uWet.value > 0) postfx.refl.piano(p.x, p.z, H, dt);
       if (dbg) { renderer.info.autoReset = false; renderer.info.reset(); }
       postfx.render({
-        time: time.value, dt, speed: speedNorm, mosso: MOSSO() * slancio, dashcam: mode === 'gatto' && !gattoFuori, notte: day.dark, sole: { dir: KEY, luce: sun, quota: day.alt }, lampioni: day.pool, quota: p.y,
+        time: time.value, dt, speed: speedNorm, mosso: MOSSO() * slancio * (1 + follia * .55), folle: follia, dashcam: mode === 'gatto' && !gattoFuori, notte: day.dark, sole: { dir: KEY, luce: sun, quota: day.alt }, lampioni: day.pool, quota: p.y,
         bagnato: city.shared.uWet.value, aria, veicolo: mode === 'auto' ? auto.veicolo : null,
         virtuale: !sim.attiva && mode === 'auto' ? { dir: V(0, 0, 1).applyQuaternion(auto.A.G.quaternion), v: sim.virtuale } : null
       });

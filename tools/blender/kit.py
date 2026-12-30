@@ -28,12 +28,12 @@ def anelli(R,mat='vernice',nm='c'):             # pelle fra anelli chiusi, poli 
         for j in range(n): bm.faces.new((c,r[j],r[(j+1)%n]))
     return oggetto(nm,bm,mat)
 S_=lambda c,e:math.copysign(abs(c)**(2/e),c)
-def scocca(L,W,alto,basso,p=7,e=5,naso=.46,rientro=.05,nz=56,nj=56,fianco=None):
-    """superellissoide tirato: alto(z), basso(z) profilo; p squadratura in pianta, e della sezione"""
+def scocca(L,W,alto,basso,p=7,e=5,naso=.46,rientro=.05,nz=56,nj=56,fianco=None,pv=None):
+    """superellissoide tirato: alto(z), basso(z) profilo; p squadratura in pianta, e della sezione; pv squadratura di profilo, se diversa dalla pianta"""
     R=[]
     for i in range(1,nz):
         t=-math.pi/2+math.pi*i/nz; k=p if not isinstance(p,tuple) else p[t<0]; u=S_(math.sin(t),k); s=abs(math.cos(t))**(2/k); z=u*L/2; yt,yb=alto(z),basso(z); w=W/2*(1-.05*abs(u)**3)
-        yt=naso+(yt-naso)*s; yb=naso+(yb-naso)*s; ym,h=(yt+yb)/2,(yt-yb)/2; r=[]
+        sv=abs(math.cos(t))**(2/pv) if pv else s; yt=naso+(yt-naso)*sv; yb=naso+(yb-naso)*sv; ym,h=(yt+yb)/2,(yt-yb)/2; r=[]
         for j in range(nj):
             q=2*math.pi*(j+.5)/nj; c,k=S_(math.cos(q),e),S_(math.sin(q),e); y=ym+h*k; x=w*s*c*(1-rientro*max(0,k)**2-.05*max(0,-k)**2)
             if fianco: x*=1-fianco*math.exp(-((y-.62)/.09)**2)*(1-abs(u)**6)

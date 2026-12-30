@@ -1,0 +1,15 @@
+// La scia dei fanali non deve mai intersecare se stessa. Si guidano a tavolino rettilinei, tornanti, zigzag, testacoda, retromarcia, derapate, con uno o due fanali; a ogni fotogramma si cercano incroci in pianta fra i bordi dei nastri visibili.
+import * as THREE from 'three'; import { creaScie } from '../../src/scie.js';
+const N = 40, DT = [1 / 60, 1 / 30, 1 / 20], cam = { position: new THREE.Vector3() };
+// prova: (t) => [km/h, velocità di sterzo rad/s, giro del muso rispetto al moto rad]
+const PROVE = { dritto: () => [260, 0, 0], curva: () => [120, 1.1, 0], tornante: t => [90, t % 3 < 1.2 ? 2.7 : 0, 0], stretta: () => [80, 6, 0], zigzag: t => [140, Math.sin(t * 6) * 4, 0], testacoda: t => [110, 0, t > 2.5 ? (t - 2.5) * 7 : 0], derapata: t => [130, .8, Math.min(1.5, Math.max(0, t - 2.5))], retromarcia: t => [t % 4 > 3.2 ? -100 : 160, 0, 0], vortice: t => [90, 9, t * 3] };
+const incrocio = (a, b, c, d) => { const o = (p, q, r) => (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]), e = 1e-7, s = (x, y) => x > e && y < -e || x < -e && y > e; return s(o(a, b, c), o(a, b, d)) && s(o(c, d, a), o(c, d, b)); };
+let male = 0; for (const [nome, f] of Object.entries(PROVE)) for (const larga of [0, .55]) for (const vista of ['dietro']) { let incroci = 0, quadri = 0, lung = 0;
+  for (const dt of DT) { const S = creaScie(); let x = 0, z = 0, a = 0; for (let t = 0; t < 7; t += dt) { const [kmh, w, muso] = f(t), v = kmh / 3.6; a += w * dt; x += Math.sin(a) * v * dt; z += Math.cos(a) * v * dt; const b = a + muso, L = (s) => new THREE.Vector3(x - Math.sin(b) * 1.9 + Math.cos(b) * s, .8, z - Math.cos(b) * 1.9 - Math.sin(b) * s);
+      if (vista === 'dietro') cam.position.set(x - Math.sin(a) * 6, 2.4, z - Math.cos(a) * 6); else if (vista === 'alto') cam.position.set(x, 40, z); else cam.position.set(x + Math.cos(a) * 9, 1.5, z - Math.sin(a) * 9);
+      S.update(larga ? [L(-larga), L(larga)] : [L(0)], Math.abs(kmh), 1, cam, dt); if (!S.mesh.visible) continue; quadri++;
+      const p = S.mesh.geometry.attributes.position.array, d = S.mesh.geometry.attributes.dat.array, E = [], cop = [];      // bordi destro e sinistro, più le traverse
+      for (let m = 0; m < 2; m++) for (let i = 0; i + 1 < N; i++) { const j = (m * N + i) * 2, q = k => [p[k * 3], p[k * 3 + 2]], acceso = k => d[k * 4 + 1] + d[k * 4 + 2] + d[k * 4 + 3] > 1e-4; if (q(j)[0] < -900 || !acceso(j) && !acceso(j + 2)) continue; if (m === 0) lung = Math.max(lung, i); E.push([q(j), q(j + 2), m, i, 0], [q(j + 1), q(j + 3), m, i, 1], [q(j), q(j + 1), m, i, 2]); }
+      for (let i = 0; i < E.length; i++) for (let k = i + 1; k < E.length; k++) { const A = E[i], B = E[k]; if (incrocio(A[0], A[1], B[0], B[1])) { incroci++; k = i = E.length; } } } }
+  if (incroci || nome === 'dritto' && lung < 6) male++; console.log((incroci ? 'NO ' : 'ok ') + nome.padEnd(12), larga ? 'due fanali' : 'uno solo  ', vista.padEnd(7), 'fotogrammi con incroci', incroci, 'su', quadri, '· punti', lung); }
+console.log(male ? male + ' prove fallite' : 'nessun incrocio'); process.exit(male ? 1 : 0);

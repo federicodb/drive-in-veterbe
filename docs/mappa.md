@@ -13,6 +13,7 @@ Punto di partenza del second brain di Viterbo 2027. Ogni nota risponde a una dom
 | Come so che funziona? | [Prove](prove.md) |
 | Che cosa non va? | [Problemi aperti](problemi.md) · [Domande per chi conosce Viterbo](domande.md) |
 | Che cosa si fa dopo? | [Tabella di marcia](tabella-di-marcia.md) · [Piano per il realismo](piano-realismo.md) · [Efficienza e librerie](librerie.md) |
+| Come si arriva alle frazioni? | [Le frazioni](frazioni.md) |
 | Dov'è quel file? | [Indice dei file](INDICE.md) |
 | Che vuol dire quella parola? | [Glossario](glossario.md) |
 

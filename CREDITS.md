@@ -24,7 +24,7 @@
 
 ## Auto, furgoni e pick-up
 
-Tutte le carrozzerie a quattro ruote del traffico, delle soste e del garage sono **modelli nostri**, generati da `tools/blender/kit.py`, `parco_nostro.py` ed `elettrici.py`. Sono tipi generici, senza marchi: dai modelli reali vengono solo ingombri e proporzioni, STIMATI. Hanno sostituito i modelli di terzi usati fino al 28 dicembre 2026.
+Tutte le carrozzerie a quattro ruote del traffico, delle soste e del garage sono **modelli nostri**, generati da `tools/blender/kit.py`, `parco_nostro.py`, `elettrici.py` e `autoev.py`. Sono tipi generici, senza marchi: dai modelli reali vengono solo ingombri e proporzioni, STIMATI. Hanno sostituito i modelli di terzi usati fino al 28 dicembre 2026.
 
 Per la forma dell'utilitaria bicilindrica del 2016 ho guardato queste foto (non incluse e non usate come texture):
 
@@ -33,6 +33,20 @@ Per la forma dell'utilitaria bicilindrica del 2016 ho guardato queste foto (non 
 | [2016 Fiat Panda Easy 1.2 Front](https://commons.wikimedia.org/wiki/File:2016_Fiat_Panda_Easy_1.2_Front.jpg) | Vauxford, CC BY-SA 4.0 |
 | [2016 Fiat Panda Easy 1.2 Rear](https://commons.wikimedia.org/wiki/File:2016_Fiat_Panda_Easy_1.2_Rear.jpg) | Vauxford, CC BY-SA 4.0 |
 | [Fiat Panda 1.2 8V Lounge (III), davanti e dietro](https://commons.wikimedia.org/w/index.php?search=%22Fiat+Panda+1.2+8V+Lounge+%28III%29%22) | M 93, CC BY-SA 3.0 de |
+
+Le due elettriche del 30 dicembre 2026 (`tools/blender/autoev.py`) riprendono invece linee e ingombri di mezzi in circolazione, senza marchi né scritte. Foto guardate, non incluse e non usate come texture:
+
+| Foto | Autore e licenza |
+|---|---|
+| [citycar elettrica, tre quarti e fianco](https://commons.wikimedia.org/wiki/File:Fiat_500e_%282020%29_IMG_3814.jpg) | Alexander Migl, CC BY-SA 4.0 |
+| [citycar elettrica, coda](https://commons.wikimedia.org/wiki/File:Fiat_500e_%282020%29_IMG_4147.jpg) | Alexander Migl, CC BY-SA 4.0 |
+| [citycar elettrica, fronte](https://commons.wikimedia.org/wiki/File:Fiat_500e_%28front%29.jpg) | Fiver, der Hellseher, CC BY-SA 4.0 |
+| [citycar elettrica, retro](https://commons.wikimedia.org/wiki/File:Fiat_500e_%28rear%29.jpg) | Fiver, der Hellseher, CC BY-SA 4.0 |
+| [citycar elettrica, fianco](https://commons.wikimedia.org/wiki/File:Fiat_500e_%28side%29_%281%29.jpg) | Fiver, der Hellseher, CC BY-SA 4.0 |
+| [due posti elettrica, fronte](https://commons.wikimedia.org/wiki/File:Smart_EQ_fortwo_%28front%29_%281%29.jpg) | Fiver, der Hellseher, CC BY-SA 4.0 |
+| [due posti elettrica, retro](https://commons.wikimedia.org/wiki/File:Smart_EQ_fortwo_%28rear%29.jpg) | Fiver, der Hellseher, CC BY-SA 4.0 |
+| [due posti elettrica, fianco](https://commons.wikimedia.org/wiki/File:Smart_EQ_fortwo_%28side%29_%281%29.jpg) | Fiver, der Hellseher, CC BY-SA 4.0 |
+| [due posti elettrica, tre quarti](https://commons.wikimedia.org/wiki/File:Smart_EQ_fortwo_1X7A0249.jpg) | Alexander Migl, CC BY-SA 4.0 |
 
 ## Palazzi modellati di via Garibaldi
 

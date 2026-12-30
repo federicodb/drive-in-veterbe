@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { Builder, CARR, atlanteDi, STYLES, vehicleMaterial, wheelGeometry,  lampOf, playerCar, impugna } from './vehicles.js';
 import { mettiCasco } from './casco.js';
-import { GIALLO, vestiSpecial, pezziApe, scritteApe, scrittePandino, pezziPandino, GOMMA } from './bannella.js';
+import { GIALLO, vestiSpecial, pezziApe, scritteApe, scrittePandino, scritteSaetta, pezziPandino, GOMMA } from './bannella.js';
 import { siedi, volta, makePerson } from './people.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), cl = (x, a, b) => Math.min(b, Math.max(a, x));
@@ -119,8 +119,8 @@ const FATTI = { pulmino: { geo: pulmino, L: 6.6, W: 2.04, H: 2.72, R: .36, wf: 2
 /** Misure del mezzo da guidare: dalle auto della libreria o da quelle costruite qui. */
 export const misure = c => c ? FATTI[c] || STYLES[c] : { L: 3.88, W: 1.65, H: 1.48, R: .30, wf: 1.18, wr: -1.18, track: .70 };
 export function corpoAuto(id, m) {
-  const c = m.corpo; if (!c) return playerCar(m.colore); const S = misure(c), F = FATTI[c] || S.nostra, mat = vehicleMaterial(m.colore, true, F ? undefined : atlanteDi.parco), matR = F ? mat : vehicleMaterial(m.colore), G = new THREE.Group(), body = new THREE.Group(), g = (F?.geo ? F.geo() : CARR[c + '_a']).clone().translate(0, -.57, 0); body.add(maglia(g, mat)); G.add(body); if (c === 'apecross') body.add(...scritteApe(body.children[0], -.57 - .075)); if (c === 'pandinotun') body.add(...scrittePandino(body.children[0], -.57));
-  const k = c === 'autobus' ? 1.35 : c === 'apecar' ? .62 : c === 'apecross' ? .92 : F?.gomma || 1, wg = wheelGeometry(S.R, true).clone().scale(k, 1, 1), basse = [CARR[c + '_b'] && CARR[c + '_b'].clone().translate(0, -.57, 0) || g, wheelGeometry(S.R, false).clone().scale(k, 1, 1)];
+  const c = m.corpo; if (!c) return playerCar(m.colore); const S = misure(c), F = FATTI[c] || S.nostra, mat = vehicleMaterial(m.colore, true, F ? undefined : atlanteDi.parco), matR = F ? mat : vehicleMaterial(m.colore), G = new THREE.Group(), body = new THREE.Group(), g = (F?.geo ? F.geo() : CARR[c + '_a']).clone().translate(0, -.57, 0); body.add(maglia(g, mat)); G.add(body); if (c === 'apecross') body.add(...scritteApe(body.children[0], -.57 - .075)); if (c === 'pandinotun') body.add(...scrittePandino(body.children[0], -.57)); if (c === 'saetta') body.add(...scritteSaetta(body.children[0], -.57));
+  const k = c === 'autobus' ? 1.35 : c === 'apecar' ? .62 : c === 'apecross' ? .92 : F?.gomma || S.gomma || 1, wg = wheelGeometry(S.R, true).clone().scale(k, 1, 1), basse = [CARR[c + '_b'] && CARR[c + '_b'].clone().translate(0, -.57, 0) || g, wheelGeometry(S.R, false).clone().scale(k, 1, 1)];
   const wheels = [0, 1, 2, 3].map(i => { const w = new THREE.Group(), o = maglia(wg, matR); if (i % 2 === 0) o.rotation.y = Math.PI; w.add(o); if (F?.uno && i < 2) { if (i) o.visible = false; } return w; });
   return { G, body, wheels, geometrie: () => [g, basse[0]], setDetail(hi) { body.children[0].geometry = hi ? g : basse[0]; for (const w of wheels) w.children[0].geometry = hi ? wg : basse[1]; }, tail: lampOf(mat.userData.u.uTail), lamp: lampOf(mat.userData.u.uHead), mats: [...new Set([mat, matR])] };
 }

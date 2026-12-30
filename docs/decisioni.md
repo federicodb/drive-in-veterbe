@@ -23,6 +23,8 @@ Scelte che escludono alternative, con il perché. Vedi anche: [Cronistoria](cron
 
 | Decisione | Alternativa scartata | Perché |
 |---|---|---|
+| Muro di via San Biele disegnato a parte ([sanbiele.js](../src/sanbiele.js)), con la maglia del terreno abbassata sotto la via | portare il muro due metri più avanti | Il terreno a passo di 2 m scendeva prima del muro e lo seppelliva; così il filo resta quello della carta regionale |
+| La scia dei fanali è un nastro piatto per fanale, con i fili disegnati dentro | tre filamenti indipendenti rivolti alla camera | Fili indipendenti si incrociavano; una figura piana che non si incrocia resta tale da ogni punto di vista. Prova: `tools/test/scia.mjs` |
 | WebGL 2 | WebGPU | Shader innestati nei materiali da riscrivere, telefoni meno recenti esclusi. [Quando riconsiderarla](librerie.md#webgpu) |
 | Carta regionale 1:5000 | Terreno SRTM a 30 m | Salite e discese non corrispondevano |
 | Solver dei veicoli proprio | Controller di Rapier | Aderenza e sospensioni misurabili a 120 Hz e provabili senza grafica |
@@ -60,6 +62,8 @@ Nessuna messa in scena (rallentatore, bande): solo quantità di moto, tono musco
 Tutte le auto sono forme nostre generate da Blender ([kit.py](../tools/blender/kit.py), [parco_nostro.py](../tools/blender/parco_nostro.py), [elettrici.py](../tools/blender/elettrici.py)): i modelli scaricati avevano marchi veri e difetti di decimazione. **Niente marchi sulle carrozzerie.** In strada ci sono 25 forme a quattro ruote in 47 tinte, più Apecar, due ruote e autobus: sono 25 modelli, non 50. Le Apecar circolano solo fuori dal centro.
 
 - Un modello nuovo è una scheda di misure in `parco_nostro.py`; diventa guidabile con una riga in [catalogo.js](../src/catalogo.js) e una voce in [sound.js](../src/sound.js).
+- **Linee e ingombri reali, mai marchi, scritte o nomi veri** (30 dicembre 2026). Le prime due fatte così sono la Tonda elettrica e la Saetta Bannella Racing ([autoev.py](../tools/blender/autoev.py)); il resto del parco è ancora di tipo generico.
+- Il 30 dicembre 2026 tutte le velocità massime sono salite del 30%. Nel gioco sono volutamente sopra quelle vere.
 - Le velocità massime si provano senza grafica con [massime.mjs](../tools/test/massime.mjs).
 - Enduro, sportiva, cross ed elettrica sono costruite in [speciali.js](../src/speciali.js). I mezzi futuristici seguono progetti aperti, citati in [CREDITS.md](../CREDITS.md).
 - La vernice si cambia nel garage ([vernice.js](../src/vernice.js)): solo la lamiera, mai vetri e gomme.
@@ -68,6 +72,12 @@ Tutte le auto sono forme nostre generate da Blender ([kit.py](../tools/blender/k
 ## Suoni
 
 Solo registrazioni vere ([sound.js](../src/sound.js)), da FSD50K con licenze CC0 e CC BY. Nessun oscillatore. Freesound, OpenGameArt e BigSoundBank vietano lo scaricamento automatico: non si usano da script. Gli elettrici ([elettrico.py](../tools/audio/elettrico.py)) hanno il canto di due treni elettrici in partenza più il fruscio di una Nissan Leaf, allineati ai motori a scoppio sul livello pesato A; l'e-bike resta più bassa. Dopo ogni montaggio si controlla che nessun anello di motore stia sotto −25 dB.
+
+## Telecamera e alta velocità
+
+Deciso il 30 dicembre 2026. La telecamera asseconda le altezze attorno al mezzo, ma **senza gradini**: altezza, braccio e inclinazione sono molle a smorzamento critico ([camera.js](../src/camera.js)) che guardano il terreno lungo tutto il braccio e il punto dove il mezzo sarà fra un terzo di secondo. Si prova con [morbida.mjs](../tools/morbida.mjs).
+
+Oltre i 200 all'ora entra la «follia»: campo più largo, camera più bassa, scia più lunga, margini stirati e vento più acuto. Il centro resta nitido e niente trema. Con la riduzione del movimento attiva nel sistema, tutto questo resta spento. La regolarità si prova con [folle.mjs](../tools/folle.mjs).
 
 ## Telefono
 

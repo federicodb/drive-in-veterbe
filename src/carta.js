@@ -15,6 +15,7 @@ import { raccordaPonti } from './testate.js';
 import { sistemaPonti, sottoIlPonte } from './ponti.js';
 import { liberaDaiGradini, posaGradini } from './gradini.js';
 import { solettaDuomo, scalaDuomo } from './scaladuomo.js';
+import { muroSanBiele } from './sanbiele.js';
 import { stradeMorte } from './piazzamorte.js';
 import { gradinoSbagliato } from './piazzaduomo.js';
 import { pulisci, triangoli, quotaSu } from './impalcati.js';
@@ -62,7 +63,7 @@ export async function loadCarta() {
   solettaDuomo(carta);
   for (const p of carta.ponti) if (p.r.some(q => Math.hypot(q[0] + 196.7, q[1] + 1606.6) < .5)) p.r = p.r.map(q => q[1] > -1609 && q[0] > -206 ? [q[0] + 1, q[1] + 4] : q[1] < -1619.5 && q[0] < -197 ? [q[0] - 1.1, q[1] - 2.9] : q);   /* via Baracca: l'impalcato raggiunge la strada prima della scarpata, da tutti e due i lati */
   stradeMorte(carta); sistemaCrispi(carta); sistemaVeneto(carta); sistemaDante(carta); girataPellegrino(carta); aggiungiMarciapiedi(carta); sistemaPonti(carta); liberaDaiGradini(carta); carta.sgombrati = sgombra(carta); carta.verdeSgombro = sgombraVerde(carta); carta.norma = aNorma(carta);
-  if (!globalThis.__senzaRaccordi) { raccordaPonti(carta); sottoIlPonte(carta, quotaSu); posaGradini(carta); } posaCarreggiate(carta, piane); sottoIlPonte(carta, quotaSu); scalaDuomo(carta); chiudiTrincea(carta); if (!globalThis.__senzaScavo) scavaSottopasso(carta); terrazzaDante(carta); return carta;
+  if (!globalThis.__senzaRaccordi) { raccordaPonti(carta); sottoIlPonte(carta, quotaSu); posaGradini(carta); } posaCarreggiate(carta, piane); sottoIlPonte(carta, quotaSu); scalaDuomo(carta); chiudiTrincea(carta); if (!globalThis.__senzaScavo) scavaSottopasso(carta); terrazzaDante(carta); muroSanBiele(carta); return carta;
 }
 
 const V2 = p => new THREE.Vector2(p[0], p[1]);
@@ -91,7 +92,7 @@ export function creaSuolo(carta, H, mat, mobile) {
       if (est) { // sul bordo la quota è quella della maglia più larga, interpolata
         const f = (a, b, r) => a + (b - a) * r / est; if ((j === 0 || j === n - 1) && i % est) { const r = i % est; h = f(H(x - r * p, z), H(x + (est - r) * p, z), r); } else if ((i === 0 || i === n - 1) && j % est) { const r = j % est; h = f(H(x, z - r * p), H(x, z + (est - r) * p), r); } }
       pos[k * 3] = x; pos[k * 3 + 1] = h; pos[k * 3 + 2] = z; gg[k] = h;
-      const N = carta.scavo && p < 9 && Math.abs(x - carta.scavo.cx) < 24 && Math.abs(z - carta.scavo.cz) < 24 ? carta.heightAt : null;      // attorno allo scavo la pendenza è quella della superficie di prima: altrimenti lo shader ci dipinge una scarpata
+      const N = carta.scavo && p < 9 && Math.abs(x - carta.scavo.cx) < 24 && Math.abs(z - carta.scavo.cz) < 24 || p < 9 && carta.sanbiele?.dentro(x, z) ? carta.heightAt : null;      // attorno allo scavo la pendenza è quella della superficie di prima: altrimenti lo shader ci dipinge una scarpata
       const a = N ? N(x - p, z) - N(x + p, z) : Q[q - 1] - Q[q + 1], b = N ? N(x, z - p) - N(x, z + p) : Q[q - w] - Q[q + w], l = Math.sqrt(a * a + 4 * p * p + b * b); nor[k * 3] = a / l; nor[k * 3 + 1] = 2 * p / l; nor[k * 3 + 2] = b / l;
     }
     giro.forEach((k, q) => { const j = n * n + q; for (let c = 0; c < 3; c++) { pos[j * 3 + c] = pos[k * 3 + c]; nor[j * 3 + c] = nor[k * 3 + c]; } pos[j * 3 + 1] -= .5; gg[j] = gg[k]; }); yield; }

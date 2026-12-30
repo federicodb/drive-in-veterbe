@@ -6,7 +6,7 @@ const cl = (v, a, b) => Math.max(a, Math.min(b, v)), mix = (a, b, t) => a + (b -
 const VOCI = {
   naked: ['bicilindrica', .84, .82], vespa: ['vespa', 1, 1.05], special: ['vespa_corsa', 1.15, 1.2], apecross: ['vespa_corsa', 1.28, 1.25], scooter: ['scooter', .74, .85], ciclomotore: ['cinquantino', .72, .8], cross: ['cross', .82, 1], enduro: ['mono', .82, .8], sportiva: ['bicilindrica', .92, .88],
   auto: ['benzina', 1, .7], golf: ['v8', 1.02, 1.25], pandino16: ['rally', 1.12, .82], cinquecento: ['benzina', 1.05, .66], renegade: ['diesel', .74, .9], furgone: ['diesel', .72, 1], furgoncino: ['diesel', .8, .9], pick: ['diesel', .7, 1.05], assettata: ['v8', 1.1, 1.3], autobus: ['diesel', .5, 1.15], apecar: ['vespa', .72, .95],
-  monopattino: ['elettrico', 1.1, .7], ebike: ['elettrico', 1.05, .4], cittaev: ['elettrico', 1.05, .75], goccia: ['elettrico', 1, .75], furgoneev: ['elettrico', .85, .78], motoev: ['elettrico', 1.15, .64]
+  monopattino: ['elettrico', 1.1, .7], ebike: ['elettrico', 1.05, .4], cittaev: ['elettrico', 1.05, .75], goccia: ['elettrico', 1, .75], furgoneev: ['elettrico', .85, .78], motoev: ['elettrico', 1.15, .64], utilev: ['elettrico', 1, .76], saetta: ['elettrico', 1.2, .85]
 };
 
 /** mezzi con la turbina: quanto si sente il fischio */
@@ -185,7 +185,7 @@ export function sound() {
       // gomme: due fondi alla volta, più l'acqua; l'altezza cresce poco con la velocità, il volume di più
       const suolo = s.air ? 0 : 1, k = s.surf.k, ruote = m === 'auto' ? 1 : m === 'moto' ? .6 : 0, F = suolo * ruote * cl(v / 22, 0, 1) ** 1.15, r = 1, apre = 700 + v * 260, duro = k === 'erba' || k === 'sterrato' ? 0 : 1, sel = k === 'basolato' || k === 'pietra' ? 1 : 0;
       regola('rotola_asfalto', F * duro * (1 - sel) * .09, r, { bus: mezzo, taglio: apre }); regola('rotola_selciato', F * sel * .11, r, { bus: mezzo, taglio: apre }); regola('rotola_sterrato', F * (1 - duro) * .22, r, { bus: mezzo, taglio: apre }); regola('rotola_bagnato', F * duro * (s.surf.wet ? .14 : 0), r, { bus: mezzo, taglio: apre * 1.6 });
-      regola('vento_corsa', cl((v - 9) / 60, 0, 1) ** 1.7 * (m === 'auto' ? .015 : m === 'moto' ? .035 : .025), 1, { taglio: 500 + v * 110, bus: mezzo, t: .35 }); regola('sgommata', (m === 'auto' || m === 'moto') && suolo ? ss(.12, .7, s.slip || 0) * ss(1.2, 6, v) * (s.surf.wet ? .12 : k === 'erba' || k === 'sterrato' ? 0 : .42) : 0, .92 + v / 90, { t: .05, bus: mezzo });
+      regola('vento_corsa', cl((v - 9) / 60, 0, 1.4) ** 1.7 * (m === 'auto' ? .015 : m === 'moto' ? .035 : .025), 1 + cl((v - 55) / 35, 0, 1) * .22, { taglio: 500 + v * 110, bus: mezzo, t: .35 }); regola('sgommata', (m === 'auto' || m === 'moto') && suolo ? ss(.12, .7, s.slip || 0) * ss(1.2, 6, v) * (s.surf.wet ? .12 : k === 'erba' || k === 'sterrato' ? 0 : .42) : 0, .92 + v / 90, { t: .05, bus: mezzo });
       // bici: catena quando si pedala, cricchetto quando si lascia andare; skate e pattini hanno le loro rotelle
       const bici = m === 'bici', rot = s.tipo === 'skate' || s.tipo === 'pattini' || s.tipo === 'monopattino', B = bici && suolo ? 1 : 0, pedala = bici && s.pedala && !rot;
       regola('catena', B && pedala && s.gas ? .06 + cl(v / 10, 0, 1) * .07 : 0, .6 + v / 9); regola('ruota_libera', B && pedala && !s.gas && v > .8 ? .12 : 0, cl(v / 6, .35, 2.4), { t: .04 }); regola('bici_strada', B && !rot ? cl(v / 11, 0, 1) * (.07 + s.surf.rough * .2) : 0, 1, { taglio: 900 + v * 500 });

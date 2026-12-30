@@ -146,14 +146,14 @@ export function createPipeline(renderer, scene, camera, mobile) {
       let cur = A, alt = B;
       const dt = Math.max(.001, ctx.dt);
       if (f10) {
-        velocity(ctx, dt); const u = m.mb.uniforms; u.tIn.value = cur.texture; u.tVel.value = velRT.texture; { const k = mosso; u.uOtt.value = o.mb.otturatore * k * Math.min(2, (1 / 60) / dt); u.uMaxPx.value = Math.max(1e-5, o.mb.max * Math.min(1, mosso)); u.uPassi.value.x = lieve || mobile ? 8 : o.mb.campioni; }
+        velocity(ctx, dt); const u = m.mb.uniforms; u.tIn.value = cur.texture; u.tVel.value = velRT.texture; { const k = mosso; u.uOtt.value = o.mb.otturatore * k * Math.min(2, (1 / 60) / dt); u.uMaxPx.value = Math.max(1e-5, o.mb.max * Math.min(1.5, mosso)); u.uPassi.value.x = lieve || mobile ? 8 : o.mb.campioni; }
         u.uVista.value = o.vista === 'velocità' ? 1 : 0;
         pass(m.mb, alt); [cur, alt] = [alt, cur];
       } else prevCam.set(1e9, 0, 0);
       if (o.f11 && o.vista === 'finale') { bloom.strength = o.bloom.forza * (1 - ctx.notte * .35); bloom.radius = o.bloom.raggio; bloom.threshold = o.bloom.soglia / espo; bloom.render(renderer, alt, cur, dt, false); }
       if (o.vista !== 'finale') { renderer.toneMapping = THREE.NoToneMapping; renderer.toneMappingExposure = 1; }
       out.render(renderer, ldr, cur);
-      { const u = m.fin.uniforms; u.tIn.value = ldr.texture; u.uTime.value = ctx.time; u.uSpeed.value = ctx.speed; u.uDash.value = ctx.dashcam ? 1 : 0; u.uAA.value = o.fxaa ? 1 : 0; pass(m.fin, null); }
+      { const u = m.fin.uniforms; u.tIn.value = ldr.texture; u.uTime.value = ctx.time; u.uSpeed.value = ctx.folle || 0; u.uDash.value = ctx.dashcam ? 1 : 0; u.uAA.value = o.fxaa ? 1 : 0; pass(m.fin, null); }
       renderer.autoClear = ac; renderer.setClearColor(cc, ca); renderer.toneMappingExposure = ex0; scene.matrixWorldAutoUpdate = true;
     },
     dispose() { for (const rt of [sceneRT, A, B, ldr, aoRT, aoRT2, fogRT, velRT]) rt.dispose(); depth.dispose(); bloom.dispose(); out.dispose(); refl.dispose(); quad.dispose(); for (const k in m) m[k].dispose(); }

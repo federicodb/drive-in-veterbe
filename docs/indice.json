@@ -18,8 +18,8 @@
    "b": 510
   },
   ".obsidian/workspace.json": {
-   "h": "743f96537531",
-   "b": 6756
+   "h": "70a54debd06f",
+   "b": 6835
   },
   "make_it_realistic.txt": {
    "h": "e266bac6a96f",
@@ -38,8 +38,8 @@
    "b": 134
   },
   "viterbo-2027/CREDITS.md": {
-   "h": "60483e760d4e",
-   "b": 17638
+   "h": "523e35909f61",
+   "b": 19181
   },
   "viterbo-2027/docs/architettura.md": {
    "h": "b567d2e36286",
@@ -58,12 +58,20 @@
    "b": 5051
   },
   "viterbo-2027/docs/decisioni.md": {
-   "h": "48d90916e88c",
-   "b": 7043
+   "h": "118c094c2272",
+   "b": 8662
   },
   "viterbo-2027/docs/domande.md": {
    "h": "9b814d3a0def",
    "b": 2382
+  },
+  "viterbo-2027/docs/frazioni.md": {
+   "h": "d6a503559937",
+   "b": 4539
+  },
+  "viterbo-2027/docs/frazioni.svg": {
+   "h": "28e108263b2c",
+   "b": 7818
   },
   "viterbo-2027/docs/glossario.md": {
    "h": "5afb59666049",
@@ -74,8 +82,8 @@
    "b": 3867
   },
   "viterbo-2027/docs/mappa.md": {
-   "h": "74ea96b4059e",
-   "b": 1708
+   "h": "120d29cb0a17",
+   "b": 1771
   },
   "viterbo-2027/docs/piano-realismo.md": {
    "h": "53b295c0b1b4",
@@ -94,8 +102,8 @@
    "b": 4357
   },
   "viterbo-2027/docs/tabella-di-marcia.md": {
-   "h": "2e026c2942d0",
-   "b": 2447
+   "h": "891e54d3ed2a",
+   "b": 2694
   },
   "viterbo-2027/inbox/panda_twinair_tencent.stl": {
    "h": "e87136f909fc",
@@ -1572,6 +1580,10 @@
   "viterbo-2027/public/assets/audio/suoni.json": {
    "h": "46f3126029e3",
    "b": 12246
+  },
+  "viterbo-2027/public/assets/models/autoev.glb": {
+   "h": "7266c88e1333",
+   "b": 771188
   },
   "viterbo-2027/public/assets/models/bici.glb": {
    "h": "637beaa546e0",
@@ -3070,8 +3082,8 @@
    "b": 22181
   },
   "viterbo-2027/src/bannella.js": {
-   "h": "d84de9b36afe",
-   "b": 8076
+   "h": "68d9789f77c6",
+   "b": 8424
   },
   "viterbo-2027/src/bottega.js": {
    "h": "c6e262366035",
@@ -3082,16 +3094,16 @@
    "b": 8197
   },
   "viterbo-2027/src/camera.js": {
-   "h": "e205be13a517",
-   "b": 9894
+   "h": "9e8481329015",
+   "b": 11805
   },
   "viterbo-2027/src/carreggiate.js": {
    "h": "86589fb21c08",
    "b": 644
   },
   "viterbo-2027/src/carta.js": {
-   "h": "17cfbd24a52a",
-   "b": 37616
+   "h": "be63035da682",
+   "b": 37724
   },
   "viterbo-2027/src/cartelli.js": {
    "h": "0a8f36a65412",
@@ -3110,8 +3122,8 @@
    "b": 18935
   },
   "viterbo-2027/src/catalogo.js": {
-   "h": "5604b17c123f",
-   "b": 10882
+   "h": "fbb64d160a5a",
+   "b": 11590
   },
   "viterbo-2027/src/city.js": {
    "h": "19545a4a7b93",
@@ -3258,8 +3270,8 @@
    "b": 3005
   },
   "viterbo-2027/src/mezzi.js": {
-   "h": "ed979f3f051c",
-   "b": 34202
+   "h": "b62ec0effafc",
+   "b": 34300
   },
   "viterbo-2027/src/naviga.js": {
    "h": "98d15d9825bb",
@@ -3274,8 +3286,8 @@
    "b": 7669
   },
   "viterbo-2027/src/officina.js": {
-   "h": "6b9339b61cdc",
-   "b": 8829
+   "h": "f9aa883fd0ae",
+   "b": 8850
   },
   "viterbo-2027/src/orizzonte.js": {
    "h": "5fe71b5e446f",
@@ -3350,8 +3362,8 @@
    "b": 17060
   },
   "viterbo-2027/src/play.js": {
-   "h": "18fbeb198070",
-   "b": 170661
+   "h": "3b004ab31e67",
+   "b": 171197
   },
   "viterbo-2027/src/pontedelduomo.js": {
    "h": "38faeec815fe",
@@ -3374,8 +3386,8 @@
    "b": 14404
   },
   "viterbo-2027/src/real.js": {
-   "h": "78a6e74a5411",
-   "b": 51041
+   "h": "0c46d1ac2fea",
+   "b": 51168
   },
   "viterbo-2027/src/render/debug.js": {
    "h": "3363360a8d67",
@@ -3394,16 +3406,16 @@
    "b": 3289
   },
   "viterbo-2027/src/render/pipeline.js": {
-   "h": "f3a7bfbb360e",
-   "b": 16636
+   "h": "25abefa2acf0",
+   "b": 16643
   },
   "viterbo-2027/src/render/reflection.js": {
    "h": "744c59a1ab9b",
    "b": 4378
   },
   "viterbo-2027/src/render/shaders.js": {
-   "h": "19f9a823f1c8",
-   "b": 11705
+   "h": "48f8208a1678",
+   "b": 12218
   },
   "viterbo-2027/src/rientro.js": {
    "h": "454243bf8d43",
@@ -3425,13 +3437,17 @@
    "h": "9a9c139d8bf0",
    "b": 1366
   },
+  "viterbo-2027/src/sanbiele.js": {
+   "h": "eedc96a5603a",
+   "b": 7522
+  },
   "viterbo-2027/src/scaladuomo.js": {
    "h": "8abcaed404ab",
    "b": 3876
   },
   "viterbo-2027/src/scie.js": {
-   "h": "d5f658d64a7c",
-   "b": 4646
+   "h": "1da84d90ca68",
+   "b": 8065
   },
   "viterbo-2027/src/scorci.js": {
    "h": "2442d40cc62f",
@@ -3462,8 +3478,8 @@
    "b": 22515
   },
   "viterbo-2027/src/sound.js": {
-   "h": "e19b9253380f",
-   "b": 29025
+   "h": "152cf38845aa",
+   "b": 29123
   },
   "viterbo-2027/src/speciali.js": {
    "h": "c0020662aec7",
@@ -3633,6 +3649,10 @@
    "h": "64d5f1254319",
    "b": 2775
   },
+  "viterbo-2027/tools/blender/autoev.py": {
+   "h": "a6ad995bb2db",
+   "b": 12503
+  },
   "viterbo-2027/tools/blender/bl.sh": {
    "h": "391eb2d66bf1",
    "b": 333
@@ -3654,8 +3674,8 @@
    "b": 7242
   },
   "viterbo-2027/tools/blender/kit.py": {
-   "h": "be838bbf2beb",
-   "b": 16395
+   "h": "08a5fbe21cb0",
+   "b": 16499
   },
   "viterbo-2027/tools/blender/landmark_luoghi.py": {
    "h": "0c2a7a4066af",
@@ -3993,6 +4013,10 @@
    "h": "2db8fd7d3fda",
    "b": 4025
   },
+  "viterbo-2027/tools/folle.mjs": {
+   "h": "a54ccaae9810",
+   "b": 4198
+  },
   "viterbo-2027/tools/foto/posa.py": {
    "h": "33201ae84129",
    "b": 2657
@@ -4056,6 +4080,10 @@
   "viterbo-2027/tools/mezzi.mjs": {
    "h": "1ab24621dd2a",
    "b": 1935
+  },
+  "viterbo-2027/tools/morbida.mjs": {
+   "h": "9f145457b4ad",
+   "b": 3777
   },
   "viterbo-2027/tools/mosso.mjs": {
    "h": "a76ee0cb089b",
@@ -4178,8 +4206,8 @@
    "b": 2588
   },
   "viterbo-2027/tools/salti.mjs": {
-   "h": "60b35cb423e7",
-   "b": 3574
+   "h": "01bddfa68522",
+   "b": 3659
   },
   "viterbo-2027/tools/scala.mjs": {
    "h": "36856e5dbe5e",
@@ -4188,6 +4216,10 @@
   "viterbo-2027/tools/scatti.mjs": {
    "h": "d51e5b015683",
    "b": 5344
+  },
+  "viterbo-2027/tools/scia_foto.mjs": {
+   "h": "2175573195a9",
+   "b": 1043
   },
   "viterbo-2027/tools/scorci.mjs": {
    "h": "ce3800a7c6b7",
@@ -4238,8 +4270,8 @@
    "b": 2065
   },
   "viterbo-2027/tools/suoni.mjs": {
-   "h": "e7fda66432b6",
-   "b": 3386
+   "h": "853a60e0b6d2",
+   "b": 3422
   },
   "viterbo-2027/tools/targhe.mjs": {
    "h": "0465f0301744",
@@ -4252,6 +4284,10 @@
   "viterbo-2027/tools/test/massime.mjs": {
    "h": "68cd2947abe7",
    "b": 3140
+  },
+  "viterbo-2027/tools/test/scia.mjs": {
+   "h": "5431e6b64168",
+   "b": 3071
   },
   "viterbo-2027/tools/test/veicolo.mjs": {
    "h": "07d966289ea3",

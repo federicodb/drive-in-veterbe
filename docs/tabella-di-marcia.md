@@ -18,21 +18,22 @@ Il parco mezzi richiesto è fatto: vedi [Parco mezzi](decisioni.md#parco-mezzi).
 
 ## Poi: le frazioni
 
-Espansioni che si sbloccano esplorando. Nessuna è iniziata.
+Espansioni che si sbloccano esplorando. Il progetto, con strade vere, quote e ordine dei lavori, è in [Le frazioni](frazioni.md).
 
 | Frazione | Perché è interessante | Come ci si arriva dalla carta di oggi |
 |---|---|---|
 | La Quercia | la basilica e il viale alberato | lungo la strada per Bagnaia |
 | Bagnaia | borgo e Villa Lante | dopo La Quercia; ci passa già la linea 6 |
-| Santa Barbara | quartiere recente, poca pietra e molta strada | a nord, linea 5 |
+| Santa Barbara | quartiere recente, poca pietra e molta strada; con La Quercia fa un anello di 8 km | a nord, 2,4 km da Porta Fiorentina; linea 5 |
 | San Martino al Cimino | l'abbazia e il borgo a schiera del Seicento | in salita, sui Cimini |
+| Tre Croci | in fondo alla strada che passa per Tobia | Cassia Sud e SP10 |
 | La Cimina | tornanti e bosco: la strada per la moto | da Porta Romana verso i monti |
 
 **Che cosa serve prima.** Oggi tutta la carta si carica all'avvio (circa 5 MB) e copre 3,3 × 3,5 km. Sommare le frazioni così allungherebbe l'attesa per tutti. Quindi, nell'ordine:
 
 1. dividere la carta in riquadri caricati e scaricati attorno a chi gioca;
-2. rendere gli strumenti di `tools/carta` indipendenti dall'area (oggi le misure dell'area sono in `base.py`);
-3. provare con La Quercia, la più vicina;
+2. ~~rendere gli strumenti di `tools/carta` indipendenti dall'area~~ (fatto: variabili `AREA`, `FONTI`, `USCITA`);
+3. provare con Santa Barbara, che tocca la carta di oggi, poi La Quercia;
 4. sbloccare ogni frazione con un distintivo oppure con una missione **accettata in quel posto**: ci si arriva, la si accetta lì, vincendola la zona si apre (regola del 29 dicembre; niente sblocco a percentuale di mappa).
 
 Lo stesso lavoro permetterebbe **un'altra città**: serve una cartografia tecnica con quote e licenza aperta, che molte regioni italiane pubblicano.
