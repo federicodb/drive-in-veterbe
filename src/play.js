@@ -118,7 +118,7 @@ export async function start(data) {
   { const riallaccia = world.mapNewSoftBodies?.bind(world); let n = 0; if (riallaccia) world.mapNewSoftBodies = () => { if (++n % 240 === 0) riallaccia(); }; }
   const events = new RAPIER.EventQueue(true);
 
-  const renderer = new THREE.WebGLRenderer({ canvas: $('c'), antialias: false, powerPreference: 'high-performance' });
+  const renderer = new THREE.WebGLRenderer({ canvas: $('c'), antialias: false, powerPreference: 'high-performance' }); renderer.debug.checkShaderErrors = !!navigator.webdriver || /debug/.test(location.search);      // chi gioca non aspetta il resoconto di ogni shader; le prove sì
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;   // PCFSoftShadowMap non esiste più in three 0.188: stesso filtro, ampiezza da shadow.radius
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -177,7 +177,7 @@ export async function start(data) {
   const sky = K.makeSky();
   let hl = null; if (data?.orizzonte) { const m = creaOrizzonte(data.orizzonte, mobile, data.carta?.heightAt); hl = m.root; hl.monti = m; if (city.shared?.uInvB) m.un.uInv = city.shared.uInvB; } else hl = K.hills();   // monti veri; il profilo di fantasia resta al solo quartiere di prova
   sky.scale.setScalar(10);
-  const memoria = creaMemoria(), scelte = memoria.d.scelte, vernici = memoria.d.vernici; const legge = creaLegge(memoria); let partita = null, plancia = null, bottega = null;
+  const memoria = creaMemoria(), scelte = memoria.d.scelte, vernici = memoria.d.vernici; if (import.meta.env?.DEV && !memoria.d.sbloccati.includes('saetta')) { memoria.d.sbloccati.push('saetta'); memoria.tocca(); }      /* sul server di casa la Saetta è già tua; nella versione pubblicata si compra da Bannella */ const legge = creaLegge(memoria); let partita = null, plancia = null, bottega = null;
   if (!PERSONE[scelte.persona]) scelte.persona = 'uomo1';
   const [gNuove, gScooter, gElettrici, gCaschi, gParco, gMoto, gBici, gente] = await Promise.all([loadModel('nuove'), loadModel('scooter'), loadModel('elettrici'), loadModel('caschi').catch(() => null), loadModel('parco'), loadModel('moto'), loadModel('bici'), loadPeople(['uomo1', scelte.persona])]);
   // chi si interpreta: personaggio e abito scelti nel guardaroba, uguali a piedi e su ogni mezzo
@@ -1902,6 +1902,8 @@ export async function start(data) {
       meta(p) { const v = mode === 'auto' || mode === 'moto', r = city.nearRoad(p.x, p.z, q => (!v || q.car) && q.kind !== 'steps'); if (!r) return false; const n = nebbia.visto(p.x, p.z) ? p.n : 'Punto da scoprire'; meta = { n }; route[mode] = [Object.assign(V(r.x, quota(r.x, r.z, (city.quota || H)(r.x, r.z, r.r) + .5), r.z), { n })]; prog[mode] = 0; clock[mode] = 0; note('Si va a ' + n); return true; },
       /** Ritratto in miniatura del mezzo o del personaggio, disegnato con lo stesso motore mentre il gioco è in pausa. */
       modo: () => mode,
+      /** Miniatura già pronta: indirizzo e, se il mezzo è riverniciato, il segno che va ridisegnato. */
+      foto: id => MEZZI[id] ? { url: `${import.meta.env?.BASE_URL ?? '/'}assets/miniature/${id}.webp`, tinta: !!vernici[id] } : (PERSONE[id] ? scelte.abito === 'quotidiano' || !ABITI[scelte.abito] : ABITI[id] && scelte.persona === 'uomo1') ? { url: `${import.meta.env?.BASE_URL ?? '/'}assets/miniature/${id}.webp` } : null,
       ritratto(id, cv) {
         const cotta = MEZZI[id] ? !vernici[id] : PERSONE[id] ? scelte.abito === 'quotidiano' || !ABITI[scelte.abito] : ABITI[id] && scelte.persona === 'uomo1';
         if (cotta && !ritratti.has('foto ' + id)) { const im = new Image(); im.src = `${import.meta.env?.BASE_URL ?? '/'}assets/miniature/${id}.webp`; return im.decode().then(() => { ritratti.set('foto ' + id, im); return this.ritratto(id, cv); }, () => { ritratti.set('foto ' + id, null); return this.ritratto(id, cv); }); }      // le immagini pronte arrivano subito; se una manca si disegna sul momento
@@ -2322,7 +2324,8 @@ export async function start(data) {
   };
 
   for (let i = 0; i < 60; i++) physics();
-  try { frame(1 / 60); } catch (e) { console.warn('Primo fotogramma', e); }      // cielo e luce d'ambiente nascono qui: gli shader vanno preparati dopo, altrimenti se ne preparano altri
+  // si calcola tutto ma non si disegna la città: altrimenti i suoi shader si compilerebbero uno alla volta, bloccando; scalda() li prepara insieme
+  const strati = cam.layers.mask; cam.layers.mask = 1 << 30; try { frame(1 / 60); } catch (e) { console.warn('Primo fotogramma', e); } cam.layers.mask = strati;      // cielo e luce d'ambiente nascono qui: gli shader vanno preparati dopo, altrimenti se ne preparano altri
   if (city.carta) await postfx.scalda().catch(e => console.warn('Riscaldamento degli shader saltato', e)); else renderer.compile(scene, cam);
   self.__g = { miniatura: async (id, gira = 0, w = 480) => { if (PERSONE[id] && !gente[id]) gente[id] = (await loadPeople([id]))[id]; const v = vernici[id]; delete vernici[id]; try { await dettaglia(MEZZI[id]?.corpo); const o = modellino(id); return o ? fotografa(o, w, w * .625, 3, gira).toDataURL('image/webp', .86) : ''; } finally { if (v) vernici[id] = v; } }, elenchi: () => ({ mezzi: Object.keys(MEZZI), persone: Object.keys(PERSONE), abiti: Object.keys(ABITI) }), get attori() { return attori; }, legge, reato, get bottega() { return bottega; }, snd, calendario, scorci, bambole, THREE, RAPIER, aria, erbacce, weather, uNube, get tra() { return tra; }, tTex, T, frame, enter: switchMode, P, route, prog, city, get lampioni() { return lampioni; }, adas, get zoro() { return zoro; }, STYLES, key, cam, renderer, world, look, scene, day, spawn, postfx, sim, auto, banco, life, fleet, urti, tocca, parked, gioca, pieghe, occhio: null, H, camera, quota, nav, segnali, vaiA, get guida() { return guida; }, partita, plancia, nebbia, memoria, cambia, scegli, MEZZI, porta, __rit: (id, c) => { const f = fotografa(modellino(id)); c.width = f.width; c.height = f.height; c.getContext('2d').drawImage(f, 0, 0); }, get mode() { return mode; } };
   self.__ready = true;

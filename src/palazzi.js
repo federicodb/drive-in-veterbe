@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { loadModel } from './assets.js';
 import { caso } from './textures.js';
+import { LUCE, GLSL_LUCE } from './luce.js';
 import { LATO } from './procedurali.js';
 import DOVE from './palazzi.dati.js';                                     // baricentri, scritti da tools/palazzi.mjs
 import { gemello } from './render/ombre.js';
@@ -21,7 +22,7 @@ export async function caricaPalazzi() {
 export const modellato = b => { for (const k in DOVE) if (Math.hypot(b.cx - DOVE[k][0], b.cz - DOVE[k][1]) < .6) return k; return null; };
 
 const VS = `attribute vec4 aQ,aT;attribute vec2 aM;attribute vec3 color;attribute float g;varying vec4 vQ,vT;varying vec2 vM;varying vec3 vP,vNw,vTin;varying float vG;\n`;
-const TESTA = `uniform sampler2D tM,tZ,tB,tA,tN;uniform float uS,uWet,uLit;uniform vec2 uO;varying vec4 vQ,vT;varying vec2 vM;varying vec3 vP,vNw,vTin;varying float vG;float gOcc,gAO,gR,gS=1.;vec3 gN,gE;\n` + caso + `
+const TESTA = `uniform sampler2D tM,tZ,tB,tA,tN;uniform float uS,uWet,uLit;uniform vec2 uO;varying vec4 vQ,vT;varying vec2 vM;varying vec3 vP,vNw,vTin;varying float vG;float gOcc,gAO,gR,gS=1.;vec3 gN,gE;\n` + GLSL_LUCE + caso + `
 // frazione di pixel coperta da righe larghe w ogni p (metri), f = passo del pixel: niente sfarfallio a nessuna distanza
 float righe(float x,float f,float p,float w){x/=p;w/=p;f=max(f/p,1e-4);vec2 e=vec2(x-f*.5,x+f*.5),k=floor(e)*w+min(fract(e),vec2(w));return clamp((k.y-k.x)/f,0.,1.);}
 float bordo(vec2 q,vec2 wh,vec2 f,float w){vec2 d=min(q,wh-q);vec2 c=clamp((w-d)/max(f,vec2(1e-4))+.5,0.,1.);return max(c.x,c.y);}
@@ -30,7 +31,7 @@ float asta(float x,float f,float c,float w){return clamp((w*.5-abs(x-c))/max(f,1
 export function opaco(T, shared, mappa) {
   const m = new THREE.MeshStandardMaterial({ roughness: 1, metalness: 0, side: THREE.FrontSide });
   m.onBeforeCompile = s => {
-    Object.assign(s.uniforms, shared, { tZ: { value: T.noise }, tB: { value: mappa }, tA: { value: T.plaster.A }, tN: { value: T.plaster.N } });
+    Object.assign(s.uniforms, shared, LUCE, { tZ: { value: T.noise }, tB: { value: mappa }, tA: { value: T.plaster.A }, tN: { value: T.plaster.N } });
     s.vertexShader = VS + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvP=position;vNw=normal;vG=g;vQ=aQ;vT=aT;vM=aM;vTin=color;');
     s.fragmentShader = TESTA + s.fragmentShader.replace('#include <map_fragment>', `
      int tipo=int(vT.x+.5);vec2 q=vQ.xy,wh=vQ.zw,f=fwidth(q);vec3 N0=normalize(vNw),Tg=abs(N0.y)>.93?vec3(1.,0.,0.):normalize(cross(vec3(0.,1.,0.),N0)),Bt=cross(N0,Tg);
@@ -92,7 +93,7 @@ export function opaco(T, shared, mappa) {
       .replace('#include <normal_fragment_maps>', 'normal=normalize((viewMatrix*vec4(normalize(N0+Tg*gN.x+Bt*gN.y),0.)).xyz);')
       .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance+=gE;')
       .replace('#include <aomap_fragment>', `#include <aomap_fragment>
-     {float oc=mix(gOcc,1.,smoothstep(0.,11.,vP.y-vG));vec3 rim=vec3(.62,.44,.25)*(1.-oc)*oc*1.7;float a=gAO;reflectedLight.indirectDiffuse*=(vec3(oc)+rim)*a;reflectedLight.indirectSpecular*=oc*oc*a*gS;reflectedLight.directDiffuse*=mix(1.,a,.35);}`);
+     {float oc=mix(gOcc,1.,smoothstep(0.,11.,vP.y-vG)),lk=dentroMu(vP.xz)*(1.-smoothstep(.5,.9,abs(N0.y)));if(lk>0.)oc=mix(oc,luceParete(vP.xz+N0.xz*1.1,vP.y-vG),lk);vec3 rim=vec3(.62,.44,.25)*(1.-oc)*oc*1.7;float a=gAO;reflectedLight.indirectDiffuse*=(vec3(oc)+rim)*a;reflectedLight.indirectSpecular*=oc*oc*a*gS;reflectedLight.directDiffuse*=mix(1.,a,.35);}`);
   };
   m.customProgramCacheKey = () => 'palazzi'; return m;
 }

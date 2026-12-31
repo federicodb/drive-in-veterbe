@@ -100,3 +100,6 @@ Le tappe in breve sono nel [README](../README.md). Qui che cosa si è imparato. 
 - *Imparato*: un lavoro remoto a tempo deve fermarsi da solo prima del limite e consegnare ciò che ha: allo scadere la macchina si spegne senza scaricare.
 - **Dieci auto ridisegnate dalle foto** (pandino da campagna, sei posti, crossover, coupé del 1971, furgone, citycar, granturismo, monovolume, sfaccettata, pick-up), **Saetta** e **motoretta** dalle foto; targhe leggibili dietro a tutti i mezzi guidati.
 - *Imparato*: `gltf-transform prune` butta i secondi colori e i nodi vuoti con le misure: servono `--keep-attributes` e `--keep-leaves`.
+- **Luce cotta sulle facciate** (1 gennaio 2027), **avvio più svelto** (da 58 a 39 s a memoria vuota), **miniature del garage** in 0,6 s, Bannella Racing in cima.
+- *Imparato*: una domanda fatta milioni di volte («qui c'è un monumento?») va messa in caselle: 200 volte più veloce. Il primo fotogramma non deve disegnare la città, altrimenti gli shader si compilano uno alla volta. Dove va il tempo lo dice [avvio_tempi.mjs](../tools/avvio_tempi.mjs).
+- *Imparato*: chi usa una texture nuova in uno shader deve anche collegarla, o il materiale sparisce.

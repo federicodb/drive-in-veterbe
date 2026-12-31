@@ -87,4 +87,26 @@ for _ in range(12):
     S = lambda q: sum(np.roll(q, (i, j), (0, 1)) for i in (-1, 0, 1) for j in (-1, 0, 1)); sa, sw = S(a), S(w); n_ = (w == 0) & (sw > 0); a[n_] = sa[n_] / sw[n_]; w[n_] = 1
 fin = np.where(w > 0, a, v); Image.fromarray(np.clip(fin * 255 + .5, 0, 255).astype(np.uint8)).save(f"{USCITA}/cielo_citta.png")
 r = dict(x0=X0, z0=Z0, lx=LX, lz=LZ, passo=p, secondi=round(sec, 1), scheda=gpu_info(), punti=K, raggi=K * NA * NE, passi=len(D), aperto=[round(float(q), 3) for q in np.percentile(v[~m], [1, 10, 50, 90, 99])])
+# FACCIATE: la stessa luce a tre altezze (3, 7, 13 m da terra) nelle celle entro 4,5 m dalle case. Peso ad angolo solido, non a coseno: serve a pareti, persone e mezzi. Incrementale come il suolo (muri_prima.png).
+LIV = (3, 7, 13); vic = torch.nn.functional.max_pool2d(torch.tensor(m, dtype=torch.float32)[None, None], 13, 1, 6)[0, 0].numpy() > 0; PM = np.array(Image.open(F["muri_prima.png"])).reshape(3, MZ, MX).astype(np.float32) / 255 if FATTO is not None and "muri_prima.png" in F else None
+rf = vic & ~m & (rif if PM is not None else True); qui = torch.tensor(np.flatnonzero(rf), device=dev); px, pz = cx[qui % MX], cz[qui // MX]; terra_ = suolo.ravel()[idx(px, pz)]; NA2, NE2 = 48, 12
+se = (torch.arange(NE2, device=dev) + .5) / NE2; tan = se / torch.sqrt(1 - se * se); K = len(px); t2 = time.time(); strati = []; print("[cielo] facciate: punti", K, flush=True)
+for n_l, alt_ in enumerate(LIV):
+    out = torch.zeros(K, device=dev)
+    with torch.no_grad():
+        for a in range(0, K, B):
+            x, z, y = px[a:a + B], pz[a:a + B], terra_[a:a + B] + alt_; tot = torch.zeros_like(x)
+            for k in range(NA2):
+                f = (k + .5) / NA2 * 2 * np.pi; libero = torch.ones((NE2, len(x)), dtype=torch.bool, device=dev)
+                for d in D:
+                    i = idx(x + np.cos(f) * d, z + np.sin(f) * d); h = y + tan[:, None] * d; libero &= (h > alto[i]) & ((h < giu[i]) | (h > su[i]))
+                tot += libero.float().mean(0)
+            out[a:a + B] = tot / NA2
+            if a // B % 8 == 0: print(f"[cielo] {alt_} m {a / max(1, K):.0%} {time.time() - t2:.0f} s", flush=True)
+    q = np.zeros(MX * MZ, np.float32); q[qui.cpu().numpy()] = out.cpu().numpy(); q = q.reshape(MZ, MX); w = (vic & ~m).astype(np.float32)
+    if PM is not None: q = np.where(rf, q, PM[n_l])
+    a = q * w                                          # il valore si allarga dentro i muri (filtro bilineare) e fuori dalla fascia
+    for _ in range(14): sa, sw = S(a), S(w); n_ = (w == 0) & (sw > 0); a[n_] = sa[n_] / sw[n_]; w[n_] = 1
+    strati.append(np.where(w > 0, a, .9))
+Image.fromarray(np.clip(np.concatenate(strati) * 255 + .5, 0, 255).astype(np.uint8)).save(f"{USCITA}/muri_citta.png"); r["facciate"] = dict(livelli=LIV, punti=K, raggi=K * NA2 * NE2 * 3, secondi=round(time.time() - t2, 1))
 json.dump(r, open(f"{USCITA}/cielo_citta.json", "w")); print("[cielo]", r, flush=True); fine_lavoro("luce del cielo, città")

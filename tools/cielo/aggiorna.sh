@@ -11,9 +11,9 @@ T="${ESPORTATI:-}"; if [ -z "$T" ]; then
 fi; echo "esportati in $T"
 [ -s "$T/citta.json" ] && [ "$(ls "$T/r" | wc -l)" -ge "$(ls "$C/riquadri" | wc -l)" ] || { echo "esportazione incompleta: non tocco nulla"; exit 1; }
 gzip -9c "$T/citta.json" > "$T/citta.json.gz"; gzip -9c "$C/citta.json" > "$T/citta_prima.json.gz"; cp "$C/cielo_citta.png" "$T/cielo_prima.png"   # compressi: con una linea lenta il caricamento scadeva
-SU=(--upload "$T/citta.json.gz" --upload "$C/volte.json"); [ -n "${COMPLETA:-}" ] || SU+=(--upload "$T/citta_prima.json.gz" --upload "$T/cielo_prima.png")
+SU=(--upload "$T/citta.json.gz" --upload "$C/volte.json"); [ -n "${COMPLETA:-}" ] || SU+=(--upload "$T/citta_prima.json.gz" --upload "$T/cielo_prima.png"); [ -n "${COMPLETA:-}" ] || [ ! -s "$C/muri_citta.png" ] || { cp "$C/muri_citta.png" "$T/muri_prima.png"; SU+=(--upload "$T/muri_prima.png"); }
 U="$T/colab${COMPLETA:+_completa}"; COLAB_USCITE="$U" bash "$HOME/.claude/skills/colab-gpu/scripts/invia.sh" --gpu T4 --max-min 25 "${SU[@]}" "$QUI/cielo_citta.py"
 L="$(ls -t "$U"/*/cielo_citta.png | head -1)"; echo "luce: $L"; [ -z "${CONFRONTA:-}" ] || exit 0
 n=0; for f in "$T"/r/*.png; do cmp -s "$f" "$C/riquadri/$(basename "$f")" || n=$((n+1)); done; echo "riquadri con il tipo di suolo cambiato: $n"
 nice "$PY" "$QUI/impacchetta.py" "$T/r" "$L" "$C/taratura.json" "$T/fatti"
-cp "$T"/fatti/* "$DEST/"; cp "$T/citta.json" "$L" "$C/"; cp "$T"/r/*.png "$C/riquadri/"; echo "aggiornato $DEST"
+cp "$T"/fatti/* "$DEST/"; cp "$T/citta.json" "$L" "$(dirname "$L")/muri_citta.png" "$C/"; cp "$T"/r/*.png "$C/riquadri/"; echo "aggiornato $DEST"

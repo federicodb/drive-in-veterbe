@@ -2,6 +2,7 @@
 import { uStagione } from './stagioni.js';
 import * as THREE from 'three';
 import { noise } from './rumore.js';
+import { LUCE, GLSL_LUCE } from './luce.js';
 export { noise };
 import { cuoci, LATO, FILARI } from './procedurali.js';
 import { GLSL as POSA } from './posa.js';
@@ -34,9 +35,9 @@ void macchie(vec2 q,out float mac,out float mac2){vec4 a=texture2D(tZ,q*.031),b=
 vec4 sparso(sampler2D t,vec2 u,vec2 gx,vec2 gy,float s){float i=floor(s),f=smoothstep(.25,.75,s-i);vec2 a=u+vec2(caso(vec2(i,5.)),caso(vec2(i,11.))),b=u+vec2(caso(vec2(i+1.,5.)),caso(vec2(i+1.,11.)));
  if(f<.01)return textureGrad(t,a,gx,gy);if(f>.99)return textureGrad(t,b,gx,gy);return mix(textureGrad(t,a,gx,gy),textureGrad(t,b,gx,gy),f);}
 `;
-const HEAD=`uniform sampler2D tM,tZ;uniform float uS,uWet,uLit;uniform vec2 uO;varying vec3 vP,vNw;varying float vG;float gOcc,gWin=0.;\n`+caso;
+const HEAD=`uniform sampler2D tM,tZ;uniform float uS,uWet,uLit;uniform vec2 uO;varying vec3 vP,vNw;varying float vG;float gOcc,gPar=-1.,gParK=0.,gWin=0.;\n`+caso;
 const AO=`#include <aomap_fragment>
- {float up=smoothstep(0.,11.,vP.y-vG);float oc=mix(gOcc,1.,up);
+ {float up=smoothstep(0.,11.,vP.y-vG);float oc=mix(gOcc,1.,up);if(gPar>=0.)oc=mix(oc,gPar,gParK);
   vec3 bounce=vec3(.62,.44,.25)*(1.-oc)*oc*1.7; // luce rimbalzata, calda
   reflectedLight.indirectDiffuse*=vec3(oc)+bounce;reflectedLight.indirectSpecular*=oc*oc;}`;
 const VERT=s=>{s.vertexShader='varying vec3 vP,vNw;varying float vG;attribute float g;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvP=position;vNw=normal;vG=g;')};
@@ -44,8 +45,8 @@ const VERT=s=>{s.vertexShader='varying vec3 vP,vNw;varying float vG;attribute fl
 // Muri, tetti, legno: proiezione planare automatica dalla normale, nessuna UV
 export function wallMaterial(T,name,shared,o){
   const m=new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,metalness:0});
-  m.onBeforeCompile=s=>{Object.assign(s.uniforms,shared,{tA:{value:T[name].A},tN:{value:T[name].N},tZ:{value:T.noise}});VERT(s);
-    s.fragmentShader=HEAD+'uniform sampler2D tA,tN;\n'+s.fragmentShader
+  m.onBeforeCompile=s=>{Object.assign(s.uniforms,shared,LUCE,{tA:{value:T[name].A},tN:{value:T[name].N},tZ:{value:T.noise}});VERT(s);
+    s.fragmentShader=HEAD+GLSL_LUCE+'uniform sampler2D tA,tN;\n'+s.fragmentShader
     .replace('#include <map_fragment>',`
      vec3 N0=normalize(vNw);vec3 Tg=abs(N0.y)>.93?vec3(1.,0.,0.):normalize(cross(vec3(0.,1.,0.),N0));vec3 Bt=cross(N0,Tg);
      vec2 q=vec2(dot(vP,Tg),dot(vP,Bt));${o.rot?'vec2 qr=q.yx;':'vec2 qr=q;'}vec2 gx=dFdx(qr)/${LATO[name].toFixed(2)},gy=dFdy(qr)/${LATO[name].toFixed(2)};float idT=.5;${name==='wood'?'qr.x*=.31;gx.x*=.31;gy.x*=.31;':''}
@@ -70,6 +71,7 @@ export function wallMaterial(T,name,shared,o){
      col*=mix(1.,.72+.40*n.b,near*.6+.2);
      diffuseColor.rgb*=col;
      vec2 mq=(vP.xz+N0.xz*1.2-uO)/uS+.5;float inM=step(max(abs(mq.x-.5),abs(mq.y-.5)),.495);gOcc=mix(.8,texture2D(tM,mq).a,inM)*mix(.62,1.,smoothstep(0.,1.4,hg+(1.-side)*2.));
+     gParK=dentroMu(vP.xz)*side;if(gParK>0.)gPar=luceParete(vP.xz+N0.xz*1.1,hg)*mix(.72,1.,smoothstep(0.,.9,hg));      // tetti e piani restano al calcolo di prima
      ${o.win?`vec2 wc=vec2(q.x/2.7,(hg-.4)/3.);vec2 wf=fract(wc),wi=floor(wc);float wn=side*step(abs(wf.x-.5),.18)*step(abs(wf.y-.52),.24)*step(1.,wi.y+.5);float wh=fract(sin(dot(wi+floor(N0.xz*7.),vec2(12.9898,78.233)))*43758.5453);wn*=step(.14,wh)*(1.-grec-vern)*(1.-cieco);diffuseColor.rgb*=mix(1.,.22,wn);gWin=wn*smoothstep(0.,.03,uLit-fract(wh*9.7));`:''}`)
     .replace('#include <color_fragment>','vec3 tinta=vColor.rgb-2.*liscio-vec3(4.*vern+8.*grec+16.*cort+32.*cieco,0.,0.);diffuseColor.rgb*=tinta+liscio*2.*max(tinta-1.4,0.);')
     .replace('#include <roughnessmap_fragment>','float roughnessFactor=clamp(a.a+(mac-.5)*.15,.05,1.);')

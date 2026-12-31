@@ -5,6 +5,7 @@
 import { VISTA } from './merge.js';
 import * as THREE from 'three';
 import { siedi } from './people.js';
+import { LUCE, GLSL_LUCE } from './luce.js';
 import { mettiCasco } from './casco.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -186,8 +187,16 @@ export function vehicleMaterial(color = 0xffffff, rich = false, map = atlante) {
   const P = { vertexColors: true, roughness: 1, metalness: 1, map };
   const m = rich ? new THREE.MeshPhysicalMaterial({ ...P, clearcoat: 1, clearcoatRoughness: .09 }) : new THREE.MeshStandardMaterial(P);
   m.onBeforeCompile = s => {
-    Object.assign(s.uniforms, u);
-    s.vertexShader = 'attribute vec4 k;varying vec4 vK;varying vec3 vTin;varying float vSpe,vFre,vFrc,vAlt;uniform vec3 uPaint;\n' + s.vertexShader.replace('#include <color_vertex>', `
+    Object.assign(s.uniforms, u, LUCE);
+    s.vertexShader = GLSL_LUCE + 'varying float vLu;attribute vec4 k;varying vec4 vK;varying vec3 vTin;varying float vSpe,vFre,vFrc,vAlt;uniform vec3 uPaint;\n' + s.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
+      {vec4 w=vec4(transformed,1.);
+      #ifdef USE_BATCHING
+      w=batchingMatrix*w;
+      #endif
+      #ifdef USE_INSTANCING
+      w=instanceMatrix*w;
+      #endif
+      w=modelMatrix*w;vLu=luceCorpo(w.xz,1.2);}`).replace('#include <color_vertex>', `
       vAlt=position.y;vK=k;vTin=uPaint;vSpe=0.;vFre=0.;vFrc=0.;
       #ifdef USE_BATCHING_COLOR
       vec3 tb=getBatchingColor(getIndirectIndex(gl_DrawID)).rgb;vSpe=step(1.5,tb.r);tb.r-=2.*vSpe;vFre=step(1.5,tb.g);tb.g-=2.*vFre;float fr=floor(tb.b*.5+.001);tb.b-=2.*fr;vFrc=fr>2.5?1.:fr>1.5?step(position.x,-.35):fr>.5?step(.35,position.x):0.;vTin*=tb; // rosso + 2 = fari spenti (auto in sosta); verde + 2 = freni; blu + 2/4/6 = freccia sinistra/destra/quattro frecce
@@ -197,7 +206,7 @@ export function vehicleMaterial(color = 0xffffff, rich = false, map = atlante) {
       #endif
       vTin=min(vTin,vec3(.70)); /* nessuna vernice bianca riflette più del 70% o poco oltre */
       vColor=vec4(color,1.);`);
-    s.fragmentShader = 'varying vec4 vK;varying vec3 vTin;varying float vSpe,vFre,vFrc,vAlt;uniform float uHead,uTail;uniform vec2 uFin;\n' + s.fragmentShader
+    s.fragmentShader = 'varying float vLu;varying vec4 vK;varying vec3 vTin;varying float vSpe,vFre,vFrc,vAlt;uniform float uHead,uTail;uniform vec2 uFin;\n' + s.fragmentShader
       .replace('#include <color_fragment>', `
         float lucA=dot(diffuseColor.rgb,vec3(.33)),vern=vK.x*clamp((diffuseColor.a-.12)/.86,0.,1.);
         diffuseColor.a=1.;diffuseColor.rgb*=vColor.rgb*mix(vec3(1.),vTin,vern);`)
@@ -216,10 +225,10 @@ export function vehicleMaterial(color = 0xffffff, rich = false, map = atlante) {
         #endif
         }`)
       // in basso, vicino alla strada e nei passaruota, arriva meno cielo
-      .replace('#include <aomap_fragment>', '#include <aomap_fragment>\n{float oc=mix(.46,1.,smoothstep(-.2,.85,vAlt));reflectedLight.indirectDiffuse*=oc;reflectedLight.indirectSpecular*=mix(oc,1.,.35);}')
+      .replace('#include <aomap_fragment>', '#include <aomap_fragment>\n{float oc=mix(.46,1.,smoothstep(-.2,.85,vAlt))*vLu;reflectedLight.indirectDiffuse*=oc;reflectedLight.indirectSpecular*=mix(oc,1.,.35);}')
       .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n#ifdef USE_CLEARCOAT\nmaterial.clearcoat*=vern;\n#endif');
   };
-  m.customProgramCacheKey = () => 'veicolo6' + (rich ? 'R' : 'S');
+  m.customProgramCacheKey = () => 'veicolo7' + (rich ? 'R' : 'S');
   m.userData.u = u;
   return m;
 }

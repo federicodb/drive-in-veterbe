@@ -63,10 +63,20 @@ export function creaPlancia(g) {
     const b = el('button', 'voce' + (ok ? '' : ' chiusa'), `<canvas class="ritratto" width="1" height="1"></canvas>${campione(p)}<span class="fam">${esc(fam)}${T > 50 ? '<i>' + metri(T) + '</i>' : ''}</span><strong>${esc(nome)}</strong><small>${esc(p.nota)}</small>${p.classe ? '<span class="barre">' + barre(id, p) + '</span>' : ''}<span class="usa">${esc(!p.tinte && !p.classe && attivo ? 'In gioco' : tasto)}</span>`);
     b.setAttribute('aria-pressed', !!attivo); b.disabled = !ok; b.onclick = scegli; ritratto(b, id); return b;
   }
-  const coda = []; let lavora = false; function ritratto(b, id) { const c = b.querySelector('canvas'); coda.push([c, id]); if (!lavora) { lavora = true; const giro = () => { const q = coda.shift(); if (!q || !aperta) { lavora = false; coda.length = 0; return; } let r; try { r = g.ritratto(q[1], q[0]); } catch (e) { r = null; console.warn('ritratto', q[1], e); } Promise.resolve(r).catch(e => { console.warn('ritratto', q[1], e); return false; }).then(ok => { if (!ok) q[0].remove(); r === true || r === false ? setTimeout(giro, 16) : giro(); }); if (r?.then) for (let k = 0; k < 5 && coda.length; k++) { const n = coda.shift(); Promise.resolve(g.ritratto(n[1], n[0])).then(ok => { if (!ok) n[0].remove(); }, () => n[0].remove()); } }; giro(); } }
+  // La miniatura pronta la carica il browser, tutte insieme. Il disegno dal vivo serve solo ai mezzi riverniciati (e se manca il file): si fa in coda e prende il posto dell'immagine quando è finito.
+  const coda = []; let lavora = false;
+  function ritratto(b, id) {
+    const c = b.querySelector('canvas'), u = g.foto?.(id); if (!u) return accoda(c, id);
+    const im = new Image(480, 300); im.className = 'ritratto'; im.alt = ''; im.decoding = 'async'; im.onerror = () => { im.onerror = null; im.replaceWith(c); accoda(c, id); }; im.src = u.url; c.replaceWith(im); if (u.tinta) accoda(c, id, im);
+  }
+  async function accoda(...q) {
+    coda.push(q); if (lavora) return; lavora = true;
+    while (coda.length && aperta) { const [c, id, im] = coda.shift(); let ok = false; try { ok = await g.ritratto(id, c); } catch (e) { console.warn('ritratto', id, e); } if (im) { if (ok && im.isConnected) im.replaceWith(c); } else if (!ok) c.remove(); await new Promise(r => setTimeout(r, 16)); }
+    lavora = false; coda.length = 0;
+  }
   function garage() {
     const s = memoria.d.scelte, bloc = (t, l) => { if (!l.length) return null; const e = el('section', 'gruppo', `<h3>${t}</h3>`), w = el('div', 'voci'); w.append(...l); e.append(w); return e; };
-    const tutti = ['auto', 'moto', 'bici', 'drone'].flatMap(c => CLASSI[c]), miei = tutti.filter(partita.ha), chiusi = tutti.filter(id => !partita.ha(id)), uso = g.inUso();
+    const tutti = ['auto', 'moto', 'bici', 'drone'].flatMap(c => CLASSI[c]), uso = g.inUso(), primo = id => id === uso ? 0 : MEZZI[id].prezzo ? 1 : MEZZI[id].scuderia ? 2 : 3, ordina = l => l.sort((a, b) => primo(a) - primo(b)), miei = ordina(tutti.filter(partita.ha)), chiusi = ordina(tutti.filter(id => !partita.ha(id))), manca = f => chiusi.filter(id => f(MEZZI[id])).map(id => voce(id, MEZZI[id], false, () => {}));
     // prima ciò che si può guidare subito: un tocco e si è in sella
     const mezzo = id => voce(id, MEZZI[id], uso === id, async () => { chiudi(); await g.scegli(id, true); });
     const veste = (o, k) => Object.entries(o).sort((a, b) => partita.ha(b[0]) - partita.ha(a[0])).map(([id, p]) => voce(id, p, s[k] === id, () => { g.scegli(id); garage(); }));
@@ -79,7 +89,7 @@ export function creaPlancia(g) {
       if (ora) { const b = premi(el('button', 'fin', 'Torna all’originale'), false); b.onclick = () => metti(null); fin.append(b); }
       t.append(tinte, fin); w.append(c, t); e.append(w); ritratto(e, uso); return e;
     })() : null;
-    const eb = g.elabora?.() && (() => { const e = el('section', 'gruppo', '<h3>Elaborazioni</h3>'), b = el('button', 'voce riga', '<strong>Officina Bannella</strong><small>Via San Biele: motore, freni e assetto di tutti i mezzi a due ruote. Tocca per farti guidare lì</small>'); b.onclick = () => { if (g.meta(g.elabora())) chiudi(); else g.nota('Non ci si arriva con questo mezzo'); }; e.append(b); return e; })(); $('pl-garage').replaceChildren(...[rip, eb, officina, bloc('I tuoi mezzi', miei.map(mezzo)), bloc('Abiti', veste(ABITI, 'abito')), bloc('Personaggi', veste(PERSONE, 'persona')), bloc('Mezzi da sbloccare con le sfide', chiusi.map(id => voce(id, MEZZI[id], false, () => {})))].filter(Boolean)); $('pl-gar-n').textContent = PREMI.filter(p => memoria.d.sbloccati.includes(p.id)).length + ' di ' + PREMI.length + ' sbloccati';
+    const eb = g.elabora?.() && (() => { const e = el('section', 'gruppo', '<h3>Elaborazioni</h3>'), b = el('button', 'voce riga', '<strong>Officina Bannella</strong><small>Via San Biele: motore, freni e assetto di tutti i mezzi a due ruote. Tocca per farti guidare lì</small>'); b.onclick = () => { if (g.meta(g.elabora())) chiudi(); else g.nota('Non ci si arriva con questo mezzo'); }; e.append(b); return e; })(); $('pl-garage').replaceChildren(...[rip, eb, officina, bloc('I tuoi mezzi', miei.map(mezzo)), bloc('Bannella Racing, da conquistare', manca(m => m.scuderia)), bloc('Mezzi da vincere nelle sfide', manca(m => !m.scuderia && !m.servizio)), bloc('Mezzi di servizio', manca(m => m.servizio)), bloc('Abiti', veste(ABITI, 'abito')), bloc('Personaggi', veste(PERSONE, 'persona'))].filter(Boolean)); $('pl-gar-n').textContent = PREMI.filter(p => memoria.d.sbloccati.includes(p.id)).length + ' di ' + PREMI.length + ' sbloccati';
   }
 
   // ---- risultato e scelta del premio

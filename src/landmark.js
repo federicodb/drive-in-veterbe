@@ -56,7 +56,9 @@ export const verdeLandmark = () => FRONTI.flatMap(f => f.verde || []);
 /** Una sosta rilevata anni fa può cadere dove oggi ci sono sedute, tavolini o fioriere: comandano le foto. */
 export const sostaLibera = ([x, z, a]) => { const u = Math.sin(a), v = Math.cos(a); for (const s of [-2.1, -1, 0, 1, 2.1]) for (const t of [-.9, 0, .9]) if (suLandmark(x + u * s - v * t, z + v * s + u * t)) return false; return true; };
 /** Punti occupati da fontana, scale e fioriere. */
-export const suLandmark = (x, z) => { for (const f of FRONTI) for (const [cx, , cz, hx, , hz, r] of f.sol) { const X = x - cx, Z = z - cz; if (X * X + Z * Z > Math.max(40, (hx + hz + .2) ** 2)) continue; const c = Math.cos(r), s = Math.sin(r); if (Math.abs(X * c - Z * s) < hx + .1 && Math.abs(X * s + Z * c) < hz + .1) return true; } return false; };
+let griglia = null, perChi = null;                                                        // lo chiede ogni punto di strade, cordoli e pali, milioni di volte all'avvio: caselle da 8 m invece di scorrere tutti i solidi
+const caselle = () => { perChi = FRONTI; griglia = new Map(); for (const f of FRONTI) for (const s of f.sol) { const c = Math.abs(Math.cos(s[6])), q = Math.abs(Math.sin(s[6])), a = s[3] + .1, b = s[5] + .1, X = a * c + b * q, Z = a * q + b * c; for (let i = Math.floor((s[0] - X) / 8); i <= Math.floor((s[0] + X) / 8); i++) for (let j = Math.floor((s[2] - Z) / 8); j <= Math.floor((s[2] + Z) / 8); j++) { const k = i * 8192 + j, l = griglia.get(k); l ? l.push(s) : griglia.set(k, [s]); } } };
+export const suLandmark = (x, z) => { if (perChi !== FRONTI) caselle(); const l = griglia.get(Math.floor(x / 8) * 8192 + Math.floor(z / 8)); if (l) for (const [cx, , cz, hx, , hz, r] of l) { const X = x - cx, Z = z - cz, c = Math.cos(r), s = Math.sin(r); if (Math.abs(X * c - Z * s) < hx + .1 && Math.abs(X * s + Z * c) < hz + .1) return true; } return false; };
 const RAGGIO = { Leoni: 12, Rocca: 10, Sfera: 10, LanQ: 23, LanP: 14 };
 export const conFontana = (x, z) => FRONTI.some(f => RAGGIO[f.nome] && Math.hypot(x - f.a[0], z - f.a[1]) < RAGGIO[f.nome]);
 

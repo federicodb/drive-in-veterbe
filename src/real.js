@@ -35,7 +35,7 @@ import {scalePiazza,suScala,facciataPiazza,altezzaScala} from './piazzaduomo.js'
 import {arrediGatti,lineaVia} from './palazzogatti.js';
 import {NOTI,facciataPropria,campanile,torre,arcoAscenzi,suAscenzi,pilaAscenzi} from './facciate.js';
 import { gemello } from './render/ombre.js';
-import { creaSuoloCotto } from './suolocotto.js';
+import { creaSuoloCotto } from './suolocotto.js';import { mettiLuce, spegniLuce } from './luce.js';
 import { creaFasce } from './fasce.js';
 import { aperto, genere, leggero, tipoOsm } from './leggeri.js';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),num=s=>{const m=/-?\d+([.,]\d+)?/.exec(s||'');return m?parseFloat(m[0].replace(',','.')):NaN};
@@ -186,7 +186,7 @@ export function buildReal(data,T,RAPIER,world,mobile){
   city.cuociSuolo=(x,z)=>{for(const _ of raster(x,z));return front.image.data};city.zoneSuolo=zone;   // per gli strumenti: calcolo dal vivo di una finestra
   // suolo cotto: composto da un worker; qui resta solo lo scambio delle due mappe
   let cotto=null;if(carta&&!globalThis.__suoloVivo)creaSuoloCotto(zone,(import.meta.env?.BASE_URL??'/')+'data/suolo/').then(q=>{cotto=city.suoloCotto=q;if(q){ras=null;rx=1e9}});
-  const scambia=m=>{const vD=back.image.data,vK=pb.image.data;back.image.data=m.D;pb.image.data=m.K;cotto.rendi(vD,vK);pb.needsUpdate=back.needsUpdate=true;[pf,pb]=[pb,pf];[front,back]=[back,front];city.shared.tP.value=pf;city.shared.tM.value=front;city.shared.uO.value.set(m.ox,m.oz)};
+  const scambia=m=>{const vD=back.image.data,vK=pb.image.data;back.image.data=m.D;pb.image.data=m.K;cotto.rendi(vD,vK,m.L?mettiLuce(m.L,m.ox,m.oz):null);pb.needsUpdate=back.needsUpdate=true;[pf,pb]=[pb,pf];[front,back]=[back,front];city.shared.tP.value=pf;city.shared.tM.value=front;city.shared.uO.value.set(m.ox,m.oz)};
   const at=(x,z,k)=>{const o=city.shared.uO.value,i=Math.floor(((x-o.x)/S+.5)*M),j=Math.floor(((z-o.y)/S+.5)*M);return i<0||j<0||i>=M||j>=M?(k===3?.8:0):front.image.data[(j*M+i)*4+k]/255};
   city.mapAt=(x,z)=>[at(x,z,0),at(x,z,1),at(x,z,2)];city.occ=(x,z)=>at(x,z,3);
   city.surface=(x,z,y)=>{const gh=H(x,z);if(y!==undefined&&y<gh-2&&inGalleria(x,z,y))return{k:'sterrato',grip:.72,rough:.45,drag:.3};if(y!==undefined&&y>gh+.55)return{k:'pietra',grip:.9,rough:.25,drag:0};const b=at(x,z,0),g=at(x,z,1),w=at(x,z,2)*city.shared.uWet.value;let s=g>.75?{k:'erba',grip:.55,rough:.6,drag:1}:g>.25?{k:'sterrato',grip:.66,rough:.5,drag:.45}:b>.5?{k:'basolato',grip:.84,rough:.42,drag:.06}:{k:'asfalto',grip:1,rough:.06,drag:0};if(b>.5&&b<.8&&s.k==='basolato')s.lastre=true;if(w>.3&&g<.25)s={...s,k:s.k+' bagnato',grip:s.grip*(b>.5?.52:.68),wet:true};return s};
@@ -276,9 +276,9 @@ export function buildReal(data,T,RAPIER,world,mobile){
   let eraVivo=false;const tempi=city.tempi={},cr=(n,f)=>{const t=performance.now(),v=f();tempi[n]=(tempi[n]||0)+performance.now()-t;return v};   // quanto costa ogni parte dello scorrimento (tools/scatti.mjs)
   city.stream=(x,z,ms=4,all=false,vx=0,vz=0)=>{ox_=x;oz_=z;const px=x+vx*1.6,pz=z+vz*1.6,corre=Math.hypot(vx,vz)>4,urg=c=>{const b=city.buffer;if(b)for(const q of b)if(q[2]*.25<c.d&&Math.hypot(c.x-q[0],c.z-q[1])-C*.7<22)return q[2]*.25;return corre?Math.min(c.d,Math.hypot(c.x-px,c.z-pz)-C*.7)+(((c.x-x)*vx+(c.z-z)*vz)<-30*Math.hypot(vx,vz)?60:0):c.d};const t0=performance.now(),D=c=>Math.max(0,Math.hypot(c.x-x,c.z-z)-C*.7);let changed=false;
     cr('suolo',()=>suolo?.update(x,z));cr('segnaletica',()=>segnaletica?.update(x,z,all));cr('rilievi',()=>rilievi?.update(x,z,all?1e9:Math.min(ms,2.5),all));
-    if(cotto?.rotto){cotto=null;rx=1e9}      // un riquadro non è arrivato: subito il calcolo dal vivo, senza aspettare che ci si sposti
+    if(cotto?.rotto){cotto=null;rx=1e9;spegniLuce()}      // un riquadro non è arrivato: subito il calcolo dal vivo, senza aspettare che ci si sposti
     // le frazioni non hanno ancora il suolo cotto: lì la mappa si disegna dal vivo, come quando un riquadro manca
-    const vivo=!!cotto&&!!carta?.zone&&(x+Math.max(-40,Math.min(40,vx*1.2))>1395||z+Math.max(-40,Math.min(40,vz*1.2))<-1695);if(vivo!==eraVivo){eraVivo=vivo;rx=1e9;if(vivo)cotto.scarta();else ras=null}
+    const vivo=!!cotto&&!!carta?.zone&&(x+Math.max(-40,Math.min(40,vx*1.2))>1395||z+Math.max(-40,Math.min(40,vz*1.2))<-1695);if(vivo!==eraVivo){eraVivo=vivo;rx=1e9;if(vivo){cotto.scarta();spegniLuce()}else ras=null}
     if(cotto&&!all&&!vivo){const m=cotto.prendi();if(m)cr('raster',()=>scambia(m));
       // la finestra si centra un po' avanti nel verso di marcia, e i riquadri di fra tre secondi si aprono già ora
       const av=(v,t,m)=>Math.max(-m,Math.min(m,v*t)),cx=Math.round((x+av(vx,1.2,40))/.8)*.8,cz=Math.round((z+av(vz,1.2,40))/.8)*.8;if(!cotto.attesa&&Math.hypot(cx-rx,cz-rz)>40){rx=cx;rz=cz;cotto.chiedi(cx,cz);if(corre){const b=city.buffer,q=b?.[Math.min(b.length-1,5)];q?cotto.scalda(q[0],q[1]):cotto.scalda(x+av(vx,4,200),z+av(vz,4,200))}}}

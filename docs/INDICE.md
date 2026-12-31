@@ -2,7 +2,7 @@
 
 Scritto da `npm run indice` il 2026-12-31: non modificare a mano. Le descrizioni sono la prima riga di commento di ciascun file. Torna alla [mappa](mappa.md) o alle [novità](novita.md).
 
-**1385 file** in 42 cartelle. Esclusi: `node_modules`, `.git`, `dist`, i file `.env`.
+**1544 file** in 42 cartelle. Esclusi: `node_modules`, `.git`, `dist`, i file `.env`.
 
 ## drive_in_veterbe
 
@@ -61,8 +61,8 @@ Le note del second brain. Si parte da [mappa.md](mappa.md).
 | File | Che cosa fa | Righe | Peso |
 |---|---|--:|--:|
 | [architettura.md](architettura.md) | Architettura | 53 | 3,1 KB |
-| [calcoli-pesanti.md](calcoli-pesanti.md) | Calcoli pesanti su Google Colab | 80 | 5,3 KB |
-| [cronistoria.md](cronistoria.md) | Cronistoria | 103 | 12 KB |
+| [calcoli-pesanti.md](calcoli-pesanti.md) | Calcoli pesanti su Google Colab | 89 | 6,1 KB |
+| [cronistoria.md](cronistoria.md) | Cronistoria | 106 | 12 KB |
 | [dati.md](dati.md) | Dati e carta | 61 | 4,9 KB |
 | [decisioni.md](decisioni.md) | Decisioni | 175 | 22 KB |
 | [domande.md](domande.md) | Domande per chi conosce Viterbo | 30 | 2,8 KB |
@@ -952,7 +952,7 @@ La città cotta: scritta dagli strumenti di tools/carta, mai a mano.
 | [c5_-4.webp](../public/data/suolo/c5_-4.webp) |  |  | 4,9 KB |
 | [c5_-5.webp](../public/data/suolo/c5_-5.webp) |  |  | 9,3 KB |
 | [c5_-6.webp](../public/data/suolo/c5_-6.webp) |  |  | 3,9 KB |
-| [c5_-7.webp](../public/data/suolo/c5_-7.webp) |  |  | 3,2 KB |
+| [c5_-7.webp](../public/data/suolo/c5_-7.webp) |  |  | 3,1 KB |
 | [c5_0.webp](../public/data/suolo/c5_0.webp) |  |  | 2,4 KB |
 | [c5_1.webp](../public/data/suolo/c5_1.webp) |  |  | 3,8 KB |
 | [c5_2.webp](../public/data/suolo/c5_2.webp) |  |  | 1,6 KB |
@@ -960,6 +960,162 @@ La città cotta: scritta dagli strumenti di tools/carta, mai a mano.
 | [c5_4.webp](../public/data/suolo/c5_4.webp) |  |  | 1,2 KB |
 | [c5_5.webp](../public/data/suolo/c5_5.webp) |  |  | 1,4 KB |
 | [indice.json](../public/data/suolo/indice.json) |  |  | 2,5 KB |
+| [m-1_-1.webp](../public/data/suolo/m-1_-1.webp) |  |  | 25 KB |
+| [m-1_-2.webp](../public/data/suolo/m-1_-2.webp) |  |  | 23 KB |
+| [m-1_-3.webp](../public/data/suolo/m-1_-3.webp) |  |  | 20 KB |
+| [m-1_-4.webp](../public/data/suolo/m-1_-4.webp) |  |  | 17 KB |
+| [m-1_-5.webp](../public/data/suolo/m-1_-5.webp) |  |  | 14 KB |
+| [m-1_-6.webp](../public/data/suolo/m-1_-6.webp) |  |  | 7,5 KB |
+| [m-1_-7.webp](../public/data/suolo/m-1_-7.webp) |  |  | 15 KB |
+| [m-1_0.webp](../public/data/suolo/m-1_0.webp) |  |  | 28 KB |
+| [m-1_1.webp](../public/data/suolo/m-1_1.webp) |  |  | 27 KB |
+| [m-1_2.webp](../public/data/suolo/m-1_2.webp) |  |  | 18 KB |
+| [m-1_3.webp](../public/data/suolo/m-1_3.webp) |  |  | 16 KB |
+| [m-1_4.webp](../public/data/suolo/m-1_4.webp) |  |  | 2,9 KB |
+| [m-1_5.webp](../public/data/suolo/m-1_5.webp) |  |  | 2,7 KB |
+| [m-2_-1.webp](../public/data/suolo/m-2_-1.webp) |  |  | 20 KB |
+| [m-2_-2.webp](../public/data/suolo/m-2_-2.webp) |  |  | 12 KB |
+| [m-2_-3.webp](../public/data/suolo/m-2_-3.webp) |  |  | 18 KB |
+| [m-2_-4.webp](../public/data/suolo/m-2_-4.webp) |  |  | 18 KB |
+| [m-2_-5.webp](../public/data/suolo/m-2_-5.webp) |  |  | 12 KB |
+| [m-2_-6.webp](../public/data/suolo/m-2_-6.webp) |  |  | 14 KB |
+| [m-2_-7.webp](../public/data/suolo/m-2_-7.webp) |  |  | 9,2 KB |
+| [m-2_0.webp](../public/data/suolo/m-2_0.webp) |  |  | 12 KB |
+| [m-2_1.webp](../public/data/suolo/m-2_1.webp) |  |  | 16 KB |
+| [m-2_2.webp](../public/data/suolo/m-2_2.webp) |  |  | 13 KB |
+| [m-2_3.webp](../public/data/suolo/m-2_3.webp) |  |  | 9,9 KB |
+| [m-2_4.webp](../public/data/suolo/m-2_4.webp) |  |  | 5,7 KB |
+| [m-2_5.webp](../public/data/suolo/m-2_5.webp) |  |  | 2,7 KB |
+| [m-3_-1.webp](../public/data/suolo/m-3_-1.webp) |  |  | 10 KB |
+| [m-3_-2.webp](../public/data/suolo/m-3_-2.webp) |  |  | 18 KB |
+| [m-3_-3.webp](../public/data/suolo/m-3_-3.webp) |  |  | 18 KB |
+| [m-3_-4.webp](../public/data/suolo/m-3_-4.webp) |  |  | 14 KB |
+| [m-3_-5.webp](../public/data/suolo/m-3_-5.webp) |  |  | 12 KB |
+| [m-3_-6.webp](../public/data/suolo/m-3_-6.webp) |  |  | 9,2 KB |
+| [m-3_-7.webp](../public/data/suolo/m-3_-7.webp) |  |  | 8,4 KB |
+| [m-3_0.webp](../public/data/suolo/m-3_0.webp) |  |  | 7,2 KB |
+| [m-3_1.webp](../public/data/suolo/m-3_1.webp) |  |  | 8,0 KB |
+| [m-3_2.webp](../public/data/suolo/m-3_2.webp) |  |  | 12 KB |
+| [m-3_3.webp](../public/data/suolo/m-3_3.webp) |  |  | 6,7 KB |
+| [m-3_4.webp](../public/data/suolo/m-3_4.webp) |  |  | 2,1 KB |
+| [m-3_5.webp](../public/data/suolo/m-3_5.webp) |  |  | 1,2 KB |
+| [m-4_-1.webp](../public/data/suolo/m-4_-1.webp) |  |  | 2,5 KB |
+| [m-4_-2.webp](../public/data/suolo/m-4_-2.webp) |  |  | 10 KB |
+| [m-4_-3.webp](../public/data/suolo/m-4_-3.webp) |  |  | 9,3 KB |
+| [m-4_-4.webp](../public/data/suolo/m-4_-4.webp) |  |  | 13 KB |
+| [m-4_-5.webp](../public/data/suolo/m-4_-5.webp) |  |  | 9,8 KB |
+| [m-4_-6.webp](../public/data/suolo/m-4_-6.webp) |  |  | 12 KB |
+| [m-4_-7.webp](../public/data/suolo/m-4_-7.webp) |  |  | 1,6 KB |
+| [m-4_0.webp](../public/data/suolo/m-4_0.webp) |  |  | 3,8 KB |
+| [m-4_1.webp](../public/data/suolo/m-4_1.webp) |  |  | 3,8 KB |
+| [m-4_2.webp](../public/data/suolo/m-4_2.webp) |  |  | 5,2 KB |
+| [m-4_3.webp](../public/data/suolo/m-4_3.webp) |  |  | 4,0 KB |
+| [m-4_4.webp](../public/data/suolo/m-4_4.webp) |  |  | 2,8 KB |
+| [m-4_5.webp](../public/data/suolo/m-4_5.webp) |  |  | 1,5 KB |
+| [m-5_-1.webp](../public/data/suolo/m-5_-1.webp) |  |  | 1,6 KB |
+| [m-5_-2.webp](../public/data/suolo/m-5_-2.webp) |  |  | 1,1 KB |
+| [m-5_-3.webp](../public/data/suolo/m-5_-3.webp) |  |  | 3,0 KB |
+| [m-5_-4.webp](../public/data/suolo/m-5_-4.webp) |  |  | 12 KB |
+| [m-5_-5.webp](../public/data/suolo/m-5_-5.webp) |  |  | 11 KB |
+| [m-5_-6.webp](../public/data/suolo/m-5_-6.webp) |  |  | 6,6 KB |
+| [m-5_-7.webp](../public/data/suolo/m-5_-7.webp) |  |  | 1004 B |
+| [m-5_0.webp](../public/data/suolo/m-5_0.webp) |  |  | 2,7 KB |
+| [m-5_1.webp](../public/data/suolo/m-5_1.webp) |  |  | 2,1 KB |
+| [m-5_2.webp](../public/data/suolo/m-5_2.webp) |  |  | 2,7 KB |
+| [m-5_3.webp](../public/data/suolo/m-5_3.webp) |  |  | 4,0 KB |
+| [m-5_4.webp](../public/data/suolo/m-5_4.webp) |  |  | 3,2 KB |
+| [m-5_5.webp](../public/data/suolo/m-5_5.webp) |  |  | 1,3 KB |
+| [m-6_-1.webp](../public/data/suolo/m-6_-1.webp) |  |  | 1,6 KB |
+| [m-6_-2.webp](../public/data/suolo/m-6_-2.webp) |  |  | 2,9 KB |
+| [m-6_-3.webp](../public/data/suolo/m-6_-3.webp) |  |  | 3,0 KB |
+| [m-6_-4.webp](../public/data/suolo/m-6_-4.webp) |  |  | 7,3 KB |
+| [m-6_-5.webp](../public/data/suolo/m-6_-5.webp) |  |  | 3,9 KB |
+| [m-6_-6.webp](../public/data/suolo/m-6_-6.webp) |  |  | 2,4 KB |
+| [m-6_-7.webp](../public/data/suolo/m-6_-7.webp) |  |  | 1,3 KB |
+| [m-6_0.webp](../public/data/suolo/m-6_0.webp) |  |  | 1,2 KB |
+| [m-6_1.webp](../public/data/suolo/m-6_1.webp) |  |  | 1,1 KB |
+| [m-6_2.webp](../public/data/suolo/m-6_2.webp) |  |  | 1,8 KB |
+| [m-6_3.webp](../public/data/suolo/m-6_3.webp) |  |  | 2,2 KB |
+| [m-6_4.webp](../public/data/suolo/m-6_4.webp) |  |  | 1,6 KB |
+| [m-6_5.webp](../public/data/suolo/m-6_5.webp) |  |  | 838 B |
+| [m0_-1.webp](../public/data/suolo/m0_-1.webp) |  |  | 23 KB |
+| [m0_-2.webp](../public/data/suolo/m0_-2.webp) |  |  | 20 KB |
+| [m0_-3.webp](../public/data/suolo/m0_-3.webp) |  |  | 22 KB |
+| [m0_-4.webp](../public/data/suolo/m0_-4.webp) |  |  | 18 KB |
+| [m0_-5.webp](../public/data/suolo/m0_-5.webp) |  |  | 12 KB |
+| [m0_-6.webp](../public/data/suolo/m0_-6.webp) |  |  | 9,2 KB |
+| [m0_-7.webp](../public/data/suolo/m0_-7.webp) |  |  | 9,5 KB |
+| [m0_0.webp](../public/data/suolo/m0_0.webp) |  |  | 25 KB |
+| [m0_1.webp](../public/data/suolo/m0_1.webp) |  |  | 22 KB |
+| [m0_2.webp](../public/data/suolo/m0_2.webp) |  |  | 17 KB |
+| [m0_3.webp](../public/data/suolo/m0_3.webp) |  |  | 14 KB |
+| [m0_4.webp](../public/data/suolo/m0_4.webp) |  |  | 5,5 KB |
+| [m0_5.webp](../public/data/suolo/m0_5.webp) |  |  | 3,7 KB |
+| [m1_-1.webp](../public/data/suolo/m1_-1.webp) |  |  | 25 KB |
+| [m1_-2.webp](../public/data/suolo/m1_-2.webp) |  |  | 20 KB |
+| [m1_-3.webp](../public/data/suolo/m1_-3.webp) |  |  | 22 KB |
+| [m1_-4.webp](../public/data/suolo/m1_-4.webp) |  |  | 19 KB |
+| [m1_-5.webp](../public/data/suolo/m1_-5.webp) |  |  | 13 KB |
+| [m1_-6.webp](../public/data/suolo/m1_-6.webp) |  |  | 5,2 KB |
+| [m1_-7.webp](../public/data/suolo/m1_-7.webp) |  |  | 11 KB |
+| [m1_0.webp](../public/data/suolo/m1_0.webp) |  |  | 22 KB |
+| [m1_1.webp](../public/data/suolo/m1_1.webp) |  |  | 18 KB |
+| [m1_2.webp](../public/data/suolo/m1_2.webp) |  |  | 19 KB |
+| [m1_3.webp](../public/data/suolo/m1_3.webp) |  |  | 15 KB |
+| [m1_4.webp](../public/data/suolo/m1_4.webp) |  |  | 7,7 KB |
+| [m1_5.webp](../public/data/suolo/m1_5.webp) |  |  | 2,5 KB |
+| [m2_-1.webp](../public/data/suolo/m2_-1.webp) |  |  | 17 KB |
+| [m2_-2.webp](../public/data/suolo/m2_-2.webp) |  |  | 8,7 KB |
+| [m2_-3.webp](../public/data/suolo/m2_-3.webp) |  |  | 16 KB |
+| [m2_-4.webp](../public/data/suolo/m2_-4.webp) |  |  | 9,0 KB |
+| [m2_-5.webp](../public/data/suolo/m2_-5.webp) |  |  | 5,2 KB |
+| [m2_-6.webp](../public/data/suolo/m2_-6.webp) |  |  | 4,7 KB |
+| [m2_-7.webp](../public/data/suolo/m2_-7.webp) |  |  | 4,0 KB |
+| [m2_0.webp](../public/data/suolo/m2_0.webp) |  |  | 26 KB |
+| [m2_1.webp](../public/data/suolo/m2_1.webp) |  |  | 20 KB |
+| [m2_2.webp](../public/data/suolo/m2_2.webp) |  |  | 15 KB |
+| [m2_3.webp](../public/data/suolo/m2_3.webp) |  |  | 15 KB |
+| [m2_4.webp](../public/data/suolo/m2_4.webp) |  |  | 6,8 KB |
+| [m2_5.webp](../public/data/suolo/m2_5.webp) |  |  | 1,1 KB |
+| [m3_-1.webp](../public/data/suolo/m3_-1.webp) |  |  | 14 KB |
+| [m3_-2.webp](../public/data/suolo/m3_-2.webp) |  |  | 4,7 KB |
+| [m3_-3.webp](../public/data/suolo/m3_-3.webp) |  |  | 10 KB |
+| [m3_-4.webp](../public/data/suolo/m3_-4.webp) |  |  | 8,3 KB |
+| [m3_-5.webp](../public/data/suolo/m3_-5.webp) |  |  | 7,1 KB |
+| [m3_-6.webp](../public/data/suolo/m3_-6.webp) |  |  | 2,7 KB |
+| [m3_-7.webp](../public/data/suolo/m3_-7.webp) |  |  | 2,4 KB |
+| [m3_0.webp](../public/data/suolo/m3_0.webp) |  |  | 21 KB |
+| [m3_1.webp](../public/data/suolo/m3_1.webp) |  |  | 16 KB |
+| [m3_2.webp](../public/data/suolo/m3_2.webp) |  |  | 17 KB |
+| [m3_3.webp](../public/data/suolo/m3_3.webp) |  |  | 15 KB |
+| [m3_4.webp](../public/data/suolo/m3_4.webp) |  |  | 7,6 KB |
+| [m3_5.webp](../public/data/suolo/m3_5.webp) |  |  | 1,2 KB |
+| [m4_-1.webp](../public/data/suolo/m4_-1.webp) |  |  | 3,9 KB |
+| [m4_-2.webp](../public/data/suolo/m4_-2.webp) |  |  | 3,8 KB |
+| [m4_-3.webp](../public/data/suolo/m4_-3.webp) |  |  | 5,4 KB |
+| [m4_-4.webp](../public/data/suolo/m4_-4.webp) |  |  | 6,8 KB |
+| [m4_-5.webp](../public/data/suolo/m4_-5.webp) |  |  | 5,9 KB |
+| [m4_-6.webp](../public/data/suolo/m4_-6.webp) |  |  | 3,3 KB |
+| [m4_-7.webp](../public/data/suolo/m4_-7.webp) |  |  | 3,4 KB |
+| [m4_0.webp](../public/data/suolo/m4_0.webp) |  |  | 11 KB |
+| [m4_1.webp](../public/data/suolo/m4_1.webp) |  |  | 17 KB |
+| [m4_2.webp](../public/data/suolo/m4_2.webp) |  |  | 14 KB |
+| [m4_3.webp](../public/data/suolo/m4_3.webp) |  |  | 9,0 KB |
+| [m4_4.webp](../public/data/suolo/m4_4.webp) |  |  | 3,7 KB |
+| [m4_5.webp](../public/data/suolo/m4_5.webp) |  |  | 2,4 KB |
+| [m5_-1.webp](../public/data/suolo/m5_-1.webp) |  |  | 2,3 KB |
+| [m5_-2.webp](../public/data/suolo/m5_-2.webp) |  |  | 4,0 KB |
+| [m5_-3.webp](../public/data/suolo/m5_-3.webp) |  |  | 5,0 KB |
+| [m5_-4.webp](../public/data/suolo/m5_-4.webp) |  |  | 4,6 KB |
+| [m5_-5.webp](../public/data/suolo/m5_-5.webp) |  |  | 12 KB |
+| [m5_-6.webp](../public/data/suolo/m5_-6.webp) |  |  | 4,0 KB |
+| [m5_-7.webp](../public/data/suolo/m5_-7.webp) |  |  | 3,7 KB |
+| [m5_0.webp](../public/data/suolo/m5_0.webp) |  |  | 2,4 KB |
+| [m5_1.webp](../public/data/suolo/m5_1.webp) |  |  | 4,2 KB |
+| [m5_2.webp](../public/data/suolo/m5_2.webp) |  |  | 1,7 KB |
+| [m5_3.webp](../public/data/suolo/m5_3.webp) |  |  | 4,2 KB |
+| [m5_4.webp](../public/data/suolo/m5_4.webp) |  |  | 1,5 KB |
+| [m5_5.webp](../public/data/suolo/m5_5.webp) |  |  | 1,8 KB |
 | [s-1_-1.webp](../public/data/suolo/s-1_-1.webp) |  |  | 49 KB |
 | [s-1_-2.webp](../public/data/suolo/s-1_-2.webp) |  |  | 39 KB |
 | [s-1_-3.webp](../public/data/suolo/s-1_-3.webp) |  |  | 47 KB |
@@ -1154,7 +1310,7 @@ Il gioco. Un modulo per argomento; play.js li tiene insieme.
 | [cadute.js](../src/cadute.js) | Cadute: poche leggi, le stesse per tutti. Quantità di moto (chi pesa meno prende più velocità), rovesciamento attorno al baricentro, volo libero, strisciata con… | 80 | 8,0 KB |
 | [camera.js](../src/camera.js) | Un solo proprietario della telecamera. I mezzi dicono dove sono e che cosa guardare; qui si decide la posa. | 107 | 12 KB |
 | [carreggiate.js](../src/carreggiate.js) | Carreggiate piane e praticabili: quote dei nodi del terreno sotto le vie, già calcolate da tools/carreggiate_cuoci.mjs (profilo lungo l'asse, sezione piana, 2% di… | 7 | 644 B |
-| [carta.js](../src/carta.js) | Viterbo dalla carta topografica regionale (1:5000, 2014) e da OpenStreetMap, preparata da tools/carta/*.py. | 288 | 45 KB |
+| [carta.js](../src/carta.js) | Viterbo dalla carta topografica regionale (1:5000, 2014) e da OpenStreetMap, preparata da tools/carta/*.py. | 289 | 45 KB |
 | [cartelli.js](../src/cartelli.js) | Segnaletica verticale: forme, colori e misure «normali» del Regolamento del Codice della Strada (artt. 77-136, figure II), disegnate qui, senza immagini esterne. | 48 | 6,7 KB |
 | [casa.css](../src/casa.css) | Home: la città dal vivo a tutto schermo (scorci.js), il titolo in alto e i comandi in basso a sinistra. | 109 | 9,4 KB |
 | [casco.js](../src/casco.js) | Caschi: integrale per la moto, jet con visiera corta per Vespa, scooter e motorino. Misure vere di un casco taglia M (esterno 27 × 35 cm, alto 28), con mentoniera,… | 38 | 5,4 KB |
@@ -1193,12 +1349,13 @@ Il gioco. Un modulo per argomento; play.js li tiene insieme.
 | [ingombri.js](../src/ingombri.js) | Tutto ciò che sta fermo in strada e non è una casa: tronchi, cespugli, pali, cartelli, lampioni, paletti, panchine, vasi, muri e ringhiere. | 31 | 4,0 KB |
 | [instcull.js](../src/instcull.js) | Istanze statiche: tiene in GPU solo quelle entro un raggio dal giocatore (ricompattate ogni ~10 m di spostamento). | 15 | 1,2 KB |
 | [irregolare.js](../src/irregolare.js) | Niente nella città vecchia è dritto: rumore continuo nel mondo, così due pezzi che si toccano si deformano allo stesso modo e non si aprono fessure. | 11 | 1,3 KB |
-| [landmark.js](../src/landmark.js) | Luoghi simbolo modellati lato per lato (tools/blender/landmark.py): piazza del Plebiscito, piazza delle Erbe, via Saffi; nelle frazioni la basilica della Quercia e… | 87 | 11 KB |
+| [landmark.js](../src/landmark.js) | Luoghi simbolo modellati lato per lato (tools/blender/landmark.py): piazza del Plebiscito, piazza delle Erbe, via Saffi; nelle frazioni la basilica della Quercia e… | 89 | 11 KB |
 | [landmarks.js](../src/landmarks.js) | Allestimenti che OSM non contiene: Macchina di Santa Rosa (solo il 3 settembre) e luce notturna delle porte. | 78 | 3,1 KB |
 | [legge.js](../src/legge.js) | Forze dell'ordine, solo logica (si prova senza browser: tools/test/legge.mjs). Da un fatto grave nasce una segnalazione; chi si ferma paga una multa, chi scappa sale… | 33 | 3,5 KB |
 | [leggeri.js](../src/leggeri.js) | Manufatti leggeri: chioschi, edicole, dehors dei bar, tettoie e baracche. Pianta, posizione e altezza sono della carta regionale, che li dichiara precari… | 107 | 15 KB |
 | [libera.js](../src/libera.js) | Tracciati liberi: per ogni via, metro per metro, di quanto scostarsi dall'asse OpenStreetMap perché il corpo di chi passa | 41 | 4,6 KB |
 | [life.js](../src/life.js) | Vita urbana reale di Viterbo: pedoni animati sui marciapiedi (che si scansano, cadono e si rialzano); le auto stanno in traffico.js. | 257 | 29 KB |
+| [luce.js](../src/luce.js) | Luce del cielo cotta lungo i muri (tools/cielo, T4): quanta volta si vede a 3, 7 e 13 metri da terra. La leggono facciate, persone e mezzi; dove manca tutti tornano… | 16 | 1,8 KB |
 | [luci.js](../src/luci.js) | Notte: lampioni di tutta la città e fari di chi circola. | 49 | 5,5 KB |
 | [luoghi.js](../src/luoghi.js) | I cento luoghi da scoprire a Viterbo: nome mostrato, altezza dell'etichetta in metri, nome in OpenStreetMap se diverso oppure posizione [x, z]. | 15 | 3,7 KB |
 | [main.js](../src/main.js) | Entry point Viterbo 2027: avvio automatico sulla vera Viterbo da OpenStreetMap, | 224 | 12 KB |
@@ -1215,20 +1372,20 @@ Il gioco. Un modulo per argomento; play.js li tiene insieme.
 | [orizzonte.js](../src/orizzonte.js) | Monti e colline veri attorno alla città (tools/carta/orizzonte.py: Copernicus DEM GLO-30 ed ESA WorldCover). | 65 | 11 KB |
 | [osm.js](../src/osm.js) | Nomi e monumenti di Viterbo da OpenStreetMap (© collaboratori OpenStreetMap, ODbL) e piccola cache IndexedDB per i file scaricati. | 65 | 2,6 KB |
 | [palazzi.dati.js](../src/palazzi.dati.js) | Scritto da tools/palazzi.mjs: baricentro (m) degli edifici della carta che hanno un modello proprio. | 3 | 295 B |
-| [palazzi.js](../src/palazzi.js) | Palazzi modellati uno per uno (tools/blender/palazzi.py): tre livelli di dettaglio, ombra ambiente cotta, materiali disegnati nello shader dai dati di vertice. | 141 | 16 KB |
+| [palazzi.js](../src/palazzi.js) | Palazzi modellati uno per uno (tools/blender/palazzi.py): tre livelli di dettaglio, ombra ambiente cotta, materiali disegnati nello shader dai dati di vertice. | 142 | 16 KB |
 | [palazzogatti.js](../src/palazzogatti.js) | Palazzo Gatti e via Cardinal La Fontaine. | 78 | 15 KB |
 | [panorama.js](../src/panorama.js) | La città vista dall'alto: oltre il raggio in cui si disegnano le case vere (celle da 64 m) restano le stesse masse, con gli stessi colori, unite a riquadri di 512 m. | 52 | 7,7 KB |
 | [panoramax.js](../src/panoramax.js) | Foto stradali reali open-source esattamente nel punto in cui ti trovi: | 65 | 2,5 KB |
 | [partita.js](../src/partita.js) | La partita: sfida in corso, medaglie e premi, distintivi, statistiche. Il gioco le passa ogni fotogramma cosa succede; qui si decide se è valso. | 80 | 14 KB |
 | [pellegrino.js](../src/pellegrino.js) | Piazza San Pellegrino: portico a due archi con il voltone, palazzo degli Alessandri con loggia e balcone, chiesa, casa con la scala esterna, loggia col cancello. | 143 | 30 KB |
-| [people.js](../src/people.js) | Persone contemporanee con scheletro a 53 ossa (dita comprese). Modelli generati da tools/blender/persone.py. | 248 | 29 KB |
+| [people.js](../src/people.js) | Persone contemporanee con scheletro a 53 ossa (dita comprese). Modelli generati da tools/blender/persone.py. | 249 | 29 KB |
 | [piazzaduomo.js](../src/piazzaduomo.js) | Piazza San Lorenzo: facciata, scalinata e parapetto del Duomo, scalone, facciata e loggia del Palazzo dei Papi, casa di Valentino della Pagnotta. | 118 | 25 KB |
 | [piazzagesu.js](../src/piazzagesu.js) | Piazza del Gesù: facciata di San Silvestro, fontana a tre conche e prugni a foglia rossa. | 35 | 5,0 KB |
 | [piazzamorte.js](../src/piazzamorte.js) | Piazza della Morte: tutta selciata, tigli in aiuole di terra orlate di pietra, fontana a fuso, tavolini e vela. | 44 | 8,8 KB |
 | [pilota.js](../src/pilota.js) | Guida automatica del quadricottero (si monta all'officina Bannella): con una meta scelta decolla, sale sopra i tetti della rotta, va dritto e atterra nello spiazzo… | 40 | 4,7 KB |
 | [pisciacane.js](../src/pisciacane.js) | Pisciacane: i cilindri di pietra che nel centro di Viterbo proteggono gli spigoli delle case dai mozzi e dalle ruote. | 92 | 12 KB |
-| [plancia.js](../src/plancia.js) | Schermata di pausa: mappa scoperta, sfide, distintivi, garage. Il gioco è fermo finché è aperta. | 100 | 19 KB |
-| [play.js](../src/play.js) | Motore di gioco Viterbo 2027: | 2340 | 213 KB |
+| [plancia.js](../src/plancia.js) | Schermata di pausa: mappa scoperta, sfide, distintivi, garage. Il gioco è fermo finché è aperta. | 110 | 20 KB |
+| [play.js](../src/play.js) | Motore di gioco Viterbo 2027: | 2343 | 214 KB |
 | [pontedelduomo.js](../src/pontedelduomo.js) | Ponte del Duomo: spalle in pietra e volta a tutto sesto sopra via Sant'Antonio, al posto delle scarpate di terra. Pianta e quote dell'impalcato e della strada dal… | 35 | 7,5 KB |
 | [ponteferrovia.js](../src/ponteferrovia.js) | Sottopasso ferroviario di via della Ferrovia, vicino al Teatro dell'Unione. | 74 | 13 KB |
 | [ponti.js](../src/ponti.js) | Ponti stradali: la carreggiata sull'impalcato è quella delle vie che vi arrivano, il resto fino al parapetto è marciapiede, e la soletta sale regolare da una testata… | 18 | 3,4 KB |
@@ -1262,11 +1419,11 @@ Il gioco. Un modulo per argomento; play.js li tiene insieme.
 | [strisce.dati.js](../src/strisce.dati.js) | Attraversamenti pedonali letti sulle ortofoto 2014, 2017, 2020 e 2023 (tools/carta/strisce_viste.py) e controllati a occhio uno per uno: completano quelli di… | 11 | 8,2 KB |
 | [style.css](../src/style.css) | Android ingrandirebbe da solo i testi lunghi | 745 | 40 KB |
 | [suolo.js](../src/suolo.js) | L'unica risposta alla domanda «a che quota si appoggia?»: vale per veicoli, personaggio, arredo e telecamera. | 13 | 1,1 KB |
-| [suolo.worker.js](../src/suolo.worker.js) | Mappa del suolo fuori dal filo principale: legge i riquadri cotti (tools/cielo), li tiene in memoria e compone la finestra di 320 m attorno a chi gioca. | 37 | 4,1 KB |
+| [suolo.worker.js](../src/suolo.worker.js) | Mappa del suolo fuori dal filo principale: legge i riquadri cotti (tools/cielo), li tiene in memoria e compone la finestra di 320 m attorno a chi gioca. | 40 | 5,1 KB |
 | [suolocotto.js](../src/suolocotto.js) | Richiede al worker la finestra del suolo già pronta e la scambia fra un fotogramma e l'altro. Se qualcosa manca (file, browser vecchio) il gioco torna al calcolo dal… | 16 | 1,8 KB |
 | [telefono.css](../src/telefono.css) | Telefono e tablet (body.touch, solo in orizzontale): in vista restano minimappa, velocità, meta e comandi sotto i pollici; tutto il resto sta nel menu, che mette in… | 99 | 11 KB |
 | [testate.js](../src/testate.js) | Testate dei ponti: il terreno ha una maglia di due metri e comincia a scendere verso la valle prima che l'impalcato finisca, lasciando un vuoto fra i due in cui si… | 32 | 4,7 KB |
-| [textures.js](../src/textures.js) | Materiali di muri e suolo: proiettano sul mondo, in metri, le texture procedurali di procedurali.js. | 191 | 23 KB |
+| [textures.js](../src/textures.js) | Materiali di muri e suolo: proiettano sul mondo, in metri, le texture procedurali di procedurali.js. | 193 | 23 KB |
 | [things.js](../src/things.js) | Cielo, vegetazione, veicoli, gatto, oggetti fisici, piccioni, polvere. | 251 | 25 KB |
 | [tombini.js](../src/tombini.js) | Chiusini e caditoie: fanno parte della strada. Si posano una volta sola, al caricamento, su tutte le vie carrabili: non compaiono mai avvicinandosi. | 31 | 4,4 KB |
 | [traffico.js](../src/traffico.js) | Traffico: ogni auto ha un tragitto davanti a sé (almeno 60 m), lo segue in curva a velocità credibile, tiene la distanza, dà la precedenza, | 271 | 43 KB |
@@ -1275,7 +1432,7 @@ Il gioco. Un modulo per argomento; play.js li tiene insieme.
 | [urban.js](../src/urban.js) | Fontane e arredo urbano di Viterbo: soltanto elementi presenti nelle mappe. | 112 | 9,3 KB |
 | [urti.js](../src/urti.js) | Urti: le auto del traffico vicine hanno un ingombro che si sposta con loro; un attimo prima del contatto quella che si sta per colpire | 71 | 8,2 KB |
 | [varchi.js](../src/varchi.js) | Guida tollerante: guarda i veicoli davanti a chi gioca e, se la traiettoria ne sfiora uno, sposta di poco il mezzo verso il varco più vicino. | 26 | 3,1 KB |
-| [vehicles.js](../src/vehicles.js) | Mezzi di trasporto di oggi: utilitaria, compatta, SUV, furgone e moto naked. | 643 | 57 KB |
+| [vehicles.js](../src/vehicles.js) | Mezzi di trasporto di oggi: utilitaria, compatta, SUV, furgone e moto naked. | 652 | 57 KB |
 | [veneto.js](../src/veneto.js) | Piazza Vittorio Veneto: sull'isola c'è il monumento «Ai caduti del mare» (OpenStreetMap; foto di settembre 2025), modellato in tools/blender/landmark_luoghi.py. | 31 | 3,7 KB |
 | [verde.js](../src/verde.js) | Fogliame procedurale per chiome e siepi: niente texture. Ogni foglia è un ellissoide orientato a caso in una griglia di celle nello spazio, | 97 | 12 KB |
 | [vernice.js](../src/vernice.js) | Verniciatura dei mezzi del giocatore: tinta e finitura, ricordate nella partita (memoria.d.vernici[id] = { c, f }). | 21 | 2,0 KB |
@@ -1323,6 +1480,7 @@ Prove automatiche nel browser e strumenti di misura.
 | [attivita.mjs](../tools/attivita.mjs) | Dove sono finite le attività e che faccia hanno. uso: [ORA=21] attivita.mjs "nome" "nome" …   → tools/out/shots/att0.jpg…  (senza nomi: solo il conto) | 7 | 1,5 KB |
 | [attraversa.mjs](../tools/attraversa.mjs) | Attraversa davvero le porte seguendo la strada, in auto e a piedi: da 9 m fuori a 7 m dentro uso: node tools/attraversa.mjs piedi/auto [parte/parti, es. 1/2] [nome] | 14 | 2,7 KB |
 | [avanti_indietro.mjs](../tools/avanti_indietro.mjs) | Il mezzo «pompa» avanti e indietro rispetto alla camera? Distanza camera–mezzo lungo la marcia e avanzamento per secondo, con fotogrammi regolari, irregolari e lenti.… | 11 | 2,0 KB |
+| [avvio_tempi.mjs](../tools/avvio_tempi.mjs) | Dove se ne va il tempo dell'avvio, nel browser come lo usa chi gioca (non automatico): secondi al «pronto», tempo occupato e tempo d'attesa, funzioni più lunghe,… | 15 | 4,0 KB |
 | [avvio_utente.mjs](../tools/avvio_utente.mjs) | Avvio come lo vede chi gioca: browser non automatico e qualità ricordata (le altre prove saltano quel ramo). Da lanciare dopo ogni modifica a play.js. uso: node… | 10 | 2,3 KB |
 | [bambolafoto.mjs](../tools/bambolafoto.mjs) | Come cade una persona, vista di fianco in campo aperto. uso: bambolafoto.mjs NOME vx vy om [giro] — velocità in avanti (m/s), in su, rovesciamento (rad/s), giro = da… | 13 | 2,7 KB |
 | [banco.mjs](../tools/banco.mjs) | Banco di prova: tiene aperto un gioco solo e vi esegue gli script che riceve, così non si aspetta il caricamento ogni volta. | 9 | 1,2 KB |
@@ -1353,6 +1511,7 @@ Prove automatiche nel browser e strumenti di misura.
 | [fps.mjs](../tools/fps.mjs) | Fotogrammi al secondo a regime (dopo l'adattamento). uso: node tools/fps.mjs [mob] | 7 | 766 B |
 | [gallerie_dati.mjs](../tools/gallerie_dati.mjs) | Assi delle gallerie ferroviarie, dai binari rilevati: public/data/viterbo-trasporti.json → src/gallerie.dati.js. uso: node tools/gallerie_dati.mjs | 13 | 2,3 KB |
 | [gallerie.mjs](../tools/gallerie.mjs) | Attraversa le gallerie con ogni mezzo, da fuori a fuori: dentro si deve restare al piano del ferro e uscire dall'altra parte. Si manda al banco di prova. | 15 | 2,4 KB |
+| [garage.mjs](../tools/garage.mjs) | Garage come lo apre chi gioca: tempo perché ci siano tutte le miniature, sezioni in ordine, foto. uso: node tools/garage.mjs | 7 | 1,0 KB |
 | [gattofoto.mjs](../tools/gattofoto.mjs) | Ritratti del gatto: fermo, seduto, al passo, di corsa, muso da vicino. uso: gattofoto.mjs [NOME] | 8 | 1,6 KB |
 | [gpu.mjs](../tools/gpu.mjs) | Tempi veri della scheda video e della CPU per ogni disegno (EXT_disjoint_timer_query), a qualità fissa. uso: node tools/gpu.mjs [luogo] [ora] [mezzo] | 10 | 1,9 KB |
 | [guarda.mjs](../tools/guarda.mjs) | Foto di cose da vicino: per ogni x,z cerca attorno un punto pubblico da cui si vede e lo fotografa. uso: guarda.mjs ora x,z[,distanza] … (NOME, PROFILO) | 10 | 1,4 KB |
@@ -1557,14 +1716,14 @@ Dalla cartografia pubblica ai file di public/data.
 
 | File | Che cosa fa | Righe | Peso |
 |---|---|--:|--:|
-| [aggiorna.sh](../tools/cielo/aggiorna.sh) | Dopo una modifica alla città rifà la cottura: il portatile esporta e impacchetta, i raggi li calcola Colab (T4). Riusa la cottura precedente e ricalcola solo attorno… | 20 | 2,3 KB |
+| [aggiorna.sh](../tools/cielo/aggiorna.sh) | Dopo una modifica alla città rifà la cottura: il portatile esporta e impacchetta, i raggi li calcola Colab (T4). Riusa la cottura precedente e ricalcola solo attorno… | 20 | 2,5 KB |
 | [carico.mjs](../tools/cielo/carico.mjs) | Quanto lavora il filo principale per caricare la città lungo una linea a 28 m/s: solo scorrimento, senza disegno. uso: URL_GIOCO=… node tools/cielo/carico.mjs [mob] | 6 | 1,4 KB |
-| [cielo_citta.py](../tools/cielo/cielo_citta.py) | Luce del cielo: per ogni punto a terra, quanta volta celeste si vede (pesata col coseno) fra terreno, edifici e archi. Ricetta Colab (T4), gira anche su CPU. | 91 | 8,7 KB |
+| [cielo_citta.py](../tools/cielo/cielo_citta.py) | Luce del cielo: per ogni punto a terra, quanta volta celeste si vede (pesata col coseno) fra terreno, edifici e archi. Ricetta Colab (T4), gira anche su CPU. | 113 | 11 KB |
 | [cielo.py](../tools/cielo/cielo.py) | Luce del cielo: per ogni punto a terra, quanta volta celeste si vede (pesata col coseno) fra terreno, edifici e archi. Ricetta Colab (T4), gira anche su CPU. | 63 | 5,1 KB |
 | [confronta.mjs](../tools/cielo/confronta.mjs) | Stesse inquadrature in due versioni del gioco, per confrontarle affiancate. uso: URL_GIOCO=… node tools/cielo/confronta.mjs nome | 8 | 1,0 KB |
 | [esporta_citta.mjs](../tools/cielo/esporta_citta.mjs) | Dal gioco vero: volumi di tutta la città per la luce del cielo (Colab) e riquadri R,G del suolo. uso: URL_GIOCO=… node tools/cielo/esporta_citta.mjs cartella… | 17 | 2,1 KB |
 | [esporta.mjs](../tools/cielo/esporta.mjs) | Esporta dal gioco i volumi di un quartiere (terreno, edifici, archi) per cuocere la luce del cielo. uso: URL_GIOCO=… node tools/cielo/esporta.mjs x z uscita.json | 13 | 2,0 KB |
-| [impacchetta.py](../tools/cielo/impacchetta.py) | Riquadri per il gioco: suolo (senza perdite) + luce del cielo (WebP), indice e curva tarata. uso: impacchetta.py riquadri_png cielo_citta.png taratura.json uscita… | 19 | 2,1 KB |
+| [impacchetta.py](../tools/cielo/impacchetta.py) | Riquadri per il gioco: suolo (senza perdite) + luce del cielo (WebP), indice e curva tarata. uso: impacchetta.py riquadri_png cielo_citta.png taratura.json uscita… | 20 | 2,5 KB |
 | [taratura.mjs](../tools/cielo/taratura.mjs) | Occlusione attuale (sfocatura dal vivo) sui punti pubblici di alcune zone: serve a tarare la curva della luce cotta. uso: node tools/cielo/taratura.mjs uscita.json | 5 | 894 B |
 | [verifica.mjs](../tools/cielo/verifica.mjs) | Il worker deve dare gli stessi R,G,B (tipo di suolo, pozzanghere) e la stessa posa del calcolo dal vivo. uso: URL_GIOCO=… node tools/cielo/verifica.mjs | 5 | 1,0 KB |
 
@@ -1580,7 +1739,7 @@ Dalla cartografia pubblica ai file di public/data.
 
 Sonde usa e getta, foto e registri delle prove (non versionato).
 
-92193 file, 17819,0 MB.
+94738 file, 18314,4 MB.
 
 ## viterbo-2027/tools/test
 

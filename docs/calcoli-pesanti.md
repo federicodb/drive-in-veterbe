@@ -77,3 +77,12 @@ Riquadri in `public/data/suolo`. Da rifare a portatile libero: i fotogrammi al s
 STIMATI: riflessione media 0,35, volte non misurate a 3,5 m, contrasto della curva 1,2. Esclusi: alberi, tettoie e dehors.
 
 *Imparato*: la luce fisicamente giusta, messa così com'è, spegneva le piazze. Va tarata sulla luminosità media che il gioco aveva già.
+
+## Seconda applicazione: la luce lungo i muri
+
+**1 gennaio 2027.** Prima ogni facciata schiariva allo stesso modo da 0 a 11 metri, vicolo o piazza che fosse. Ora [cielo_citta.py](../tools/cielo/cielo_citta.py) misura quanta volta si vede a 3, 7 e 13 metri da terra, vicino alle case, e [luce.js](../src/luce.js) la usa per facciate, persone e mezzi.
+
+- **Dati**: `m<riquadro>.webp`, tre altezze impilate, circa 10 KB a riquadro, 1,5 MB in tutto. Li compone lo stesso worker del suolo.
+- **Costo nel gioco**: nessuno misurabile (con e senza, alternati, in quattro luoghi). Costo su Colab: 0,02 unità.
+- **Limiti**: gronde e balconi non sono nei volumi; nelle frazioni si usa ancora il calcolo approssimato; la riflessione fra le case (0,45) è STIMATA.
+- Si aggiorna con lo stesso `aggiorna.sh`, solo dove la città cambia.
