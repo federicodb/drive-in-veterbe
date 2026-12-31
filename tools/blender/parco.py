@@ -12,7 +12,7 @@ LU=(0,.10,.5,(.75,.78,.8)); RU='ruota'   # LU: faro davanti, fanale dietro
 def tex(im,masc=None,cella=(341,341),r=.35,**k): return dict(im=im,masc=masc,cella=cella,r=r,**k)
 M={ # file, lunghezza vera (m), avanti nel modello Blender, materiali
  'panda':('panda84',3.38,'+x',lambda n,c:V if n in('Material.168','Material.169','Material.151','Material.149','Material.150','Material.152','Material.148') else FA if n in('Material.158','Material.159','Material.017','Material.005') else FR if c[0]>.5 and c[1]<.1 else AR if c[0]>.5 and c[1]<.35 else N),
- 'cinquecento':('z_500a',3.546,None,{'Car_Paint':V,'Glass_Windscreen':G,'Chrome':C,'Glass':FA,'Glass_Red':FR,'Red_Chrome':FR,'Abarth_Logo':V,'Logo500_Back':C,'Satin_Metal':C,'Seat':X}),
+ 'cinquecento':('z_500a',3.546,None,{'Car_Paint':V,'Glass_Windscreen':G,'Chrome':C,'Glass':FA,'Glass_Red':FR,'Red_Chrome':FR,'Abarth_Logo':X,'Logo500_Back':C,'Satin_Metal':C,'Seat':X}),
  'golf':('z_golf32',4.149,None,{'Paint2':V,'Paint':V,'Glass':G,'GlassTinted':G,'GlassHeater':G,'BlackGloss':N,'GlassTaillight':FR,'TaillightInside':FR,'TaillightRedDeep':FR,'GlassHeadlight':FA,'Chrome':C,'GlassTaillightAmber':AR,'TaillightAmber':AR,'FrontBumper':N,'LicenseYellow':TG,'LicenseWhite':TG,'Mirror':C,'RedStripes':FR}),
  'punto':('punto95',3.77,None,{'gt_body':tex('Image_15','sat',(682,682)),'gt_windows':G,'gt_details':N,'gt_shadow':X,'gt_black':N,'gt_license':TG,'Hemi.001':tex('Image_13',None,(341,341),.12,luci=1)}),
  'suv':('dz_urban10',4.315,None,{'dust_body':V,'dust_bottom':N,'dust_glass':G,'dust_glass_rim':N,'dust_void':N,'dust_headlights':tex('Image_1',None,(341,341),.12,luci=1)}),
@@ -26,7 +26,7 @@ M={ # file, lunghezza vera (m), avanti nel modello Blender, materiali
  'uno':('cf685e42',3.69,None,{'Material.004':tex('Image_0','lum',(682,682),.35),'Material.002':N,'Wheel':RU,'Material.006':G}),
  'c1':('334053c2',3.435,None,{'Tire':RU,'BrightRedTricoat_840978':V,'Steel_Rough':RU,'Chrome_Polished_4':C,'Hard_Shiny_Plastic_Red_2':FR,'Glass_Cubes_White':FA,'Glass_Basic_Grey':G,'Glass_Basic_Black':G,'Glass_Ridges_Black_1':FR}),
  'giulietta':('32a03e40',4.351,None,{'polished_aluminum228233237':RU,'gloss_red12533':V,'chromium_plate163170173':C,'tire_tread255255255':RU,'tire_tread255255255_0':G,'candy_apple_red25500':FR,'red_high_gloss_plastic1772525':FR,'color202209238':TG,'gloss_blue167185245':FA,'polished_gold255206127':FA}),
- 'a4':('2f6aea14',4.479,None,{'hull.001':tex('Image_5','sat',(682,682),.3),'Interior.001':X,'Car_Rim.001':RU,'wheel.001':RU,'Glass.001':G,'Car_extra_parts.001':tex('Image_2',None,(341,341),.3)}),
+ 'a4':('2f6aea14',4.479,None,{'hull.001':tex('Image_5','sat',(682,682),.3),'Interior.001':X,'Car_Rim.001':RU,'wheel.001':RU,'Glass.001':G,'Car_extra_parts.001':N}),
  'e90':('28f0bc2f',4.52,None,{'velg':RU,'material_0':V,'Text__0':X,'Material.006':C,'glass':G}),
  'k11':('7b23a6f6',3.72,None,{'Material.001':V,'Material.004':FA,'Material.002':G,'Material.013':C,'Material.006':C,'Material.009':RU,'Material.007':RU,'Material.005':FR,'Material.019':AR}),
  'micra':('66aa00a8',3.991,None,{'alloy':RU,'alloy_insert':RU,'wheelgroup':RU,'Interior':X,'material':V,'Chromes':C,'LightGlass':FA,'LightGlassRed':FR,'Lights':FA,'light_rear':FR,'Glass_Tinted':G,'Glass_Dark':G,'Glass':G,'GlassClear':G,'light_chev':FA,'light_fog':FA,'light_orange':AR,'ground_occlu':X}),
@@ -197,7 +197,7 @@ for nm,(f,LV,tipo,MT) in M.items():
         bpy.ops.object.select_all(action='DESELECT'); [c.select_set(True) for c in L]; bpy.context.view_layer.objects.active=L[0]
         if len(L)>1: bpy.ops.object.join()
         c=L[0]; c.name=c.data.name=nm+suff; c.data.shade_smooth(); m=c.modifiers.new('w','EDGE_SPLIT'); m.split_angle=math.radians(38); bpy.ops.object.modifier_apply(modifier='w'); return c
-    C_=versione('_c',220 if fermo else 420); A_,B_=versione('_a',4000 if fermo else 9000),versione('_b',1000 if fermo else 1800); [bpy.data.objects.remove(o) for o in parti]; tieni+=[A_,B_,C_]
+    C_=versione('_c',220 if fermo else 600); A_,B_=versione('_a',4000 if fermo else 9000),versione('_b',1000 if fermo else 2600); [bpy.data.objects.remove(o) for o in parti]; tieni+=[A_,B_,C_]
     z=np.array([v.co[:] for v in A_.data.vertices]); lo,hi=z.min(0),z.max(0)
     info[nm]=dict(L=round(float(hi[1]-lo[1]),3),W=round(float(hi[0]-lo[0]),3),H=round(float(hi[2]),3),R=round(Rr,3),wf=round(-y0,3),wr=round(-y1,3),track=round(tk,3),**({'fermo':1} if fermo else {})); print('  ',info[nm],'tri',tri(A_),tri(B_),tri(C_),'davanti',dav)
 for i in list(bpy.data.images): bpy.data.images.remove(i)

@@ -576,9 +576,10 @@ select:focus-visible {
 #pl-attiva { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 14px; padding: 10px 14px; border-left: 3px solid var(--accent); background: rgba(224, 122, 56, .12); }
 #pl-attiva span { flex: 1 1 240px; }
 #pl-premio { display: flex; margin-bottom: 14px; }
-#pl-lista { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 620px), 1fr)); gap: 12px; }
+#pl-lista, #pl-servizio { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 620px), 1fr)); gap: 12px; }
 .pl-corpo[data-s=sfide] { padding-top: 16px; } .pl-corpo[data-s=sfide] > * { max-width: 1640px; } .pl-corpo[data-s=sfide] .pl-riga { margin-bottom: 12px; }
 #pl-lista .pl-vuoto { grid-column: 1 / -1; }
+.pl-sotto { margin: 4px 0 10px; font: 700 19px/1.15 "Barlow Condensed", sans-serif; color: #fff; } #pl-servizio { margin-bottom: 20px; } #pl-servizio > div:empty { display: none; }
 .sfida { display: grid; grid-template-columns: 128px minmax(0, 1fr) 138px 116px; gap: 16px; align-items: center; min-width: 0; padding: 10px 14px 10px 10px; border: 1px solid var(--glass-border); border-radius: 12px; }
 .sf-mezzo { display: grid; justify-items: center; gap: 2px; text-align: center; }
 .sf-mezzo .ritratto { width: 100%; height: 72px; object-fit: contain; }
@@ -686,3 +687,53 @@ li.ok .gettone, #premio .gettone { background: #f2b632; } li.ok .gettone b, #pre
 /* Equilibrio fra motore e città: opzioni e schermata dei comandi */
 .bilancia { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; font-weight: 600; } .bilancia span { display: flex; flex: 1 1 220px; max-width: 380px; align-items: center; gap: 10px; font-weight: 400; } .bilancia i { font-style: normal; font-size: 14px; color: var(--muted); } .bilancia input { flex: 1; min-width: 90px; min-height: 32px; accent-color: var(--accent); }
 [data-s=comandi] > .bilancia { margin-bottom: 18px; }
+
+/* assistente della Saetta: strada, veicoli e semafori davanti; accanto alla velocità */
+#adas-scheda { position: absolute; left: calc(max(18px, env(safe-area-inset-left)) + 330px); bottom: max(22px, env(safe-area-inset-bottom)); width: 176px; padding: 0; border: 1px solid rgb(255 255 255 / .2); border-radius: 12px; overflow: hidden; background: rgb(14 16 20 / .72); color: #f5f1ea; font: inherit; cursor: pointer; pointer-events: auto; }
+#adas-scheda[hidden] { display: none; }
+#adas { display: block; width: 100%; height: 118px; }
+#adas-testo { display: block; padding: 5px 8px 6px; font-size: 13.5px; line-height: 1.25; text-align: center; white-space: nowrap; }
+#adas-scheda.avviso #adas-testo { background: #8a4d12; } #adas-scheda.grave #adas-testo { background: #a3241c; }
+#adas-scheda.spento #adas { display: none; }
+
+/* su computer: a sinistra dove sei (via e minimappa), a destra il cruscotto in colonna (assistente, velocità, energia); il centro e la strada restano liberi */
+@media (min-width: 861px) {
+  body:not(.touch) { --mm: clamp(152px, 23vh, 250px); --cr: clamp(268px, 32vh, 330px); --lb: max(18px, env(safe-area-inset-bottom)); --ld: max(18px, env(safe-area-inset-right)); }
+  body:not(.touch) #minimap-wrap { width: var(--mm); height: var(--mm); } body:not(.touch) #mm-zoom { font-size: 13px; }
+  body:not(.touch) #loc-pill { bottom: calc(var(--lb) + var(--mm) + 12px); max-width: max(240px, var(--mm)); }
+  body:not(.touch) #speed { left: auto; right: var(--ld); bottom: var(--lb); width: var(--cr); text-align: right; }
+  body:not(.touch) #speed .num { font-size: clamp(54px, 8.4vh, 88px); } body:not(.touch) #speed > small { font-size: 15px; white-space: nowrap; }
+  body:not(.touch) #speed #odo { justify-content: flex-end; } body:not(.touch) #odo-mezzo { display: none !important; }
+  body:not(.touch) #energia { width: 100%; grid-template-columns: 1fr 1fr; } body:not(.touch) #energia b { min-width: 0; }
+  body:not(.touch) #adas-scheda { left: auto; right: var(--ld); bottom: calc(var(--lb) + clamp(178px, 23.5vh, 214px)); width: var(--cr); border-radius: 14px; background: rgb(14 16 20 / .5); }
+  body:not(.touch) #adas { height: calc(var(--cr) * .62); } body:not(.touch) #adas-testo { font-size: 16px; padding: 6px 10px 8px; }
+}
+
+/* mezzi elettrici: carica e potenza dal vivo con il segno (+ ricarica, − consuma); sotto, i totali. La barra va a destra e diventa verde quando si ricarica */
+#en-usata::before { content: '−'; } #en-resa::before { content: '+'; } #energia span:nth-child(odd) { text-align: right; } #energia .en-pista { grid-column: 1 / -1; }
+#energia { display: grid; grid-template-columns: auto auto; gap: 2px 14px; margin-top: 7px; font-size: 14px; width: max-content; font-variant-numeric: tabular-nums; } #energia[hidden] { display: none; }
+#energia b { display: inline-block; white-space: nowrap; min-width: 4.6em; font-weight: 700; } #speed #energia small { display: inline; font-size: 12.5px; } #energia span:last-child b { color: #7fd38e; }
+.en-pista { grid-column: 1 / -1; position: relative; height: 6px; border-radius: 3px; background: rgb(255 255 255 / .2); overflow: hidden; } .en-pista::after { content: ''; position: absolute; left: 50%; top: 0; width: 1px; height: 100%; background: #f5f1ea; }
+#en-barra { position: absolute; left: 50%; top: 0; width: 50%; height: 100%; background: #ffb84d; transform-origin: left; transform: scaleX(0); } #energia.resa #en-barra { background: #56c26b; }
+
+/* batteria: il disegno si riempie quanto la carica; verde mentre recupera */
+#energia .en-riga { display: flex; align-items: center; justify-content: flex-end; gap: 8px; } #en-batt { width: 52px; height: 21px; flex: none; } #en-batt .guscio { fill: rgb(14 16 20 / .45); stroke: #f5f1ea; stroke-width: 2; } #en-batt .polo { fill: #f5f1ea; }
+#en-pieno { fill: #f5f1ea; } #en-batt.su #en-pieno { fill: #56c26b; } #en-batt.poco #en-pieno { fill: #ffb84d; } #en-batt.rosso #en-pieno { fill: #ff6b57; } #en-batt .tacche { stroke: rgb(14 16 20 / .55); stroke-width: 1.5; fill: none; }
+#energia .en-riga b { min-width: 0; } #energia #en-kwh { font-weight: 500; font-size: 13px; white-space: nowrap; } body:not(.touch) #energia { grid-template-columns: auto 1fr; } body:not(.touch) #energia .en-riga + span { font-size: 17px; text-align: right; white-space: nowrap; } body:not(.touch) #en-usata { font-size: 14px; } body:not(.touch) #energia span:nth-child(4) { text-align: left; }
+body:not(.touch) #danni-hud { position: absolute; right: calc(100% + 18px); bottom: 0; margin: 0; flex-direction: column; gap: 4px; align-items: center; } body:not(.touch) #danni-hud span { text-align: center; } body:not(.touch) #danni-hud svg { width: 58px; height: 100px; }
+.touch #en-batt { width: 34px; height: 14px; } .touch #energia #en-kwh { display: none; }
+/* danni: l'auto vista dall'alto, con le parti colpite colorate per gravità */
+#danni-hud { display: flex; align-items: center; justify-content: flex-end; gap: 10px; margin-top: 6px; } #danni-hud[hidden] { display: none; } #danni-hud svg { width: 44px; height: 76px; flex: none; } #danni-hud span { display: grid; text-align: right; } #danni-hud b { font-size: 16px; } #speed #danni-hud small { display: block; font-size: 13px; }
+#danni-hud svg > * { fill: rgb(245 241 234 / .3); stroke: rgb(14 16 20 / .55); stroke-width: .7; } #danni-hud svg [data-z="motore"] { fill: none; stroke: none; } #danni-hud svg .d1 { fill: #ffd166; } #danni-hud svg .d2 { fill: #ff9447; } #danni-hud svg .d3 { fill: #f2503f; } #danni-hud svg [data-z="motore"].d1, #danni-hud svg [data-z="motore"].d2, #danni-hud svg [data-z="motore"].d3 { fill: #14171c; stroke: #fff; stroke-width: 1; }
+.touch #danni-hud { position: absolute; left: 0; top: 128px; margin: 0; } .touch #danni-hud svg { width: 26px; height: 45px; } .touch #danni-hud span { display: none; }
+
+/* meteo: icona, gradi e stato in una riga */
+#tempo-hud { display: flex; align-items: center; gap: 9px; margin-bottom: 5px; } #tempo-hud[hidden] { display: none; } #tempo-hud svg { width: 36px; height: 36px; flex: none; } #tempo-hud b { font-size: 27px; line-height: 1; font-variant-numeric: tabular-nums; } #loc-pill #tempo-hud small { font-size: 15px; margin: 0; }
+.touch #tempo-hud { gap: 4px; margin: 0 0 1px; } .touch #tempo-hud svg { width: 15px; height: 15px; } .touch #tempo-hud b { font-size: 12.5px; } .touch #loc-pill #tempo-hud small { display: inline; font-size: 11px; }
+
+/* forze dell'ordine: tre tacche in alto al centro solo quando serve, verbale e arresto */
+#legge { position: absolute; left: 50%; top: calc(max(12px, env(safe-area-inset-top)) + 46px); transform: translateX(-50%); display: flex; align-items: center; gap: 6px; padding: 5px 13px 6px 11px; border-radius: 999px; background: rgb(14 16 20 / .8); color: #fff; font: 700 17px/1 "Barlow Condensed", sans-serif; }
+#legge[hidden], #verbale[hidden] { display: none; } #legge i { width: 15px; height: 7px; border-radius: 2px; background: rgb(255 255 255 / .22); } #legge i.su { background: #5b9bff; } #legge span { margin-left: 4px; white-space: nowrap; }
+#verbale { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: auto; background: rgb(8 9 12 / .45); transition: background .8s; } #verbale.nero { background: #07080a; }
+#verbale > div { width: min(420px, 86vw); padding: 20px 24px 22px; border-radius: 14px; background: #14171c; color: #fff; text-align: center; } #verbale strong { font: 700 34px/1.1 "Barlow Condensed", sans-serif; } #verbale p { margin: 8px 0 16px; font-size: 16px; line-height: 1.45; }
+body:has(#legge:not([hidden])) #guida { margin-top: 38px; }

@@ -57,3 +57,10 @@ Un materiale può leggere al massimo **16 texture**: è il limite di quasi tutti
 | Fisica del veicolo | `npm run test:fisica` | superata |
 | Vie Cavour e Garibaldi | `node tools/aperte.mjs` | nessun punto chiuso |
 | Fondo delle vie per auto | `node tools/carreggiata_pulita.mjs` | circa il 5% dei punti non è asfalto né selciato: da distinguere fra errori e strade bianche |
+| Logica della legge | `node tools/test/legge.mjs` | in ordine |
+| Scia dei fanali | `node tools/test/scia.mjs` | nessun incrocio |
+| Linea del navigatore | `node tools/test/percorso.mjs`, `schivata.mjs` | nessun incrocio, nessun giro in tondo |
+| Guida automatica in volo | nel gioco, cinque viaggi fra 230 e 1.400 m | sempre atterrata, nessun urto |
+| Fughe | nel gioco, sei da 100 secondi | nessun muro, nessuna fermata |
+| Inseguimenti delle pattuglie | nel gioco, sette da 70 secondi | muri 0% in sei, 0,29% in uno |
+| Missioni | nel gioco | dodici su dodici si generano; inseguimento e scorta portati alla vittoria |

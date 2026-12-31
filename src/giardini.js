@@ -1,5 +1,6 @@
 // Alberi di viali, boschi e giardini privati. Posizione e larghezza delle chiome dei giardini vengono dall'ortofoto 2023 (tools/carta/chiome.py);
 // specie e altezza sono stimate. Modelli leggeri da tools/blender/verde.py, un disegno per specie, e solo nelle celle che si vedono.
+import { verdeLandmark } from './landmark.js';
 import * as THREE from 'three';
 import { materialeChioma, conGuscio, ombraVerde, alberoNudo, rada } from './verde.js';
 import { stagione, calendario } from './stagioni.js';
@@ -33,7 +34,7 @@ export function creaGiardini(gltf, city, H, time, mobile) {
   };
   // giacitura e tinta si calcolano quando la cella si vede la prima volta: in tutta la città le chiome sono decine di migliaia
   const prepara = t => { const { x, z, s } = t, T = TINTE[t.k]; O.position.set(x, t.y ?? H(x, z) - .05, z); O.rotation.y = caso(x, z, 3) * 6.283; O.scale.set(s, s * t.h, s); O.updateMatrix(); t.m = new Float32Array(O.matrix.elements);
-    col.setHex(T[caso(x, z, 5) * T.length | 0]).multiplyScalar(.85 + caso(x, z, 6) * .3); if (t.k === 0) { const v = caso(x, z, 7); col.lerp(FRESCO, stagione.fresco * .55).lerp(AUTUNNO[caso(x, z, 8) * AUTUNNO.length | 0], Math.min(1, Math.max(0, stagione.autunno * 1.6 - v * .6)) * .92); } if (t.rosso === true) col.setHex(0x4a2830).multiplyScalar(.8 + caso(x, z, 6) * .4); t.c = [col.r, col.g, col.b]; };
+    col.setHex(T[caso(x, z, 5) * T.length | 0]).multiplyScalar(.85 + caso(x, z, 6) * .3); if (t.k === 0) { const v = caso(x, z, 7); col.lerp(FRESCO, stagione.fresco * .55).lerp(AUTUNNO[caso(x, z, 8) * AUTUNNO.length | 0], Math.min(1, Math.max(0, stagione.autunno * 1.6 - v * .6)) * .92); } if (t.rosso === true) col.setHex(0x4a2830).multiplyScalar(.8 + caso(x, z, 6) * .4); if (t.tinta) col.setHex(t.tinta).multiplyScalar(.88 + caso(x + t.y, z, 6) * .24); t.c = [col.r, col.g, col.b]; };
   for (const [x, z, sp] of city.trees) { if (sp) { if (sp === 'tiglio') { metti(x, z, 0, 2.5 + caso(x, z, 2) * .5, 1.1, 2); continue; } if (sp === 'prugno') { metti(x, z, 0, 2.0 + caso(x, z, 2) * .4, .85, true); continue; } sp === 'pino' ? metti(x, z, 2, 4.2 + caso(x, z, 2), 1.15) : metti(x, z, 0, 1.75 + caso(x, z, 2) * .4, 1.5); continue; } const q = caso(x, z, 1), s = 2.1 + caso(x, z, 2) * 1.1; q < .55 ? metti(x, z, 0, s) : q < .8 ? metti(x, z, 2, s * 1.15) : metti(x, z, 1, 1.7 + caso(x, z, 2) * .5); }
   for (const [x, z, r, t] of city.carta?.chiome || []) {
     if (city.solidAt(x, z) || rilevato(x, z)) continue; const q = caso(x, z, 1);
@@ -42,6 +43,7 @@ export function creaGiardini(gltf, city, H, time, mobile) {
   for (const [x, z, y, k = .62] of city.vasi || []) { metti(x, z, 4, k, 1.7); const c = celle.get(Math.floor(x / C) + ',' + Math.floor(z / C)); c.a[c.a.length - 1].y = y; }   // arbusti nelle fioriere
   if (city.carta) for (const [x, z, y, k] of VERDE_MORTE) { metti(x, z, 4, k, 1.15); const c = celle.get(Math.floor(x / C) + ',' + Math.floor(z / C)); c.a[c.a.length - 1].y = H(x, z) + y; }   // fioriere di piazza della Morte
   if (city.carta) for (const [x, z, y, k, s, h] of piante(H)) { metti(x, z, k, s, h); const c = celle.get(Math.floor(x / C) + ',' + Math.floor(z / C)); c.a[c.a.length - 1].y = y; }   // palazzo Gatti: le piante nate sulla sommità e i vasi del rientro
+  if (city.carta) for (const [x, y, z, r, k, h, tinta] of verdeLandmark()) { metti(x, z, k, r, h); const c = celle.get(Math.floor(x / C) + ',' + Math.floor(z / C)), t = c.a[c.a.length - 1]; t.y = y; t.tinta = tinta; }   // edera, olivi e fioriere viste nelle foto
   // dehors del centro: cespugli nelle fioriere del bordo (il cassone lo disegna leggeri.js)
   for (const b of city.B || []) if (b.leggero === 'dehors' && city.inCentro?.(b.cx, b.cz)) b.o.forEach((p, i) => { const q = b.o[(i + 1) % b.o.length], l = Math.hypot(q[0] - p[0], q[1] - p[1]), m = Math.round(l / 1.5); if (l > 1.2) for (let j = 0; j < m; j++) if (caso(p[0] + j, p[1], 4) < .6) { const t = (j + .5) / m, x = p[0] + (q[0] - p[0]) * t, z = p[1] + (q[1] - p[1]) * t; metti(x, z, 4, .34, 1.1); const c = celle.get(Math.floor(x / C) + ',' + Math.floor(z / C)); c.a[c.a.length - 1].y = H(x, z) + .42; } });
   const lista = [...celle.values()], MA = mobile ? 90 : 260, MB = mobile ? 420 : 1500, I = {}, omb = ombraVerde();
@@ -58,7 +60,7 @@ export function creaGiardini(gltf, city, H, time, mobile) {
   const riempi = (k, l) => { for (const n of SPECIE) Q[n + k].count = 0; for (const t of l) { const o = Q[SPECIE[t.k] + k]; if (o.count >= OM) continue; if (!t.m) prepara(t); o.instanceMatrix.array.set(t.m, o.count++ * 16); } for (const n of SPECIE) { const o = Q[n + k]; o.visible = o.count > 0; if (o.count) { o.instanceMatrix.clearUpdateRanges(); o.instanceMatrix.addUpdateRange(0, o.count * 16); o.instanceMatrix.needsUpdate = true; } } };
   const VICINO = mobile ? 20 : 38, FAR = mobile ? 120 : 260; let px = 1e9, pz = 1e9, firma = -1, giro = 0; vesti(); calendario.cambia(vesti);
   const forme_ = SPECIE.map((n, i) => { const g = geo[n + '_b']; g.computeBoundingBox(); const b = g.boundingBox, H_ = b.max.y, r = (b.max.x - b.min.x + b.max.z - b.min.z) / 4, basso = [.26, .06, .55, .22, .02, .24][i] * H_; return { r: r * .92, h: (H_ - basso) / 2, y: (H_ + basso) / 2 }; }), lontane = creaChiome({ celle: lista, C, FAR, prepara, forme: forme_, scena: root }); calendario.cambia(() => lontane.rifai());
-  return { root, lontane, larga(x, z, R) { const l = []; for (const c of lista) if (Math.hypot(c.x - x, c.z - z) < R + C) l.push(...c.a.filter(t => t.s > 1.2)); riempi('l', l); }, totale: lista.reduce((a, c) => a + c.a.length, 0), update(x, z, vista, q = 1) {
+  return { root, piante: () => lista.flatMap(c => c.a), lontane, larga(x, z, R) { const l = []; for (const c of lista) if (Math.hypot(c.x - x, c.z - z) < R + C) l.push(...c.a.filter(t => t.s > 1.2)); riempi('l', l); }, totale: lista.reduce((a, c) => a + c.a.length, 0), update(x, z, vista, q = 1) {
     if (giro++ % 5) return; const near = VICINO * Math.max(.6, q); let f = 0, n = 0; const V = [];
     for (const c of lista) { const d = Math.hypot(Math.max(0, Math.abs(c.x - x) - C / 2), Math.max(0, Math.abs(c.z - z) - C / 2)); c.v = d < FAR && (d < 30 || !vista || vista.alto(c.x, c.z)); if (c.v) { c.d = d; V.push(c); f = (f * 31 + n) | 0; } n++; }
     if (f === firma && Math.hypot(x - px, z - pz) < 4) return; firma = f; px = x; pz = z; V.sort((a, b) => a.d - b.d); for (const k in I) I[k].count = 0;

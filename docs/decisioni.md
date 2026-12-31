@@ -110,3 +110,38 @@ Il terreno è una maglia unica, e gallerie, sottopasso e terrazza la abbassano s
 ## Marciapiedi e piazze del centro
 
 In via Cavour e via Garibaldi il marciapiede è ricostruito a distanza costante dalle facciate, su richiesta di chi conosce le vie ([marciapiedi.js](../src/marciapiedi.js)); le larghezze (1,1 e 1,3 metri) sono **stime**. Dentro le mura, i «cortili» della cartografia che sono in gran parte area pubblica diventano selciato; quelli privati restano come rilevati.
+
+## Segnaletica, sottopassi, vasi: regole mandatorie
+
+Deciso il 31 dicembre 2026.
+
+- **Segnaletica orizzontale e verticale**: strisce perpendicolari alla via che attraversano, mai tagliate; stop e cartelli solo dove servono e fuori dalla corsia. Ogni modifica alle strade si controlla con `tools/segnaletica_controllo.mjs`.
+- **Fioriere di piazza del Plebiscito**: segnano il bordo della corsia, mai in mezzo. Posizioni a 4,3 metri dalla linea di marcia, **stimate** su richiesta di chi conosce la piazza.
+- **Sottopasso di via della Ferrovia**: muri dritti e verticali, trave vera ([ponteferrovia.js](../src/ponteferrovia.js)). Nello spessore di un muro vale la quota della strada: così prati e marciapiedi non ci si arrampicano.
+
+## Guida assistita, Zoro, energia, danni
+
+- **Saetta**: assistente acceso di partenza, Ctrl lo spegne; sta a destra, supera appena può, rispetta la segnaletica e porta alla meta, anche a un numero civico.
+- **Zoro** (tasto Z, fuori dall'elenco dei comandi): al massimo 200 all'ora, con effetti da 340. Non va più veloce di quanto la città davanti è già costruita. Nei punti dove non ci si affianca le auto vengono tolte da lontano, mai spinte nei muri.
+- **Energia**: potenza dalle forze vere con il peso del mezzo; recupero limitato da motore e aderenza ([energia.js](../src/energia.js)). Capacità decise da noi. A batteria scarica non succede ancora nulla.
+- **Danni**: lo schema visto dall'alto colora le parti colpite. Due volte B ripara all'istante senza aprire il garage.
+- **Clacson**: sblocca sempre. Muso contro muso arretra l'altro, con chi ha dietro, e accosta. Nessuna auto resta ferma più di dieci secondi senza motivo.
+- **Prove di avvio**: dopo ogni modifica a `play.js` si lancia `node tools/avvio_utente.mjs`. Le altre prove girano in un browser automatico e saltano la qualità ricordata: il 31 dicembre un errore in quel ramo bloccava il caricamento a chi giocava.
+- **Meteo nel riquadro**: icona, temperatura misurata e stato. Con il tempo scelto a mano i gradi non si mostrano.
+
+## Zoro e ostacoli fissi, linea del navigatore, paesaggio verso Bagnaia (31 dicembre)
+- **Zoro**: `src/ingombri.js` raccoglie alberi, cespugli, pali, cartelli, lampioni, panchine, vasi, muri e ringhiere in una mappa a riquadri. `src/zoro.js` pianifica lo scarto laterale fino a 260 m avanti (programmazione dinamica), a pezzi per non allungare i fotogrammi.
+- **Precedenza**: in Zoro la costruzione della città usa solo il tempo che avanza (3-11 ms, almeno 7 se la strada pronta davanti è meno di 150 m); fisica, traffico e pedoni si calcolano sempre per intero.
+- **Linea luminosa**: non reagisce alle altre auto. Lo scarto si media su trenta metri di corsia e una schivata non fa ricalcolare il percorso. Prova: `node tools/test/schivata.mjs` (giri in tondo: prima 61, ora 0).
+- **Paesaggio**: oltre i fogli rilevati il terreno proseguiva piatto per 3 km seguendo il giocatore e copriva le falde dei Cimini. Ora segue le quote Copernicus, finisce a 700 m dal confine in un punto fisso e ha i boschi di WorldCover. Foschia della città e dei monti accordate. Le tinte invernali dei boschi sono STIMATE.
+
+
+## Quadricottero elettrico, missioni di servizio e legge (31 dicembre)
+- **Quadricottero**: sempre disponibile, fuori dai premi. Otto motori elettrici, batteria da 32 kWh decisa da noi, consumi dal disco attuatore; le eliche non ricaricano. La spinta di traverso gira la rotta senza perdere velocità: 90° a 211 km/h in 2,2 s. Suono: registrazione elettrica che segue giri e sforzo, rotore più basso e più acuto.
+- **Guida automatica** ([pilota.js](../src/pilota.js)), 100 € da Bannella (`memoria.d.modifiche.quadri.pilota`): decolla, passa almeno 11 m sopra i tetti rilevati, atterra nello spiazzo libero più vicino. I comandi hanno la precedenza; K o Ctrl la spegne. Non lavora durante le sfide.
+- **Missioni** ([missioni.js](../src/missioni.js)): dodici, tre per corpo in ordine fisso, dentro il motore delle sfide. Il mezzo resta a chi vince, fuori dai premi casuali. Nessuno stemma: sui mezzi solo 112, 115, LOCALE. Il clacson è la sirena.
+- **Auto autonome** ([attori.js](../src/attori.js)): fuggitivi, cortei e pattuglie sono istanze di `creaZoro` con `attore` e numeri più umani. Al massimo tre, due su telefono. Le pattuglie preparano solo i prossimi 130-170 m per non creare scatti.
+- **Legge** ([legge.js](../src/legge.js), prova `node tools/test/legge.mjs`): soglie 3, 6, 10. Un fatto solo non basta mai. Multe 40, 90, 200 €; senza soldi il mezzo va sotto sequestro. Al terzo livello arresto e uscita a piedi dalla questura. Sequestro: 24 ore di gioco. Esenti: a piedi, da gatto, in volo, in Zoro, in servizio. Si spegne nelle Opzioni.
+- **Vigili del fuoco**: la caserma è circa 900 m oltre la fine della Cassia Nord nella carta. Le missioni partono da (−926, −1740), l'ultimo tratto percorribile nei due sensi; quando la carta arriverà alla rotonda si sposta `SEDI.vf`.
+- **Comparsa delle pattuglie**: i modelli si costruiscono al primo fatto grave e poi si riusano; il fotogramma più lungo scende da 152 a 79 ms.
+- **Da fare**: questura modellata, agenti a piedi, taratura delle soglie giocando.

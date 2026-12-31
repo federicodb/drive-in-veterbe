@@ -105,12 +105,12 @@ def foglia(p, nome, m, y, d, ang, k, c, tri=(1300, 110)):
     n0 = [len(p.q[0]), len(p.q[1])]; metti(p, nome, m, y, d, ang, k, c, tri)
     for l in (0, 1):
         for q in p.q[l][n0[l]:]: q['t'] = T['foglie']
-# segnano il bordo della corsia e non la occupano: almeno 3,5 m dalla linea di marcia (src/veneto.js, sistemaPlebiscito)
-fioriere('Fior1', [(-154.6, 90.5, 0), (-154.2, 92.4, 1), (-154.4, 82.5, 1), (-157.6, 66.0, 0), (-161.6, 64.6, 1), (-164.9, 62.7, 0)])
-fioriere('Fior2', [(-157.6, 93.6, 1), (-161.0, 87.4, 0), (-165.5, 80.5, 0), (-169.6, 74.6, 0), (-172.0, 70.4, 1)])
+# segnano il bordo della corsia (chiesto il 31/12/2026): una fila continua a 4,3 m dalla linea di marcia sul lato della piazza, tre sul lato del palazzo; nessuna in mezzo (src/veneto.js, sistemaPlebiscito)
+fioriere('Fior1', [(-154.7, 97.6, 0), (-155.1, 93.1, 1), (-155.1, 88.7, 0), (-157.6, 66.2, 0), (-161.4, 64.4, 1), (-164.9, 62.4, 0)])
+fioriere('Fior2', [(-154.9, 84.2, 1), (-155.9, 79.9, 0), (-158.7, 76.4, 1), (-162.5, 74.1, 0), (-166.5, 72.0, 1), (-170.1, 69.4, 0)])
 fioriere('Fior3', [(-154.9, 104.6, 1), (-155.0, 108.8, 0), (-155.2, 113.0, 1), (-155.4, 117.4, 1), (-172.7, 113.0, 0)])
 # ================= PIAZZA DELLE ERBE (foto 37, 38 e Commons)
-LIL, CEM = '#b9aab0', lin('#96938f')
+LIL, CEM = '#ddd3c6', lin('#b3aca1')
 def lillaBase(p, ops, y): p.parete(0, p.L, giu(p), y, 'intonaco', CEM, ops); [p.apri(o, R, CEM) for o in ops]
 p = Pezzo('LilS', (-70.5, -21.6), (-63.5, -18.1), LIL); g = giu(p); m = p.muro; ops = [ap(2.2, 1.9, g, -.98, 'v', r=.95, cor='semplice', l=.16, dav=0, inc=.35, tc=CEM), ap(5.85, 1.95, g, -.98, 'v', r=.95, cor='semplice', l=.16, dav=0, inc=.35, tc=CEM)]; up = [ap(1.6, 1.15, 1.0, 2.3, r=.57, cor='semplice', l=.12, telaio='#e2ddd2'), ap(4.0, .95, 1.1, 2.1, r=.47, cor='semplice', l=.12, telaio='#e2ddd2')]
 LOG = [ap(1.35 + i * 1.08, .86, 4.75, 5.55, r=.43, cor='semplice', l=.09, dav=0, inc=.3, telaio='#e2ddd2') for i in range(4)]
@@ -126,7 +126,7 @@ lillaBase(p, ops, .72); p.parete(0, p.L, .72, 8.2, 'intonaco', m, up + LOG); [p.
 p = Pezzo('Bianco', (-63.5, -18.1), (-49.7, -11.8), '#e9e2d0'); g = giu(p); m = p.muro; GS = '#8f9ba6'; ops = [ap(2.6, 2.5, g, .1, 'v', cor='semplice', l=.26, dav=0), ap(5.6, .9, g, -.9, 's', cor='semplice', dav=0, l=.1), ap(7.95, 1.1, g, -.35, 'p', r=.55, cor='semplice', l=.2, dav=0), ap(12.6, 2.2, g, -.1, 's', cor='semplice', l=.24, dav=0)]
 up = [ap(8.6, 1.1, 1.3, 3.6, cor='pia', scuri=GS, dav=0)] + [ap(x, 1.05, 2.2, 4.2, cor='pia', scuri=GS, l=.12) for x in (2.9, 13.0)] + [ap(x, 1.0, y, y + 1.8, cor='semplice' if y < 6 else None, scuri=GS, l=.11) for x in (2.9, 8.5, 13.0) for y in (5.3, 8.5)]
 p.parete(0, p.L, g, 11.7, 'intonaco', m, ops + up); [p.apri(o, R, m) for o in ops + up]; p.balcone(7.45, 9.75, 1.27, .8, mens=2); p.gronda(11.85, .55, '#a79a86'); p.pluviale(6.6, 11.6, c='#8a8276'); p.pluviale(p.L - .2, 11.6, c='#8a8276'); zoccolo(p, .35, .04, lin('#c9b7a4'))
-p = Pezzo('Giallo', (-47.9, -7.4), (-54.6, 6.3), '#e5bf5a'); g = giu(p); m = p.muro; ops = [ap(2.9, 2.0, g, .05, 'v', dav=0, tenda='#16181b'), ap(5.9, 2.0, g, .05, 'v', dav=0, tenda='#16181b'), ap(12.1, 1.9, g, -.2, 's', cor='semplice', l=.42, dav=0)]
+p = Pezzo('Giallo', (-47.9, -7.4), (-54.6, 6.3), '#e6cb8e'); g = giu(p); m = p.muro; ops = [ap(2.9, 2.0, g, .05, 'v', dav=0, tenda='#16181b'), ap(5.9, 2.0, g, .05, 'v', dav=0, tenda='#16181b'), ap(12.1, 1.9, g, -.2, 's', cor='semplice', l=.42, dav=0)]
 up = [ap(x, 1.15, 2.75, 4.5, scuri=GS, l=.1) for x in (2.3, 6.9, 11.9)] + [ap(x, 1.05, 6.35, 7.95, 'i', scuri=GS, cor='semplice', l=.12) for x in (2.0, 6.8, 11.9)]
 p.parete(0, p.L, g, 8.75, 'intonaco', m, ops + up); [p.apri(o, R, m) for o in ops + up]; p.gronda(8.9, .75, '#6b5442'); p.pluviale(9.4, 8.7, c='#7a4a34'); p.pluviale(.2, 8.7, c='#7a4a34'); zoccolo(p, .4, .05, lin('#a99a78'))
 # crema con bugnato leggero e giardino pensile
@@ -178,6 +178,44 @@ for i in range(4):
     metti(f, 'scudo', (RV - .02) * 1.0 * math.cos(i * math.pi / 2), yp + .42, (RV + .02) * math.sin(i * math.pi / 2), i * 90, .5, GF, (420, 60))
 f.tornio(0, 0, yp + 2.9, [(.36, 0), (.3, .3), (.24, .75), (.32, .85), (1.02, 1.16), (1.08, 1.24), (1.08, 1.3), (.95, 1.3), (.3, 1.18)], GO, 18); f.tornio(0, 0, yp + 4.05, [(.2, 0), (.13, .2), (.13, .42), (.5, .64), (.54, .7), (.5, .72), (.12, .7), (.1, .85), (.2, .95), (.21, 1.1), (.12, 1.25), (0, 1.36)], lin('#4d4238'), 14)
 f.solido(-2.35, 2.35, yp - .5, yp + 1.15, -2.35, 2.35); f.solido(-2.9, 2.9, yp - .5, yp + 1.15, -1.3, 1.3); f.solido(-1.3, 1.3, yp - .5, yp + 1.15, -2.9, 2.9); f.solido(-1.1, 1.1, yp + 1, yp + 4.6, -1.1, 1.1)
+# ================= PIAZZA DELLA ROCCA: fontana di San Pietro (foto dell'utente; pianta: ortofoto 2014-2023, ottagono di 15,7 m con quattro bracci e quattro scalinate). Altezze STIMATE dalla foto sul diametro della tazza
+RX, RZ = -126.0, -465.5; f = Pezzo('Rocca', (RX, RZ), (RX + 1, RZ), None, fronte=False); giri = np.arange(0, 6.3, .2); y0 = min(suolo(RX + 7.8 * math.cos(a), RZ + 7.8 * math.sin(a)) for a in giri); yp = max(suolo(RX + 7.8 * math.cos(a), RZ + 7.8 * math.sin(a)) for a in giri) + .12
+GS, GC, GB, GN = lin('#75736c'), lin('#8f8d85'), lin('#aeaca3'), lin('#3d3e38'); ott8 = lambda th: 1 / math.cos((th + math.pi / 8) % (math.pi / 4) - math.pi / 8)
+f.tornio(0, 0, yp, [(7.85, y0 - yp - .3), (7.85, 0), (7.5, .02), (7.35, -.06), (3.4, -.03)], GC, 32, forma=ott8)                       # pedana col bordo chiaro
+AP, YT = 3.75, 1.5
+f.tornio(0, 0, yp, [(AP, -.3), (AP, YT)], GS, 32, 'conci', forma=ott8); f.tornio(0, 0, yp, [(AP, YT), (AP - .5, YT + .01)], GC, 32, forma=ott8)
+P0 = AP - .42; f.tornio(0, 0, yp + YT, [(P0 + .12, 0), (P0 + .12, .12), (P0, .18), (P0 - .02, .68), (P0 + .1, .76), (P0 + .24, .84), (P0 + .26, .98), (P0 + .16, 1.03), (P0 - .28, 1.03), (P0 - .3, .5)], GS, 32, forma=ott8)      # parapetto della vasca alta
+f.tornio(0, 0, yp + YT, [(P0 - .27, .84), (.05, .841)], (.03, .035, .03), 32, 'metallo', forma=ott8)
+def blocco(a, r0, r1, t0, t1, h0, h1, tinta, tipo='pietra', h1b=None):   # parallelepipedo in un braccio: a direzione, r lungo il raggio, t di lato; h1b = quota della testa esterna, se in pendenza
+    c, s_ = math.cos(a), math.sin(a); Q = lambda r, t, y: (r * c - t * s_, yp + y, r * s_ + t * c); e = h1 if h1b is None else h1b
+    f.quad([Q(r0, t0, h1), Q(r1, t0, e), Q(r1, t1, e), Q(r0, t1, h1)], (0, 1, 0), tipo, tinta); nt, nh = max(1, math.ceil((t1 - t0) / .5)), max(1, math.ceil((e - h0) / .35)); T_, H_ = (lambda i: t0 + (t1 - t0) * i / nt), (lambda j: h0 + (e - h0) * j / nh)
+    for i in range(nt):      # a riquadri: con quattro soli vertici negli spigoli l'ombra cotta anneriva tutto il pannello
+        for j in range(nh): f.quad([Q(r1, T_(i), H_(j)), Q(r1, T_(i + 1), H_(j)), Q(r1, T_(i + 1), H_(j + 1)), Q(r1, T_(i), H_(j + 1))], (c, 0, s_), tipo, tinta)
+    f.quad([Q(r0, t0, h0), Q(r0, t1, h0), Q(r0, t1, h1), Q(r0, t0, h1)], (-c, 0, -s_), tipo, tinta)
+    for t, sg in ((t0, -1), (t1, 1)): f.quad([Q(r0, t, h0), Q(r1, t, h0), Q(r1, t, e), Q(r0, t, h1)], (-s_ * sg, 0, c * sg), tipo, tinta)
+def voluta(a, t, w):   # pilastro di testa con la mensola a ricciolo, inclinato verso fuori
+    S = [(5.75, 1.3), (6.02, 1.34), (6.2, 1.22), (6.22, 1.02), (6.1, .86), (6.12, .6), (6.3, .36), (6.5, .2), (6.52, -.1)]; c, s_ = math.cos(a), math.sin(a); Q = lambda r, q, y: (r * c - q * s_, yp + y, r * s_ + q * c)
+    for (r0, h0), (r1, h1) in zip(S, S[1:]): f.quad([Q(r0, t - w, h0), Q(r0, t + w, h0), Q(r1, t + w, h1), Q(r1, t - w, h1)], ((h0 - h1) * c, r1 - r0, (h0 - h1) * s_), 'pietra', GC)
+    for sg in (-1, 1): [f.quad([Q(5.7, t + sg * w, h0), Q(r0, t + sg * w, h0), Q(r1, t + sg * w, h1), Q(5.7, t + sg * w, h1)], (-s_ * sg, 0, c * sg), 'pietra', GC) for (r0, h0), (r1, h1) in zip(S, S[1:])]
+    blocco(a, 5.62, 6.1, t - w - .05, t + w + .05, 1.34, 1.46, GC); P = Q(5.86, t, 0); f.tornio(P[0], P[2], yp + 1.46, [(.2, 0), (.16, .08), (.2, .2), (0, .3)], GC, 10)
+for i in range(4):
+    a = i * math.pi / 2; c, s_ = math.cos(a), math.sin(a)                    # bracci: due muri con le volute, in mezzo la vasca bassa di marmo chiaro e la bocca scura
+    for sg in (-1, 1): blocco(a, AP - .1, 5.7, sg * 2.35 - .24, sg * 2.35 + .24, -.1, 1.5, GS, 'conci', 1.3); blocco(a, AP - .1, 5.72, sg * 2.35 - .3, sg * 2.35 + .3, 1.5, 1.6, GC, h1b=1.4); voluta(a, sg * 2.35, .25)
+    blocco(a, 5.05, 5.3, -2.12, 2.12, -.1, .98, GB); blocco(a, 4.98, 5.4, -2.12, 2.12, .98, 1.1, GC); blocco(a, 5.3, 5.38, -2.12, 2.12, -.1, .14, GC); [blocco(a, 5.3, 5.36, t - .09, t + .09, .14, .98, GC) for t in (-2.02, -.7, .7, 2.02)]
+    blocco(a, AP - .05, 5.0, -2.1, 2.1, .3, .84, (.03, .035, .03), 'metallo'); blocco(a, AP - .02, AP + .04, -1.15, 1.15, .84, 1.4, GN); blocco(a, AP - .02, AP + .2, -1.35, 1.35, 1.38, 1.5, GC)
+    metti(f, 'scudo', (AP + .1) * c, yp + 1.02, (AP + .1) * s_, math.degrees(a), .42, GC, (420, 60))
+    b = a + math.pi / 4; n = 8; h = YT / n                                   # scalinate sulle diagonali, scure d'acqua e di muschio, coi fianchi in pendenza
+    for j in range(n): blocco(b, AP - .1, AP + .3 * (n - j), -1.5, 1.5, h * j - (.2 if j == 0 else 0), h * (j + 1), lin('#66665c') if j % 2 else lin('#6e6e64'))
+    for sg in (-1, 1): blocco(b, AP - .1, AP + 2.35, sg * 1.68 - .18, sg * 1.68 + .18, -.1, 1.72, GC, h1b=.42); blocco(b, AP + 2.35, AP + 2.75, sg * 1.68 - .22, sg * 1.68 + .22, -.1, .55, GC)
+    metti(f, 'scudo', (P0 + .06) * math.cos(b), yp + YT + .45, (P0 + .06) * math.sin(b), math.degrees(b), .5, GC, (420, 60))
+Y1 = yp + YT; lobi = lambda k, q: lambda th: 1 + q * math.cos(k * th)
+f.tornio(0, 0, Y1 + .6, [(1.25, 0), (1.25, .42), (1.12, .5), (.98, .62)], GC, 32, forma=ott8); f.tornio(0, 0, Y1, [(.98, 1.2), (.86, 1.3), (.72, 1.45), (.66, 2.2), (.72, 2.7), (.95, 2.95), (1.02, 3.05)], GS, 32, forma=lobi(8, .06))
+f.tornio(0, 0, Y1, [(1.02, 3.05), (1.35, 3.18), (1.85, 3.5), (2.15, 3.9), (2.2, 4.02)], GS, 48, forma=lobi(24, .012)); f.tornio(0, 0, Y1, [(2.2, 4.02), (2.3, 4.08), (2.33, 4.2), (2.26, 4.3), (2.12, 4.3), (2.0, 4.1), (.5, 4.02)], GC, 48); f.tornio(0, 0, Y1, [(2.1, 4.2), (.05, 4.201)], (.03, .035, .03), 32, 'metallo')
+[metti(f, 'scudo', 2.27 * math.cos(q), Y1 + 3.98, 2.27 * math.sin(q), math.degrees(q), .3, GC, (300, 40)) for q in (i * math.pi / 4 + math.pi / 8 for i in range(8))]
+f.tornio(0, 0, Y1, [(.72, 4.1), (.72, 4.55), (.62, 4.65), (.6, 5.0), (.68, 5.15), (.7, 5.3), (.52, 5.4), (.4, 5.5)], GS, 32, forma=lobi(4, .09)); f.tornio(0, 0, Y1, [(.4, 5.5), (.5, 5.62), (.46, 5.86), (.3, 6.05), (.24, 6.2), (.34, 6.3)], GC, 24, forma=lobi(12, .03))
+f.tornio(0, 0, Y1, [(.34, 6.3), (.6, 6.42), (.84, 6.66), (.9, 6.84), (.93, 6.95), (.88, 7.02), (.78, 7.0), (.2, 6.9)], GS, 32, forma=lobi(16, .015)); f.tornio(0, 0, Y1, [(.2, 6.9), (.14, 7.1), (.24, 7.22), (.16, 7.32), (.3, 7.5), (.2, 7.52), (.08, 7.45), (.1, 7.62), (0, 7.74)], GS, 16, forma=lobi(4, .22))
+[metti(f, 'scudo', .74 * math.cos(q), Y1 + 5.05, .74 * math.sin(q), math.degrees(q), .42, GC, (420, 60)) for q in (i * math.pi / 2 + math.pi / 4 for i in range(4))]
+f.solido(-AP, AP, yp - .5, yp + YT + 1, -1.6, 1.6); f.solido(-1.6, 1.6, yp - .5, yp + YT + 1, -AP, AP); f.solido(-2.75, 2.75, yp - .5, yp + YT + 1, -2.75, 2.75); f.solido(-5.4, 5.4, yp - .5, yp + 1.2, -2.6, 2.6); f.solido(-2.6, 2.6, yp - .5, yp + 1.2, -5.4, 5.4); f.solido(-6.3, 6.3, yp - .5, yp + 1.3, -2.6, -2.1); f.solido(-6.3, 6.3, yp - .5, yp + 1.3, 2.1, 2.6); f.solido(-2.6, -2.1, yp - .5, yp + 1.3, -6.3, 6.3); f.solido(2.1, 2.6, yp - .5, yp + 1.3, -6.3, 6.3); f.solido(-1.1, 1.1, yp + 1, yp + 9, -1.1, 1.1)
 # ================= VIA SAFFI, slargo dell'Archetto: casa Poscia col profferlo, casa crema con la terrazza, androne, bastione (foto 33)
 p = Pezzo('Poscia', (-37.9, 196.5), (-28.1, 197.05), '#978b78'); g = giu(p); c = p.muro; q0 = 7.75; ops = [ap(4.45, 1.15, q0, 9.55, 'p', r=.57, cor='semplice', l=.26, dav=0), ap(1.6, 1.5, g, 5.4, 'p', r=.75, cor='semplice', l=.28, dav=0), ap(1.7, 1.0, 8.6, 10.2, 'f', r=.5, cor='semplice', l=.2), ap(4.1, .6, 11.4, 12.6, r=.3, cor='semplice', l=.16), ap(4.95, .6, 11.4, 12.6, r=.3, cor='semplice', l=.16), ap(8.2, .8, 11.6, 12.9, cor='semplice', l=.14), ap(2.2, .7, 14.1, 15.2, cor='semplice', l=.12), ap(6.8, .7, 14.1, 15.2, cor='semplice', l=.12), ap(8.0, .7, 8.7, 9.6, cor='semplice', l=.12)]
 p.parete(0, p.L, g, 17.3, 'conci', c, ops); [p.apri(o, R, PEP, 'conci') for o in ops]; p.cornice(0, p.L, 11.0, .24, .14); p.gronda(17.4, .5, '#6d5a48')

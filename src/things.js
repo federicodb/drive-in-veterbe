@@ -148,7 +148,7 @@ export function pigeons(city){ // becchettano, si allarmano in base a velocita' 
 
 export function particles(){ // fumo volumetrico FBM, polvere, spruzzi d'acqua con rotazione e interpolazione continua
   const n=900,p=new Float32Array(n*3),c=new Float32Array(n*4),z=new Float32Array(n),rot=new Float32Array(n);
-  const v=Array.from({length:n},()=>({l:0,L:1,v:V(),ty:'polvere',a:0,vr:0,s0:.2,s1:.9}));
+  const v=Array.from({length:n},()=>({l:0,L:1,v:V(),ty:'polvere',a:0,vr:0,s0:.2,s1:.9,f:0,y:0}));
   const g=new THREE.BufferGeometry();
   g.setAttribute('position',new THREE.BufferAttribute(p,3));
   g.setAttribute('col',new THREE.BufferAttribute(c,4));
@@ -164,7 +164,7 @@ export function particles(){ // fumo volumetrico FBM, polvere, spruzzi d'acqua c
       uniform float h;
       void main(){
         k = col; vRot = rot;
-        vec4 q = modelViewMatrix * vec4(position, 1.);
+        vec4 q = modelViewMatrix * vec4(position, 1.); k.a *= smoothstep(.35, 1.9, -q.z);   // davanti all'obiettivo sfuma, non copre lo schermo
         gl_Position = projectionMatrix * q;
         gl_PointSize = clamp(sz * h / max(.35, -q.z), 0., h * .28);
       }`,
@@ -188,7 +188,7 @@ export function particles(){ // fumo volumetrico FBM, polvere, spruzzi d'acqua c
         vec2 ruv = mat2(ca, -sa, sa, ca) * uv;
         float d = length(uv) * 2.;
         if(d > 1.) discard;
-        float n = fbm(ruv * 4.2 + vec2(3.1, 1.7));
+        float n = fbm(ruv * 4.2 + vec2(3.1, 1.7) + k.rg * 31.);
         // Bordi sfilacciati e soffici come vero fumo/polvere (zero pallini netti)
         float edge = smoothstep(1.0, 0.15, d + (n - .5) * .55);
         float alpha = k.a * edge * edge * (.55 + .45 * n);
@@ -199,26 +199,25 @@ export function particles(){ // fumo volumetrico FBM, polvere, spruzzi d'acqua c
   });
 
   const o=new THREE.Points(g,m);o.frustumCulled=false;let i=0;
-  function spawnOne(q,vel,type){
-    const e=v[i],k=i*3;
-    p[k]=q.x+(Math.random()-.5)*.18; p[k+1]=q.y+.06+Math.random()*.08; p[k+2]=q.z+(Math.random()-.5)*.18;
-    e.v.copy(vel); e.ty=type;
-    e.L=type==='acqua'?(.38+Math.random()*.22):type==='fumo'?(.85+Math.random()*.65):(.95+Math.random()*.75);
-    e.l=e.L;
-    const w=type==='acqua'?[.65,.72,.78,.28]:type==='fumo'?[.58,.57,.55,.22]:[.44,.39,.31,.24];
-    c.set(w,i*4); e.a=w[3];
-    e.s0=type==='acqua'?.14:type==='fumo'?.32:.36;
-    e.s1=type==='acqua'?.42:type==='fumo'?1.45:1.65;
+  // durata, grandezza da nata e da svanita, colore e densità
+  const TIPI={acqua:[.38,.22,.10,.42,[.65,.72,.78,.26]],fumo:[1.0,.9,.26,1.75,[.60,.59,.58,.21]],polvere:[1.0,1.0,.28,1.75,[.47,.41,.32,.22]],zolla:[.7,.6,.2,1.0,[.30,.27,.19,.20]],sasso:[.45,.35,.045,.045,[.24,.20,.15,.9]]};
+  function spawnOne(q,vel,type,z_){
+    const e=v[i],k=i*3,T=TIPI[type]||TIPI.polvere,G=z_?.grande??1,sp=type==='sasso'?.06:.2;
+    p[k]=q.x+(Math.random()-.5)*sp; p[k+1]=q.y+.05+Math.random()*.08; p[k+2]=q.z+(Math.random()-.5)*sp;
+    e.v.copy(vel); e.ty=type; e.y=q.y; e.f=Math.random()*6.283;
+    e.L=(T[0]+Math.random()*T[1])*(z_?.dura??1); e.l=e.L;
+    const w=T[4],t=.92+Math.random()*.16; c[i*4]=w[0]*t; c[i*4+1]=w[1]*t; c[i*4+2]=w[2]*t; c[i*4+3]=0; e.a=w[3]*(z_?.denso??1);
+    e.s0=T[2]*(.6+.4*G); e.s1=T[3]*G;
     z[i]=e.s0;
     rot[i]=Math.random()*6.283;
-    e.vr=(Math.random()-.5)*(type==='acqua'?3.0:1.6);
+    e.vr=(Math.random()-.5)*(type==='acqua'?3.0:1.3);
     i=(i+1)%n;
   }
   return{o,m,
-    emit(q,vel,type,count=1,spreadVec=null){
+    emit(q,vel,type,count=1,spreadVec=null,z_=null){
       for(let s=0;s<count;s++){
         const pt=spreadVec?q.clone().addScaledVector(spreadVec,s/Math.max(1,count)):q;
-        spawnOne(pt,vel,type);
+        spawnOne(pt,vel,type,z_);
       }
     },
     setLight(col){ m.uniforms.uLight.value.copy(col); },
@@ -229,18 +228,17 @@ export function particles(){ // fumo volumetrico FBM, polvere, spruzzi d'acqua c
         e.l-=dt;
         const t=1-Math.max(0,e.l/e.L);
         const k=j*3;
-        if(e.ty==='acqua'){
+        if(e.ty==='acqua'||e.ty==='sasso'){
           e.v.y-=9.2*dt;
-          e.v.multiplyScalar(Math.exp(-1.2*dt));
-        }else{
-          e.v.multiplyScalar(Math.exp(-2.6*dt));
-          e.v.y+=.38*dt;
+          e.v.multiplyScalar(Math.exp(-1.2*dt)); if(p[k+1]<e.y&&e.v.y<0){ if(e.ty==='acqua')e.l=Math.min(e.l,.05); else { e.v.y*=-.3; e.v.x*=.5; e.v.z*=.5; p[k+1]=e.y; } }
+        }else{ // l'aria lo ferma, poi volteggia, sale piano e se lo porta via la brezza
+          const F=Math.exp(-2.4*dt),q=e.f+t*5; e.v.x=e.v.x*F+(Math.sin(q+p[k+2]*.9)*.75+.22)*dt; e.v.z=e.v.z*F+(Math.cos(q*.8+p[k]*.9)*.75+.10)*dt; e.v.y=e.v.y*F+(e.ty==='fumo'?.5:.24)*dt;
         }
         p[k]+=e.v.x*dt; p[k+1]+=e.v.y*dt; p[k+2]+=e.v.z*dt;
-        rot[j]+=e.vr*dt;
+        rot[j]+=e.vr*dt*(1.2-t);
         z[j]=e.s0+(e.s1-e.s0)*Math.pow(t,.7);
         // Fade-in morbido alla nascita + fade-out lungo alla dissolvenza
-        const fadeIn=Math.min(1,t*5.5);
+        const fadeIn=e.ty==='sasso'?1:Math.min(1,t*7);
         const fadeOut=Math.pow(Math.max(0,1-t),1.6);
         c[j*4+3]=e.a*fadeIn*fadeOut;
       }
@@ -249,7 +247,4 @@ export function particles(){ // fumo volumetrico FBM, polvere, spruzzi d'acqua c
   }
 }
 
-export function skids(){ // tracce di frenata persistenti
-  const n=1400,p=new Float32Array(n*12),a=new Float32Array(n*4),g=new THREE.BufferGeometry(),I=[];for(let i=0;i<n;i++)I.push(i*4,i*4+1,i*4+2,i*4+1,i*4+3,i*4+2);g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('al',new THREE.BufferAttribute(a,1));g.setIndex(I);
-  const o=new THREE.Mesh(g,new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-5,vertexShader:'attribute float al;varying float k;void main(){k=al;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying float k;void main(){gl_FragColor=vec4(.02,.02,.022,k);}'}));o.frustumCulled=false;let i=0;const last={};
-  return{o,add(id,q,dir,s){const w=V(-dir.z,0,dir.x).multiplyScalar(.075),L=last[id];if(!s){last[id]=null;return}const y=q.y+.03;if(!L){last[id]={q:q.clone(),s};return}if(L.q.distanceTo(q)<.18)return;const k=i*12;p.set([L.q.x-w.x,L.q.y+.03,L.q.z-w.z,L.q.x+w.x,L.q.y+.03,L.q.z+w.z,q.x-w.x,y,q.z-w.z,q.x+w.x,y,q.z+w.z],k);a.set([L.s,L.s,s,s],i*4);last[id]={q:q.clone(),s};i=(i+1)%n;g.attributes.position.needsUpdate=g.attributes.al.needsUpdate=true}}}
+export { segniGomme as skids } from './gomme.js';

@@ -161,7 +161,7 @@ export function buildLife(city, mobile, fleet) {
     let a = p.x - g.x, b = p.z - g.z; const v = Math.hypot(g.vx, g.vz);
     if (g.mezzo) {
       const s = Math.sin(g.yaw), c = Math.cos(g.yaw), av = a * s + b * c, la = a * c - b * s;
-      if (Math.abs(av) < g.hl + .22 && Math.abs(la) < g.hw + .2) {                      // toccato
+      if (Math.abs(av) < g.hl + .22 && Math.abs(la) < g.hw + .2 && !g.magico) {                      // toccato
         if (v > 2) { const d = Math.sign(la) || 1, centro = 1 - .45 * Math.min(1, Math.abs(la) / (g.hw + .2)) ** 2, r = scambio(v, g.peso || 90).preso * centro * .85, sb = r * .22 * Math.abs(la) / (g.hw + .2) * d;   // di spigolo si prende meno colpo e si viene girati di lato
           if (r < 1.7) { e.sx += c * d * r * .5 + g.vx / v * r * .4; e.sz += -s * d * r * .5 + g.vz / v * r * .4; e.salta = .6; eventi.investito(e, v); return; }   // colpo lieve: barcolla e si sposta
           const auto_ = g.hw > .6, dx = g.vx / v, dz = g.vz / v, vy = auto_ ? Math.min(3.4, r * .16) : .3, alto = auto_ ? .68 : 1.02, R = eventi.lancia?.(e.m, { vel: { x: dx * r + c * sb, y: vy, z: dz * r - s * sb }, om: Math.max(-5, Math.min(5, (alto - .95) * r / .23)), dv: r, resta: Math.min(12, 1 + .7 * r), yaw: e.yaw }, { x: dx, z: dz });
@@ -190,12 +190,12 @@ export function buildLife(city, mobile, fleet) {
   }
 
   /** Clacson o campanello da (x,z) verso yaw: chi è davanti in strada si sposta, chi è vicino si volta; le auto ferme davanti si danno una mossa. */
-  function clacson(x, z, yaw, piano = false) {
+  function clacson(x, z, yaw, piano = false, io = false) {
     const s = Math.sin(yaw), c = Math.cos(yaw), R = piano ? 14 : 30; let n = 0;
     for (const e of peds) { if (!e.road || e.cade) continue; const p = e.m.G.position, a = p.x - x, b = p.z - z, d = Math.hypot(a, b); if (d > R) continue; n++; if (Math.random() < .85) e.occhio = 1.2 + Math.random() * 1.6;
       const av = a * s + b * c, la = a * c - b * s; if (av < -1 || Math.abs(la) > 2.4 || city.pub?.(p.x, p.z) === 2 && Math.abs(la) > 1.2) continue;
       e.sosta = 0; e.fretta = 2.5; if (!e.tra) { const k = Math.sign(la) || 1; e.via_ = { x: c * k, z: -s * k, t: .55 }; } }
-    if (!piano) traffico.clacson(x, z, yaw); return n;
+    const ingorgo = piano && !io ? 0 : traffico.clacson(x, z, yaw, io); return io ? { gente: n, ingorgo } : n;
   }
 
   let tempo = 0, giro = 0; const oss = [], guarda = {};

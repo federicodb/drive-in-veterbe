@@ -47,7 +47,7 @@ export class RaycastVehicle {
     const [a, A] = t[i - 1], [b, B] = t[i]; return A + (B - A) * cl((rpm - a) / (b - a), 0, 1);
   }
   ratio(g = this.gear) { return (g < 0 ? -this.P.rev : g ? this.P.gears[g - 1] : 0) * this.P.final; }
-  shiftTo(g) { g = cl(g, -1, this.P.gears.length); if (g !== this.gear) { this.gear = g; this.shift = this.P.cambio || .22; this.hold = this.P.cambio ? .35 : .7; } }
+  shiftTo(g) { g = cl(g, -1, this.P.gears.length); if (g !== this.gear) { this.gear = g; this.shift = g < 0 ? .08 : this.P.cambio || .22; this.hold = this.P.cambio ? .35 : .7; } }
 
   /** ctl: { throttle 0..1, brake 0..1, handbrake 0..1, steer rad } */
   step(dt, ctl) {
@@ -60,7 +60,7 @@ export class RaycastVehicle {
     // ---- 1. sospensioni: la ruota è un arco di tre raggi, così il cordolo la solleva in modo progressivo
     this.air = 0;
     W.forEach((w, i) => {
-      const st = w.steer = w.front ? ctl.steer : 0, c = Math.cos(st), sn = Math.sin(st);
+      const st = w.steer = w.front ? ctl.steer : ctl.steer * this.dietro(), c = Math.cos(st), sn = Math.sin(st);
       const f = { x: F.x * c + X.x * sn, y: F.y * c + X.y * sn, z: F.z * c + X.z * sn };
       const o = rot(q, w.x, P.hardY, w.z), h = { x: s.p.x + o.x, y: s.p.y + o.y, z: s.p.z + o.z };
       let best = null, bl = 1e9;
@@ -109,7 +109,7 @@ export class RaycastVehicle {
     const frena = P.frena || 2600, sub = 6, h = dt / sub, low = Math.exp(-v * v / 1.2);
     for (const w of W) {
       const I = P.Iw + (trae(w) ? Ieng : 0), T = trae(w) ? Tw : 0;
-      let B = ctl.brake * (w.front ? P.brakeF : P.brakeR) * w.abs + (w.front ? 0 : ctl.handbrake * P.handbrake * (P.derapa ? .3 : 1));
+      let B = ctl.brake * (w.front ? P.brakeF : P.brakeR) * (P.freni || 1) * w.abs + (w.front ? 0 : ctl.handbrake * P.handbrake * (P.derapa ? .3 : 1));
       if (!w.on) { // ruota in aria
         w.omega += T / I * dt; const b = (B + 2) / I * dt; w.omega = Math.abs(w.omega) < b ? 0 : w.omega - Math.sign(w.omega) * b;
         w.kappa = w.sy = w.Fx = w.Fy = 0; w.angle += w.omega * dt; continue;
@@ -149,6 +149,8 @@ export class RaycastVehicle {
     if (imp.every(([, j]) => Number.isFinite(j.x + j.y + j.z))) for (const [p, j] of imp) C.applyImpulse(p, j); else this.reset();
   }
   /** angolo di sterzo massimo utile: geometria a bassa velocità, picco dell'aderenza a quella alta */
+  /** quattro ruote sterzanti: angolo delle posteriori rispetto alle anteriori. Piano al contrario (curve strette), veloce appena nello stesso verso (stabilità) */
+  dietro() { const k = this.P.sterza4; if (!k) return 0; const v = Math.abs(this.v); return v < 7 ? -k : v < 14 ? -k * (14 - v) / 7 : .3 * k * Math.min(1, (v - 14) / 11); }
   steerLimit(lock = this.P.lock || .60) { const f = this.w[0], u = f.surf, mu = (u ? u.mu : .9) * Math.min(this.P.presa || 1, 1.35), ap = u ? u.ap : .13; return Math.min(lock, Math.atan((this.P.passo || 2.36) * mu * 9.81 / Math.max(1, this.v * this.v)) + ap * 1.15); }
 }
 

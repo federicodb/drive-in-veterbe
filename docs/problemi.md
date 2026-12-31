@@ -2,7 +2,7 @@
 
 Difetti noti, con il posto e la causa se si conosce. Coordinate (x, z) in metri. Vedi anche: [Prove](prove.md) · [Domande](domande.md) · torna alla [mappa](mappa.md)
 
-Ultimo controllo completo: 30 dicembre 2026.
+Ultimo controllo completo: 30 dicembre 2026. Controllo mirato su volo, missioni e legge: 31 dicembre 2026.
 
 ## Città
 
@@ -13,6 +13,9 @@ Ultimo controllo completo: 30 dicembre 2026.
 | Linee pedonali sopra i parapetti del palazzo dei Papi | piazza San Lorenzo (−466, 256), (−463, 228), (−473, 240), (−461, 225) | la linea dei dati taglia il parapetto; dalle scalinate si passa |
 | Auto che non passano | via dei Vecchi (−424, 493), via senza nome (450, 1435) | strettoie di carta |
 | Dossi rimasti | nessuno sulle vie carrabili oltre 25 cm; 5 su vialetti a piedi, fino a 39 cm: (1304, 905), (−239, 446), (90, 463), (−388, 377), (−750, −961) | si misurano e si correggono con [dossi_cuoci.mjs](../tools/dossi_cuoci.mjs) |
+| La Cassia Nord finisce a (−994, −1899) | la caserma dei vigili del fuoco sta circa 900 m più a nord | da estendere con le frazioni |
+| Terrapieno contro una facciata | Bagnaia, vicino a (3500, −1213) | visto il 31 dicembre |
+| Vialetto che attraversa la fontana di piazza della Rocca | (−129, −465) | va fatto girare attorno |
 | Bordo della strada staccato dai ponti | rampe Garbini (−567, −1499) 0,87 m, via Baracca (−202, −1623) 0,85 m, via Fleming (685, 1542) 0,79 m | il rilievo dà due quote vicine; si misurano con [salti.mjs](../tools/salti.mjs) |
 | Vie carrabili ancora fuori dal traffico | 138 tratti, quasi tutti brevi | meno del 60% dell'asse cade su una carreggiata rilevata; li elenca [vie.py](../tools/carta/vie.py) |
 | Incroci che nella realtà sono su due livelli | Cassia Nord–Circonvallazione, Strada Ellera | le due fonti si contraddicono |
@@ -22,6 +25,9 @@ Ultimo controllo completo: 30 dicembre 2026.
 
 | Problema | Nota |
 |---|---|
+| Zoro ogni tanto va piano per una decina di secondi | visto due volte partendo da circa (−703, −379); non si è ripetuto in tre prove. Causa ignota |
+| Comparsa di una pattuglia | un fotogramma fino a 79 ms |
+| Pattuglia che sfiora uno spigolo | 0,29% dei fotogrammi in uno su sette inseguimenti |
 | Code di 20–30 secondi in viale Buozzi e sulla Cassia Sud | incroci carichi: le auto aspettano davvero, ma la precedenza è lenta |
 | Qualche compenetrazione negli incroci saturi | due auto che si bloccano a vicenda: passa la prima |
 | Passanti in carreggiata fino al 7–15% del tempo in alcune zone | vie senza marciapiede nel rilievo |

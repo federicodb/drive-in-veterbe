@@ -9,6 +9,8 @@ import { trascina } from './nebbia.js';
 import { fetchRealViterbo, VITERBO_LANDMARKS } from './osm.js';
 
 const $ = i => document.getElementById(i);
+// In sviluppo ogni salvataggio ricaricava il gioco a chi stava giocando: ora si avvisa e si ricarica quando si vuole (tasto sull'avviso, o F5)
+import.meta.hot?.on('vite:beforeFullReload', () => { if (!document.getElementById('nuova-versione')) { const b = document.createElement('button'); b.id = 'nuova-versione'; b.textContent = 'Versione aggiornata: ricarica'; b.style.cssText = 'position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:999;padding:8px 14px;border:0;border-radius:10px;background:#e07a2f;color:#fff;font:600 14px inherit;cursor:pointer'; b.onclick = () => location.reload(); document.body.append(b); } return new Promise(() => {}); });      // una promessa che non si compie mai ferma la ricarica senza errori
 let g = null, pick = null; const view = { x: 0, z: 0, s: 1 };
 
 // ---- Mappa 2D interattiva nel menu
@@ -206,6 +208,8 @@ async function caricaViterbo() {
     await boot(parsed, g && !g.day.adesso ? g.day.h : calendario.scelta === 'oggi' ? undefined : oraBella());
   } catch (err) {
     console.warn('Mappa non caricata:', err);
+    // se la mappa c'è ma si rompe altro, si dice quale errore è: il quartiere di prova lo nasconderebbe
+    if (!/fetch|network|\b[45]\d\d\b/i.test(err.message)) { $('msg').textContent = 'Errore: ' + err.message; throw err; }
     await boot(null);
     $('src').textContent = 'Mappa di Viterbo non raggiungibile (' + err.message + '): intanto c’è il quartiere di prova.';
   }

@@ -22,6 +22,12 @@ import { buildLandmarks } from './landmarks.js';
 import { buildWeather } from './weather.js';
 import { creaErbacce } from './erbacce.js';
 import { creaVarchi } from './varchi.js';
+import { creaAdas, quadroAdas } from './adas.js';
+import { frase } from './avvio.js';
+import { caricaIndirizzi, cercaIndirizzo } from './indirizzi.js';
+import { creaEnergia, PEDALE } from './energia.js'; let enT = 0;
+import { creaPilota } from './pilota.js'; import { creaAttori } from './attori.js'; import { creaLegge, NOMI as LIVELLI } from './legge.js';
+import { creaZoro } from './zoro.js'; import { CORPI, lampeggianti } from './servizio.js'; import { creaIngombri } from './ingombri.js';
 import { cadutaMezzo, scambio, MASSA } from './cadute.js';
 import { creaBambole, GRUPPO_SELLA, GRUPPO_TUTTI } from './bambola.js';
 import { calendario } from './stagioni.js';
@@ -43,7 +49,7 @@ import { vernicia, verniciabile } from './vernice.js';
 import { creaPlancia } from './plancia.js';
 import { usaCaschi } from './casco.js';
 import { MEZZI, CLASSI, ABITI, PERSONE, NOME_CLASSE } from './catalogo.js';
-import { droneModel, motoSpeciale, specialeDueRuote, usaElettrici } from './speciali.js';
+import { mettiMotoInSosta, droneModel, motoSpeciale, specialeDueRuote, usaElettrici } from './speciali.js';
 import { motorino, spinta, corpoAuto, misure, mezziDiStrada } from './mezzi.js';
 import { parametri, scocca } from './physics/varianti.js';
 import { creaAppoggio } from './appoggio.js';
@@ -54,10 +60,11 @@ import { creaSegnali, fmt } from './segnali.js';
 import { playerCar, motoModel, biciModel, Builder, vehicleMaterial, buildFleet, contactShadow, ombraDueRuote, useCarLibrary, STYLES, daBlender } from './vehicles.js';
 import { loadModel } from './assets.js';
 import { sound } from './sound.js';
+import { creaGomme, onda, ss } from './gomme.js';
 import { createPipeline } from './render/pipeline.js';
 import { patchPBR } from './render/phases.js';
 import { creaAptico } from './aptico.js';
-import { creaOmbraLarga } from './render/ombre.js';
+import { creaOmbraLarga, ombreInDueTempi } from './render/ombre.js';
 import { cullInstances } from './instcull.js';
 import { cuociLume } from './render/lume.js';
 import { creaLampioni, creaFari } from './luci.js';
@@ -100,7 +107,7 @@ export async function start(data) {
   const on = { signal: ac.signal };
   const me = ++run;
 
-  await step('Apro le porte', 10);
+  await step(frase('porte'), 10);
   await RAPIER.init();
   patchPBR();
   const world = new RAPIER.World({ x: 0, y: -9.81, z: 0 });
@@ -120,10 +127,10 @@ export async function start(data) {
   const time = { value: 0 };
   scene.fog = new THREE.FogExp2(0xa9aca8, .0026);
 
-  await step('Lucido i sampietrini', 25);
+  await step(frase('terra'), 25);
   const t0T = performance.now(), T = textures(renderer, mobile), relief = makeRelief(T), tTex = Math.round(performance.now() - t0T);
 
-  await step('Salite e discese al loro posto', 42);
+  await step(frase('salita'), 42);
   setFlat(!!data);
   let demInfo = null;
   if (data) {
@@ -142,7 +149,7 @@ export async function start(data) {
     setHeightFn(null);
   }
 
-  await step('Tiro su mura, torri e profferli', 58);
+  await step(frase('mura'), 58);
   if (data?.carta && !new URLSearchParams(location.search).has('senzapalazzi')) [data.palazzi, data.landmark] = await Promise.all([caricaPalazzi(), caricaLandmark()]);   // ?senzapalazzi: confronto con le case generate
   if (data?.carta) data.orizzonte = await caricaOrizzonte();
   const city = data ? buildReal(data, T, RAPIER, world, mobile) : buildCity(T, RAPIER, world);
@@ -164,17 +171,17 @@ export async function start(data) {
   }
   scene.add(city.root);
 
-  await step('Riempio le fontane', 80);
+  await step(frase('acqua'), 80);
   const sky = K.makeSky();
-  let hl = null; if (data?.orizzonte) { const m = creaOrizzonte(data.orizzonte, mobile, data.carta?.heightAt); hl = m.root; hl.monti = m; } else hl = K.hills();   // monti veri; il profilo di fantasia resta al solo quartiere di prova
+  let hl = null; if (data?.orizzonte) { const m = creaOrizzonte(data.orizzonte, mobile, data.carta?.heightAt); hl = m.root; hl.monti = m; if (city.shared?.uInvB) m.un.uInv = city.shared.uInvB; } else hl = K.hills();   // monti veri; il profilo di fantasia resta al solo quartiere di prova
   sky.scale.setScalar(10);
-  const memoria = creaMemoria(), scelte = memoria.d.scelte, vernici = memoria.d.vernici; let partita = null, plancia = null, bottega = null;
+  const memoria = creaMemoria(), scelte = memoria.d.scelte, vernici = memoria.d.vernici; const legge = creaLegge(memoria); let partita = null, plancia = null, bottega = null;
   if (!PERSONE[scelte.persona]) scelte.persona = 'uomo1';
   const [gElettrici, gAutoev, gCaschi, gAuto, gParco, gMoto, gBici, gente] = await Promise.all([loadModel('elettrici'), loadModel('autoev'), loadModel('caschi').catch(() => null), loadModel('parco_nostro'), loadModel('parco'), loadModel('moto'), loadModel('bici'), loadPeople(['uomo1', scelte.persona])]);
   // chi si interpreta: personaggio e abito scelti nel guardaroba, uguali a piedi e su ogni mezzo
   const veste = () => (ABITI[scelte.abito] || ABITI.quotidiano), fascia = (M, c = veste().fascia) => { if (!c) return M; const B = new Builder(), n = 22, giro = (y, r) => Array.from({ length: n + 1 }, (_, i) => { const a = i / n * 6.2832; return V(Math.sin(a) * .172 * r, y, Math.cos(a) * .128 * r + .008); }); B.tube(giro(1.035, 1), .021, 'paint', 7, 1, 1.5).tube(giro(1.075, .985), .021, 'paint', 7, 1, 1.5).tube([V(.165, 1.04, .03), V(.185, .90, .05), V(.18, .74, .045)], [.020, .026, .030], 'paint', 7, .5, 1.4); const o = new THREE.Mesh(B.geometry(), vehicleMaterial(c)); o.castShadow = true; M.G.updateMatrixWorld(true); M.G.add(o); M.bones.pelvis.attach(o); return M; };
   const io = (o = {}) => fascia(makePerson(gente[scelte.persona] || gente.uomo1, { ...o, tinte: { ...o.tinte, ...veste().tinte } }));
-  if (gCaschi) usaCaschi(daBlender(gCaschi)); usaElettrici(gAuto); useCarLibrary(gParco, true); usaElettrici(gElettrici); usaElettrici(gAutoev); mezziDiStrada(gente);
+  if (gCaschi) usaCaschi(daBlender(gCaschi)); usaElettrici(gAuto); useCarLibrary(gParco, true); usaElettrici(gElettrici); usaElettrici(gAutoev); mettiMotoInSosta(); mezziDiStrada(gente);
   const fleet = buildFleet(mobile);
   scene.add(fleet.root);
   const urbanGroup = buildUrban(city, T, RAPIER, world, fleet, mobile);
@@ -194,7 +201,7 @@ export async function start(data) {
   sun.shadow.bias = -.00035;
   sun.shadow.normalBias = .032;
   sun.shadow.radius = 2.4;
-  scene.add(sun, sun.target); const larga = data ? creaOmbraLarga(scene, sun, mobile) : null;
+  const sunFermo = { p: V(1e9, 0, 0), k: V(), R: 0 }; scene.add(sun, sun.target); const larga = data ? creaOmbraLarga(scene, sun, mobile) : null;
 
   const day = makeDay(renderer, scene, sky, hl, sun, mobile);
   if (data) { day.lat = city.lat; day.lon = city.lon; }
@@ -211,7 +218,7 @@ export async function start(data) {
   const danni = creaDanni({ scene, mobile }); danni.fari = fleet.mat.userData.u; fleet.danni = danni;
   const urti = creaUrti({ world, RAPIER, fleet, traffico: life.traffico, city, mobile, danni });
   const birds = K.pigeons(city);
-  scene.add(birds.root); const scie = creaScie(), luciScia = [new THREE.Vector3(), new THREE.Vector3()]; scene.add(scie.mesh); let slancio = 0, follia = 0;   // follia: 0-1 fra 200 e 330 all'ora.  slancio: 0-1, segue la velocità con calma
+  scene.add(birds.root); const scie = creaScie(), luciScia = [new THREE.Vector3(), new THREE.Vector3()]; scene.add(scie.mesh); let slancio = 0, follia = 0, velFx = 0, inZoro = false;   // velFx: velocità letta dagli effetti. follia: 0-1 fra 200 e 330 all'ora.  slancio: 0-1, segue la velocità con calma
   const dust = K.particles();
   scene.add(dust.o);
   const weather = buildWeather(mobile);
@@ -219,12 +226,12 @@ export async function start(data) {
   const seme = new URLSearchParams(location.search).get('meteo'), aria = creaAtmosfera({ H, inCentro: city.inCentro, mobile });
   const erbacce = city.carta ? creaErbacce(city.carta, { H, pub: city.pub, centro: city.inCentro, mobile }) : null; if (erbacce) scene.add(erbacce.mesh);
   { let m = seme; try { m ||= localStorage.getItem('viterbo-meteo2'); } catch { /* memoria non disponibile */ } if (TEMPI[m]) { aria.vai(m, true); aria.scegli(m); $('meteo').value = m; } else if (m === 'auto') { aria.scegli('auto'); $('meteo').value = m; } }
-  let giorno_ = 0, pendenza = 0, gradi = ''; const cielo = seguiMeteo(aria, m => { gradi = ' · ' + m.gradi + '°'; giorno_ = -1; $('meteo-fonte').textContent = `Adesso ${m.gradi}°, ${TEMPI[m.stato].toLowerCase()} · dati ${m.fonte}`; });
+  let giorno_ = 0, pendenza = 0, gradi = null; const cielo = seguiMeteo(aria, m => { gradi = m; giorno_ = -1; $('meteo-fonte').textContent = `Adesso ${m.gradi}°, ${TEMPI[m.stato].toLowerCase()} · dati ${m.fonte}`; });
   $('meteo').onchange = e => { aria.scegli(e.target.value); if (e.target.value === 'vero') cielo.adesso(); giorno_ = -1; try { localStorage.setItem('viterbo-meteo2', e.target.value); } catch { /* idem */ } };
   const skid = K.skids();
-  scene.add(skid.o);
+  scene.add(skid.o); const gomme = creaGomme({ polveri: dust, segni: skid, mobile });
 
-  const postfx = createPipeline(renderer, scene, cam, mobile);
+  const postfx = createPipeline(renderer, scene, cam, mobile); postfx.ombre = ombreInDueTempi(renderer, scene, sun);
   postfx.refl.nascondi.push(sky, hl, verde, dust.o, skid.o, weather.mesh, birds.root);
   // Banco prova: la simulazione si può fermare lasciando viva la grafica
   const sim = { attiva: true, virtuale: 12, orbita: true, hz: 120, vettori: false, collider: false, calls: 0, tris: 0 };
@@ -255,12 +262,43 @@ export async function start(data) {
   };
 
   /** Clacson, campanello o voce: chi è davanti si sposta. */
-  let suonato = 0; function avvisa() {
-    if (mode === 'gatto') { if (!P.gatto.scendi() && performance.now() - suonato > 900) { suonato = performance.now(); snd.miao(); } return; } if (!mode || performance.now() - suonato < 350) return; suonato = performance.now(); const p = P[mode].pos, bici_ = mode === 'bici' && MEZZI[bici.tipo].pedala;
-    if (mode === 'piedi') { if (life.clacson(p.x, p.z, P.piedi.heading ?? 0, true)) note('Permesso!'); return; } bici_ ? snd.campanello() : snd.clacson(0, 1, mode === 'moto'); life.clacson(p.x, p.z, P[mode].heading ?? 0, !!bici_);
+  // ---- la legge: chi fa danni in strada viene segnalato, fermato, multato o arrestato. A piedi e da gatto non si viene mai segnalati; in servizio e in modalità Zoro nemmeno
+  const esente = () => !attori || !partita || inServizio() || zoro?.st.attivo || tra?.viaggio || !!partita.corso?.s.scena || !(mode === 'auto' || mode === 'moto' || mode === 'bici');
+  function reato(tipo, v) { if (esente()) return; if (legge.fatto(tipo, v)) avvisaLegge(); }
+  const avvisaLegge = () => { note(['', 'Ti hanno segnalato: accosta e aspetta la pattuglia', 'Sei ricercato: fermati o andrà peggio', 'Ti cercano tutti: se ti prendono è un arresto'][legge.st.livello], 4200); snd.hit(740, .2, .22, 3); };
+  let approntaT = 0;
+  const QUESTURA = { x: 287, z: 914 }; let oraPrima = null, verT = 0;
+  function verbale(titolo, testo, nero, poi) { const e = $('verbale'); $('ver-titolo').textContent = titolo; $('ver-testo').textContent = testo; e.hidden = false; e.classList.toggle('nero', !!nero); clearTimeout(verT); const via = () => { clearTimeout(verT); if (e.hidden) return; e.hidden = true; poi?.(); }; $('ver-ok').onclick = via; verT = setTimeout(via, nero ? 9000 : 6500); }
+  /** Toglie il mezzo in uso; se era in prestito la sfida finisce e basta. */
+  function sequestra() { const id = P[mode].tipo; if (partita.corso && !partita.corso.esito) partita.ferma('Ti hanno fermato'); if (!partita.ha(id) || !legge.sequestra(id)) return ''; memoria.scrivi(); return MEZZI[id].nome; }
+  function lasciaMezzo() { for (const m in CLASSI) if (!partita.guida(P[m].tipo)) { const L = CLASSI[m].filter(partita.guida); if (L.length) P[m].monta(L[0]); } chiavi(); }
+  function giustizia(dt, p, v) {
+    { const h = day.h, d = oraPrima === null ? 0 : (h - oraPrima + 24) % 24; oraPrima = h; const resi = legge.trascorre(day.adesso ? dt * .75 : d < 1.02 ? d * 60 : 0); for (const id of resi) { note('Restituito dal sequestro: ' + MEZZI[id].nome, 4000); chiavi(); } }
+    if (!attori || !partita) return; if (legge.st.punti > 0 && (approntaT -= dt) <= 0) { approntaT = .7; const m = attori.appronta(Math.min(3, legge.st.livello + 1)); if (m) { m.G.position.set(p.x, p.y - 60, p.z); scene.add(m.G); (renderer.compileAsync ? renderer.compileAsync(m.G, cam, scene) : Promise.resolve()).finally(() => { if (!attori.volanti.some(a => a.m === m)) scene.remove(m.G); }); } }
+    if (legge.st.livello && (inServizio() || partita.corso?.s.scena)) legge.azzera(); const q = attori.caccia(dt, legge.st.livello, p, Math.abs(v)), r = legge.passo(dt, { v: Math.abs(v), pattuglia: q.d, vista: q.vista }), e = $('legge'), l = legge.st.livello;
+    if (e.hidden === l > 0) e.hidden = !l; if (l) { [...e.querySelectorAll('i')].forEach((t, i) => t.classList.toggle('su', i < l)); dici(e.querySelector('span'), legge.st.fermo > .3 ? 'Resta fermo' : legge.st.nascosto > 5 ? 'Ti stanno perdendo' : LIVELLI[l]); }
+    if (!r) return; if (r.tipo === 'sale') avvisaLegge(); else if (r.tipo === 'scende') note(r.livello ? 'Li hai distanziati, ma ti cercano ancora' : 'Ti hanno perso di vista', 3600);
+    else if (r.tipo === 'multa') { const ho = Math.floor(memoria.d.soldi || 0), paga = Math.min(ho, r.importo); bottega?.incassa(-paga); let t = 'Motivo: ' + r.motivo + '. '; if (paga >= r.importo) t += 'Hai pagato ' + paga + ' €. Puoi ripartire.'; else { const n = sequestra(); t += 'Dovevi ' + r.importo + ' €, ne avevi ' + paga + '.' + (n ? ' ' + n + ' resta sotto sequestro per 24 ore.' : ''); if (n) { switchMode('piedi'); lasciaMezzo(); } } verbale('Multa', t); }
+    else { const n = sequestra(); attori.congeda(); snd.sirena(false); switchMode('piedi'); lasciaMezzo(); porta('piedi', QUESTURA, { x: 320, z: 930 }); verbale('Arrestato', 'Motivo: ' + r.motivo + '. ' + (n ? n + ' resta sotto sequestro per 24 ore di gioco. ' : '') + 'Esci a piedi dalla questura.', true); }
   }
+  { const e = $('legge-si'); try { e.checked = localStorage.getItem('viterbo-legge') !== '0'; } catch { /* resta accesa */ } legge.st.attiva = e.checked; e.onchange = () => { legge.st.attiva = e.checked; if (!e.checked) attori?.congeda(); try { localStorage.setItem('viterbo-legge', e.checked ? '1' : '0'); } catch { /* idem */ } }; }
+  let sirena = false, sirenaT = 0; const inServizio = () => (mode === 'auto' || mode === 'moto') && !!MEZZI[P[mode].tipo]?.servizio;
+  /** Sirena e lampeggianti del mezzo di servizio; chi sta davanti si sposta. */
+  function servizio(dt) {
+    if (sirena && !inServizio()) sirena = false;  const luce = mode === 'auto' ? auto.A?.m.lampi : mode === 'moto' ? P.moto.M?.lampi : null; luce?.(time.value, sirena, day.dark);
+    if (sirena) snd.sirena(true); else { const v = legge.st.livello && attori?.volanti.length ? Math.min(...attori.volanti.map(a => Math.hypot(a.p.x - P[mode].pos.x, a.p.z - P[mode].pos.z))) : 1e9; snd.sirena(v < 260, .34 / (1 + (v / 24) ** 2) ** .7); }
+    if (sirena && (sirenaT -= dt) <= 0) { sirenaT = 1.1; const p = P[mode].pos; life.traffico.clacson(p.x, p.z, P[mode].heading ?? 0, true); life.traffico.clacson(p.x, p.z, P[mode].heading ?? 0); }
+  }
+  let suonato = 0; function avvisa() {
+    if (inServizio()) { if (performance.now() - suonato < 250) return; suonato = performance.now(); sirena = !sirena; note(sirena ? 'Sirena accesa' : 'Sirena spenta'); return; }
+    if (mode === 'gatto') { if (!P.gatto.scendi() && performance.now() - suonato > 900) { suonato = performance.now(); snd.miao(); } return; } if (!mode || performance.now() - suonato < 350) return; suonato = performance.now(); const p = P[mode].pos, bici_ = mode === 'bici' && MEZZI[bici.tipo].pedala;
+    if (mode === 'piedi') { if (life.clacson(p.x, p.z, P.piedi.heading ?? 0, true)) note('Permesso!'); return; } bici_ ? snd.campanello() : snd.clacson([...(P[mode].tipo || mode)].reduce((a, c) => a * 7 + c.charCodeAt(0) | 0, 3) & 1023, 1, mode === 'moto' && !/vespa|scooter|ciclomotore/.test(P[mode].tipo) ? 'moto' : P[mode].tipo || mode); const mossi = life.clacson(p.x, p.z, P[mode].heading ?? 0, !!bici_, true); if (mossi.ingorgo > 1) note('Sbloccati ' + mossi.ingorgo + ' mezzi: annàmoce!');
+  }
+  // Ctrl si preme guidando, magari con W tenuto giù: per il browser Ctrl+W chiude la scheda. In quel caso si chiede conferma
+  let ctrlT = -1e9; addEventListener('beforeunload', e => { if (mode && performance.now() - ctrlT < 2500) e.preventDefault(); });
   addEventListener('keydown', e => {
     if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+    if (e.code === 'KeyB' && !e.repeat && mode === 'auto') { const t = performance.now(), due = t - bPrima < 380; bPrima = due ? -1e9 : t; clearTimeout(bAspetta); if (due) { e.preventDefault(); ripara(); return; } if (plancia && !plancia.aperta) { e.preventDefault(); bAspetta = setTimeout(() => { bPrima = -1e9; if (mode && !plancia.aperta) plancia.apri('garage'); }, 390); return; } }     // B due volte di fila: riparata all'istante, senza mai aprire il garage. Un colpo solo lo apre appena passato il tempo del secondo
     if (plancia?.aperta) { // in pausa contano solo i tasti della schermata
       if (e.repeat) return; if (e.code === 'Escape' || e.code === 'KeyM') { e.preventDefault(); plancia.chiudi(); } else if (e.code === 'KeyL') plancia.commuta('sfide'); else if (e.code === 'KeyB') plancia.commuta('garage'); else if (e.code === 'KeyH') plancia.commuta('comandi'); return;
     }
@@ -275,7 +313,7 @@ export async function start(data) {
     if (e.code === 'KeyV' && mode === 'gatto') { gattoFuori = !gattoFuori; note(gattoFuori ? 'Visuale esterna' : 'Dashcam sul dorso'); }
     if (e.code === 'KeyV' && !e.repeat && (mode === 'moto' || mode === 'bici' || mode === 'auto' || mode === 'drone') && !tra?.viaggio) { ampia = !ampia; note(ampia ? 'Inquadratura larga' : 'Inquadratura vicina'); }
     if (e.code === 'KeyR' && mode) P[mode].reset();
-    if (e.code === 'KeyZ' && mode) zoomMappa();
+    if (e.code === 'KeyZ' && mode && !(mode === 'auto' && MEZZI[auto.tipo].assistita)) zoomMappa(); else if (e.code === 'KeyZ' && mode && !e.repeat) cambiaZoro();
     if (e.code === 'KeyC' && mode) avvisa();
     if (e.code === 'KeyF' && mode) { if (!$('corsa').hidden && !$('corsa-fai').hidden || !bottega?.apri()) tra?.premi(); }
     if (e.code === 'KeyV' && tra?.viaggio) tra.vista();
@@ -283,6 +321,9 @@ export async function start(data) {
     if (e.code === 'KeyU') audio(!$('snd').checked);
     if (e.code === 'KeyG' && mode && data) { e.preventDefault(); apriDove($('dove').hidden); }
     if (e.code === 'KeyP' && mode) openRealPhoto();
+    if (/^Control/.test(e.code) && !e.repeat) { ctrlT = performance.now(); if (mode === 'auto' && MEZZI[auto.tipo].assistita) { e.preventDefault(); cambiaAdas(); } }
+    if ((e.code === 'KeyK' || /^Control/.test(e.code)) && !e.repeat && mode === 'drone' && drone.pilota.ce()) { e.preventDefault(); drone.pilota.cambia(); }
+    if (e.code === 'KeyK' && mode === 'auto' && MEZZI[auto.tipo].assistita) cambiaAdas();
     if (e.code === 'KeyT' && mode) {
       const k = aria.stato === 'pioggia' ? 'schiarita' : 'pioggia'; if (aria.scelta === 'auto') aria.vai(k); else { aria.scegli(k); $('meteo').value = k; giorno_ = -1; }
       note(k === 'pioggia' ? 'Si sta mettendo a piovere' : 'Smette di piovere');
@@ -415,6 +456,32 @@ export async function start(data) {
   // quanta strada può fare una persona (sfera a mezza altezza) prima di un muro, un'auto ferma o un palo: chi torna al mezzo ci gira attorno
   const corpo_ = new RAPIER.Ball(.27), FERMO_ = { x: 0, y: 0, z: 0, w: 1 }, corsa = (a, dx, dz, L, alto = .78) => { const h = world.castShape({ x: a.x, y: a.y + alto, z: a.z }, FERMO_, { x: dx, y: 0, z: dz }, corpo_, 0, L, false, undefined, undefined, undefined, undefined, c => (!c.parent() || c.parent().isFixed()) && !city.velo?.has(c.handle)); return h ? Math.max(0, (h.time_of_impact ?? h.timeOfImpact ?? L) - .02) : L; };
   /** Guida tollerante: varchi fra i veicoli e, a mani ferme e ad andatura sostenuta, il mezzo segue da solo la direzione della via. */
+  const dirM = { x: 0, y: 0, z: 0 }, daM = { x: 0, y: 0, z: 0 }, raggioM = new RAPIER.Ray(daM, dirM);
+  const paretiA = (x, y, z, dx, dz, L) => { daM.x = x; daM.y = y; daM.z = z; dirM.x = dx; dirM.z = dz; raggioM.origin = daM; raggioM.dir = dirM; const h = world.castRayAndGetNormal(raggioM, L, true, undefined, undefined, undefined, undefined, c => (!c.parent() || c.parent().isFixed()) && !city.velo?.has(c.handle)); return h && Math.abs(h.normal.y) < .5 ? h.timeOfImpact ?? h.toi ?? L : L; };
+  const adas = creaAdas({ traffico: life.traffico, fleet, city, stili: STYLES, navigatore: () => nav, raggio: paretiA }), quadro = quadroAdas($('adas')), adasG = {};
+  try { adas.st.acceso = localStorage.getItem('viterbo-adas') !== '0'; } catch { /* resta acceso */ }
+  const cambiaAdas = () => { adas.st.acceso = !adas.st.acceso; try { localStorage.setItem('viterbo-adas', adas.st.acceso ? '1' : '0'); } catch { /* idem */ } note(adas.st.acceso ? 'Assistente acceso: legge la strada, tu comandi sempre' : 'Assistente spento: guidi senza aiuti'); };
+  $('adas-scheda').onclick = () => mode === 'drone' ? drone.pilota.cambia() : cambiaAdas();
+  let bPrima = -1e9, bAspetta = 0; function ripara() { const d = auto.danno; if (mode !== 'auto') return; if ((d?.totale || 0) < .002) { note('L’auto è già a posto'); return; } d.ripara(); snd.hit(420, .5, .18, .8, 'bandpass'); note('Auto come nuova'); }
+  const energia = creaEnergia();
+  /** Insegna luminosa sul tetto, solo durante una corsa da tassista. */
+  let taxi_ = null; function insegnaTaxi() { const si = partita?.corso?.s.tipo === 'taxi' && !partita.corso.esito && mode === 'auto'; if (si === !!taxi_ && (!si || taxi_.parent === auto.A.m.body)) return; taxi_?.removeFromParent(); if (!si) { taxi_ = null; return; }
+    const cv = document.createElement('canvas'); cv.width = 256; cv.height = 80; const c = cv.getContext('2d'); c.fillStyle = '#f4f2ea'; c.fillRect(0, 0, 256, 80); c.fillStyle = '#16181b'; c.font = '700 62px system-ui,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('TAXI', 128, 43); const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; const chiara = new THREE.MeshStandardMaterial({ color: 0xf4f2ea, roughness: .5 }), scritta = new THREE.MeshStandardMaterial({ map: t, roughness: .5, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: .12 });
+    taxi_ = new THREE.Mesh(new THREE.BoxGeometry(.46, .15, .14), [chiara, chiara, chiara, chiara, scritta, scritta]); taxi_.position.set(0, auto.A.mis.H - .57 + .06, -.05 * auto.A.mis.L); taxi_.castShadow = true; auto.A.m.body.add(taxi_); }
+  /** Riflesso del faro nell'obiettivo: nasce solo quando la luce guarda la camera; in impennata, da dietro, resta un filo di alone sul bordo del faro. */
+  let riflesso = null; function abbaglio(p, f, buio, alto) {
+    if (!riflesso) { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); g.globalCompositeOperation = 'lighter'; const d = (x, y, r, a, col) => { const q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, `rgba(${col},${a})`); q.addColorStop(.25, `rgba(${col},${a * .32})`); q.addColorStop(1, `rgba(${col},0)`); g.fillStyle = q; g.fillRect(0, 0, 256, 256); }; d(128, 128, 120, .5, '255,232,200'); d(128, 128, 34, 1, '255,250,240');
+      for (let i = 0; i < 6; i++) { g.save(); g.translate(128, 128); g.rotate(i * Math.PI / 6 + .2); g.scale(1, .018); const q = g.createRadialGradient(0, 0, 0, 0, 0, 118); q.addColorStop(0, 'rgba(255,240,215,.75)'); q.addColorStop(1, 'rgba(255,240,215,0)'); g.fillStyle = q; g.fillRect(-128, -128 / .018, 256, 256 / .018); g.restore(); }
+      const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; riflesso = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, fog: false })); riflesso.renderOrder = 50; scene.add(riflesso); }
+    const v = V().copy(cam.position).sub(p), d = v.length(), q = Math.max(0, v.dot(f) / d), a = buio * (Math.pow(q, 3) * .9 + alto * .16); riflesso.visible = a > .01; if (a <= .01) return; riflesso.position.copy(p).addScaledVector(v, .12 / d); riflesso.material.opacity = Math.min(1, a); riflesso.scale.setScalar((.35 + 1.5 * Math.pow(q, 5)) * Math.min(2, .6 + d * .05)); }
+  let attori = null, zoro = null, solida = 0; const ZQ = new THREE.Quaternion(), ZE = new THREE.Euler();
+  const spegniZoro = perche => { if (!zoro?.st.attivo) return; zoro.ferma(); solida = 1; if (data) city.stream(auto.pos.x, auto.pos.z, 0, true); rimaterializza(); if (perche) note(perche); };
+  /** Uscendo da Zoro la carrozzeria torna solida appena non c'è nessuno addosso: nessun urto nemmeno in quel momento. */
+  function rimaterializza() { if (!solida) return; const p = auto.pos, M = auto.A.mis; if (life.traffico.ost.some(o => !o.io && Math.abs((o.y ?? p.y) - p.y) < 3 && Math.hypot(o.x - p.x, o.z - p.z) < (o.hl || .4) + M.L / 2 + .3) && solida++ < 90) return; solida = 0; auto.fantasma(false); }
+  function cambiaZoro() {
+    if (zoro?.st.attivo) { spegniZoro('Guidi tu'); return; } if (partita?.corso && !partita.corso.esito) { note('In sfida guidi tu'); return; } if (!nav || tra?.viaggio) return;
+    zoro ||= creaZoro({ city, nav, traffico: life.traffico, fleet, stili: STYLES, luoghi: () => segnali.luoghi, ingombro: data ? creaIngombri(city, { giardini, lampioni: lampioni?.tutti, H }) : null }); if (zoro.parti(auto.pos, auto.heading, auto.S.v, guida)) { solida = 0; auto.fantasma(true); note('Zoro'); } else note('Da qui non si parte: torna in strada');
+  }
   const cercaVarco = creaVarchi({ traffico: life.traffico, fleet, city }), QV = {}; let viaT = 0, viaA = null;
   const agevola = (p, yaw, v, giro, hw, hl, due, I) => {
     Object.assign(QV, { x: p.x, y: p.y, z: p.z, yaw, v, giro, hw, hl, due, sterzo: I.x }); const e = cercaVarco(QV); if (I.brk) e.lato *= .4; if (self.__senzaVarchi) { e.lato = e.x = e.dritto = e.frena = 0; return e; }
@@ -522,7 +589,7 @@ export async function start(data) {
         // Sopra la spalla, tutto affidato al gestore unico
         const base = V(q.x, q.y + .92, q.z);
         camera.esterna({
-          id: 'piedi', libera: true, base, alto: .62, lato: .44, verso: camYaw, el: camPit, lungo: 2.75 + Math.min(.35, S.v * .05), corto: .62, avanti: 4.5, miraY: -Math.sin(camPit) * 1.5,
+          id: 'piedi', libera: true, base, alto: .62, lato: .44, verso: camYaw, el: camPit, lungo: 2.75 + Math.min(.35, S.v * .05), corto: .62, avanti: 6, sopra: .35, miraY: -Math.sin(camPit) * 2,
           segue: 14, segueY: S.air ? 8 : 5, r: .25, ex: w.b, dt, interno: V(q.x + Math.sin(camYaw) * .12, q.y + 1.62, q.z + Math.cos(camYaw) * .12)
         });
         M.G.visible = camera.dentro < .45;
@@ -537,7 +604,9 @@ export async function start(data) {
   const piegaMoto = mollaPiega(6, .50, .78), piegaBici = mollaPiega(5, .34, .70), pieghe = { moto: 0, bici: 0 };   // rad/s della molla, tetto, quota della piega fisica
 
   // ---------- 2. MOTO
-  const motoDi = (id, chi) => id === 'naked' ? motoModel(gMoto, chi) : specialeDueRuote(id) ? motoSpeciale(id, chi) : motorino(id, chi);
+  const motoBase = (id, chi) => id === 'naked' ? motoModel(gMoto, chi) : specialeDueRuote(id) ? motoSpeciale(id, chi) : motorino(id, chi);
+  /** Le moto di servizio: telaio di una moto del gioco, colore del corpo e lampeggianti. */
+  const motoDi = (id, chi) => { const q = MEZZI[id]; if (!q?.servizio) return motoBase(id, chi); const m = motoBase(q.base, chi); m.G.traverse(o => { const M = o.material; if (o.isMesh && o.name !== 'casco' && M?.userData?.u?.uPaint) { M.userData.u.uPaint.value.setHex(CORPI[q.servizio].base); M.userData.diserie = { c: CORPI[q.servizio].base, v: M.clearcoat }; } }); m.lampi = lampeggianti(m.body || m.G, null, null, true); return m; };
   const moto = (() => {
     const w = walker(.34, .92, 220, 80);
     let M, terra, tipo = 'naked', T = MEZZI.naked, pronti = {};
@@ -552,7 +621,7 @@ export async function start(data) {
     const p = V(s[0], H(...s), s[1]), o = p.clone();
     let yaw = Math.PI, oy = yaw, v = 0, vy = 0, air = false;
     let lx = 0, st = 0, lean = 0, pit = 0, wheelie = 0, wv = 0, suolo = p.y, oSuolo = p.y, pSuolo = 0, sus = 0, sv = 0, wr = 0, susV = 0, sterzoV = 0;
-    let rpm = 1400, gear = 0, sh = 0;
+    let rpm = 1400, gear = 0, sh = 0, freno = 0, blocca = 0, pattina = 0, coda = 0, oCoda = 0, wrD = 0, metri = 0;      // leva del freno, ruota dietro bloccata o che slitta, scodata
     let maniA = 0; const cad = giuDaSella(12, () => M.persona, () => w.c);
     const S = { v: 0, rpm: 1400, gas: 0, slip: 0, surf: city.surface(...s), air: false, gear: 1 };
     const MGEAR = [2.8, 1.95, 1.45, 1.12, 0.9, 0.74];
@@ -577,7 +646,7 @@ export async function start(data) {
       /** Colpo subito: si perde velocità e, se è forte, si cade di lato e ci si rialza. */
       botta(dv) { partita?.urto(); cad.prova(dv * (T.stabile || 1), v, lean, yaw); v = Math.max(0, v - dv); sh = Math.min(1, sh + dv * .1); },
       step(I) {
-        o.copy(p); oy = yaw; if (cad.attiva) { I = idle; v = cad.passo(DT, v, city.surface(p.x, p.z, p.y).wet); }
+        o.copy(p); oy = yaw; oCoda = coda; if (cad.attiva) { I = idle; v = cad.passo(DT, v, city.surface(p.x, p.z, p.y).wet); }
         const f = V(Math.sin(yaw), 0, Math.cos(yaw));
         let u = S.surf = city.surface(p.x, p.z, p.y); if (T.terra && (u.k === 'erba' || u.k === 'sterrato')) u = { ...u, grip: Math.max(u.grip, .86), drag: u.drag * .35, rough: u.rough * .55 };   // gomme tassellate e sospensioni lunghe
         oY = Y; oPit = pit;
@@ -585,15 +654,16 @@ export async function start(data) {
         let P = terra.calcola(V(p.x + f.x * v * DT, p.y, p.z + f.z * v * DT), yaw, pit);
         const slope = air ? pit : P.pit;
 
-        let F = 0;
+        let F = 0; freno = damp(freno, I.brk ? 1 : 0, I.brk ? 7 : 16, DT);
         // la spinta è il minore fra ciò che la gomma scarica a terra e ciò che il motore può dare: potenza / velocità; al regime massimo il limitatore chiude
         const boost = I.run ? 1.2 : 1.0;
         if (!air) {
           if (I.gas) F = I.gas * Math.min(T.spinta * boost, u.grip * 10.5 * (T.presa || 1), T.potenza / Math.max(1, v)) * cl((T.vmax * 1.012 - v) / (T.vmax * .015), 0, 1);
           F = suPerLaVia('moto', F, slope, v); S.pend = slope;
+          if (T.elettrica && !I.gas && !I.brk && v > .3) F -= PEDALE * cl(.45 + v / 6, 0, 1);      // un pedale solo: a gas lasciato il motore frena e ricarica
           if (I.brk) {
-            if (v > .5) F -= T.freno * u.grip;
-            else F = v > -2.5 ? -3.0 : 0;
+            if (v > .5) F -= T.freno * u.grip * (.25 + .75 * freno) * (1 - .16 * blocca + .08 * (onda(metri * .5, 3) - .5));      // la leva si tira in un attimo, non di colpo; chi striscia frena meno
+            else F = v > -4 ? -4.2 : 0;
           }
           F -= (.12 + u.drag * .85) * Math.sign(v) + T.cx * v * Math.abs(v);
           if (!I.gas && !I.brk && Math.abs(v) < .4 && 9.81 * Math.sin(-slope) < .3) F = -v * 5;
@@ -667,24 +737,22 @@ export async function start(data) {
         sv += (-sus * 220 - sv * 16) * DT;
         sus = cl(sus + sv * DT, -.10, .05);
 
-        const slip = (!air && ((I.brk && av > 7 && u.grip < .85) || (Math.abs(lean) > .52 && u.wet))) ? 0.65 : 0;
-        if (!air && av > 4) {
-          const rearP = p.clone().addScaledVector(f, -.74);
-          const spread = V(-f.x * av * DT, 0, -f.z * av * DT);
-          const cnt = av > 15 ? 3 : 2;
-          if (u.wet && Math.random() < .65) {
-            dust.emit(rearP, V(-f.x * av * .12 + (Math.random() - .5) * .5, .85 + Math.random() * 1.2, -f.z * av * .12 + (Math.random() - .5) * .5), 'acqua', cnt, spread);
-          } else if (u.drag > .3 && Math.random() < .55) {
-            dust.emit(rearP, V((Math.random() - .5) * .5, .45, (Math.random() - .5) * .5), 'polvere', cnt, spread);
-          } else if (slip > .25) {
-            dust.emit(rearP, V((Math.random() - .5) * .4, .35, (Math.random() - .5) * .4), 'fumo', cnt, spread);
-          }
-          if (!u.wet && slip > .2) skid.add('moto', rearP, f, slip * .55);
-          else skid.add('moto', rearP, f, 0);
+        { // la ruota dietro: in frenata si scarica e striscia a strappi, a gas spalancato da fermi slitta; la coda si muove di conseguenza
+          metri += Math.max(av, pattina * 5) * DT; const molle = /erba|sterrato/.test(u.k), n = onda(metri * .22, 1), n2 = onda(metri * .9, 2), scarica = (u.wet || molle ? .8 : .28 + .4 * cl(freno * T.freno / 10, 0, 1)) * ss(2.5, 9, av);
+          const vB = !air && I.brk && v > 2.5 ? cl(scarica * (.45 + 1.1 * n) * freno * freno + (I.act && T.impenna !== 2 ? .6 : 0), 0, 1) : !air && Math.abs(lean) > .5 && u.wet ? .4 * n : 0, vP = !air && I.gas > .7 && !I.brk && v > -.1 ? cl(cl((T.spinta * boost - 4) / 5, 0, 1) * (1 - ss(2, u.wet || molle ? 13 : 8, av)) * (.5 + .6 * n2) / Math.max(.6, u.grip), 0, 1) : 0;
+          blocca = damp(blocca, vB, vB > blocca ? 9 : 6, DT); pattina = damp(pattina, vP, vP > pattina ? 12 : 5, DT);
+          coda = damp(coda, air || cad.attiva ? 0 : cl((lean * .55 + (onda(metri * .13, 5) - .5) * .34) * blocca * ss(3, 10, av) + (onda(metri * .5, 6) - .5) * .22 * pattina, -.26, .26), 5.5, DT);
         }
+        const slip = Math.max(blocca, pattina);
+        if (!air && !cad.attiva && (av > .3 || pattina > .1)) {
+          const m = { x: Math.sin(yaw + coda), z: Math.cos(yaw + coda) }, g = pattina > blocca, r = { p: V(p.x + f.x * .7 - m.x * 1.4, p.y, p.z + f.z * .7 - m.z * 1.4), muso: m, v: av, vx: f.x * v, vz: f.z * v, k: slip, fondo: u.k, wet: u.wet ? 1 : 0, largo: .15, dt: DT, gira: g };
+          gomme.ruota('moto', r); gomme.ruota('motoA', { ...r, p: V(p.x + f.x * .7, p.y, p.z + f.z * .7), muso: f, k: I.brk ? .2 * freno * ss(6, 14, av) : 0, largo: .10, gira: false });
+        } else { skid.add('moto', p, f, 0); skid.add('motoA', p, f, 0); }
 
+        wrD += (v * (1 - Math.min(1, blocca * 1.5)) + pattina * 9) / M.ruote.RA * DT;
         wr += v / M.ruote.RA * DT;
         M.tail.emissiveIntensity = (I.brk && v > -.2 ? 1.6 : .15) + day.dark * .4;
+        if (T.elettrica) energia.passo(DT, tipo, v, { m: T.massa || 255, cx: T.cx * (T.massa || 255), kW: T.elettrica.kW || 82, pend: slope, aria: air, tira: !!I.gas });
         S.v = v; S.rpm = rpm; S.gas = I.gas; S.slip = slip; S.air = air; S.gear = v < -.2 ? 'R' : T.elettrica ? 'D' : gear + 1;
       },
       draw(al, dt, on) {
@@ -692,11 +760,12 @@ export async function start(data) {
         const y = oy + wrap(yaw - oy) * al, le = pieghe.moto = piegaMoto(lean, dt);
         const pi = oPit + (pit - oPit) * al;
         // le ruote restano a terra; il pneumatico in piega sale della propria spalla
-        M.G.position.set(q.x, oY + (Y - oY) * al + .045 * Math.abs(Math.sin(le)), q.z);
-        M.G.rotation.set(-pi, y, -le, 'YXZ'); if (on) cad.scena(M.G, pi, y, le, dt); else if (cad.attiva) cad.chiudi(); M.ombra.userData.stendi(M.G, y, pSuolo, oSuolo + (suolo - oSuolo) * al, wheelie);
-        sterzoV = damp(sterzoV, cl(st * .35 / Math.max(1, Math.abs(v) * .22), -.55, .55), 9, dt); M.steer.rotation.y = sterzoV;
+        const cd = oCoda + (coda - oCoda) * al, px = (Math.sin(y) - Math.sin(y + cd)) * .7, pz = (Math.cos(y) - Math.cos(y + cd)) * .7;      // la scodata gira attorno alla ruota davanti
+        M.G.position.set(q.x + px, oY + (Y - oY) * al + .045 * Math.abs(Math.sin(le)), q.z + pz);
+        M.G.rotation.set(-pi, y + cd, -le, 'YXZ'); if (on) cad.scena(M.G, pi, y, le, dt); else if (cad.attiva) cad.chiudi(); M.ombra.userData.stendi(M.G, y, pSuolo, oSuolo + (suolo - oSuolo) * al, wheelie);
+        sterzoV = damp(sterzoV, cl(st * .35 / Math.max(1, Math.abs(v) * .22), -.55, .55), 9, dt); M.steer.rotation.y = sterzoV - cd * .85;
         M.wFront.rotation.x = wr;
-        M.wRear.rotation.x = wr;
+        M.wRear.rotation.x = wrD;
         M.rider.rotation.z = le * .10; susV = damp(susV, sus, 12, dt); M.rider.position.y = susV * .2;      // il busto resta un po' più dritto della moto
         if (!on) return q;
 
@@ -707,7 +776,7 @@ export async function start(data) {
         vicinoA(.025);
         const vib = SW() * Math.max(0, sh - .2) * .1 /* l'immagine è ferma: trema solo per un urto vero */, f = V(Math.sin(y), 0, Math.cos(y));
         camera.esterna({
-          id: 'moto', base: V(q.x, q.y + .92, q.z), alto: .4, verso: y, svolta: -le * .12, rapido: 2.6 + Math.min(4, sp * .25), giro: look.x, el: .22 - follia * .07 + look.y * .75, lungo: (3.35 + Math.min(70, sp) * .038 - follia * .9) * (ampia ? 1.6 : 1), corto: 1.25, avanti: 2.2,
+          id: 'moto', base: V(q.x, q.y + .92, q.z), alto: .4, verso: y, svolta: -le * .12, rapido: 2.6 + Math.min(4, sp * .25), giro: look.x, el: .22 - follia * .07 + look.y * .75, lungo: (3.35 + Math.min(70, sp) * .038 - follia * .9) * (ampia ? 1.6 : 1), corto: 1.25, avanti: 5,
           indietro: S.v < -1, segue: 24 + follia * 30, r: .25, ex: w.b, dt, scossa: { x: 0, y: Math.sin(time.value * 64) * vib }, interno: V(q.x, q.y + 1.62, q.z).addScaledVector(f, .3)
         });
         M.rider.visible = cad.guida && camera.dentro < .5;
@@ -753,10 +822,10 @@ export async function start(data) {
     });
     return { m, b, c, vc, G, bb, ws, rot: [0, 0, 0, 0] };
   }
-  const placeWheels = (a, st) => a.ws.forEach((w, i) => {
+  const placeWheels = (a, st, sd = 0) => a.ws.forEach((w, i) => {
     const s = a.vc ? .02 + (a.vc.wheelSuspensionLength(i) ?? .25) : a.len[i] - a.P.hardY, q = (a.ruote || wheelPos)[i];
     w.g.position.set(q[0], -s, q[1]);
-    w.g.rotation.y = i < 2 ? st : 0;
+    w.g.rotation.y = i < 2 ? st : sd;
     w.i.rotation.x = a.rot[i];
   });
 
@@ -772,9 +841,10 @@ export async function start(data) {
     }
     function prendi(id) { for (const k in pronti) if (k !== id) { pronti[k].A.G.visible = false; pronti[k].A.b.setEnabled(false); } const p = pronti[id] ||= costruisci(id); ({ A, C, corpo, veicolo } = p); tipo = id; A.G.visible = true; A.b.setEnabled(true); }
     prendi(MEZZI[scelte.auto]?.classe === 'auto' ? scelte.auto : 'utilitaria');
+    const tocchi = [], qInv = new THREE.Quaternion(); let zoroE = null, filtro = 1, spinge = 0, scatto = null, scattato = false; const RETRO = 14;      // m/s: retromarcia svelta ma governabile (50 km/h)
     let mira = 0, frena = 0, steer = 0, gas = 0, brake = 0, still = 0, len0 = [...A.len];
     let p0 = V(), q0 = new THREE.Quaternion(), p1 = V(), q1 = new THREE.Quaternion();
-    let yaw = Math.PI, kick = 0, flip = 0; const lv = { x: 0, z: 0 }, colpo = { x: 0, z: 0, t: 0 }, punto = { x: 0, y: 0, z: 0, n: 0 };
+    let yaw = Math.PI, kick = 0, flip = 0; const lv = { x: 0, z: 0 }, colpo = { x: 0, z: 0, t: 0 };
     const S = { v: 0, rpm: 900, gas: 0, slip: 0, surf: city.surface(...s0), air: false, gear: 1 };
     const read = () => { const t = A.b.translation(), r = A.b.rotation(); p1.set(t.x, t.y, t.z); q1.set(r.x, r.y, r.z, r.w); };
     read(); p0.copy(p1); q0.copy(q1);
@@ -803,48 +873,69 @@ export async function start(data) {
           still = Math.abs(C.v) < .03 ? still + dt : 0;
           if (still > 1) { A.b.sleep(); return; }
         } else still = 0;
+        if (on && zoro?.st.attivo) { // guida Zoro: la fisica tiene ruote e sospensioni, traiettoria e velocità le decide zoro.js
+          if (I.brk || I.act || !MEZZI[tipo].assistita) spegniZoro('Guidi tu');
+          else { if (primo) { zoroE = zoro.passo(DT, p1, I.x, guida, C.P.passo); adas.passo({ x: p1.x, y: p1.y - .57, z: p1.z, yaw, v: C.v, hw: A.mis.W / 2, hl: A.mis.L / 2, gas: 1, freno: 0, mano: 0, sterzo: 1 }); if (zoroE.fine) { spegniZoro('Arrivo: guidi tu'); } }
+            steer = zoroE.sterzo; C.step(dt, { throttle: .25, brake: 0, handbrake: 0, steer }); const l = A.b.linvel(), w = A.b.angvel(), f = V(0, 0, 1).applyQuaternion(q1), su = C.w.filter(k => k.on), n = su[0]?.n, sale = n && n.y > .5 ? -(n.x * zoroE.vx + n.z * zoroE.vz) / n.y : l.y;
+            // quota e assetto vengono dalla strada percorsa (ponti e sottopassi compresi): il suolo fisico, che si costruisce man mano, a questa velocità può non esserci ancora
+            const ny = zoroE.yaw; A.b.setTranslation({ x: p1.x, y: zoroE.y + .57, z: p1.z }, true); { const q = ZQ.setFromEuler(ZE.set(-zoroE.sale, ny, zoroE.pende, 'YXZ')); A.b.setRotation({ x: q.x, y: q.y, z: q.z, w: q.w }, true); }
+            A.b.setLinvel({ x: zoroE.vx, y: 0, z: zoroE.vz }, true); A.b.setAngvel({ x: 0, y: 0, z: 0 }, true); lv.x = zoroE.vx; lv.z = zoroE.vz;
+            if (primo) { const rw = C.w[2]; S.surf = city.surface(rw.point.x, rw.point.z, rw.on ? rw.point.y : undefined); S.v = zoroE.v; S.rpm = C.rpm; S.gas = .8; const der = cl((Math.abs(zoroE.deriva) - .07) / .4, 0, 1); S.slip = 0; S.air = C.air > 3; S.gear = 'Z'; S.pend = Math.asin(cl(f.y, -1, 1)); { const el = MEZZI[tipo].elettrica; if (el) energia.passo(DT, tipo, zoroE.v, { m: C.P.mass, cx: .5 * C.P.rho * C.P.Cd * C.P.A, kW: el.kW, pend: S.pend, aria: false, tira: true }); } A.m.tail.emissiveIntensity = .8 + day.dark * .4; C.w.forEach((w, i) => { const k = i > 1 ? der : der * .45; if (!w.on || !w.surf || k < .02) { skid.add('a' + i, p1, f, 0); return; } S.slip = Math.max(S.slip, gomme.ruota('a' + i, { p: V(w.point.x, w.point.y, w.point.z), muso: f, v: zoroE.v, vx: zoroE.vx, vz: zoroE.vz, k, fondo: w.surf.fondo, wet: w.surf.wet, largo: .19, dt: DT, gira: i > 1 && der > .3 }) || 0); }); } return; }
+        }
+        if (solida && primo) rimaterializza();
+        // curva ad angolo retto: freno a mano e sterzo insieme. In un decimo di secondo muso e velocità girano di novanta gradi, o si allineano alla via che si apre da quel lato
+        if (on && MEZZI[tipo].scatta) { const vuole = I.act && Math.abs(I.x) > .3; if (primo && vuole && !scatto && !scattato && C.v > 5 && C.air < 3) { const l = Math.sign(I.x); let a = -l * Math.PI / 2; const x = p1.x + Math.sin(yaw) * 3 - Math.cos(yaw) * l * 7, z = p1.z + Math.cos(yaw) * 3 + Math.sin(yaw) * l * 7, n = city.nearRoad(x, z, r => r.car); if (n && n.d < n.r.w / 2 + 2) for (const q of [n.a, n.a + Math.PI]) { const e = wrap(q - yaw - a); if (Math.abs(e) < .6) a += e; } scatto = { resta: a, tot: a, v: C.v }; scattato = true; snd.hit(900, .35, .12, 1.4, 'bandpass'); } if (!I.act) scattato = false;
+          if (scatto) { const d = Math.abs(scatto.resta) < 1e-3 ? 0 : Math.sign(scatto.tot) * Math.min(Math.abs(scatto.resta), Math.abs(scatto.tot) * dt / .13); scatto.resta -= d; const q = ZQ.setFromAxisAngle(V(0, 1, 0), d).multiply(q1), f = V(0, 0, 1).applyQuaternion(q), l = A.b.linvel(), h = Math.hypot(f.x, f.z) || 1; A.b.setRotation({ x: q.x, y: q.y, z: q.z, w: q.w }, true); A.b.setAngvel({ x: 0, y: 0, z: 0 }, true); lv.x = f.x / h * scatto.v; lv.z = f.z / h * scatto.v; A.b.setLinvel({ x: lv.x, y: l.y, z: lv.z }, true); if (!scatto.resta || Math.abs(scatto.resta) < 1e-3) scatto = null; return; } if (scattato) I = { ...I, act: 0, x: 0 }; }
         const v = C.v, av = Math.abs(v), man = !C.auto;
-        if (primo && on) { const e = agevola(p1, yaw, v, A.b.angvel().y, A.mis.W / 2, A.mis.L / 2, false, I), Ld = cl(e.d + 2, 7, 34); mira = e.x ? -Math.atan(2 * 2.4 * e.x / (Ld * Ld)) * 1.4 : e.dritto * 2.4 / Math.max(6, v); frena = v > 6 ? Math.min(1, e.frena / 9) : 0; }
-        const lim = C.steerLimit(); steer = damp(steer, cl(-I.x * lim * (1 - .22 * cl((av - 14) / 20, 0, 1)) + (on ? cl(mira * (1 + .6 * (C.P.guida || 0)), -lim * .7, lim * .7) : 0), -lim, lim), (Math.abs(I.x) > .05 ? 5 : 8) * (1 + .25 * (C.P.guida || 0)), dt);     // in velocità il volante è meno nervoso
+        if (primo && on && MEZZI[tipo].assistita) { const a_ = adas.passo({ x: p1.x, y: p1.y - .57, z: p1.z, yaw, v, hw: A.mis.W / 2, hl: A.mis.L / 2, gas: I.gas, freno: I.brk, mano: I.act, sterzo: I.x, giro: A.b.angvel().y, passo: C.P.passo, guida: partita?.corso && !partita.corso.esito ? null : guida, meta: nav?.st.R ? { x: nav.st.tx, z: nav.st.tz } : null }), q = (1 + .6 * (C.P.guida || 0)) * (1 - C.dietro()); mira = (Math.abs(I.x) > .05 ? 0 : a_.mira / q) + a_.muro / q; filtro = a_.filtro; frena = Math.min(1, a_.frena / 20); spinge = a_.va ? a_.gas : 0; if (a_.suona) { a_.suona = false; avvisa(); } }      // la Saetta tiene la corsia a volante fermo; chi sterza comanda
+        else if (primo && on) { filtro = 1; spinge = 0; const e = agevola(p1, yaw, v, A.b.angvel().y, A.mis.W / 2, A.mis.L / 2, false, I), Ld = cl(e.d + 2, 7, 34); mira = e.x ? -Math.atan(2 * 2.4 * e.x / (Ld * Ld)) * 1.4 : e.dritto * 2.4 / Math.max(6, v); frena = v > 6 ? Math.min(1, e.frena / 9) : 0; }
+        const lim = C.steerLimit(); steer = damp(steer, cl(-I.x * filtro * lim * (1 - .22 * cl((av - 14) / 20, 0, 1)) + (on ? cl(mira * (1 + .6 * (C.P.guida || 0)), -lim * .7, lim * .7) : 0), -lim, lim), (Math.abs(I.x) > .05 ? 5 : 8) * (MEZZI[tipo].rigida ? 2.6 : 1 + .25 * (C.P.guida || 0)), dt);     // in velocità il volante è meno nervoso
         let g = 0, b = 0;
         if (man) { g = I.gas; b = I.brk ? 1 : 0; }
         else {
           if (I.gas) { if (v < -.6) b = 1; else { g = I.gas; if (C.gear < 1) C.shiftTo(1); } }
-          if (I.brk) { if (v > .6) b = 1; else { if (C.gear > 0) C.shiftTo(-1); g = .55; } }
+          if (I.brk) { if (v > 1) b = 1; else { if (C.gear > 0) C.shiftTo(-1); const E = C.P.gears.length < 2; g = (E ? Math.min(.9, 5.5 / MEZZI[tipo].elettrica.a) : .95) * cl((RETRO + v) / 2, 0, 1); } }
         }
+        // elettriche: un pedale solo. Lasciando il gas il motore frena, ricarica e alla fine tiene ferma l'auto
+        const el_ = MEZZI[tipo].elettrica; if (on && el_ && !I.gas && !I.brk && !I.act && !spinge && v > .05) b = Math.max(b, Math.min(1, PEDALE / (C.P.freni > 1 ? 20 : 9.5)) * cl(.45 + v / 6, 0, 1));
+        if (on && spinge > 0 && !I.gas && !I.brk && v > -.5) { g = spinge; if (!man && C.gear < 1) C.shiftTo(1); }
+        if (on && spinge < 0 && !I.gas && !I.brk) { if (C.gear > 0) C.shiftTo(-1); b = 0; g = .5 * cl((1.8 + v) / 1, 0, 1); }
         if (on && frena && !I.act) { b = Math.max(b, frena); g = 0; }
-        if (!I.gas && !I.brk && av < .5) b = .5;                    // tenuta in salita
-        gas = damp(gas, g, g > gas ? C.P.guida ? 18 : 7 : 14, dt); brake = damp(brake, b, b > brake ? 16 : 22, dt);
+        if (!I.gas && !I.brk && !spinge && av < .5) b = .5;                    // tenuta in salita
+        gas = damp(gas, g, g > gas ? C.P.guida ? 18 : C.gear < 0 ? 12 : 7 : 14, dt); brake = damp(brake, b, b > brake ? C.P.freni > 1 ? 32 : 16 : 22, dt);
         const D = A.danno; C.step(dt, on ? { throttle: gas * D.spinta, brake, handbrake: I.act, steer: steer + D.tira * .035 * Math.min(1, av / 8) } : { throttle: 0, brake: 1, handbrake: 1, steer: 0 });
         if (on && C.P.stabile && C.air < 3) { // assetto da corsa: non si ribalta e, di traverso, non va in testacoda
-          const X = V(1, 0, 0).applyQuaternion(q1), F = V(0, 0, 1).applyQuaternion(q1), w = A.b.angvel(), I0 = C.P.inertia, wz = w.x * F.x + w.y * F.y + w.z * F.z, n = C.w.find(k => k.on)?.n || { x: 0, y: 1, z: 0 }, rollio = X.x * n.x + X.y * n.y + X.z * n.z, be = Math.atan2(C.vlat, Math.max(2, av)), eb = be - cl(be, -.62, .62), td = (-rollio * 60 - wz * 9) * I0.z * dt, pieno = C.P.guida && !I.act && C.deriva < .15, giro = cl(v * Math.tan(steer) / C.P.passo, -13 / Math.max(3, av), 13 / Math.max(3, av)), ty = pieno ? (be * 16 - (w.y - giro) * 9) * I0.y * dt : (eb * 26 - (eb ? w.y * 5 : 0) - (C.deriva > .1 ? 0 : (w.y - v * Math.tan(steer) / C.P.passo * .55) * 1.2)) * I0.y * dt;
+          const X = V(1, 0, 0).applyQuaternion(q1), F = V(0, 0, 1).applyQuaternion(q1), w = A.b.angvel(), I0 = C.P.inertia, wz = w.x * F.x + w.y * F.y + w.z * F.z, n = C.w.find(k => k.on)?.n || { x: 0, y: 1, z: 0 }, rollio = X.x * n.x + X.y * n.y + X.z * n.z, be = Math.atan2(C.vlat, Math.max(2, av)), eb = be - cl(be, -.62, .62), td = (-rollio * 60 - wz * 9) * I0.z * dt, pieno = C.P.guida && !I.act && C.deriva < .15, giro = cl(v * Math.tan(steer) * (1 - C.dietro()) / C.P.passo, -13 / Math.max(3, av), 13 / Math.max(3, av)), ty = pieno ? (be * 16 - (w.y - giro) * 9) * I0.y * dt : (eb * 26 - (eb ? w.y * 5 : 0) - (C.deriva > .1 ? 0 : (w.y - v * Math.tan(steer) / C.P.passo * .55) * 1.2)) * I0.y * dt;
           A.b.applyTorqueImpulse({ x: F.x * td, y: F.y * td + (av > 3 ? ty : 0), z: F.z * td }, true);
         }
         if (!primo) return;
         const f = V(0, 0, 1).applyQuaternion(q1); S.pend = C.air < 3 ? Math.asin(cl(f.y, -1, 1)) : 0;
         if (on && C.air < 3) { const k = inPiu(S.pend, v) * A.b.mass() * DT; A.b.applyImpulse({ x: f.x * k, y: f.y * k, z: f.z * k }, true); }      // la salita pesa
-        C.w.forEach((w, i) => {
-          if (!w.on || !on || !w.surf) return;
-          const u = w.surf, c = V(w.point.x, w.point.y, w.point.z), k = av > 1.2 ? cl(((w.sat || 0) - 1.3) / 2.2, 0, 1) : 0, duro = !/erba|sterrato/.test(u.fondo);
-          skid.add('a' + i, c, f, duro && u.wet < .5 && k > .25 ? k * .55 : 0);
-          const back = V(-f.x * av * .10 + (Math.random() - .5) * .6, .35 + Math.random() * .55, -f.z * av * .10 + (Math.random() - .5) * .6), spread = V(-f.x * av * DT, 0, -f.z * av * DT), cnt = av > 14 ? 3 : av > 7 ? 2 : 1;
-          if (u.wet > .5 && av > 4 && Math.random() < .65) dust.emit(c, back.multiplyScalar(1.1).setY(.9 + Math.random() * 1.4), 'acqua', cnt, spread);
-          else if (!duro && av > 3 && Math.random() < .55) dust.emit(c, back, 'polvere', cnt, spread);
-          else if (k > .32 && Math.random() < .75) dust.emit(c, back.multiplyScalar(.45), 'fumo', cnt, spread);
+        let strisce = 0; C.w.forEach((w, i) => {
+          if (!w.on || !on || !w.surf) { skid.add('a' + i, p1, f, 0); return; }
+          const u = w.surf, gira = Math.abs(w.kappa) > .16 && Math.abs(w.omega) * C.P.R > av + .6, abs = brake > .8 && av > 7 && w.sat > .75 ? .2 : 0, l = A.b.linvel();
+          const k = Math.max(abs, av > 1.2 || gira ? cl((w.sat - 1.15) / 2.3, 0, 1) * (gira ? 1 : Math.min(1, av / 4)) : 0);
+          strisce = Math.max(strisce, gomme.ruota('a' + i, { p: V(w.point.x, w.point.y, w.point.z), muso: f, v: Math.hypot(l.x, l.z), vx: l.x, vz: l.z, k, fondo: u.fondo, wet: u.wet, largo: .19, dt: DT, gira }));
         });
         if (V(0, 1, 0).applyQuaternion(q1).y < .25 && av < 1) { flip += DT; if (flip > 1.5) { flip = 0; this.reset(); } } else flip = 0;
         const rw = C.w[2]; S.surf = city.surface(rw.point.x, rw.point.z, rw.on ? rw.point.y : undefined);
-        S.v = v; S.rpm = C.rpm; S.gas = gas; S.slip = C.air < 4 ? C.slip : 0; S.air = C.air > 3; S.gear = C.gear < 0 ? 'R' : C.P.gears.length < 2 ? 'D' : C.gear;
+        if (on && el_) energia.passo(DT, tipo, v, { m: C.P.mass, cx: .5 * C.P.rho * C.P.Cd * C.P.A, kW: el_.kW, pend: S.pend, aria: C.air > 3, tira: gas > .02 });
+        S.v = v; S.rpm = C.rpm; S.gas = gas; S.slip = C.air < 4 ? on ? strisce : C.slip : 0; S.air = C.air > 3; S.gear = C.gear < 0 ? 'R' : C.P.gears.length < 2 ? 'D' : C.gear;
         A.m.tail.emissiveIntensity = (on && brake > .1 ? 1.6 : .05) + day.dark * .4;
       },
       after: read,
       /** Dopo ogni sotto-passo: uno scarto di velocità che gomme e freni non possono dare è un urto. Si somma per un decimo di secondo e poi la lamiera cede, nel punto del contatto. */
       urtata(h) {
+        if (zoro?.st.attivo) return;
         const l = A.b.linvel(), dx = l.x - lv.x, dz = l.z - lv.z, k = Math.hypot(dx, dz); lv.x = l.x; lv.z = l.z; if (!colpo.t && k < .35 + 22 * h) return; colpo.x += dx; colpo.z += dz;
-        if (k > .35) { colpo.t = .10; let n = 0; world.contactPairsWith(A.c, o => world.contactPair(A.c, o, m => { for (let i = 0; i < m.numSolverContacts(); i++) { const q = m.solverContactPoint(i); if (q && Math.abs(m.normal().y) < .7) { n++; punto.x += q.x; punto.y += q.y; punto.z += q.z; punto.n++; } } })); return; } if ((colpo.t -= h) > 0) return;
-        const dv = Math.hypot(colpo.x, colpo.z), d = V(colpo.x, 0, colpo.z).normalize(), Qi = q1.clone().invert(); colpo.t = colpo.x = colpo.z = 0; const pp = punto.n ? V(punto.x, punto.y, punto.z).divideScalar(punto.n).sub(p1).applyQuaternion(Qi) : null; punto.x = punto.y = punto.z = punto.n = 0; if (dv < 1.6 || tick < 150) return; d.applyQuaternion(Qi); d.y = 0; d.normalize();
-        const q = A.danno.colpo(pp || V(-d.x * A.mis.W, 0, -d.z * A.mis.L), d, dv); if (q > .05) note(A.danno.totale > .7 ? 'Auto molto danneggiata: si ripara nel garage' + (touch ? '' : ' (tasto B)') : 'Carrozzeria ammaccata');
+        if (k > .35) { colpo.t = .10; let n = 0; world.contactPairsWith(A.c, o => world.contactPair(A.c, o, m => { for (let i = 0; i < m.numSolverContacts(); i++) { const q = m.solverContactPoint(i); if (q && Math.abs(m.normal().y) < .7) { n++; if (tocchi.length < 48) tocchi.push([V(q.x, q.y, q.z).sub(p1).applyQuaternion(qInv.copy(q1).invert()), Math.max(1e-3, m.contactImpulse?.(i) || 0)]); } } })); return; } if ((colpo.t -= h) > 0) return;
+        const dv = Math.hypot(colpo.x, colpo.z), d = V(colpo.x, 0, colpo.z).normalize(), Qi = q1.clone().invert(); colpo.t = colpo.x = colpo.z = 0; if (dv < 1.6 || tick < 150) { tocchi.length = 0; return; } d.applyQuaternion(Qi); d.y = 0; d.normalize();
+        // solo i contatti sulla faccia da cui arriva la spinta, pesati con la forza che hanno trasmesso; la loro larghezza dice se era un palo o un muro
+        let pp = null, largo = .35; { let w = 0, sm = 0, sM = 0, a = 1e9, b = -1e9; const P_ = V(); for (const [t, f] of tocchi) { if (t.x * d.x + t.z * d.z > -.15) continue; w += f; P_.addScaledVector(t, f); const u = t.x * d.z - t.z * d.x; a = Math.min(a, u); b = Math.max(b, u); } if (w) { pp = P_.divideScalar(w); largo = cl((b - a) / 2, .1, .95); } tocchi.length = 0; } if (!pp) return;      // nessun contatto su quella faccia: è il rimbalzo dopo l'urto, non un secondo colpo
+        const q = A.danno.colpo(pp, d, dv, largo); if (q > .05) note(A.danno.totale > .7 ? 'Auto molto danneggiata: si ripara nel garage' + (touch ? '' : ' (B due volte)') : 'Carrozzeria ammaccata');
       },
+      /** Zoro: niente contatti con le altre lamiere, restano le ruote a terra */
+      fantasma(si) { for (let i = 0; i < A.b.numColliders(); i++) A.b.collider(i).setSensor(si); lv.x = lv.z = colpo.x = colpo.z = colpo.t = 0; const l = A.b.linvel(); lv.x = l.x; lv.z = l.z; },
       hit(f) { kick = Math.min(1, kick + f / 90000); },
       draw(al, dt, on) {
         if (!sim.attiva) al = 1;
@@ -853,7 +944,7 @@ export async function start(data) {
         // beccheggio e rollio sono quelli del corpo rigido; le ruote seguono la corsa delle sospensioni
         const virt = !sim.attiva && on;
         C.w.forEach((w, i) => { A.len[i] = len0[i] + (w.len - len0[i]) * al; const om = virt ? sim.virtuale / C.P.R : w.omega; veicolo.omega[i] = om; A.rot[i] = (A.rot[i] + om * dt) % 6.28319; });
-        placeWheels(A, steer);
+        placeWheels(A, steer, zoro?.st.attivo && zoroE ? zoroE.dietro : C.w[2].steer);
         { // ombra di contatto: quota, inclinazione, ampiezza e opacità dalla compressione delle quattro sospensioni
           const y = A.len.map(l => C.P.hardY - l - C.P.R), my = (y[0] + y[1] + y[2] + y[3]) / 4, volo = S.air ? Math.max(0, p.y - H(p.x, p.z) - .57) : 0, h = -my - .57 + volo;
           A.blob.visible = true; A.blob.position.y = my - volo + .025;
@@ -867,7 +958,7 @@ export async function start(data) {
         const vib = SW() * Math.max(0, kick - .15) * .14;
         vicinoA(.12);
         camera.esterna({
-          id: 'auto', base: p, alto: A.mis.alzo || Math.max(1.05, A.mis.H - .5), verso: yaw, svolta: steer * .22 * Math.min(1, sp / 5), rapido: 1.6 + Math.min(3.2, sp * .35), giro: look.x, el: .25 - follia * .06 + look.y * .8, lungo: ((A.mis.lungo || Math.max(4.4, A.mis.L * 1.22)) + Math.min(70, sp) * .035 - follia * .8) * (ampia ? 1.45 : 1), corto: Math.max(2.3, A.mis.L * .62), avanti: 1.6,
+          id: 'auto', base: p, alto: (A.mis.alzo || Math.max(1.05, A.mis.H - .5)) - (zoro?.st.attivo ? follia * .38 : 0), verso: yaw, svolta: steer * .22 * Math.min(1, sp / 5), rapido: 1.6 + Math.min(3.2, sp * .35), giro: look.x, el: .25 - follia * .06 + look.y * .8, lungo: ((A.mis.lungo || Math.max(4.4, A.mis.L * 1.22)) + Math.min(70, sp) * .035 - follia * .8) * (ampia ? 1.45 : 1), corto: Math.max(2.3, A.mis.L * .62), avanti: 5,
           indietro: S.v < -1.5, segue: 22 + follia * 30, r: .28, ex: A.b, dt, scossa: { x: Math.sin(time.value * 47) * vib, y: Math.sin(time.value * 61) * vib }, interno: p.clone().addScaledVector(f, A.mis.L > 6 ? 3.7 : A.mis.uno ? .55 : .95).add(V(0, Math.max(.70, A.mis.H * .56 - .05), 0))
         });
         this.fov = 69 + Math.min(4, sp * .08);
@@ -964,11 +1055,7 @@ export async function start(data) {
         Y = p.y + terra.alza(P, p.y, pit); oSuolo = suolo; suolo = P.y; pSuolo = P.pit;
         const rg = u.rough * Math.min(1, Math.abs(v) / 6) * (air ? 0 : 1);
         sv += (Math.random() - .5) * rg * 2.1; sv += (-sus * 210 - sv * 15) * DT; sus = cl(sus + sv * DT, -.11, .05); ey = damp(ey, p.y, 22, DT);
-        if (Math.abs(v) > 3 && !air) {
-          const q = p.clone().addScaledVector(f, .5);
-          if (u.wet && Math.random() < v * .05) dust.emit(q, V(f.x * v * .6 + (Math.random() - .5) * 2, 1 + Math.random() * 1.4, f.z * v * .6 + (Math.random() - .5) * 2), 'acqua');
-          else if (u.drag > .3 && Math.random() < v * .03) dust.emit(p.clone().addScaledVector(f, -.5), V(0, .5, 0), 'polvere');
-        }
+        if (Math.abs(v) > 1.5 && !air) gomme.ruota('bici', { p: V(p.x - f.x * .5, p.y, p.z - f.z * .5), muso: f, v: Math.abs(v), vx: f.x * v, vz: f.z * v, k: I.brk && v > 4 ? .5 * ss(4, 9, v) : 0, fondo: u.k, wet: u.wet ? 1 : 0, largo: .045, dt: DT }); else skid.add('bici', p, f, 0);
         wr += v / E.ruote.RA * DT;
         
         ped += DT * (T.pedala ? I.gas ? Math.min(8.5, 2 + v * .9) : 0 : I.gas && !air ? 4.2 + Math.min(1.6, v * .2) : 0); gasA = I.gas;
@@ -984,7 +1071,7 @@ export async function start(data) {
           E.G.position.set(q.x, oY + (Y - oY) * al + .012 * Math.abs(Math.sin(le)), q.z); E.G.rotation.set(-pi, y, -le, 'YXZ'); cad.scena(E.G, pi, y, le, dt); E.ombra.userData.stendi(E.G, y, pSuolo, oSuolo + (suolo - oSuolo) * al); E.rider.visible = cad.guida;
           E.steer.rotation.y = sz; E.wFront.rotation.x = E.wRear.rotation.x = wr; if (E.crank) E.crank.rotation.x = ped; if (cad.guida) E.posa(ped, sz, { v, gas: gasA, aria: air, t: time.value });
           camera.esterna({
-            id: 'bici', base: V(q.x, q.y + 1, q.z), alto: .35, verso: y, svolta: st * .1, rapido: 2.4 + Math.min(3, sp * .4), giro: look.x, el: .20 + look.y * .75, lungo: (2.8 + sp * .05) * (ampia ? 1.6 : 1), corto: 1.15, avanti: 2.2,
+            id: 'bici', base: V(q.x, q.y + 1, q.z), alto: .35, verso: y, svolta: st * .1, rapido: 2.4 + Math.min(3, sp * .4), giro: look.x, el: .20 + look.y * .75, lungo: (2.8 + sp * .05) * (ampia ? 1.6 : 1), corto: 1.15, avanti: 4.5,
             indietro: v < -.8, segue: 20, segueY: air ? 7 : 5, r: .22, ex: w.b, dt, scossa: { x: 0, y: -Math.max(0, sh - .2) * .07 }, interno: V(q.x, q.y + 1.66, q.z).addScaledVector(f, .25)
           });
           E.G.visible = visibile && camera.dentro < .5;
@@ -1148,7 +1235,7 @@ export async function start(data) {
         C.animate({ v, yr, air: !!J && !J.via || S.air, vy: J && !J.via ? (1 - 2 * J.t) * 2.5 : vy, hy: cl(yr * .2 + look.x * .35 + Math.sin(time.value * .5) * .18 * (Math.abs(v) < .2 ? 1 : 0), -.9, .9), hp: cl(look.y * .4, -.3, .3), alert: vicino ? 1 : 0, basso: !gattoFuori && !J?.via, dt, time: time.value });
         if (gattoFuori || J?.via) { // esterna: bassa, dietro al gatto (sempre mentre si arrampica)
           camera.esterna({
-            id: 'gatto', base: J?.via ? V(q.x - Math.sin(J.verso) * .5, q.y + .15, q.z - Math.cos(J.verso) * .5) : V(q.x, q.y + .23, q.z), alto: .06, verso: y, rapido: 3, giro: look.x + (J?.via ? .55 : 0), el: (J?.via ? -.22 : .24) + look.y * .8, lungo: J?.via ? 1.9 : 1.35, corto: .3, avanti: 0,
+            id: 'gatto', base: J?.via ? V(q.x - Math.sin(J.verso) * .5, q.y + .15, q.z - Math.cos(J.verso) * .5) : V(q.x, q.y + .23, q.z), alto: .06, verso: y, rapido: 3, giro: look.x + (J?.via ? .55 : 0), el: (J?.via ? -.22 : .24) + look.y * .8, lungo: J?.via ? 1.9 : 1.35, corto: .3, avanti: 1.2, sopra: .22,
             indietro: v < -.6, segue: 24, segueY: J || S.air ? 12 : 5, r: .09, ex: w.b, dt, interno: V(q.x, q.y + .42, q.z)
           });
           C.G.visible = !!J?.via || camera.dentro < .5; this.fov = J?.via ? 58 : 52;
@@ -1172,34 +1259,40 @@ export async function start(data) {
   // ---------- 5. QUADRICOTTERO: assetto automatico, quota tenuta da sola, 120 m sopra il suolo come tetto
   const drone = (() => {
     const w = walker(2.0, 1.02, 480, 80, RAPIER.ColliderDesc.cylinder(.92, 2.0)), T = MEZZI.quadri, ALTO = 120; let M = null, visibile = false;
-    const p = V(), o = V(); let yaw = 0, oy = 0, vx = 0, vz = 0, vy = 0, giri = 0, yr = 0, beccheggio = 0, rollio = 0, sh = 0, suolo = 0, posato = true, decolla = false;
+    const p = V(), o = V(); let yaw = 0, oy = 0, vx = 0, vz = 0, vy = 0, giri = 0, yr = 0, trav = 0, beccheggio = 0, rollio = 0, sh = 0, suolo = 0, posato = true, decolla = false;
     const S = { v: 0, surf: { k: 'aria', grip: 1, rough: 0, drag: 0 }, air: false, gas: 0, alto: 0, giri: 0, vy: 0 };
-    /** Uno spazio aperto grande quanto i rotori, il più vicino possibile. */
-    const spiazzo = (x, z) => { const ok = (x, z) => { if (Math.hypot(x - auto.pos.x, z - auto.pos.z) < 5.5 || inSosta(x, z, 3.4) || city.solidAt(x, z) || city.pub && !city.pub(x, z)) return false; for (const r of [1.6, 2.9, 3.9]) for (let k = 0; k < 14; k++) if (city.solidAt(x + Math.cos(k * .4488) * r, z + Math.sin(k * .4488) * r)) return false; return true; }; for (let r = 0; r < 140; r += 3) for (let k = 0, n = Math.max(1, Math.round(r * 1.4)); k < n; k++) { const a = k / n * 6.2832, X = x + Math.cos(a) * r, Z = z + Math.sin(a) * r; if (ok(X, Z)) return [X, Z]; } return [x, z]; };
+    /** ringhiere, muretti, panchine: ciò che è solido ma non sta nella pianta */
+    const ingombroV = new RAPIER.Cuboid(1.7, .75, 1.7), recinto = (x, z) => !!world.intersectionWithShape({ x, y: quota(x, z) + 1.15, z }, { x: 0, y: 0, z: 0, w: 1 }, ingombroV, undefined, undefined, undefined, undefined, c => c.parent()?.isFixed() && !city.velo?.has(c.handle));
+    /** Uno spazio aperto grande quanto i rotori, il più vicino possibile, lontano dalle chiome. */
+    const spiazzo = (x, z) => { const vic = (city.trees || []).filter(t => Math.abs(t[0] - x) < 146 && Math.abs(t[1] - z) < 146), ok = (x, z) => { if (vic.some(t => Math.hypot(t[0] - x, t[1] - z) < 4.6) || Math.hypot(x - auto.pos.x, z - auto.pos.z) < 5.5 || inSosta(x, z, 3.4) || city.solidAt(x, z) || city.pub && !city.pub(x, z)) return false; for (const r of [1.6, 2.9, 3.9]) for (let k = 0; k < 14; k++) if (city.solidAt(x + Math.cos(k * .4488) * r, z + Math.sin(k * .4488) * r)) return false; return !recinto(x, z); }; for (let r = 0; r < 140; r += 3) for (let k = 0, n = Math.max(1, Math.round(r * 1.4)); k < n; k++) { const a = k / n * 6.2832, X = x + Math.cos(a) * r, Z = z + Math.sin(a) * r; if (ok(X, Z)) return [X, Z]; } return [x, z]; };
+    const pilota = creaPilota({ city, H, spiazzo, sotto: (x, z) => life.traffico.vivi(x, z).some(c => Math.hypot(c.x - x, c.z - z) < 5.2), note: t => note(t), ce: () => !!memoria?.d.modifiche.quadri?.pilota });
     return {
-      S, pos: p, fov: 62, w, get M() { return M; }, tipo: 'quadri', monta() {}, vesti() {}, spiazzo, get heading() { return yaw; }, get velocita() { return S.v; }, set velocita(k) { const q = S.v || 1; vx *= k / q; vz *= k / q; },
+      pilota, S, pos: p, fov: 62, w, get M() { return M; }, tipo: 'quadri', monta() {}, vesti() {}, spiazzo, get heading() { return yaw; }, get velocita() { return S.v; }, set velocita(k) { const q = S.v || 1; vx *= k / q; vz *= k / q; },
       show(k) { visibile = k; if (k && !M) { M = droneModel(); vernicia(M.G, vernici.quadri); scene.add(M.G); } if (M) M.G.visible = k; },
       place(pos, heading) { const [x, z] = spiazzo(pos.x, pos.z); p.set(x, quota(x, z, pos.y + 1.2), z); o.copy(p); yaw = oy = heading; vx = vz = vy = yr = beccheggio = rollio = 0; giri = 0; posato = true; decolla = false; camera.taglia(); w.put(p); },
       reset() { const [t, n] = base('drone'); this.place(t, Math.atan2(n.x - t.x, n.z - t.z)); },
       botta() {},
       step(I) {
         o.copy(p); oy = yaw; const avanti = (I.gas || 0) - (I.brk ? 1 : 0) * (.55), su = I.act ? 1 : 0, giu = I.run ? 1 : 0; suolo = H(p.x, p.z); S.alto = p.y - suolo;
+        const mano = !!(I.x || avanti || su || giu), pil = pilota.passo(DT, { x: p.x, y: p.y, z: p.z, yaw, v: Math.hypot(vx, vz), vx, vz, posato, mano, meta: partita?.corso && !partita.corso.esito ? null : route.drone[prog.drone] || null, vmax: T.vmax });
+        if (pil && posato && pil.su) { posato = false; decolla = false; }
         if (posato && (su || avanti > 0)) { posato = false; decolla = !su; } if (decolla && (p.y - suolo > 3.2 || su || giu)) decolla = false;
         giri = damp(giri, posato ? su ? 1 : .14 : 1, posato ? 1.6 : 2.6, DT); const pronto = cl((giri - .45) / .4, 0, 1);
-        yr = damp(yr, posato ? 0 : -I.x * 1.35, 4, DT); yaw += yr * DT; const s = Math.sin(yaw), c = Math.cos(yaw), vm = T.vmax * (avanti < 0 ? .5 : 1), basso = cl((p.y - suolo) / 2.5, .15, 1);
-        // la spinta orizzontale nasce dall'inclinazione: si accelera per gradi e si frena raddrizzandosi
-        const tx = posato || decolla ? 0 : s * avanti * vm * basso, tz = posato || decolla ? 0 : c * avanti * vm * basso, dx = tx - vx, dz = tz - vz, d = Math.hypot(dx, dz), am = (avanti ? 7.5 : 6) * pronto, k = d > 1e-4 ? Math.min(1, (am * DT) / d + (avanti ? 0 : DT * .5)) : 0; vx += dx * k; vz += dz * k;
-        const av = (vx * s + vz * c), lat = vx * c - vz * s, tetto = cl((ALTO - (p.y - suolo)) / 8, 0, 1); let vt = decolla ? 2.4 : su ? 8 * tetto : giu ? -5.5 * cl((p.y - suolo) / 7 + .16, 0, 1) : 0; if (p.y - suolo > ALTO + 2) vt = Math.min(vt, -2); if (posato) vt = -1; vt *= posato ? 1 : pronto; vy = damp(vy, vt, posato ? 20 : 3.2, DT);
+        yr = damp(yr, posato ? 0 : (pil ? pil.gira : -I.x) * cl(44 / Math.max(1, S.v), 1.25, 2.8), 11, DT); yaw += yr * DT; const s = Math.sin(yaw), c = Math.cos(yaw), vm = T.vmax * (avanti < 0 ? .5 : 1), basso = cl((p.y - suolo) / 2.5, .15, 1);
+        // otto motori elettrici: spinta pronta. Di traverso si corregge più forte che in avanti, così la rotta segue subito il muso
+        const fermo = posato || decolla ? 0 : 1; let volta = 0; if (!pil && fermo && avanti > 0) { const q = Math.hypot(vx, vz), e = wrap(yaw - Math.atan2(vx, vz)); if (q > 4 && Math.abs(e) < 2) { volta = cl(e * 8, -36 / q, 36 / q) * pronto; const A = Math.atan2(vx, vz) + volta * DT; vx = Math.sin(A) * q; vz = Math.cos(A) * q; volta *= q; } }      // la spinta di traverso gira la rotta senza mangiare velocità
+        const tx = fermo * (pil ? pil.vx : s * avanti * vm * basso), tz = fermo * (pil ? pil.vz : c * avanti * vm * basso), dx = tx - vx, dz = tz - vz, lungo = dx * s + dz * c, diTraverso = dx * c - dz * s, cala = lungo * (vx * s + vz * c) < 0, al_ = cl(lungo * 5, cala ? -17 : -13, cala ? 17 : 13) * pronto, at_ = volta ? 0 : cl(diTraverso * 7, -36, 36) * pronto; vx += (s * al_ + c * at_) * DT; vz += (c * al_ - s * at_) * DT; { const q = Math.hypot(vx, vz); if (q > T.vmax) { vx *= T.vmax / q; vz *= T.vmax / q; } } trav = damp(trav, at_ + volta, 10, DT);
+        const av = (vx * s + vz * c), lat = vx * c - vz * s, tetto = cl((ALTO - (p.y - suolo)) / 8, 0, 1); let vt = decolla ? 2.4 : pil ? pil.vy : su ? 11 * tetto : giu ? -8 * cl((p.y - suolo) / 7 + .16, 0, 1) : 0; if (p.y - suolo > ALTO + 2) vt = Math.min(vt, -2); if (posato) vt = -1; vt *= posato ? 1 : pronto; vy = damp(vy, vt, posato ? 20 : 6, DT);
         const chiede = { x: vx * DT, y: vy * DT, z: vz * DT }, m = w.move(p, chiede), piano = Math.hypot(vx, vz), fatto = Math.hypot(m.x, m.z) / DT;
         if (piano > 1.5 && fatto < piano * .75) { const perso = piano - fatto; vx = m.x / DT * .8 - s * Math.min(2, perso * .15); vz = m.z / DT * .8 - c * Math.min(2, perso * .15); sh = Math.min(1, sh + perso * .06); if (perso > 2) { snd.urto(perso * 5200); aptico.colpo(Math.min(.8, perso / 20)); partita?.urto(perso > 4); } }
-        const terra = quota(p.x, p.z, p.y + .8); if (p.y < terra) p.y = terra; const tocca = p.y - terra < .06 || chiede.y < -.004 && m.y > chiede.y * .35; if (tocca && vy <= 0 && !su) { if (!posato && vy < -.8) { snd.hit(200, .25, .1, .8, 'lowpass'); } if (piano < 3) { posato = true; vx = vz = 0; } vy = Math.max(vy, -.5); } if (!su && !decolla && giu === 0 && !posato && tocca) posato = true;
-        beccheggio = damp(beccheggio, cl(av / T.vmax * .30 + (dx * s + dz * c) * .028, -.38, .42) * (posato ? 0 : 1), 5, DT); rollio = damp(rollio, posato ? 0 : cl(yr * av * .022 - (dx * c - dz * s) * .012, -.45, .45), 5, DT); sh = damp(sh, 0, 5, DT);
-        S.v = Math.hypot(vx, vz); S.vy = vy; S.gas = Math.min(1, Math.abs(avanti) + su * .8); S.air = !posato; S.giri = giri; S.quota = p.y - suolo;
+        const terra = quota(p.x, p.z, p.y + .8); if (p.y < terra) p.y = terra; const tocca = p.y - terra < .06 || chiede.y < -.004 && m.y > chiede.y * .35; if (tocca && vy <= 0 && !su && !(pil && pil.vy > 0)) { if (!posato && vy < -.8) { snd.hit(200, .25, .1, .8, 'lowpass'); } if (piano < 3) { posato = true; vx = vz = 0; } vy = Math.max(vy, -.5); } if (!su && !decolla && giu === 0 && !posato && tocca && !(pil && (pil.vy > 0 || piano > 3))) posato = true;
+        beccheggio = damp(beccheggio, posato ? 0 : cl(av / T.vmax * .26 + al_ * .024, -.42, .48), 8, DT); rollio = damp(rollio, posato ? 0 : cl(Math.atan(trav / 9.81) * .72, -.8, .8), 9, DT); sh = damp(sh, 0, 5, DT);
+        S.v = Math.hypot(vx, vz); S.vy = vy; { const sforzo = Math.hypot(al_, trav, vy > 0 ? vy * .8 : 0) / 20; S.gas = damp(S.gas, posato ? su * .5 : Math.min(1, .18 + sforzo + .4 * (S.v / T.vmax) ** 2), 12, DT); energia.vola(DT, 'quadri', posato ? .02 + giri * .04 : 1, { m: T.massa, v: S.v, vy, spinta: Math.hypot(1, al_ / 9.81, trav / 9.81), area: 14, cx: 1.1 }); } S.air = !posato; S.giri = giri; S.quota = p.y - suolo;
       },
       draw(al, dt) {
         const q = o.clone().lerp(p, al), y = oy + wrap(yaw - oy) * al; if (!M) return q; const t = time.value, f = posato ? 0 : 1; M.G.position.set(q.x, q.y + (posato ? 0 : Math.sin(t * 1.7) * .03), q.z); M.G.rotation.set(0, y, 0); M.body.rotation.set(beccheggio + Math.sin(t * 1.3) * .006 * f, 0, -rollio + Math.sin(t * 1.1 + 1) * .006 * f, 'YXZ');
         M.gira(giri, dt); M.lamp.emissiveIntensity = .5 + day.dark * 2.5; M.tail.emissiveIntensity = .2 + day.dark * .8 + (Math.sin(t * 6) > .93 ? 1.4 : 0); vicinoA(.25);
-        const sp = S.v, vib = SW() * Math.max(0, sh - .2) * .14; camera.esterna({ id: 'drone', base: V(q.x, q.y + 1.1, q.z), alto: .9, verso: y, svolta: -yr * .12, rapido: 2.4 + Math.min(2, sp * .06), giro: look.x, el: .24 + look.y * .8 - cl(S.vy * .012, -.08, .08), lungo: (8.2 + sp * .05) * (ampia ? 1.7 : 1), corto: 2.6, avanti: 3 + cl(S.quota * .05, 0, 4), segue: 24, segueY: 16, r: .35, ex: w.b, dt, scossa: { x: 0, y: Math.sin(t * 58) * vib }, interno: V(q.x, q.y + 1.3, q.z) });
+        const sp = S.v, vib = SW() * Math.max(0, sh - .2) * .14; camera.esterna({ id: 'drone', base: V(q.x, q.y + 1.1, q.z), alto: .9, verso: y, svolta: -cl(yr, -1.35, 1.35) * .12, rapido: 3.6 + Math.min(2, sp * .06), giro: look.x, el: .24 + look.y * .8 - cl(S.vy * .012, -.08, .08), lungo: (8.2 + sp * .05) * (ampia ? 1.7 : 1), corto: 2.6, avanti: 3 + cl(S.quota * .05, 0, 4), segue: 24, segueY: 16, r: .35, ex: w.b, dt, scossa: { x: 0, y: Math.sin(t * 58) * vib }, interno: V(q.x, q.y + 1.3, q.z) });
         this.fov = 66 + Math.min(5, sp * .12); return q;
       }
     };
@@ -1237,9 +1330,15 @@ export async function start(data) {
     const t = m ? m.testo + (m.via ? ' in ' + m.via : '') : st.resta < 60 ? 'Sei quasi arrivato' : 'Prosegui' + (st.R.vie[nav.punto(st.R, st.d)[2]]?.n ? ' su ' + st.R.vie[nav.punto(st.R, st.d)[2]].n : ' dritto'); if ($('guida-testo').textContent !== t) $('guida-testo').textContent = t;
     $('guida-poi').textContent = m?.poi ? 'poi ' + m.poi.testo.toLowerCase() : ''; g.classList.toggle('vicina', !!qui);
   }
+  function versoCivico(q) {
+    const auto = mode === 'auto' || mode === 'moto', va = r => (!auto || r.car) && r.kind !== 'steps', pa = q.via.toLowerCase().split(' ').filter(w => w.length > 3).at(-1) || '', sua = city.nearRoad(q.x, q.z, r => va(r) && r.n?.toLowerCase().includes(pa)), r = sua && sua.d < 45 ? sua : city.nearRoad(q.x, q.z, va); if (!r || r.d > 120) { note(q.n + ' è fuori dalla mappa'); return true; }
+    meta = { n: q.n }; route[mode] = [Object.assign(V(r.x, quota(r.x, r.z, (city.quota || H)(r.x, r.z, r.r) + .5), r.z), { n: q.n })]; prog[mode] = 0; clock[mode] = 0; note(q.chiesto && !q.esatto ? 'Il ' + q.chiesto + ' non è rilevato: si va a ' + q.n : 'Si va a ' + q.n); return true;
+  }
   /** Meta scelta dal giocatore: il punto di via più vicino raggiungibile con il mezzo che si sta usando. */
   function vaiA(nome) {
-    const v = nome.trim().toLowerCase(); if (!v || !mode || !nav) return false; const p = segnali.luoghi.map(l => [l.n, l.x, l.z]).concat(city.places), t = p.find(q => q[0].toLowerCase() === v) || p.find(q => q[0].toLowerCase().includes(v)); if (!t) return false;
+    // via e numero: si arriva davanti al portone, sulla strada che porta quel nome
+    if (/\d\s?\/?\s?[a-z]?\s*$/i.test(nome) && mode && nav && !segnali.luoghi.some(l => l.n.toLowerCase() === nome.trim().toLowerCase())) { const q = cercaIndirizzo(nome, 1)[0]; if (q) return versoCivico(q); }
+    const v = nome.trim().toLowerCase(); if (!v || !mode || !nav) return false; const p = segnali.luoghi.map(l => [l.n, l.x, l.z]).concat(city.places), t = p.find(q => q[0].toLowerCase() === v) || p.find(q => q[0].toLowerCase().includes(v)); if (!t) { const q = cercaIndirizzo(nome, 1)[0]; return q ? versoCivico(q) : false; }
     const auto = mode === 'auto' || mode === 'moto', r = city.nearRoad(t[1], t[2], q => (!auto || q.car) && q.kind !== 'steps'); if (!r) return false; meta = { n: t[0] }; route[mode] = [Object.assign(V(r.x, quota(r.x, r.z, (city.quota || H)(r.x, r.z, r.r) + .5), r.z), { n: t[0] })]; prog[mode] = 0; clock[mode] = 0; note('Si va a ' + t[0]); return true;
   }
 
@@ -1451,6 +1550,7 @@ export async function start(data) {
     if (guida) { const R = guida.R; mmCx.strokeStyle = '#ffb84d'; mmCx.lineWidth = 4.5; mmCx.beginPath(); for (let d = guida.d, k = 0, F = Math.min(R.L, guida.d + 60 + r / scale * 1.6); d <= F; d += 3, k++) { const a = nav.libero(R, d); mmCx[k ? 'lineTo' : 'moveTo']((a[0] - pl.x) * scale, (a[1] - pl.z) * scale); } mmCx.stroke(); }
     mmCx.fillStyle = '#e8ecf2'; for (const l of segnali.luoghi) if (Math.hypot(l.x - pl.x, l.z - pl.z) < r / scale + 10) mmCx.fillRect((l.x - pl.x) * scale - 2.5, (l.z - pl.z) * scale - 2.5, 5, 5);
 
+    if (legge.st.livello && attori && performance.now() % 700 < 460) for (const a of attori.volanti) { let x = (a.p.x - pl.x) * scale, y = (a.p.z - pl.z) * scale; const d = Math.hypot(x, y), m = r - 9; if (d > m) { x *= m / d; y *= m / d; } mmCx.fillStyle = '#5b9bff'; mmCx.beginPath(); mmCx.arc(x, y, 5, 0, 6.2832); mmCx.fill(); }      // pattuglie: puntini blu, anche fuori dal bordo
     // Tappa attiva
     const tgt = partita?.nascosta ? null : route[mode]?.[prog[mode]];
     if (tgt) {
@@ -1495,7 +1595,7 @@ export async function start(data) {
     if (d < raggio(t) && Math.abs(pl.y - t.y) < (mode === 'gatto' && !partita?.corso ? .55 : mode === 'drone' ? t.quota ? 11 : 200 : 2.6) && (!partita?.corso || partita.tappa(t, d, dt, P[mode].S.v))) {
       prog[mode]++;
       snd.hit(1500, .25, .35, 14); segnali.preso(); const era = meta; meta = null;
-      if (partita?.arrivo(prog[mode], r.length)) { if (prog[mode] < r.length) note((t.fa || 'Tappa') + ' ' + prog[mode] + ' di ' + r.length); return d; }
+      if (partita?.arrivo(prog[mode], r.length)) { if (prog[mode] && prog[mode] < r.length) note((t.fa || 'Tappa') + ' ' + prog[mode] + ' di ' + r.length); return d; }
       if (prog[mode] >= r.length) {
         note(era ? 'Sei arrivato: ' + era.n : 'Percorso completato in ' + clock[mode].toFixed(1) + ' s');
         prog[mode] = 0; clock[mode] = 0;
@@ -1545,7 +1645,8 @@ export async function start(data) {
   const SCALA = mobile ? [[0, 1], [1, 1], [2, .85], [3, .85], [3, .72], [4, .72], [5, .6]] : [[0, 1], [1, 1], [2, 1], [3, 1], [3, .85], [4, .85], [4, .72], [5, .72], [5, .6]];
   let gradino = 0;
   const applica = (g, subito) => {
-    const [l, k] = SCALA[g]; postfx.livello(l); if (Math.abs(pr - prMax * k) > .001) { pr = prMax * k; subito ? size() : ridim = true; }
+    // Zoro: a quella velocità il dettaglio non si vede. Meno geometria, riflessi e ombre in cambio di fotogrammi regolari; la scia di movimento invece resta fitta
+    const [l, k] = SCALA[g], z = inZoro; postfx.livello(z ? Math.max(l, 4) : l); postfx.o.mb.fitti = z ? mobile ? 8 : 14 : 0; if (Math.abs(pr - prMax * k) > .001) { pr = prMax * k; subito ? size() : ridim = true; }
     if (!navigator.webdriver) try { localStorage.setItem('viterbo-q', g); } catch { /* memoria non disponibile */ }
   };
   // si riparte dalla qualità trovata la volta scorsa, senza i primi secondi a scatti (le prove automatiche partono sempre piene)
@@ -1713,13 +1814,13 @@ export async function start(data) {
 
   // ---------- partita: mezzi e abiti sbloccati, sfide, mappa scoperta
   const nebbia = data && city.carta ? creaNebbia(city, memoria) : null;
-  const chiusa = m => !!partita && m in CLASSI && !CLASSI[m].some(partita.ha);
+  const chiusa = m => !!partita && m in CLASSI && !CLASSI[m].some(partita.guida);
   function chiavi() { for (const b of document.querySelectorAll('button[data-m]')) { const c = chiusa(b.dataset.m); b.classList.toggle('chiusa', c); b.title = c ? 'Si sblocca vincendo una sfida' : ''; } }
   /** Il giocatore chiede un mezzo: se la classe è già in uso si passa alla variante successiva fra quelle sbloccate. */
   function cambia(m) {
     if (!partita || !(m in CLASSI)) { switchMode(m); return; }
-    const L = CLASSI[m].filter(partita.ha), c = partita.corso; if (c && !c.esito && c.s.classe === m) { if (P[m].tipo !== c.s.mezzo) P[m].monta(c.s.mezzo); if (mode !== m) switchMode(m); return; }
-    if (!L.length) { const t = NOME_CLASSE[m] + ': si sblocca vincendo una sfida'; if (mode) { note(t + (touch ? '' : ' (tasto L)')); snd.hit(220, .2, .16, 2); } else $('invito').textContent = 'Questo lo vinci con una sfida.'; return; }
+    const L = CLASSI[m].filter(partita.guida), c = partita.corso; if (c && !c.esito && c.s.classe === m) { if (P[m].tipo !== c.s.mezzo) P[m].monta(c.s.mezzo); if (mode !== m) switchMode(m); return; }
+    if (!L.length) { const sq = CLASSI[m].find(partita.ha), t = sq ? MEZZI[sq].nome + ' sotto sequestro: torna fra ' + legge.manca(sq) : NOME_CLASSE[m] + ': si sblocca vincendo una sfida'; if (mode) { note(t + (touch ? '' : ' (tasto L)')); snd.hit(220, .2, .16, 2); } else $('invito').textContent = 'Questo lo vinci con una sfida.'; return; }
     if (mode === m && L.length > 1) { scegli(L[(L.indexOf(P[m].tipo) + 1) % L.length]); return; } if (!L.includes(P[m].tipo)) P[m].monta(L.includes(scelte[m]) ? scelte[m] : L[0]); switchMode(m);
   }
   /** Dal garage o come premio: si usa subito. */
@@ -1734,21 +1835,24 @@ export async function start(data) {
     if (R) for (let d = 0; d < Math.min(60, R.L * .5); d += 4) { const p = nav.libero(R, d + .5), q = nav.punto(R, d + 5), k = nav.punto(R, d + .5), yaw = Math.atan2(q[0] - k[0], q[1] - k[1]); if (m === 'auto' ? ingombro(p[0], p[1], yaw) || inSosta(p[0], p[1], 1.2) : inSosta(p[0], p[1], .5) || city.solidAt(p[0], p[1])) continue; x = p[0]; z = p[1]; h = yaw; break; }
     const r = city.nearRoad(x, z), y = quota(x, z, (city.quota || H)(x, z, r?.r) + .5); if (mode !== m) enter(m); spawnP[m] = Object.assign(V(x, y, z), { a: h }); riposta = m !== 'auto' && riposta; P[m].place(V(x, y, z), h); homeP.set(x, y, z); enter(m); nebbia.scopri(x, z);
   }
+  attori = data ? creaAttori({ city, H, nav, traffico: life.traffico, fleet, stili: STYLES, ingombro: creaIngombri(city, { giardini, lampioni: lampioni?.tutti, H }), scene, world, RAPIER, luoghi: () => segnali.luoghi, massimo: mobile ? 2 : 3 }) : null;
   if (nebbia) {
     const suoni = { si: [[880, 0], [1175, 110], [1568, 220], [2093, 330]], no: [[330, 0], [220, 160]], scatto: [[2600, 0], [1500, 70]], distintivo: [[1568, 0], [2093, 120]] }, ritratti = new Map(); let mostrato = 0;
     const stato = () => { const p = mode ? P[mode].pos : homeP, l = guida && !partita.nascosta ? (() => { const L = []; for (let d = guida.d; d <= guida.R.L; d += 8) L.push(nav.punto(guida.R, d)); return [L]; })() : null; return { io: { x: p.x, z: p.z, a: mode ? P[mode].heading ?? 0 : 0 }, linea: l, fatte: mode ? prog[mode] : 0 }; };
     partita = creaPartita({
-      memoria, nebbia, city, nav, H, segnali, nota: note, incassa: n => bottega?.incassa(n), modo: () => mode, variante: c => P[c].tipo, porta,
+      legge, memoria, nebbia, city, nav, H, segnali, nota: note, incassa: n => bottega?.incassa(n), modo: () => mode, variante: c => P[c].tipo, porta,
       suono: k => { aptico.evento(k); for (const [f, t] of suoni[k]) setTimeout(() => snd.hit(f, .22, .3, 12), t); },
       monta(c, id) { P[c].monta(id); }, ora: h => { const a = day.adesso; day.set(h); day.adesso = a; }, pioggia(si) { aria.forza(si ? 'pioggia' : aria.stato === 'pioggia' ? 'schiarita' : aria.stato); },   // durante una sfida il tempo non cambia: i tempi restano confrontabili
       tappe(m, l) { route[m] = l.map(t => Object.assign(V(t.x, quota(t.x, t.z, (city.quota || H)(t.x, t.z, city.nearRoad(t.x, t.z)?.r) + .5), t.z), { ...t })); for (const q of route[m]) { q.y ??= H(q.x, q.z); if (q.quota) q.y = H(q.x, q.z) + q.quota; } prog[m] = 0; clock[m] = 0; meta = null; },
       sguardo: () => ({ p: cam.position, f: cam.getWorldDirection(tmpF) }), fine(s, e) { note(e.ok ? 'Sfida completata!' : e.perche); setTimeout(() => partita.corso?.s === s && plancia.risultato(s, e), e.ok ? 1100 : 1600); },
-      restituisci() { aria.forza(null); for (const m in CLASSI) if (!partita.ha(P[m].tipo)) { const L = CLASSI[m].filter(partita.ha); if (L.length) { P[m].monta(L.includes(scelte[m]) ? scelte[m] : L[0]); if (mode === m) enter(m); } else if (mode === m) switchMode('piedi'); } },
+      restituisci() { aria.forza(null); for (const m in CLASSI) if (!partita.guida(P[m].tipo)) { const L = CLASSI[m].filter(partita.guida); if (L.length) { P[m].monta(L.includes(scelte[m]) ? scelte[m] : L[0]); if (mode === m) enter(m); } else if (mode === m) switchMode('piedi'); } },
+      scena(s) { attori.vuota(); if (!s) { sirena = false; return; } if (s.urgente) sirena = true; if (s.scena) attori.monta(s.scena, P[s.classe].pos, P[s.classe].heading ?? 0); },
+      compagni(p) { const q = attori.guida(p), r = q && route[mode]?.[prog[mode]]; if (r && (r.preda || r.corteo && !q.arrivato) && Math.hypot(r.x - q.x, r.z - q.z) > (r.preda ? 22 : 1e9)) { route[mode] = route[mode].slice(); route[mode][prog[mode]] = Object.assign(V(q.x, q.y, q.z), { n: r.n, fa: r.fa, preda: r.preda }); } return q; },
       avviso(b) { if (!mode || pausa || performance.now() < mostrato) return false; const e = $('premio'); e.querySelector('b').textContent = b.sigla; e.querySelector('strong').textContent = b.nome; e.querySelector('small').textContent = b.come; e.classList.add('su'); mostrato = performance.now() + 4600; setTimeout(() => e.classList.remove('su'), 3900); for (const [f, t] of suoni.distintivo) setTimeout(() => snd.hit(f, .2, .4, 14), t); return true; }
     });
     bottega = creaBottega({ memoria, partita: () => partita, plancia: () => plancia, city, nota: note, danno: () => auto.danno, ripara: () => auto.danno.ripara(), ricarica: () => bici.ricarica(), scopri: (x, z, r) => nebbia.scopri(x, z, r), scegli, rimonta(id) { const m = MEZZI[id].classe; if (P[m].tipo === id) P[m].monta(id); }, inUso: () => mode ? P[mode].tipo || null : null,
       ignoto() { const p = mode ? P[mode].pos : homeP; return segnali.luoghi.filter(l => !nebbia.visto(l.x, l.z)).sort((a, b) => Math.hypot(a.x - p.x, a.z - p.z) - Math.hypot(b.x - p.x, b.z - p.z))[0]; } });
-    plancia = creaPlancia({ elabora: () => { const o = bottega.officina; return o && { n: o.n, x: o.posto.x, z: o.posto.z }; }, danno: () => auto.danno, ripara() { auto.danno.ripara(); note('Auto come nuova'); },
+    plancia = creaPlancia({ legge, elabora: () => { const o = bottega.officina; return o && { n: o.n, x: o.posto.x, z: o.posto.z }; }, danno: () => auto.danno, ripara() { auto.danno.ripara(); note('Auto come nuova'); },
       memoria, nebbia, partita, segnali, nav, city, stato, nota: note, scegli, vernici, telaio: () => telaioDi(),
       vernicia(id, s) { if (s) vernici[id] = s; else delete vernici[id]; for (const k of [...ritratti.keys()]) if (k === id) ritratti.delete(k); const G = telaioDi(); if (G) vernicia(G, vernici[id]); memoria.tocca(300); }, inUso: () => mode ? P[mode].tipo || null : null,
       pausa(si) { pausa = si; for (const k in key) key[k] = 0; for (const k in btn) btn[k] = 0; pad.x = pad.y = 0; if (si) document.exitPointerLock?.(); zitto(); },
@@ -1795,10 +1899,12 @@ export async function start(data) {
   $('btn-audio').onclick = e => { audio(!$('snd').checked); e.currentTarget.blur(); };
   // Dove andiamo?
   function apriDove(si) {
-    $('dove').hidden = !si; $('btn-dove').setAttribute('aria-expanded', si); if (!si) { $('dove-nome').blur(); return; } if (document.pointerLockElement) document.exitPointerLock?.(); for (const k in key) key[k] = 0;
+    if (si) caricaIndirizzi(); $('dove').hidden = !si; $('btn-dove').setAttribute('aria-expanded', si); if (!si) { $('dove-nome').blur(); return; } if (document.pointerLockElement) document.exitPointerLock?.(); for (const k in key) key[k] = 0;
     const p = P[mode].pos; $('dove-vicini').replaceChildren(...[...segnali.luoghi].filter(l => Math.hypot(l.x - p.x, l.z - p.z) > 40).sort((a, b) => Math.hypot(a.x - p.x, a.z - p.z) - Math.hypot(b.x - p.x, b.z - p.z)).slice(0, 7).map(l => { const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = l.n; b.onclick = () => { if (vaiA(l.n)) apriDove(false); }; return b; })); $('dove-nome').value = ''; if (!mobile) $('dove-nome').focus();
   }
   $('btn-dove').onclick = e => { apriDove($('dove').hidden); e.currentTarget.blur(); };
+  // mentre si scrive: vie e civici che corrispondono, al posto dei luoghi vicini
+  $('dove-nome').oninput = async e => { await caricaIndirizzi(); const t = e.target.value; if (t.trim().length < 3) return; const L = cercaIndirizzo(t, 6); if (!L.length) return; $('dove-vicini').replaceChildren(...L.map(q => { const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = q.n; b.onclick = () => { if (q.chiesto) { if (versoCivico(q)) apriDove(false); } else { $('dove-nome').value = q.via + ' '; $('dove-nome').focus(); } }; return b; })); };
   $('dove').onsubmit = e => { e.preventDefault(); if (vaiA($('dove-nome').value)) apriDove(false); else note('Nessun luogo con questo nome'); };
   $('dove').onkeydown = e => { if (e.key === 'Escape') { e.stopPropagation(); apriDove(false); } };
   for (const k of ['percorso', 'luoghi']) $('opz-' + k).onchange = e => { opz[k] = e.target.checked; };
@@ -1817,7 +1923,7 @@ export async function start(data) {
     if (tra?.viaggio) tra.porta(); else { if (KINEMATICS.includes(mode)) P[mode].step(I); sblocca(DT); }
     // Passo fisso: 60 Hz per chi cammina, 120 Hz (o altro, dal banco prova) finché l'auto è in moto
     const on = mode === 'auto', n = on || auto.sveglia ? sim.hz / 60 : 1, h = DT / n;
-    world.timestep = h; auto.begin(); { const b = urti.prima(DT, gioca()); if (b && mode !== 'auto') P[mode].botta?.(b * .85); }
+    attori?.passo(DT); world.timestep = h; auto.begin(); { const b = urti.prima(DT, zoro?.st.attivo ? null : gioca()); if (b) reato('urto', b); if (b && mode !== 'auto') P[mode].botta?.(b * .85); }
     for (let s = 0; s < n; s++) {
       bambole.prima(h); auto.step(on ? I : idle, on, h, s === 0);
       for (const a of parked) if (!a.b.isSleeping()) a.vc.updateVehicle(h, undefined, undefined, c => c.parent()?.handle !== a.b.handle);
@@ -1833,17 +1939,18 @@ export async function start(data) {
   const GI = { x: 0, y: 0, z: 0, yaw: 0, vx: 0, vz: 0, hw: .3, hl: .3, mezzo: false };
   function gioca() {
     if (!mode || mode === 'gatto' || mode === 'drone' && drone.S.quota > 2.2 || tra?.viaggio) return null; const p = P[mode].pos, a = P[mode].heading ?? 0; GI.mezzo = mode !== 'piedi'; const q = mode === 'auto' ? null : MEZZI[P[mode].tipo]; GI.massa = q?.massa || 0; GI.peso = mode === 'auto' ? auto.sim.P.mass : GI.massa; if (mode === 'auto') { GI.hw = auto.mis.W / 2 - .045; GI.hl = auto.mis.L / 2 - .11; } else { [GI.hw, GI.hl] = q?.lati || [.28, .28]; if (q) GI.hw *= .72; }     // il manubrio passa sopra i cofani e gli specchi: conta la sagoma di gambe e telaio
-    GI.due = !!q; GI.x = p.x; GI.z = p.z; GI.y = mode === 'auto' ? p.y - .57 : p.y; GI.yaw = a;
+    GI.magico = !!zoro?.st.attivo; GI.due = !!q; GI.x = p.x; GI.z = p.z; GI.y = mode === 'auto' ? p.y - .57 : p.y; GI.yaw = a;
     if (mode === 'auto') { const l = auto.A.b.linvel(); GI.vx = l.x; GI.vz = l.z; } else { const v = GI.mezzo ? P[mode].velocita : P[mode].S.v; GI.vx = Math.sin(a) * v; GI.vz = Math.cos(a) * v; } return GI;
   }
-  const altri = () => { const o = urti.tutti.slice(); for (const a of [...parked, ...(mode && mode !== 'auto' ? [auto.A] : [])]) { const t = a.b.translation(), r = a.b.rotation(); o.push({ x: t.x, z: t.z, yaw: 2 * Math.atan2(r.y, r.w), vx: 0, vz: 0, hw: auto.mis.W / 2, hl: auto.mis.L / 2 - .09 }); } return o; };
+  const altri = () => { const o = urti.tutti.slice(); for (const a of [...parked, ...(mode && mode !== 'auto' ? [auto.A] : [])]) { const t = a.b.translation(), r = a.b.rotation(); o.push({ x: t.x, z: t.z, yaw: 2 * Math.atan2(r.y, r.w), vx: 0, vz: 0, hw: auto.mis.W / 2, hl: auto.mis.L / 2 - .09 }); } if (attori) for (const q of attori.ost()) o.push(q); return o; };
   life.eventi = {
-    clacson(x, z, i) { if (!mode) return; const p = P[mode].pos, d = Math.hypot(x - p.x, z - p.z); if (d < 70) snd.clacson(i, 1 / (1 + d * d / 140)); },
+    contromano(x, z) { if (!mode) return; const p = P[mode].pos; if (Math.hypot(x - p.x, z - p.z) < 60) note('Attenzione: un anziano ha sbagliato strada e arriva contromano'); },
+    clacson(x, z, i) { if (!mode) return; const p = P[mode].pos, d = Math.hypot(x - p.x, z - p.z); if (d < 70) snd.clacson(i, 1 / (1 + d * d / 140), life.traffico.auto.find(c => c.id === i)?.v.style || ''); },
     lancia(M, d, dir) { const R = bambole.lancia(M, d); return R; },
     trascina(dt) { if (mode === 'auto') { const l = auto.A.b.linvel(), v = Math.hypot(l.x, l.z) || 1, k = -MASSA * 9.81 * .62 * dt / v; auto.A.b.applyImpulse({ x: l.x * k, y: 0, z: l.z * k }, true); } else P[mode].velocita *= Math.exp(-dt * 3); },
     investito(e, v) { // niente sangue: il passante cade e si rialza; chi guida sente il colpo
       snd.hit(150, Math.min(.8, .2 + v * .05), .16, .8, 'lowpass'); if (mode === 'auto') { auto.hit(v * 2600); const l = auto.A.b.linvel(), k = -MASSA * auto.sim.P.mass / (auto.sim.P.mass + MASSA) * .85; auto.A.b.applyImpulse({ x: l.x * k, y: 0, z: l.z * k }, true); } else P[mode].botta?.(scambio(v, GI.massa || 90).perso * .85); partita?.urto();
-      note('Hai urtato un passante: rallenta'); dilla('urto');
+      note('Hai urtato un passante: rallenta'); reato('passante', v); dilla('urto');
     }
   };
   function urto(e) {
@@ -1857,7 +1964,7 @@ export async function start(data) {
       else if (f > 150) snd.hit(1100, Math.min(.35, f / 4500), .1, 2.5);
   }
 
-  let giroM = 0, inVolo = 0;
+  let giroM = 0, inVolo = 0, lontano = 0;
   const mix = (a, b, t) => a + (b - a) * t;
   function shade(p, dt) {
     if (tick % 8 === 0) {
@@ -1882,7 +1989,8 @@ export async function start(data) {
   let giaX = 0, giaZ = 0, corsaX = 0, corsaZ = 0, lavoro = 8;
   function frame(dt, draw = true) {
     time.value += dt;
-    acc += Math.min(dt, follia > .02 && mode !== 'auto' ? .085 : .05);   // al più tre passi: recuperarne sei allungherebbe ancora il fotogramma lento. In moto e ad alta velocità i passi costano poco e perderli si vedrebbe come uno strappo
+    dt = Math.min(dt, mode === 'auto' ? .067 : .085);      // camera e fisica avanzano dello stesso tempo: con due tempi diversi, nei fotogrammi lenti il mezzo «pompa» avanti e indietro (prova: tools/avanti_indietro.mjs)
+    acc += dt;   // al più tre passi: recuperarne sei allungherebbe ancora il fotogramma lento. In moto e ad alta velocità i passi costano poco e perderli si vedrebbe come uno strappo
     if (sim.attiva) while (acc >= DT) { physics(); acc -= DT; }
     else { acc = 0; if (sim.orbita && mode === 'auto') { look.x = wrap(look.x + dt * .22); look.t = 1; } }
     const al = acc / DT;
@@ -1908,14 +2016,14 @@ export async function start(data) {
     shops.update(day.dark);
     landmarks.update(day.dark);
     urbanGroup.userData.update?.(time.value, day.dark);
-    life.update(dt, p, day.dark, cam, gioca(), altri(), day.h); city.soste?.update(day.h, p.x, p.z, life.traffico.inVista);
+    if (!pausa) giustizia(dt, p, sp); servizio(dt); attori?.disegna(cam.position, day.dark); life.update(dt, p, day.dark, cam, gioca(), altri(), day.h); city.soste?.update(day.h, p.x, p.z, life.traffico.inVista);
     bambole.disegna(al, dt, time.value); contatto.update(p.x, p.z);
     fleet.alta = postfx.o.f05; auto.A.m.setDetail(postfx.o.f05); landmarks.cull(p.x, p.z, postfx.o.f05); shops.cull(p.x, p.z, postfx.o.f05); cull.update(p.x, p.z); giardini?.update(p.x, p.z, VISTA.v, VISTA.q);
     fleet.update(p.x, p.z, day.dark, cam); fari(p.x, p.z, cam, day.dark);
     if (birds.update(dt, p, mode === 'gatto' ? sp * .45 : mode ? sp : 0, time.value) > 1) snd.flap();
     birds.near = 9;
 
-    if (data && (city.lavora?.() || ++giroC % 4 === 0)) { const vx = dt > 0 ? cl((p.x - giaX) / dt, -80, 80) : 0, vz = dt > 0 ? cl((p.z - giaZ) / dt, -80, 80) : 0; corsaX += (vx - corsaX) * .15; corsaZ += (vz - corsaZ) * .15; city.stream(p.x, p.z, mobile ? 2.4 : cl(12.5 - lavoro, 1.4, 5.5), false, corsaX, corsaZ); }   // si costruisce nel tempo che avanza al fotogramma, prima ciò che si ha davanti
+    if (data && (city.lavora?.() || ++giroC % 4 === 0)) { const vx = dt > 0 ? cl((p.x - giaX) / dt, -100, 100) : 0, vz = dt > 0 ? cl((p.z - giaZ) / dt, -100, 100) : 0; corsaX += (vx - corsaX) * .15; corsaZ += (vz - corsaZ) * .15; city.buffer = zoro?.st.attivo ? zoro.buffer() : null; city.stream(p.x, p.z, mobile ? city.buffer ? 4 : 2.4 : city.buffer ? cl(13 - lavoro, zoro.pronta < 150 ? 7 : 3, 11) : cl(12.5 - lavoro, 1.4, 5.5), false, corsaX, corsaZ); }   // si costruisce nel tempo che avanza al fotogramma, prima ciò che si ha davanti
     giaX = p.x; giaZ = p.z;
     if (Math.hypot(p.x - lampX, p.z - lampZ) > 90 && data) { lampX = p.x; lampZ = p.z; accendi(p.x, p.z); }
     for (const t0 = performance.now(); cottura && performance.now() - t0 < (cottura.fretta ? 9 : 2.5);) if (cottura.next().done) cottura = null;
@@ -1932,7 +2040,7 @@ export async function start(data) {
       const beam = day.beam;
       const hasLight = mode === 'auto' || mode === 'moto' || mode === 'bici' || mode === 'drone' && drone.S.quota < 30;
       const L = hasLight ? day.dark * (mode === 'auto' ? 80 : mode === 'moto' ? 72 : mode === 'drone' ? 110 : 58) : 0;
-      s.intensity = L;
+      s.intensity = L; if (riflesso) riflesso.visible = false;
       auto.A.m.lamp.emissiveIntensity = mode === 'auto' ? .6 + day.dark * 3 : .3;
       bici.E.faro.material.emissiveIntensity = mode === 'bici' ? .5 + day.dark * 2.5 : .3;
       moto.M.lamp.emissiveIntensity = mode === 'moto' ? .8 + day.dark * 3 : .3;
@@ -1952,14 +2060,16 @@ export async function start(data) {
           const f = V(0, 0, 1).applyQuaternion(moto.M.G.quaternion);
           s.position.copy(moto.M.G.position).addScaledVector(f, 0.85); s.position.y += .82;
           s.target.position.copy(s.position).addScaledVector(f, 13); s.target.position.y -= 1.0;
-          beam.visible = true;
+          // in impennata il fascio non trova più la strada: nell'aria pulita non si vede, resta il faro che abbaglia chi lo guarda
+          const su = cl(1 - (f.y - .07) / .38, 0, 1); s.intensity *= .06 + .94 * su * su; beam.visible = su > .02;
           beam.position.copy(s.position);
           beam.lookAt(s.target.position);
-          day.beamMat.uniforms.uOp.value = day.dark * 0.9;
+          day.beamMat.uniforms.uOp.value = day.dark * 0.9 * su * su;
+          abbaglio(s.position, f, day.dark, 1 - su);
         } else {
           // il faro sta sul manubrio, davanti a chi pedala, e gira con lo sterzo
           { const e = bici.E.faro; e.updateWorldMatrix(true, false); e.getWorldPosition(s.position); e.getWorldDirection(tmpF); s.position.addScaledVector(tmpF, .06); }
-          s.target.position.copy(s.position).addScaledVector(tmpF, 10); s.target.position.y -= 1;
+          { const su = cl(1 - (tmpF.y - .07) / .38, 0, 1); s.intensity *= .06 + .94 * su * su; } s.target.position.copy(s.position).addScaledVector(tmpF, 10); s.target.position.y -= 1;
           beam.visible = false;
         }
       } else {
@@ -1969,7 +2079,7 @@ export async function start(data) {
 
     // Tinta luce ambiente sul fumo/polvere (così di sera non brilla di bianco!)
     dust.setLight(scene.fog.color.clone().multiplyScalar(1.35).addScalar(0.18 * (1 - day.dark)));
-    dust.update(dt);
+    dust.update(dt); skid.passo(dt);
     weather.update(dt, aria.piove, uBrezza, scene.fog.color);
 
     if (city.water) city.water.bumpScale = 1.2 + Math.sin(time.value * 2) * .4;
@@ -1983,13 +2093,13 @@ export async function start(data) {
         const fd = Math.hypot(p.x - fx, p.z - fz);
         if (fd < 24) fProx = Math.max(fProx, 1 - fd / 24);
       }
-      if (tick % 15 === 0 && bottega) bottega.guarda(p.x, p.z, Math.abs(sp), mode !== 'gatto' && mode !== 'drone' && !tra?.viaggio && !air_() && !(partita?.corso && !partita.corso.esito));
+      if (tick % 15 === 0 && bottega) bottega.guarda(p.x, p.z, Math.abs(sp), mode !== 'gatto' && (mode !== 'drone' || !drone.S.air) && !tra?.viaggio && (mode === 'drone' || !air_()) && !(partita?.corso && !partita.corso.esito));
       if (tick % 30 === 0) { // che posto è: quanto verde attorno, quanta gente, che mese
         let n = 0; for (let i = 0; i < 12; i++) { const a = i * .5236, d = i % 2 ? 16 : 38; if (city.surface(p.x + Math.sin(a) * d, p.z + Math.cos(a) * d).k === 'erba') n++; }
         const g = calendario.data; luogo.verde = n / 12; luogo.centro = !city.inCentro || city.inCentro(p.x, p.z) ? 1 : 0; luogo.mese = g.getUTCMonth() + 1 + g.getUTCDate() / 31; luogo.persone = life.quanti(p.x, p.z, 38); luogo.dow = g.getUTCDay(); luogo.voci = $('gente').checked; { const r = city.nearRoad(p.x, p.z, r => r.car && /trunk|primary|secondary/.test(r.kind)); luogo.arteria = r ? Math.max(0, 1 - Math.max(0, r.d - 6) / (/secondary/.test(r.r.kind) ? 90 : 150)) : 0; } luogo.zona = Math.floor(p.x / 180) * 7 + Math.floor(p.z / 180);
         const vic = (l, R, f = q => q) => { let b = null, d = R; for (const q of l || []) { const w = f(q), D = Math.hypot(w[0] - p.x, w[1] - p.z); if (D < d) { d = D; b = q; } } return b; };
-        const B = vic((city.attivita || []).filter(a => /^(bar|pub|ristorante|pizzeria|gelateria)$/.test(a.g)), 24, a => [a.posto.x, a.posto.z]), gi = vic(suonano?.giochi, 130), sc = gi ? null : vic(suonano?.scuole, 130), ch = vic(suonano?.chiese, 420);
-        luogo.bar = B && { x: B.posto.x, z: B.posto.z, aperto: B.g === 'bar' ? day.h > 6.5 && day.h < 20.5 : B.g === 'pub' ? day.h > 18.5 || day.h < 1 : day.h > 12 && day.h < 15 || day.h > 19 && day.h < 23.3 }; luogo.giochi = gi ? { x: gi[0], z: gi[1] } : sc && { x: sc[0], z: sc[1], scuola: true }; { const o = vic(suonano?.officine, 90), l = vic(suonano?.lavori, 260); luogo.officina = o && { x: o[0], z: o[1] }; luogo.lavori = l && { x: l[0], z: l[1] }; } luogo.chiesa = ch && { x: ch[0], z: ch[1] };
+        const B = vic((city.attivita || []).filter(a => /^(bar|pub|ristorante|pizzeria|gelateria)$/.test(a.g)), 45, a => [a.posto.x, a.posto.z]), gi = vic(suonano?.giochi, 130), sc = luogo.dow > 0 && luogo.dow < 6 && day.h > 7.4 && day.h < 16.7 || !gi ? vic(suonano?.scuole, 150) : null, ch = vic(suonano?.chiese, 420);
+        luogo.bar = B && { x: B.posto.x, z: B.posto.z, aperto: B.g === 'bar' ? day.h > 6.5 && day.h < 20.5 : B.g === 'pub' ? day.h > 18.5 || day.h < 1 : day.h > 12 && day.h < 15 || day.h > 19 && day.h < 23.3 }; luogo.giochi = sc ? { x: sc[0], z: sc[1], scuola: true } : gi && { x: gi[0], z: gi[1] }; { const o = vic(suonano?.officine, 90), l = vic(suonano?.lavori, 260); luogo.officina = o && { x: o[0], z: o[1] }; luogo.lavori = l && { x: l[0], z: l[1] }; } luogo.chiesa = ch && { x: ch[0], z: ch[1] };
       }
       snd.rotori(mode === 'drone' ? drone.S.giri : 0, mode === 'drone' ? S.gas : 0, sp); snd.setFountain(fProx); luogo.v = Math.abs(sp); luogo.chiuso = mode === 'auto'; if (tick % 12 === 0) { const e = cam.matrixWorld.elements; luogo.flusso = life.traffico.flusso(p.x, p.z, e[0], e[2]); } snd.aria(aria, 1, day.h, luogo); snd.traffico(life.traffico.vivi(p.x, p.z), city.shared.uWet.value);
       { const c = tra?.F?.corpi.reduce((a, b) => b.v > .1 && b.d < (a?.d ?? 260) ? b : a, null), g = c?.casse.reduce((a, q) => { const d = Math.hypot(q.g.position.x - p.x, q.g.position.z - p.z); return !a || d < a.d ? { d, g: q.g.position } : a; }, null); snd.treno(g ? g.g.x : 0, g ? g.g.z : 0, g ? c.v : 0); }
@@ -2002,18 +2112,26 @@ export async function start(data) {
     const ct = p.clone(); if (inVolo > 0) ct.y = mix(p.y, Math.max(H(p.x, p.z), p.y - 40), inVolo); const pS = inVolo > 0 ? V(p.x, H(p.x, p.z), p.z) : p;
     if (mode) { const d = cam.getWorldDirection(V()).setY(0).normalize(); ct.addScaledVector(d, R * .48); }
     if (sc.right !== R) { sc.left = sc.bottom = -R; sc.right = sc.top = R; sc.updateProjectionMatrix(); }
+    postfx.ombre.dove = mode ? P[mode].pos : null;
     const z = KEY, x = V().crossVectors(UP, z).normalize(), y = V().crossVectors(z, x);
-    sun.target.position.copy(x).multiplyScalar(Math.round(ct.dot(x) / ts) * ts).addScaledVector(y, Math.round(ct.dot(y) / ts) * ts).addScaledVector(z, ct.dot(z));
-    sun.position.copy(sun.target.position).addScaledVector(z, 95);
+    // a passo d'uomo la mappa resta ferma finché ci si sposta poco: i bordi non formicolano. In velocità segue di continuo, a ogni ridisegno: a salti si vedeva avanzare a scatti il confine fra ombra nitida e larga
+    if (sunFermo.R !== R || !sunFermo.k.equals(z) || ct.distanceTo(sunFermo.p) > (Math.abs(sp) > 2.5 ? postfx.ombre.scade ? 0 : R * .25 : R * .07)) { sunFermo.p.copy(ct); sunFermo.R = R; sunFermo.k.copy(z);
+      sun.target.position.copy(x).multiplyScalar(Math.round(ct.dot(x) / ts) * ts).addScaledVector(y, Math.round(ct.dot(y) / ts) * ts).addScaledVector(z, ct.dot(z));
+      sun.position.copy(sun.target.position).addScaledVector(z, 95); }
     if (larga?.update(pS, KEY, time.value, city.pronte?.() ?? 0)) giardini?.larga(p.x, p.z, larga.R);
     { // dall'alto si vede lontano: meno foschia, masse e chiome oltre le case vere, monti spostati dietro la città
-      inVolo = damp(inVolo, mode === 'drone' ? cl((p.y - H(p.x, p.z) - 6) / 30, 0, 1) : 0, 2, dt); if (inVolo < .002) inVolo = 0; scene.fog.volo = inVolo; const su = mode === 'drone', k = su ? 6.5 : 1; city.panorama?.update(su, inVolo > .1 ? 5 : 3); giardini?.lontane.update(su, p.x, p.z, 2); if (!hl.monti) hl.scale.set(k, k, k); const L = su ? 3600 : 950; if (cam.far !== L) cam.far = L;
+      inVolo = damp(inVolo, mode === 'drone' ? cl((p.y - H(p.x, p.z) - 6) / 30, 0, 1) : 0, 2, dt); if (inVolo < .002) inVolo = 0; const su = mode === 'drone', k = su ? 6.5 : 1, Rl = su ? 1e9 : 2650;
+      // anche da terra il paesaggio c'è tutto, già pronto: masse e chiome fino a due chilometri, poi i monti. Sul telefono solo in volo.
+      const terso = !mobile && !!city.panorama; if (su || terso) { city.panorama?.update(true, inVolo > .1 ? 5 : 3, p.x, p.z, Rl); giardini?.lontane.update(true, p.x, p.z, 2, Rl); } else { city.panorama?.update(false); giardini?.lontane.update(false); } lontano = damp(lontano, terso ? .82 : 0, .8, dt); scene.fog.volo = Math.max(inVolo, lontano); if (!hl.monti) hl.scale.set(k, k, k); const L = su ? 3600 : terso ? 2700 : 950; if (cam.far !== L) cam.far = L;
     }
     sky.position.copy(cam.position);
     if (data && !hl.monti) hl.position.set(cam.position.x, 0, cam.position.z);
 
-    { const k = mode && !quieto ? cl((sp * 3.6 - 35) / 175, 0, 1) : 0; slancio = damp(slancio, k * k * (3 - 2 * k), slancio < k ? 1.1 : 2.2, dt); if (slancio < .001) slancio = 0; const f = mode && !quieto ? cl((sp * 3.6 - 200) / 130, 0, 1) : 0; follia = damp(follia, f * f * (3 - 2 * f), follia < f ? .9 : 1.8, dt); if (follia < .001) follia = 0; }
-    const fv = fovT ? fovT * (cam.aspect < 1 ? 1.12 : 1) : mode ? Math.min(106, (P[mode].fov + slancio * 7 + follia * 9) * (cam.aspect < 1 ? 1.12 : 1) * campo()) : cam.aspect < 1 ? 62 : 46;   // le vie sono in scala 1:1: lo spazio lo dà la prospettiva
+    // Zoro sta sotto i 200 all'ora, ma si deve sentire come il doppio: gli effetti leggono una velocità più alta di quella vera, e salgono e scendono piano
+    { const z = mode === 'auto' && !!zoro?.st.attivo; if (z !== inZoro) { inZoro = z; applica(gradino); } const e = z ? follia : 0; postfx.o.mb.otturatore = .55 + .4 * e; postfx.o.mb.max = .034 + .034 * e; }
+    velFx = damp(velFx, sp * (mode === 'auto' && zoro?.st.attivo ? 1.7 : 1), 3, dt); if (Math.abs(velFx - sp) < .05) velFx = sp;
+    { const k = mode && !quieto ? cl((velFx * 3.6 - 35) / 175, 0, 1) : 0; slancio = damp(slancio, k * k * (3 - 2 * k), slancio < k ? 1.1 : 2.2, dt); if (slancio < .001) slancio = 0; const f = mode && !quieto ? cl((velFx * 3.6 - 200) / 130, 0, 1) : 0; follia = damp(follia, f * f * (3 - 2 * f), follia < f ? .9 : 1.8, dt); if (follia < .001) follia = 0; }
+    const fv = fovT ? fovT * (cam.aspect < 1 ? 1.12 : 1) : mode ? Math.min(112, (P[mode].fov + slancio * 7 + follia * (mode === 'auto' && zoro?.st.attivo ? 17 : 9)) * (cam.aspect < 1 ? 1.12 : 1) * campo()) : cam.aspect < 1 ? 62 : 46;   // le vie sono in scala 1:1: lo spazio lo dà la prospettiva
     if (Math.abs(cam.fov - fv) > .02) cam.fov = damp(cam.fov, fv, 5, dt);
     cam.updateProjectionMatrix();
     self.__g?.occhio?.(cam); // inquadrature degli strumenti di prova
@@ -2032,8 +2150,14 @@ export async function start(data) {
       const gara = partita?.stato(b || partita.nascosta && t, d0); $('goal').classList.toggle('gara', !!gara); $('goal').hidden = !gara && !b; $('arrow').hidden = !!gara?.calore;
       dici('dist', gara?.calore || fmt(d)); const ks = gara ? 'md ' + gara.medaglia : ''; if ($('goal-md').className !== ks) $('goal-md').className = ks;
       dici('leg', gara ? (route[mode].length > 1 ? (prog[mode] + 1) + '/' + route[mode].length + ' · ' : '') + gara.cosa : (meta ? 'Meta' : route[mode]?.length ? (LAB[mode] + ' ' + (prog[mode] + 1) + '/' + route[mode].length) : 'Esplorazione libera') + (t.n ? ' · ' + t.n : ''));
-      dici('time', gara ? gara.tempo + ' · entro ' + gara.entro : guida ? 'Arrivo in ' + Math.max(1, Math.round(guida.tempo / 60)) + ' min' : ''); dici('or-ora', clk()); if (giorno_ !== calendario.giorno) { giorno_ = calendario.giorno; dici('or-data', calendario.testo() + (aria.scelta === 'vero' && calendario.scelta === 'oggi' ? gradi : '')); }
+      dici('time', gara ? gara.tempo + ' · entro ' + gara.entro : guida ? 'Arrivo in ' + Math.max(1, Math.round(guida.tempo / 60)) + ' min' : ''); dici('or-ora', clk()); if (giorno_ !== calendario.giorno) { giorno_ = calendario.giorno; dici('or-data', calendario.testo()); }
+      // meteo: la temperatura si mostra solo se è quella misurata; col tempo scelto a mano resta lo stato
+      { const m = aria.scelta === 'vero' ? gradi : null, st = m?.neve ? 'neve' : m && m.stato === aria.stato && aria.nebbia > .4 ? 'nebbia' : aria.stato === 'schiarita' ? 'velato' : aria.stato || 'sereno', ico = '#t-' + st + (/sereno|velato/.test(st) && day.dark > .5 ? 'n' : ''), e = $('tempo-hud'); if (e.hidden) e.hidden = false; if (e.dataset.i !== ico) { e.dataset.i = ico; $('tempo-ico').setAttribute('href', ico); } dici('tempo-gradi', m ? m.gradi + '°' : ''); dici('tempo-stato', st === 'neve' ? 'Neve' : st === 'nebbia' ? 'Nebbia' : TEMPI[aria.stato] || ''); }
+      insegnaTaxi();
+        if (mode === 'auto') { const Z = auto.danno.zone, k = JSON.stringify(Z), e = $('danni-hud'); if (e.dataset.k !== k) { e.dataset.k = k; e.hidden = k === '{}'; for (const q of e.querySelectorAll('[data-z]')) { const v = Z[q.dataset.z] || 0; q.setAttribute('class', v < .02 ? '' : v < .34 ? 'd1' : v < .67 ? 'd2' : 'd3'); } const N = { cofano: 'cofano', baule: 'bagagliaio', motore: 'motore', vetroa: 'parabrezza', vetrop: 'lunotto', a: 'muso', p: 'coda', as: 'davanti sinistra', ad: 'davanti destra', ps: 'dietro sinistra', pd: 'dietro destra', porta_s: 'porta sinistra', porta_d: 'porta destra', vetro_s: 'vetro sinistro', vetro_d: 'vetro destro', ruota_as: 'ruota ant. sinistra', ruota_ad: 'ruota ant. destra', ruota_ps: 'ruota post. sinistra', ruota_pd: 'ruota post. destra' }; const g = Object.entries(Z).sort((a, b) => b[1] - a[1])[0]; dici('danni-dove', g ? N[g[0]] + (Object.keys(Z).length > 1 ? ' +' + (Object.keys(Z).length - 1) : '') : ''); dici('danni-quanto', Math.round(auto.danno.totale * 100) + '%'); } } else $('danni-hud').hidden = true;
+      { const el = mode === 'auto' || mode === 'moto' || mode === 'drone' ? MEZZI[P[mode].tipo]?.elettrica : null, e = $('energia'); if (e.hidden === !!el) e.hidden = !el; if (el) { const q = energia.st, k = q.kW, f = (v, d) => v.toFixed(d).replace('.', ','), max = (el.kW || 90) * (k < 0 ? .7 : 1), u = v => v < 1 ? Math.round(v * 1000) + ' Wh' : f(v, 2) + ' kWh', c = k < -.6 ? 'resa' : ''; if (e.className !== c) e.className = c; dici('en-usata', u(q.usata)); dici('en-resa', u(q.resa)); $('en-barra').style.transform = 'scaleX(' + cl(-k / max, -1, 1).toFixed(3) + ')'; if (time.value - (enT || 0) > .3) { enT = time.value; const w = Math.round(-k); dici('en-ora', (w > 0 ? '+' : w < 0 ? '−' : '') + Math.abs(w) + ' kW'); dici('en-carica', Math.round(q.carica * 100) + '%'); dici('en-kwh', f(q.carica * q.cap, 1) + ' / ' + q.cap + ' kWh'); $('en-pieno').setAttribute('width', (q.carica * 62).toFixed(1)); $('en-batt').setAttribute('class', k < -.6 ? 'su' : q.carica < .1 ? 'rosso' : q.carica < .25 ? 'poco' : ''); } } }
       dici('kmh', Math.round((tra?.viaggio ? tra.vel : sp) * 3.6)); contaKm();
+      { const vola = mode === 'drone' && drone.pilota.ce(), si = vola || mode === 'auto' && !!MEZZI[auto.tipo].assistita, e = $('adas-scheda'), a = adas.st; if (e.hidden === si) e.hidden = !si; if (vola) { const c = 'spento'; if (e.className !== c) e.className = c; dici('adas-testo', drone.pilota.testo); } else if (si) { const c = !a.acceso ? 'spento' : a.grave ? 'grave' : a.avviso ? 'avviso' : ''; if (e.className !== c) e.className = c; dici('adas-testo', !a.acceso ? 'Assistente spento' : zoro?.st.attivo ? 'Zoro' : a.avviso || (guida && a.pausa ? 'In pausa: tocca il gas' : Math.abs(a.muro) > .03 ? 'Lontano dal muro' : Math.abs(a.scarto) > .5 ? 'Evita l’ostacolo' : a.va ? 'Ti porto io' : a.segue ? 'Dosa la frenata' : a.tiene ? 'Tiene la corsia' : 'Guidi tu')); if (a.acceso) quadro(a, Object.assign(adasG, { x: p.x, z: p.z, yaw: auto.heading, freno: key.dn || btn.brk }), time.value); } }
       $('hud').classList.toggle('via', !!document.pointerLockElement || sp > 2);
       if (touch) dici('info', 'km/h' + (mode === 'drone' ? ' · ' + Math.max(0, Math.round(drone.S.quota || 0)) + ' m' : S.batt != null ? ' · ' + Math.round(S.batt * 100) + '%' : '')); else dici('info', mode === 'drone' ? 'km/h · quota ' + Math.max(0, Math.round(drone.S.quota || 0)) + ' m' : 'km/h · ' + (CORRE[mode] && (key.run || btn.run || corsaFissa) ? 'di corsa · ' : '') + (city.pub?.(p.x, p.z) === 2 ? 'marciapiede' : S.surf.k).replace('basolato', S.surf.lastre ? 'lastre di peperino' : 'sampietrini').replace('sampietrini bagnato', 'sampietrini bagnati').replace('erba bagnato', 'erba bagnata').replace(/lastre( di peperino)? bagnato/, 'lastre di peperino bagnate').replace(/^lastre$/, 'lastre di peperino') + ((mode === 'auto' || mode === 'moto') ? ' · ' + (S.gear > 0 ? 'M' : '') + S.gear : mode === 'bici' ? ' · ' + (S.batt == null ? MEZZI[bici.tipo].nome : Math.round(S.batt * 100) + '%') : '') + dillo(pendenza = damp(pendenza, mode === 'auto' || mode === 'moto' || mode === 'bici' ? S.pend || 0 : 0, 3, dt)));
 
@@ -2069,15 +2193,15 @@ export async function start(data) {
     }
 
     if (draw) {
-      const speedNorm = mode ? cl((sp * 3.6 - 30) / 190, 0, 1) : 0;     // pieno solo a 220 km/h: a 100 la città deve scorrere come a 100
+      const speedNorm = mode ? cl((velFx * 3.6 - 30) / 190, 0, 1) : 0;     // pieno solo a 220 km/h: a 100 la città deve scorrere come a 100
       postfx.setVehicle(mode === 'auto' ? auto.corpo : null);
       { let n = []; if (!quieto && !gattoFuori) { if (mode === 'auto') { const m = auto.mis, G = auto.A.G; n = [luciScia[0].set((m?.W || 1.6) * .38, .12, -(m?.L || 3.8) / 2 + .05), luciScia[1].set(-(m?.W || 1.6) * .38, .12, -(m?.L || 3.8) / 2 + .05)]; for (const q of n) q.applyQuaternion(G.quaternion).add(G.position); }
           else if (mode === 'moto') { const M = moto.M, R = M.ruote; n = [luciScia[0].set(0, (R?.RP || .3) + .5, (R?.zP ?? -.7) - .2)]; M.body.updateWorldMatrix(true, false); M.body.localToWorld(n[0]); } }
-        scie.update(n, sp * 3.6, day.dark, cam, dt); }
+        scie.update(n, velFx * 3.6, day.dark, cam, dt, mode === 'auto' && zoro?.st.attivo ? 1 : 0); }
       if (city.shared.uWet.value > 0) postfx.refl.piano(p.x, p.z, H, dt);
       if (dbg) { renderer.info.autoReset = false; renderer.info.reset(); }
       postfx.render({
-        time: time.value, dt, speed: speedNorm, mosso: MOSSO() * slancio * (1 + follia * .55), folle: follia, dashcam: mode === 'gatto' && !gattoFuori, notte: day.dark, sole: { dir: KEY, luce: sun, quota: day.alt }, lampioni: day.pool, quota: p.y,
+        time: time.value, dt, speed: speedNorm, mosso: MOSSO() * slancio * (1 + follia * (mode === 'auto' && zoro?.st.attivo ? 1.1 : .55)), folle: follia, dashcam: mode === 'gatto' && !gattoFuori, notte: day.dark, sole: { dir: KEY, luce: sun, quota: day.alt }, lampioni: day.pool, quota: p.y,
         bagnato: city.shared.uWet.value, aria, veicolo: mode === 'auto' ? auto.veicolo : null,
         virtuale: !sim.attiva && mode === 'auto' ? { dir: V(0, 0, 1).applyQuaternion(auto.A.G.quaternion), v: sim.virtuale } : null
       });
@@ -2118,8 +2242,8 @@ export async function start(data) {
     }
   }
 
-  if (data && city.carta) { await step('Controllo gli orari', 91); const suolo = world.createRigidBody(RAPIER.RigidBodyDesc.fixed()); tra = await creaTrasporti({ city, world, RAPIER, fix: suolo, mobile, traffico: life.traffico, scene, day, P, note, snd, camera }).catch(e => { console.error(e); return null; }); }
-  await step('Metto in moto', 93);
+  if (data && city.carta) { await step(frase('ore'), 91); const suolo = world.createRigidBody(RAPIER.RigidBodyDesc.fixed()); tra = await creaTrasporti({ city, world, RAPIER, fix: suolo, mobile, traffico: life.traffico, scene, day, P, note, snd, camera }).catch(e => { console.error(e); return null; }); }
+  await step(frase('via'), 93);
   if (city.homes || !data) {
     const p = city.places.find(q => /plebiscito|fontana/i.test(q[0])) || city.places[0] || ['', 0, 0];
     spawn(p[1], p[2]);
@@ -2142,7 +2266,7 @@ export async function start(data) {
   for (let i = 0; i < 60; i++) physics();
   try { frame(1 / 60); } catch (e) { console.warn('Primo fotogramma', e); }      // cielo e luce d'ambiente nascono qui: gli shader vanno preparati dopo, altrimenti se ne preparano altri
   if (city.carta) await postfx.scalda().catch(e => console.warn('Riscaldamento degli shader saltato', e)); else renderer.compile(scene, cam);
-  self.__g = { get bottega() { return bottega; }, snd, calendario, scorci, bambole, THREE, RAPIER, aria, erbacce, weather, uNube, get tra() { return tra; }, tTex, T, frame, enter: switchMode, P, route, prog, city, get lampioni() { return lampioni; }, key, cam, renderer, world, look, scene, day, spawn, postfx, sim, auto, banco, life, fleet, urti, tocca, parked, gioca, pieghe, occhio: null, H, camera, quota, nav, segnali, vaiA, get guida() { return guida; }, partita, plancia, nebbia, memoria, cambia, scegli, MEZZI, porta, __rit: (id, c) => { const f = fotografa(modellino(id)); c.width = f.width; c.height = f.height; c.getContext('2d').drawImage(f, 0, 0); }, get mode() { return mode; } };
+  self.__g = { get attori() { return attori; }, legge, reato, get bottega() { return bottega; }, snd, calendario, scorci, bambole, THREE, RAPIER, aria, erbacce, weather, uNube, get tra() { return tra; }, tTex, T, frame, enter: switchMode, P, route, prog, city, get lampioni() { return lampioni; }, adas, get zoro() { return zoro; }, STYLES, key, cam, renderer, world, look, scene, day, spawn, postfx, sim, auto, banco, life, fleet, urti, tocca, parked, gioca, pieghe, occhio: null, H, camera, quota, nav, segnali, vaiA, get guida() { return guida; }, partita, plancia, nebbia, memoria, cambia, scegli, MEZZI, porta, __rit: (id, c) => { const f = fotografa(modellino(id)); c.width = f.width; c.height = f.height; c.getContext('2d').drawImage(f, 0, 0); }, get mode() { return mode; } };
   self.__ready = true;
   $('load').hidden = true;
   dispatchEvent(new Event('gioco-pronto'));   // l'ultima frase in viterbese

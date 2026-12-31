@@ -5,7 +5,7 @@ export const TINTE = [['Bianco', 0xe4e5e3], ['Argento', 0xa9adb0], ['Grigio pepe
 /** [nome, rugosità imposta (0 = quella del modello), metallo, velo lucido] */
 export const FINITURE = { lucida: ['Lucida', 0, 0, 1], metallo: ['Metallizzata', .34, .62, 1], opaca: ['Opaca', .62, 0, .03] };
 
-const lamiere = (G, f) => { const visti = new Set(); G.traverse(o => { const m = o.material; if (!o.isMesh || o.name === 'casco' || !m?.userData?.u?.uPaint || visti.has(m)) return; visti.add(m); f(m); }); return visti.size; };
+const lamiere = (G, f) => { const visti = new Set(); G.traverse(o => { const m = o.material; if (!o.isMesh || o.name === 'casco' || !m?.userData?.u?.uPaint || m.userData.livrea || visti.has(m)) return; visti.add(m); f(m); }); return visti.size; };
 export const verniciabile = G => lamiere(G, () => {}) > 0;
 /** Applica la scelta; senza scelta torna alla vernice di partenza. */
 export function vernicia(G, s) {

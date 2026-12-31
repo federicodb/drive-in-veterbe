@@ -12,6 +12,7 @@ import { sistemaCrispi, chiudiTrincea } from './crispi.js';
 import { girataPellegrino } from './pellegrino.js';
 import { scavaSottopasso, ritaglia, locale } from './sottopasso.js';
 import { raccordaPonti } from './testate.js';
+import { scavaPonteFerrovia } from './ponteferrovia.js';
 import { sistemaPonti, sottoIlPonte } from './ponti.js';
 import { liberaDaiGradini, posaGradini } from './gradini.js';
 import { solettaDuomo, scalaDuomo } from './scaladuomo.js';
@@ -35,6 +36,12 @@ export async function loadZona(nome, base = BASE) {
   aggiungiMarciapiedi(c); sistemaPonti(c); liberaDaiGradini(c); c.sgombrati = sgombra(c); c.verdeSgombro = sgombraVerde(c); c.norma = aNorma(c); if (!globalThis.__senzaRaccordi) { raccordaPonti(c); sottoIlPonte(c, quotaSu); posaGradini(c); } posaCarreggiate(c, piane); sottoIlPonte(c, quotaSu); return c;
 }
 
+/** Lungo la linea dove i fogli si uniscono ogni foglio conosce solo le proprie strade: lì il verde si ricontrolla con tutte. */
+function verdeSullaCucitura(c) {
+  const vicino = (x, z) => ZONE.some(q => Math.abs(q.bordo(x, z)) < 140), tocca = l => l.some(p => vicino(p[0], p[1])), fuori = l => l.filter(q => !vicino(q[0], q[1])), q = { strade: c.strade.filter(r => r.p.some((p, i) => vicino(...p) || i && vicino((p[0] + r.p[i - 1][0]) / 2, (p[1] + r.p[i - 1][1]) / 2))), sup: c.sup.filter(s => tocca(s.r[0])), marc: c.marc.filter(m => tocca(m[0])), edifici: c.edifici.filter(e => tocca(e.r[0])), gradini: [], alberi: c.alberi.filter(p => vicino(p[0], p[1])), chiome: c.chiome.filter(p => vicino(p[0], p[1])) };
+  sgombraVerde(q); c.alberi = [...fuori(c.alberi), ...q.alberi]; c.chiome = [...fuori(c.chiome), ...q.chiome];
+}
+
 export async function loadCarta() {
   const zone = (globalThis.__senzaZone || new URLSearchParams(globalThis.location?.search).has('senzazone')) ? [] : ZONE.map(z => loadZona(z.nome, BASE).catch(e => { console.warn('Zona non caricata: ' + z.nome, e); return null; }));
   const [tb, cb, percorsi, piane, vernice] = await Promise.all([gunzip(DATI + 'viterbo-terreno.bin'), gunzip(DATI + 'viterbo-carta.bin'), gunzip(DATI + 'viterbo-percorsi.bin').catch(() => null), gunzip(DATI + 'viterbo-carreggiate.bin').catch(() => null), gunzip(DATI + 'viterbo-vernice.bin').catch(() => null)]);
@@ -42,7 +49,7 @@ export async function loadCarta() {
   solettaDuomo(carta);
   for (const p of carta.ponti) if (p.r.some(q => Math.hypot(q[0] + 196.7, q[1] + 1606.6) < .5)) p.r = p.r.map(q => q[1] > -1609 && q[0] > -206 ? [q[0] + 1, q[1] + 4] : q[1] < -1619.5 && q[0] < -197 ? [q[0] - 1.1, q[1] - 2.9] : q);   /* via Baracca: l'impalcato raggiunge la strada prima della scarpata, da tutti e due i lati */
   stradeMorte(carta); sistemaCrispi(carta); sistemaVeneto(carta); sistemaDante(carta); girataPellegrino(carta); aggiungiMarciapiedi(carta); marciapiediRegolari(carta); piazzeLastricate(carta); sistemaPonti(carta); liberaDaiGradini(carta); carta.sgombrati = sgombra(carta); carta.verdeSgombro = sgombraVerde(carta); carta.norma = aNorma(carta);
-  if (!globalThis.__senzaRaccordi) { raccordaPonti(carta); sottoIlPonte(carta, quotaSu); posaGradini(carta); } posaCarreggiate(carta, piane); sottoIlPonte(carta, quotaSu); scalaDuomo(carta); chiudiTrincea(carta); if (!globalThis.__senzaScavo) scavaSottopasso(carta); terrazzaDante(carta); muroSanBiele(carta); scavaGallerie(carta); unisciZone(carta, await Promise.all(zone)); return carta;
+  if (!globalThis.__senzaRaccordi) { raccordaPonti(carta); sottoIlPonte(carta, quotaSu); posaGradini(carta); } posaCarreggiate(carta, piane); sottoIlPonte(carta, quotaSu); scalaDuomo(carta); chiudiTrincea(carta); if (!globalThis.__senzaScavo) scavaSottopasso(carta); terrazzaDante(carta); muroSanBiele(carta); scavaGallerie(carta); scavaPonteFerrovia(carta); const F = await Promise.all(zone); unisciZone(carta, F); if (F.some(Boolean)) verdeSullaCucitura(carta); return carta;
 }
 
 /** Dai due file (quote e pianta) agli oggetti di gioco. base: quota zero a cui riferire tutto (predefinita: quella del file). */
@@ -88,8 +95,13 @@ function triangola(r) { const f = THREE.ShapeUtils.triangulateShape(r[0].map(V2)
 const infittisci = (r, m) => { const o = []; for (let i = 0; i < r.length; i++) { const a = r[i], b = r[(i + 1) % r.length], n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / m)); for (let k = 0; k < n; k++) o.push([a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n]); } return o; };
 
 /** Suolo: tre maglie concentriche a passo crescente che seguono il giocatore; i bordi combaciano, quindi niente fessure né falde. */
-export function creaSuolo(carta, H, mat, mobile) {
-  const vicino = H, larga = carta.heightAt;      // le maglie rade non vedono gli scavi: una fossa larga cinque metri lì diventerebbe un cratere
+export function creaSuolo(carta, H, mat, mobile, campagna = null) {
+  // oltre i fogli rilevati il terreno sale e scende come dal vero (Copernicus, lo stesso dei monti) e dopo 700 m finisce, sempre nello stesso punto: da lì in poi si vede la campagna di orizzonte.js.
+  // Prima proseguiva piatto per tre chilometri seguendo chi guida, e copriva le falde dei Cimini.
+  const FINE = 700, FOGLI = (carta.griglie || [carta.griglia]).map(g => [g.x + 2, g.z + 2, g.x + (g.nx - 1) * g.p - 2, g.z + (g.nz - 1) * g.p - 2]), W = [0, 0, 0];
+  const oltre = (x, z) => { let b = 1e18; for (const f of FOGLI) { const X = Math.max(f[0], Math.min(f[2], x)), Z = Math.max(f[1], Math.min(f[3], z)), d = (x - X) ** 2 + (z - Z) ** 2; if (d < b) { b = d; W[1] = X; W[2] = Z; if (!d) break; } } return W[0] = Math.sqrt(b); };
+  const vera = h => !campagna ? h : (x, z) => { const d = oltre(x, z); if (d <= 0) return h(x, z); const k = Math.min(1, FINE / d); x = W[1] + (x - W[1]) * k; z = W[2] + (z - W[2]) * k; const q = campagna(x, z), a = h(x, z); if (q !== q) return a; const t = Math.min(1, d / 300); return a + (q - a) * t * t * (3 - 2 * t); };
+  const vicino = vera(H), larga = vera(carta.heightAt);      // le maglie rade non vedono gli scavi: una fossa larga cinque metri lì diventerebbe un cratere
   const root = new THREE.Group(); root.renderOrder = 45; const LV = (mobile ? [[2, 32, 0], [8, 32, 8], [32, 16, 8], [128, 16, 4]] : [[2, 48, 0], [8, 32, 12], [32, 32, 8], [128, 24, 8]]).map(([p, m, buco], l, tutti) => {
     const n = 2 * m + 1, g = new THREE.BufferGeometry(), gonna = l < tutti.length - 1 ? 4 * (n - 1) : 0, tot = n * n + gonna, I = [], pos = new Float32Array(tot * 3), nor = new Float32Array(tot * 3), gg = new Float32Array(tot);
     for (let j = 0; j < 2 * m; j++) for (let i = 0; i < 2 * m; i++) { if (i >= m - buco && i < m + buco && j >= m - buco && j < m + buco) continue; const k = j * n + i; I.push(k, k + n, k + 1, k + 1, k + n, k + n + 1); }
@@ -104,9 +116,10 @@ export function creaSuolo(carta, H, mat, mobile) {
   function* riempi() { for (const { p, m, n, pos2: pos, nor2: nor, gg2: gg, giro, est, Q } of LV) { const w = n + 2, H = p > 2 ? larga : vicino;
     for (let j = 0, k = 0; j < w; j++) { for (let i = 0; i < w; i++, k++) Q[k] = H(cx + (i - m - 1) * p, cz + (j - m - 1) * p); if (j % 16 === 15) yield; }
     for (let j = 0, k = 0; j < n; j++) for (let i = 0; i < n; i++, k++) {
-      const x = cx + (i - m) * p, z = cz + (j - m) * p, q = (j + 1) * w + i + 1; let h = Q[q];
+      let x = cx + (i - m) * p, z = cz + (j - m) * p; const q = (j + 1) * w + i + 1; let h = Q[q];
       if (est) { // sul bordo la quota è quella della maglia più larga, interpolata
         const f = (a, b, r) => a + (b - a) * r / est; if ((j === 0 || j === n - 1) && i % est) { const r = i % est; h = f(H(x - r * p, z), H(x + (est - r) * p, z), r); } else if ((i === 0 || i === n - 1) && j % est) { const r = j % est; h = f(H(x, z - r * p), H(x, z + (est - r) * p), r); } }
+      if (campagna) { const d = oltre(x, z); if (d > FINE) { x = W[1] + (x - W[1]) * FINE / d; z = W[2] + (z - W[2]) * FINE / d; } }
       pos[k * 3] = x; pos[k * 3 + 1] = h; pos[k * 3 + 2] = z; gg[k] = h;
       // accanto a uno scavo coperto (gallerie, sottopasso, San Biele, terrazza Dante) la pendenza è quella della superficie, non del pozzo sotto la soletta: altrimenti lo shader dipinge sull'asfalto una striscia di scarpata
       let a = Q[q - 1] - Q[q + 1], b = Q[q - w] - Q[q + w]; if (p < 9 && carta.scavo && a * a + b * b > .16 * p * p && Math.abs(Q[q] - larga(x, z)) < .1) { a = larga(x - p, z) - larga(x + p, z); b = larga(x, z - p) - larga(x, z + p); }
@@ -127,10 +140,12 @@ export function colliderSuolo(carta, RAPIER, world, fix) { for (const g of carta
 /** La cartografia segna «cortile» (terra battuta) anche piazze e slarghi del centro. Dentro le mura quelli in gran parte pubblici sono lastricati;
  *  i cortili privati restano come rilevati. Quello del liceo di via della Verità è asfaltato (foto). */
 function piazzeLastricate(carta) {
+  // via le ringhiere che non ci sono (immagini di ottobre 2025): tavolini di piazza delle Erbe; il muro di via Macel Maggiore e quello d'edera di San Carluccio sono modellati (landmark_sancarluccio.py)
+  const via = (m, a, b, c, d) => m.p.every(([x, z]) => x > a && x < c && z > b && z < d); carta.muri = carta.muri.filter(m => !(m.k !== 'S' && (via(m, -84.5, 1.5, -72.5, 12.5) || via(m, -242.5, 331, -238.5, 345.5) || via(m, -243, 361, -234.5, 364))));
   const dentro = (x, z, r) => { let d = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const a = r[i], b = r[j]; if ((a[1] > z) !== (b[1] > z) && x < (b[0] - a[0]) * (z - a[1]) / (b[1] - a[1]) + a[0]) d = !d; } return d; };
   const pub = carta.pub.map(p => { let a = 1e9, b = 1e9, c = -1e9, d = -1e9; for (const [x, z] of p[0]) { a = Math.min(a, x); b = Math.min(b, z); c = Math.max(c, x); d = Math.max(d, z); } return { p, a, b, c, d }; });
   for (const s of carta.sup) {
-    if (s.k !== 'c') continue; if (dentro(140, 115, s.r[0])) { s.k = 'a'; continue; } let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9; for (const [x, z] of s.r[0]) { x0 = Math.min(x0, x); z0 = Math.min(z0, z); x1 = Math.max(x1, x); z1 = Math.max(z1, z); }
+    if (s.k !== 'c') continue; if (dentro(-76, 3.6, s.r[0]) && s.r[0].every(p => p[0] > -90 && p[0] < -66)) { s.k = 'b'; continue; } if (dentro(140, 115, s.r[0])) { s.k = 'a'; continue; } let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9; for (const [x, z] of s.r[0]) { x0 = Math.min(x0, x); z0 = Math.min(z0, z); x1 = Math.max(x1, x); z1 = Math.max(z1, z); }
     if (!dentro((x0 + x1) / 2, (z0 + z1) / 2, carta.interno) && !s.r[0].some(p => dentro(p[0], p[1], carta.interno))) continue;
     const P = pub.filter(q => q.a < x1 && q.c > x0 && q.b < z1 && q.d > z0); let n = 0, u = 0, m = 0; if (!P.length) continue; const passo = Math.max(1.5, Math.sqrt((x1 - x0) * (z1 - z0) / 900));
     for (let x = x0 + passo / 2; x < x1; x += passo) for (let z = z0 + passo / 2; z < z1; z += passo) if (dentro(x, z, s.r[0]) && !s.r.slice(1).some(h => dentro(x, z, h))) { n++; if (dentro(x, z, carta.interno)) m++; if (P.some(q => dentro(x, z, q.p[0]) && !q.p.slice(1).some(h => dentro(x, z, h)))) u++; }

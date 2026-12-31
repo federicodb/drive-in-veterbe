@@ -4,11 +4,11 @@ export const COMANDI = {
   piedi: ['A piedi', [['W A S D', 'Camminare'], ['Shift', 'Correre: tieni premuto, o un tocco per continuare'], ['Spazio', 'Saltare'], ['C', 'Chiedere permesso'], ['F', 'Salire su autobus e treni, entrare nelle botteghe'], GIRA, R]],
   moto: ['In moto', [['W S', 'Gas e freno'], ['A D', 'Sterzare'], ['Shift', 'Guida sportiva'], ['Spazio', 'Impennare'], ['C', 'Clacson'], F, V, R]],
   bici: ['In bici, skate, pattini', [['W S', 'Pedalare e frenare'], ['A D', 'Sterzare'], ['Shift', 'Correre: tieni premuto, o un tocco per continuare'], ['Spazio', 'Saltare'], ['C', 'Campanello'], F, V, R]],
-  auto: ['In auto', [['W S', 'Gas, freno e retromarcia'], ['A D', 'Sterzare'], ['Spazio', 'Freno a mano'], ['Q E', 'Scalare e salire di marcia'], ['C', 'Clacson'], F, V, R]],
+  auto: ['In auto', [['W S', 'Gas, freno e retromarcia'], ['A D', 'Sterzare'], ['Spazio', 'Freno a mano'], ['Q E', 'Scalare e salire di marcia'], ['K', 'Saetta: assistente sì o no'], ['C', 'Clacson'], F, V, R]],
   gatto: ['Da gatto', [['W A S D', 'Muoverti'], ['Shift', 'Correre: tieni premuto, o un tocco per continuare'], ['Spazio', 'Saltare sul cerchio luminoso o su per i muri'], ['C', 'Scendere dal tetto, miagolare'], ['V', 'Visuale esterna o dal dorso'], R]],
-  drone: ['In volo', [['W A S D', 'Volare e girare'], ['Spazio', 'Salire'], ['Shift', 'Scendere'], V, R]]
+  drone: ['In volo', [['W A S D', 'Volare e girare'], ['Spazio', 'Salire'], ['Shift', 'Scendere'], ['K', 'Guida automatica sì o no, se montata da Bannella'], V, R]]
 };
-export const SEMPRE = [['1 – 6', 'A piedi, moto, bici, auto, gatto, drone'], ['M', 'Mappa'], ['L', 'Sfide'], ['B', 'Garage'], ['G', 'Dove andiamo?'], ['H', 'Questi comandi'], ['Z', 'Ingrandire la mappa piccola'], ['P', 'Foto reale del posto'], ['U', 'Audio'], ['J', 'Nascondere i riquadri'], ['N', 'Un’ora avanti'], ['T', 'Pioggia o sereno'], ['Esc', 'Menu']];
+export const SEMPRE = [['1 – 6', 'A piedi, moto, bici, auto, gatto, drone'], ['M', 'Mappa'], ['L', 'Sfide'], ['B', 'Garage'], ['B B', 'In auto: riparazione immediata'], ['G', 'Dove andiamo?'], ['H', 'Questi comandi'], ['Z', 'Ingrandire la mappa piccola'], ['P', 'Foto reale del posto'], ['U', 'Audio'], ['J', 'Nascondere i riquadri'], ['N', 'Un’ora avanti'], ['T', 'Pioggia o sereno'], ['Esc', 'Menu']];
 // a dito: gli stessi tasti che si vedono sullo schermo
 const LEVA = 'Pollice sinistro', DITO = ['Trascina a destra', 'Guardarti intorno'], CLAC = ['Altoparlante', 'Clacson, campanello, permesso'], GF = [['Gas', 'Accelerare'], ['Freno', 'Frenare, poi retromarcia']];
 const TOCCO = {

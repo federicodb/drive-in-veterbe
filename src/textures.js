@@ -54,7 +54,7 @@ export function wallMaterial(T,name,shared,o){
      ${FILARI[name]?'vec4 a=textureGrad(tA,qr,gx,gy),n=vec4(.5);if(dist<90.)n=textureGrad(tN,qr,gx,gy);':'float sp=mac2*7.+mac*5.;vec4 a=sparso(tA,qr,gx,gy,sp),n=vec4(.5);if(dist<45.)n=sparso(tN,qr,gx,gy,sp);'}
      ${FILARI[name]?`{float vic=1.-smoothstep(.004,.030,max(length(gx),length(gy)));if(vic>0.){float t1=sin(6.283*(n.a*3.+idT*5.)),t2=sin(6.283*(n.a*7.+idT*11.));a.rgb*=1.+vic*(t1*${name==='coppi'?'.16':'.11'}+vec3(.05,0.,-.05)*t2);}}`:''}
      // colore > 2: peperino liscio lavorato (cornici, colonne, bugne), senza giunti e con gli inclusi della pietra
-     float cort=step(15.9,vColor.r),grec=step(7.9,vColor.r)*(1.-cort),vern=step(3.9,vColor.r)*(1.-grec)*(1.-cort),liscio=step(1.9,vColor.r)*step(vColor.r,3.9);if(liscio>.5){float gr=textureGrad(tZ,q*.83,dqx*.83,dqy*.83).a*.6+textureGrad(tZ,q.yx*.37+.4,dqx.yx*.37,dqy.yx*.37).a*.4;a=vec4(vec3(.150,.127,.100)*(.62+.76*gr),.86);n.xy=vec2(.5);}
+     float cieco=step(31.5,vColor.r),rosso=vColor.r-32.*cieco,cort=step(15.9,rosso),grec=step(7.9,rosso)*(1.-cort),vern=step(3.9,rosso)*(1.-grec)*(1.-cort),liscio=step(1.9,rosso)*step(rosso,3.9);if(liscio>.5){float gr=textureGrad(tZ,q*.83,dqx*.83,dqy*.83).a*.6+textureGrad(tZ,q.yx*.37+.4,dqx.yx*.37,dqy.yx*.37).a*.4;a=vec4(vec3(.150,.127,.100)*(.62+.76*gr),.86);n.xy=vec2(.5);}
      // colore > 4: pannello verniciato o telo; > 8: lamiera grecata (passo 9 cm)
      if(grec+vern>.5){a=vec4(vec3(.92),.62);n=vec4(.5,.5,.8,.5);if(grec>.5){float on=6.2832*q.x/.09,vv=1.-smoothstep(.012,.045,length(vec2(dqx.x,dqy.x)));n.x+=.42*vv*clamp(cos(on)*1.8,-1.,1.);a.rgb*=1.-.22*vv*smoothstep(.2,.9,-sin(on));}}
      // colore > 16: cortina di mattoni a vista, filari da 6,5 cm sfalsati, ogni mattone di un tono suo; da lontano resta il colore medio
@@ -70,8 +70,8 @@ export function wallMaterial(T,name,shared,o){
      col*=mix(1.,.72+.40*n.b,near*.6+.2);
      diffuseColor.rgb*=col;
      vec2 mq=(vP.xz+N0.xz*1.2-uO)/uS+.5;float inM=step(max(abs(mq.x-.5),abs(mq.y-.5)),.495);gOcc=mix(.8,texture2D(tM,mq).a,inM)*mix(.62,1.,smoothstep(0.,1.4,hg+(1.-side)*2.));
-     ${o.win?`vec2 wc=vec2(q.x/2.7,(hg-.4)/3.);vec2 wf=fract(wc),wi=floor(wc);float wn=side*step(abs(wf.x-.5),.18)*step(abs(wf.y-.52),.24)*step(1.,wi.y+.5);float wh=fract(sin(dot(wi+floor(N0.xz*7.),vec2(12.9898,78.233)))*43758.5453);wn*=step(.14,wh)*(1.-grec-vern);diffuseColor.rgb*=mix(1.,.22,wn);gWin=wn*smoothstep(0.,.03,uLit-fract(wh*9.7));`:''}`)
-    .replace('#include <color_fragment>','vec3 tinta=vColor.rgb-2.*liscio-vec3(4.*vern+8.*grec+16.*cort,0.,0.);diffuseColor.rgb*=tinta+liscio*2.*max(tinta-1.4,0.);')
+     ${o.win?`vec2 wc=vec2(q.x/2.7,(hg-.4)/3.);vec2 wf=fract(wc),wi=floor(wc);float wn=side*step(abs(wf.x-.5),.18)*step(abs(wf.y-.52),.24)*step(1.,wi.y+.5);float wh=fract(sin(dot(wi+floor(N0.xz*7.),vec2(12.9898,78.233)))*43758.5453);wn*=step(.14,wh)*(1.-grec-vern)*(1.-cieco);diffuseColor.rgb*=mix(1.,.22,wn);gWin=wn*smoothstep(0.,.03,uLit-fract(wh*9.7));`:''}`)
+    .replace('#include <color_fragment>','vec3 tinta=vColor.rgb-2.*liscio-vec3(4.*vern+8.*grec+16.*cort+32.*cieco,0.,0.);diffuseColor.rgb*=tinta+liscio*2.*max(tinta-1.4,0.);')
     .replace('#include <roughnessmap_fragment>','float roughnessFactor=clamp(a.a+(mac-.5)*.15,.05,1.);')
     .replace('#include <normal_fragment_maps>',`vec2 nt=(n.xy*2.-1.)*${o.bump.toFixed(2)}${o.rot?'*vec2(0.,0.)+(n.yx*2.-1.)':''}+(mic.gb*2.-1.)*near*.12;
      normal=normalize((viewMatrix*vec4(normalize(N0+Tg*nt.x+Bt*nt.y),0.)).xyz);`)
@@ -119,7 +119,7 @@ export function groundMaterial(T,shared,marc=false){
   const m=new THREE.MeshStandardMaterial({roughness:1,metalness:0});
   m.onBeforeCompile=s=>{Object.assign(s.uniforms,shared,{tRefl:REFL.tRefl,uReflM:REFL.uReflM,uReflP:REFL.uReflP,uReflK:REFL.uReflK,tZ:{value:T.noise}});
     s.uniforms.sA={value:T.suolo.A};s.uniforms.sN={value:T.suolo.N};s.uniforms.uStag={value:uStagione};VERT(s);if(marc)s.vertexShader='attribute vec3 color;varying float vT;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvT=color.r;');
-    s.fragmentShader=HEAD+POSA+(marc?'varying float vT;':USURA)+'uniform sampler2D tF;uniform vec4 uF;uniform sampler2D tRefl;uniform mat4 uReflM;uniform vec4 uReflP;uniform float uReflK;uniform vec4 uStag;uniform highp sampler2DArray sA,sN;\n'+STRATI+s.fragmentShader
+    s.fragmentShader=HEAD+POSA+(marc?'varying float vT;':USURA)+'uniform sampler2D tBo;uniform vec4 uBo;uniform float uInvB;uniform sampler2D tF;uniform vec4 uF;uniform sampler2D tRefl;uniform mat4 uReflM;uniform vec4 uReflP;uniform float uReflK;uniform vec4 uStag;uniform highp sampler2DArray sA,sN;\n'+STRATI+s.fragmentShader
     .replace('#include <map_fragment>',`
      vec3 N0=normalize(vNw);vec2 q=vP.xz;vec2 mq=(q-uO)/uS+.5;float inM=1.-smoothstep(.47,.495,max(abs(mq.x-.5),abs(mq.y-.5)));vec4 kF=texture2D(tF,(q-uF.xy)*uF.zw),k=mix(vec4(kF.rg,0.,.85),texture2D(tM,mq),inM);gOcc=k.a;${marc?'k.g=0.;k.b*=.45;k.r=vT>.5&&vT<1.5?.63:0.;':''}
      float mac,mac2;macchie(q,mac,mac2);
@@ -164,6 +164,8 @@ export function groundMaterial(T,shared,marc=false){
          float dry=smoothstep(.35,.78,texture2D(tZ,q*.008+.13).r);                  // prato della Tuscia: verde oliva con chiazze secche
          gA.rgb*=mix(mix(vec3(.80,1.,.70),vec3(1.12,1.10,.86),mac)*mix(vec3(1.12,.98,.95),vec3(.92,1.14,.80),uStag.z),vec3(1.62,1.22,.98),clamp(dry*(.30+.45*uStag.y)+uStag.y*.55,0.,.92))*1.35;eA=mix(eA,gA,gr);en=mix(en,gN,gr);}
        a=mix(a,eA,we);n=mix(n,en,we);}
+     // boschi fuori dai fogli rilevati, con le stesse tinte dei monti lontani: d'inverno castagni spogli e macchie di sempreverdi
+     if(uBo.z>0.){float bo=texture2D(tBo,(q-uBo.xy)*uBo.zw).r;if(bo>.01){vec3 bw=mix(vec3(.055,.085,.035),mix(vec3(.105,.088,.068),vec3(.040,.068,.028),smoothstep(.35,.65,texture2D(tZ,q*.0017).r)*.85),uInvB);a.rgb=mix(a.rgb,bw*(.55+.9*texture2D(tZ,q*.021).r),bo);a.a=mix(a.a,.95,bo);}}
      // Texture splatting basato su pendenza del terreno DEM: affioramento di peperino sulle scarpate ripide
      float slope=smoothstep(.08,.28,1.-N0.y);
      vec3 rockCol=mix(vec3(.13,.115,.095),vec3(.22,.19,.155),mac2)*(.75+.5*eN.b);

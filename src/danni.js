@@ -8,6 +8,8 @@ const caso = (x, y, z) => { const n = Math.sin(x * 127.1 + y * 311.7 + z * 74.7)
 const pieghe = (x, y, z) => (Math.sin(x * 23 + Math.sin(z * 17) * 1.7) + Math.sin(y * 29 + x * 11) + Math.sin(z * 26 + Math.sin(y * 19) * 1.5)) / 3;
 export const profondo = dv => cl((dv - 1.4) * .027, 0, .34), quota = dv => dv < 1.6 ? 0 : cl(Math.pow(dv / 27, 1.55), .004, 1);
 
+/** Il colpo entra sempre dalla faccia toccata: si risale contro il verso dell'urto fino al bordo della carrozzeria. Un frontale non può segnare la coda, neanche se il punto di contatto arriva sbagliato dalla fisica. */
+export function faccia(a, d, hx, hz) { a.x = cl(a.x, -hx, hx); a.z = cl(a.z, -hz, hz); let t = 1e9; if (Math.abs(d.x) > .05) t = Math.min(t, (Math.sign(-d.x) * hx - a.x) / -d.x); if (Math.abs(d.z) > .05) t = Math.min(t, (Math.sign(-d.z) * hz - a.z) / -d.z); if (t < 1e8 && t > 0) { a.x -= d.x * t; a.z -= d.z * t; } return a; }
 /** Una geometria che si può ammaccare e rimettere a nuovo. */
 function lamiera(g) {
   const P = g.attributes.position, N = g.attributes.normal, C = g.attributes.color, K = g.attributes.k, n = P.count, p0 = P.array.slice(), n0 = N.array.slice(), c0 = C.array.slice(), k0 = K.array.slice(), ix = g.index.array; let sald = null, facce = null;
@@ -32,12 +34,12 @@ function lamiera(g) {
   }
   return {
     prepara() { if (!sald) legami(); }, incolla,
-    /** p: punto colpito; d: verso in cui entra il colpo (unitario); dv: velocità persa, m/s */
-    colpo(p, d, dv) {
-      if (!sald) legami(); const giu = profondo(dv), R = cl(.32 + dv * .055, .32, 1.15), a = P.array, tocca = new Uint8Array(n); let presi = 0;
+    /** p: punto colpito sulla superficie; d: verso in cui entra il colpo (unitario); dv: velocità persa, m/s; largo: mezza larghezza del contatto (palo .1, muro .9). La fiancata cede più del muso, che ha i longheroni */
+    colpo(p, d, dv, largo = .35) {
+      if (!sald) legami(); const fianco = Math.abs(d.x), giu = profondo(dv) * (1 + .35 * fianco) * cl(1.3 - largo * .45, .85, 1.3), R = cl(largo + .16 + dv * .022, .26, 1.25), portata = .16 + giu * 2.6, a = P.array, tocca = new Uint8Array(n); let presi = 0;
       for (let i = 0; i < n; i++) {
-        const x = p0[i * 3], y = p0[i * 3 + 1], z = p0[i * 3 + 2], X = x - p.x, Y = (y - p.y) * .8, Z = z - p.z, fondo = Math.max(0, X * d.x + Y * d.y + Z * d.z), r = Math.sqrt(Math.max(0, X * X + Y * Y + Z * Z - fondo * fondo * .75)); if (r >= R) continue;
-        const f = (1 - (r / R) ** 2) ** 2, w = pieghe(x, y, z), h = giu * f * (.82 + .42 * w), qx = a[i * 3] - x + d.x * h, qy = a[i * 3 + 1] - y + d.y * h + giu * .30 * f * Math.sin(r * 19 + w * 2) * (n0[i * 3 + 1] > .5 ? 1 : .35), qz = a[i * 3 + 2] - z + d.z * h, l = Math.hypot(qx, qy, qz), s = l > .36 ? .36 / l : 1;   // oltre i 36 cm c'è il motore, o il sedile
+        const x = p0[i * 3], y = p0[i * 3 + 1], z = p0[i * 3 + 2], X = x - p.x, Y = (y - p.y) * .8, Z = z - p.z, entra = X * d.x + Y * d.y + Z * d.z, fondo = Math.max(0, entra); if (fondo >= portata) continue; const r = Math.sqrt(Math.max(0, X * X + Y * Y + Z * Z - entra * entra)); if (r >= R) continue;
+        const f = (1 - (r / R) ** (largo > .6 ? 4 : 2)) ** 2 * (1 - (fondo / portata) ** 1.5), w = pieghe(x, y, z), h = giu * f * (.82 + .42 * w), qx = a[i * 3] - x + d.x * h, qy = a[i * 3 + 1] - y + d.y * h + giu * .30 * f * Math.sin(r * 19 + w * 2) * (n0[i * 3 + 1] > .5 ? 1 : .35), qz = a[i * 3 + 2] - z + d.z * h, l = Math.hypot(qx, qy, qz), s = l > .36 ? .36 / l : 1;   // oltre i 36 cm c'è il motore, o il sedile
         a[i * 3] = x + qx * s; a[i * 3 + 1] = y + qy * s; a[i * 3 + 2] = z + qz * s; tocca[i] = 1; presi++;
         const g_ = f * cl(dv / 9, .15, 1), vern = K.array[i * 4] > .5; if (vern) { const gr = caso(Math.round(x * 14), Math.round(y * 60), Math.round(z * 14)) < g_ * .8 ? 1 : 0; K.array[i * 4 + 1] = Math.min(.85, K.array[i * 4 + 1] + g_ * .35); for (let c = 0; c < 3; c++) C.array[i * 3 + c] *= 1 - g_ * (.18 + .42 * gr); }
         else if (k0[i * 4 + 3] > .2) { if (l * s > .035) { K.array[i * 4 + 3] = 0; for (let c = 0; c < 3; c++) C.array[i * 3 + c] = c0[i * 3 + c] * .35; } }
@@ -53,14 +55,18 @@ function lamiera(g) {
 /** L'auto che si guida. geo: le sue geometrie (dettagliata e semplificata); mis: misure; dy: quanto stanno sotto l'origine del telaio. */
 export function dannoMio(geo, mis, scritte = [], dy = .57) {
   const L = [...new Set(geo)].map(lamiera); for (const o of scritte) L[0].incolla(o); const d = {
-    totale: 0, muso: 0, tira: 0, colpi: 0, prepara() { for (const l of L) l.prepara(); },
+    totale: 0, muso: 0, tira: 0, colpi: 0, zone: {}, prepara() { for (const l of L) l.prepara(); },
     /** p, verso: nello spazio dell'auto. Torna la quota di danno di questo colpo. */
-    colpo(p, verso, dv) {
-      const q = quota(dv); if (!q) return 0; const a = p.clone(), hx = mis.W / 2, hz = mis.L / 2; a.y = cl(a.y, .30 - dy, mis.H * .62 - dy); a.x = cl(a.x, -hx, hx); a.z = cl(a.z, -hz, hz); for (const l of L) l.colpo(a, verso, dv);
-      d.totale = Math.min(1, d.totale + q); if (a.z > hz * .45) d.muso = Math.min(1, d.muso + q * 1.3); if (Math.abs(a.z) > mis.L * .22) d.tira = cl(d.tira - Math.sign(a.x) * q * .5 * Math.min(1, Math.abs(a.x) / hx * 2), -1, 1); d.colpi++; return q;
+    colpo(p, verso, dv, largo) {
+      const q = quota(dv); if (!q) return 0; const a = p.clone(), hx = mis.W / 2, hz = mis.L / 2; a.y = cl(a.y, .30 - dy, mis.H * .62 - dy); faccia(a, verso, hx, hz); for (const l of L) l.colpo(a, verso, dv, largo);
+      d.totale = Math.min(1, d.totale + q); if (a.z > hz * .6 && verso.z < -.3) d.muso = Math.min(1, d.muso + q * 1.3); if (a.z > mis.L * .2 && Math.abs(a.x) > hx * .35) d.tira = cl(d.tira - Math.sign(a.x) * q * .5 * Math.abs(a.x) / hx, -1, 1);     // si storce la ruota davanti dal lato colpito; un tamponamento non tira lo sterzo
+      const u = cl(a.z / hz, -1, 1), l = a.x / hx, lat = Math.abs(l) > .4 ? l > 0 ? 's' : 'd' : '', add = (k, f) => d.zone[k] = Math.min(1, (d.zone[k] || 0) + cl(q * 3.2 + .12, 0, 1) * f), fronte = Math.abs(verso.z) >= Math.abs(verso.x);      // x positivo = sinistra
+      if (fronte) { const p = verso.z < 0 ? 'a' : 'p'; add(p + (lat && largo < .8 ? lat : ''), 1); if (!lat || largo >= .8) { add(p + 's', .6); add(p + 'd', .6); } if (q > .1) add(p === 'a' ? 'cofano' : 'baule', .7); if (p === 'a' && q > .16) add('motore', .8); if (q > .22) add(p === 'a' ? 'vetroa' : 'vetrop', .6); }
+      else { const k = l > 0 ? 's' : 'd'; if (u > .45) { add('a' + k, 1); add('ruota_a' + k, .7); } else if (u < -.45) { add('p' + k, 1); add('ruota_p' + k, .7); } else { add('porta_' + k, 1); if (q > .12) add('vetro_' + k, .7); } }
+      d.colpi++; return q;
     },
     /** quanto rende ancora il motore */
-    get spinta() { return 1 - .5 * d.totale - .2 * d.muso; }, ripara() { for (const l of L) l.nuovo(); d.totale = d.muso = d.tira = d.colpi = 0; }
+    get spinta() { return 1 - .15 * d.totale - .55 * d.muso; }, ripara() { for (const l of L) l.nuovo(); d.totale = d.muso = d.tira = d.colpi = 0; d.zone = {}; }
   };
   return d;
 }
@@ -77,7 +83,7 @@ export function creaDanni({ scene, mobile }) {
     colpo(v, p, dir, dv) {
       const S = STYLES[v.style], src = CARR[v.style + '_a'] || CARR[v.style + '_b']; if (!src || S.fermo || dv < 1.6) return; let o = v.danno;
       if (!o) { if (vive.length >= MAX) via(vive.reduce((a, b) => a.d > b.d ? a : b)); const g = src.clone(); o = v.danno = { v, m: new THREE.Mesh(g, materia(S, v.color)), L: lamiera(g), d: 0, tot: 0, vista: false }; o.m.castShadow = false; o.m.receiveShadow = true; o.m.matrixAutoUpdate = false; o.m.visible = false; root.add(o.m); vive.push(o); }
-      const c = Math.cos(v.yaw), s = Math.sin(v.yaw), loc = (x, y, z) => V(x * c - z * s, y, x * s + z * c), a = loc(p.x - v.x, p.y - v.y, p.z - v.z), e = loc(dir.x, 0, dir.z).normalize(); a.x = cl(a.x, -S.W / 2, S.W / 2); a.z = cl(a.z, -S.L / 2, S.L / 2); a.y = cl(a.y, .3, S.H * .62); o.L.colpo(a, e, dv); o.tot = Math.min(1, o.tot + quota(dv));
+      const c = Math.cos(v.yaw), s = Math.sin(v.yaw), loc = (x, y, z) => V(x * c - z * s, y, x * s + z * c), a = loc(p.x - v.x, p.y - v.y, p.z - v.z), e = loc(dir.x, 0, dir.z).normalize(); faccia(a, e, S.W / 2, S.L / 2); a.y = cl(a.y, .3, S.H * .62); o.L.colpo(a, e, dv, .55); o.tot = Math.min(1, o.tot + quota(dv));
     },
     /** Prima della flotta: chi non viene richiamato non si vede. */
     prima(x, z) { for (const o of [...vive]) { o.m.visible = false; o.d = Math.hypot(o.v.x - x, o.v.z - z); if (o.d > 260) via(o); } },

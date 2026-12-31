@@ -16,7 +16,7 @@ const VOCI = {
   meccanico: ['ripara'],
   farmacia: [cibo('Fasce e gel per le gambe', 12, 1.18, 10)], tabacchi: [carta], libreria: [carta, guida], moda: ['abiti'], centrocomm: [panino, 'abiti'], ottica: [ricordo('Occhiali da sole', 35)], casa: ['ripara'], fiori: [ricordo('Mazzo di fiori', 12)], teatro: [ricordo('Biglietto per la prossima serata', 18)], benzinaio: ['ripara', { nome: 'Ricarica della batteria', prezzo: 2, fa: 'ricarica', che: 'E-bike e monopattino di nuovo pieni' }]
 };
-const PREZZO_ABITO = { gialloblu: 60, facchino: 150, notte: 80, peperino: 80, corriere: 55, terme: 70, olio: 70, vino: 90, estate: 75 };
+const PILOTA = 100, PREZZO_ABITO = { gialloblu: 60, facchino: 150, notte: 80, peperino: 80, corriere: 55, terme: 70, olio: 70, vino: 90, estate: 75 };
 
 /** g: { memoria, partita(), plancia(), city, nota, danno(), ripara(), ricarica(), scopri(x,z,r), ignoto(), scegli(id), rimonta(id), inUso() } */
 export function creaBottega(g) {
@@ -37,6 +37,13 @@ export function creaBottega(g) {
     corpo.replaceChildren(l);
   }
 
+  /** mezzi della scuderia in vendita qui, finché non sono tuoi */
+  function vendita(a, id) {
+    const L = Object.keys(MEZZI).filter(q => MEZZI[q].prezzo && !g.partita().ha(q)), l = el('ul', 'bt-lista'), pil = d().modifiche.quadri?.pilota;
+    l.append(riga('Guida automatica del quadricottero', 'Scegli una meta: decolla, passa sopra i tetti e atterra da solo. Se tocchi i comandi guidi tu', PILOTA, pil ? 'Montata' : '', () => { if (!paga(PILOTA, a.n)) return; (d().modifiche.quadri ||= {}).pilota = 1; g.memoria.scrivi(); officina(a, id); esito('Guida automatica montata: sali sul quadricottero (tasto 6) e scegli dove andare'); }));
+    for (const q of L) l.append(riga(MEZZI[q].nome, MEZZI[q].nota, MEZZI[q].prezzo, '', () => { if (!paga(MEZZI[q].prezzo, a.n)) return; d().sbloccati.push(q); g.memoria.scrivi(); g.scegli(q); officina(a, id); esito(MEZZI[q].nome + ' è tua: la trovi fra le auto (tasto 4)'); })); return [l];
+  }
+
   // ---- officina: si sceglie il mezzo, si concordano i pezzi, si vede il preventivo, si paga tutto insieme
   function officina(a, id, scelti = {}) {
     const miei = ELABORABILI.filter(g.partita().ha); id ||= miei.includes(g.inUso()) ? g.inUso() : miei[0]; const fatti = d().modifiche[id] || {}, C = componenti(id), dopo = { ...fatti, ...scelti }, T0 = elaborato(id, fatti), T1 = elaborato(id, dopo);
@@ -50,7 +57,7 @@ export function creaBottega(g) {
       c.livelli.forEach((q, i) => { const n = i + 1, b = el('button', 'fin'); b.append(el('span', '', q.nome), el('small', '', n === ora ? 'Montato' : n < ora ? 'Superato' : euro(q.prezzo))); b.disabled = n <= ora; b.setAttribute('aria-pressed', scelti[c.id] === n || n === ora && !scelti[c.id]); b.onclick = () => { const s = { ...scelti }; if (s[c.id] === n) delete s[c.id]; else s[c.id] = n; esito(''); officina(a, id, s); }; w.append(b); }); e.append(t, w); l.append(e); }
     const p = el('div', 'bt-preventivo'), b = el('button', 'bt', 'Fai il lavoro'), manca = tot - d().soldi; p.append(el('span', '', !tot ? 'Scegli i pezzi da montare' : 'Preventivo ' + euro(tot) + (manca > 0 ? ': ti mancano ' + euro(Math.ceil(manca)) : '')), b); b.disabled = !tot || manca > 0;
     b.onclick = () => { if (!paga(tot, a.n)) return; d().modifiche[id] = dopo; g.memoria.scrivi(); g.rimonta(id); officina(a, id); esito('Lavoro finito: ' + MEZZI[id].nome.toLowerCase() + ', ora ' + n1.punta + ' km/h e ' + sec(n1.scatto) + ' da 0 a ' + km); };
-    const su = corpo.scrollTop, gira = corpo.parentElement.scrollTop; corpo.replaceChildren(mezzi, dl, l, p); corpo.scrollTop = su; corpo.parentElement.scrollTop = gira;
+    const su = corpo.scrollTop, gira = corpo.parentElement.scrollTop; corpo.replaceChildren(...vendita(a, id), mezzi, dl, l, p); corpo.scrollTop = su; corpo.parentElement.scrollTop = gira;
   }
   function apri(a = qui) { if (!a) return false; foglio = a; $('bt-nome').textContent = a.n; g.suono?.(a); $('bt-via').textContent = [a.v, a.i].filter(Boolean).join(' '); esito(''); saldo(); a.g === 'officina' ? officina(a) : negozio(a); g.plancia().apri('bottega'); return true; }
   tasto.onclick = () => apri(); saldo();
@@ -61,6 +68,6 @@ export function creaBottega(g) {
     incassa(n) { d().soldi += n; g.memoria.scrivi(); saldo(); },
     /** Davanti a quale porta ci si è fermati. attivo = si può entrare adesso */
     guarda(x, z, v, attivo) { let b = null, m = 7.5; if (attivo && v < 1.6) for (const a of g.city.attivita || []) { if (!VOCI[a.g] && a.g !== 'officina') continue; const q = a.posto, r = Math.hypot(q.x - x, q.z - z) - (a.g === 'benzinaio' ? 6 : a.g === 'officina' ? 4 : 0); if (r < m) { m = r; b = a; } }
-      if (b === qui) return; qui = b; if (b) Object.assign(b, { x: b.posto.x, z: b.posto.z }); tasto.hidden = !b; if (b) { tasto.querySelector('strong').textContent = b.n; tasto.querySelector('small').textContent = b.g === 'officina' ? 'Elabora i mezzi a due ruote' : 'Entra e compra'; } }
+      if (b === qui) return; qui = b; if (b) Object.assign(b, { x: b.posto.x, z: b.posto.z }); tasto.hidden = !b; if (b) { tasto.querySelector('strong').textContent = b.n; tasto.querySelector('small').textContent = b.g === 'officina' ? 'Elabora le due ruote, vende la Saetta e la guida automatica del quadricottero' : 'Entra e compra'; } }
   };
 }

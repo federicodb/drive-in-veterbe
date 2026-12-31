@@ -30,16 +30,20 @@ export function sgombraVerde(carta) {
   for (const p of carta.sup) metti(p.r, p.k === 'a' || p.k === 'b' ? 1 : 0); for (const r of carta.marc) metti(r, 0);      // nell'ordine in cui si dipingono: vale l'ultimo
   const dentro = (r, x, z) => { let s = false; for (const l of r) for (let i = 0, j = l.length - 1; i < l.length; j = i++) if (l[i][1] > z !== l[j][1] > z && x < (l[j][0] - l[i][0]) * (z - l[i][1]) / (l[j][1] - l[i][1]) + l[i][0]) s = !s; return s; };
   const asfalto = (x, z) => { let v = false; for (const o of M.get(Math.floor(x / C) * 1e4 + Math.floor(z / C)) || []) if (x > o.a && x < o.c && z > o.b && z < o.d && !!o.k !== v && dentro(o.r, x, z)) v = !!o.k; return v; };
-  const libero = (x, z) => ciglio(x, z)[0] >= .5 && !asfalto(x, z) && !asfalto(x + .3, z) && !asfalto(x - .3, z) && !asfalto(x, z + .3) && !asfalto(x, z - .3);
+  // mai un tronco dentro una casa o su una scala
+  const O = new Map(), occupa = r => { let a = 1e9, b = 1e9, c = -1e9, d = -1e9; for (const [x, z] of r[0]) { a = Math.min(a, x); b = Math.min(b, z); c = Math.max(c, x); d = Math.max(d, z); } const o = { r, a, b, c, d }; for (let x = Math.floor(a / C); x <= Math.floor(c / C); x++) for (let z = Math.floor(b / C); z <= Math.floor(d / C); z++) { const n = x * 1e4 + z; (O.get(n) || O.set(n, []).get(n)).push(o); } };
+  for (const e of carta.edifici) if (e.r[0]?.length > 2) occupa(e.r); for (const g of carta.gradini) { const r = g.r || g; if (r[0]?.[0]?.length) occupa(r); else if (r.length > 2) occupa([r]); }
+  const costruito = (x, z) => (O.get(Math.floor(x / C) * 1e4 + Math.floor(z / C)) || []).some(o => x > o.a && x < o.c && z > o.b && z < o.d && dentro(o.r, x, z)), FILO = .9;      // FILO: dal ciglio al centro del tronco
+  const libero = (x, z) => ciglio(x, z)[0] >= FILO && !costruito(x, z) && !asfalto(x, z) && !asfalto(x + .3, z) && !asfalto(x - .3, z) && !asfalto(x, z + .3) && !asfalto(x, z - .3);
   via.asfalto = 0; via.via = 0;
   /** Il piede giusto di un albero: dov'è, spostato, o null. */
-  const piede = (x, z) => { const [d, nx, nz] = ciglio(x, z); if (!asfalto(x, z) || d > 4.5) return [x, z];
-    if (d >= .6 && [3, 5, 7].every(q => asfalto(x + nx * q, z + nz * q))) { via.slargo = (via.slargo || 0) + 1; return [x, z]; }      // l'asfalto continua per metri oltre il tronco: è uno slargo alberato, non il bordo di una via
+  const piede = (x, z) => { if (costruito(x, z)) { via.costruito = (via.costruito || 0) + 1; return null; } const [d, nx, nz] = ciglio(x, z); if (d >= FILO && (!asfalto(x, z) || d > 4.5)) return [x, z];
+    if (d >= FILO && [3, 5, 7].every(q => asfalto(x + nx * q, z + nz * q))) { via.slargo = (via.slargo || 0) + 1; return [x, z]; }      // l'asfalto continua per metri oltre il tronco: è uno slargo alberato, non il bordo di una via
     for (let q = .3; q <= 3; q += .3) for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8, X = x + Math.cos(a) * q, Z = z + Math.sin(a) * q; if (libero(X, Z)) { via.asfalto++; return [X, Z]; } } via.via++; return null; };
   carta.alberi = carta.alberi.flatMap(q => { if (q[2]) return [q]; const p = piede(q[0], q[1]); return p ? [[...p, ...q.slice(2)]] : []; });
   carta.chiome = carta.chiome.flatMap(([x, z, r, k]) => {
     let [d, nx, nz] = ciglio(x, z); if (d < .6 && k !== 3) { const q = .75 - d; if (q > 2.1) { via.tolti++; return []; } x += nx * q; z += nz * q; if (ciglio(x, z)[0] < .5) { via.tolti++; return []; } via.spostati++; return [[x, z, r, k]]; }
     if (k === 3 && d < r * 1.15 + .15) { r = (d - .15) / 1.15; if (r < .45) { via.tolti++; return []; } via.ristretti++; }
     return [[x, z, r, k]];
-  }).flatMap(q => { const p = piede(q[0], q[1]); return p ? [[...p, q[2], q[3]]] : []; }); return via;
+  }).flatMap(q => { if (q[3] === 3) return costruito(q[0], q[1]) ? [] : [q]; const p = piede(q[0], q[1]); return p ? [[...p, q[2], q[3]]] : []; }); return via;
 }

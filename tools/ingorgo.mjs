@@ -1,0 +1,6 @@
+// Sblocca-ingorghi e anziano contromano. uso: curl --data-binary @tools/ingorgo.mjs 127.0.0.1:7799
+return await b.ev(`(()=>{const g=window.__g,T=g.life.traffico,out=[];for(const k of ['up','dn','lf','rt'])g.key[k]=false;g.sim.attiva=true;g.enter('auto');g.auto.monta('utilitaria');const F=n=>{for(let i=0;i<n;i++)g.frame(1/60,false)};F(200);
+T.vecchioFra=0;let v=null;for(let i=0;i<30&&!v;i++){F(20);v=T.vecchio}out.push('anziano '+(v?'sì a '+Math.hypot(v.v.x-g.auto.pos.x,v.v.z-g.auto.pos.z).toFixed(0)+' m, contro '+(v.via[0].storta)+' '+(v.via[0].r.n||''):'no'));
+if(v){let m=0,s=0,x=v.v.x,z=v.v.z;for(let i=0;i<500&&v.via&&v.vecchio;i++){F(1);m+=Math.hypot(v.v.x-x,v.v.z-z);x=v.v.x;z=v.v.z;if(g.city.solidAt(x,z))s++}out.push('percorsi '+m.toFixed(0)+' m, muri '+s+', ancora contro '+v.vecchio)}
+const L=T.auto.filter(c=>c.via&&!c.urto&&!c.serv&&c.P).slice(0,14);let c=L.sort((a,b)=>b.S[b.S.length-1]-b.s-(a.S[a.S.length-1]-a.s))[0];c.rotta=1;c.sp=0;F(1);const y=c.v.yaw,vx=c.v.x,vz=c.v.z;g.auto.place({x:vx-Math.sin(y)*9,y:g.H(vx,vz)+.1,z:vz-Math.cos(y)*9},y);F(60);const p0=[c.v.x,c.v.z];const n=g.life.clacson(g.auto.pos.x,g.auto.pos.z,y,false,true);F(240);out.push('ferma in mezzo: svegliati '+n.ingorgo+', avanzata di '+Math.hypot(c.v.x-p0[0],c.v.z-p0[1]).toFixed(1)+' m, ancora in avaria '+!!c.rotta);
+return out.join('\\n')})()`)

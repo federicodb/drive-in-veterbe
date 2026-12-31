@@ -17,7 +17,7 @@ export function creaSoste({ city, world, RAPIER, fix, fleet }) {
   const vicini = (x, z) => { const o = [], a = Math.floor(x / C), b = Math.floor(z / C); for (let i = a - 1; i <= a + 1; i++) for (let j = b - 1; j <= b + 1; j++) o.push(...G.get(i + ',' + j) || []); return o; };
   const posti = righe.map((s, i) => { const [x, z, a] = s, tipo = s[3] & 3, giallo = s[3] & 8; let L = 5.4, W = 2.6; const sn = Math.sin(a), cs = Math.cos(a);
     for (const j of vicini(x, z)) if (j !== i) { const dx = righe[j][0] - x, dz = righe[j][1] - z, l = Math.abs(dx * sn + dz * cs), m = Math.abs(dx * cs - dz * sn); if (m < 1.2 && l > 2) L = Math.min(L, l - .3); else if (l < 2.5 && m > 1) W = Math.min(W, m - .35); }
-    const r = city.nearRoad?.(x, z), via = r && r.d < 9 ? r.r : null, dir = r ? r.a : a, par = Math.abs(Math.cos(dir - a)) > .8; let v = 0;   // in fila si guarda nel verso di marcia; a pettine si entra quasi sempre di muso
+    const r = city.nearRoad?.(x, z, r => r.car) || city.nearRoad?.(x, z), via = r && r.d < 9 ? r.r : null, dir = r ? r.a : a, par = Math.abs(Math.cos(dir - a)) > .8; let v = 0;   // in fila si guarda nel verso di marcia; a pettine si entra quasi sempre di muso
     if (par && via) { const destra = -(x - r.x) * Math.cos(dir) + (z - r.z) * Math.sin(dir) > 0, avanti = via.oneway ? via.oneway > 0 : destra; v = Math.cos(dir - a) > 0 === avanti ? 0 : Math.PI; }
     let bordo = null; if (par && r) { const l = Math.hypot(x - r.x, z - r.z) || 1, u = [(x - r.x) / l, (z - r.z) / l], ok = d => city.pub?.(x + u[0] * d, z + u[1] * d) === 2 && !city.solidAt(x + u[0] * d, z + u[1] * d) && !city.solidAt(x + u[0] * d + sn * 2, z + u[1] * d + cs * 2) && !city.solidAt(x + u[0] * d - sn * 2, z + u[1] * d - cs * 2); if (r.d > 1.5 && ok(1.5) && ok(2.4)) bordo = u; }
     return { i, s, x, z, a, bordo, tipo, giallo, L, W, par, v, stretta: !!tipo && (via?.w || 9) < 5.5, durata: 1.5 + 9 * (caso(i, 1) ** 1.6), fase: caso(i, 2) * 12, due: tipo && i % 13 === 7, m: [], turno: null, c: null }; });
@@ -33,15 +33,18 @@ export function creaSoste({ city, world, RAPIER, fix, fleet }) {
   city.ingombra = c => { molle(c); solido(c); };      // un'auto spostata da un urto si ferma dove è finita (urti.js)
   let spente = false, ore = 0, h0 = -1, giro = 0; const vaganti = [];
 
-  const metti = (q, m, x, z, yaw) => { const n = STYLES[m.style]; if (!n) return; const s = Math.sin(yaw), c = Math.cos(yaw), b = n.fermo ? .6 : 1.25, t = n.fermo ? .1 : .75, yf = H(x + s * b, z + c * b), yr = H(x - s * b, z - c * b), yd = H(x + c * t, z - s * t), yl = H(x - c * t, z + s * t);
-    q.m.push(fleet.fissa({ ...m, x, z, y: Math.max((yf + yr) / 2, n.fermo ? H(x, z) : -1e9), yaw, pitch: Math.atan2(yf - yr, 2 * b), roll: n.fermo ? 0 : Math.atan2(yd - yl, 2 * t), rot: q.i, centro: !!q.tipo })); };
+  const metti = (q, m, x, z, yaw, piega = 0) => { const n = STYLES[m.style]; if (!n) return; const s = Math.sin(yaw), c = Math.cos(yaw), b = n.fermo ? .6 : 1.25, t = n.fermo ? .1 : .75, yf = H(x + s * b, z + c * b), yr = H(x - s * b, z - c * b), yd = H(x + c * t, z - s * t), yl = H(x - c * t, z + s * t);
+    q.m.push(fleet.fissa({ ...m, x, z, y: Math.max((yf + yr) / 2, n.fermo ? H(x, z) : -1e9), yaw, pitch: Math.atan2(yf - yr, 2 * b), roll: n.fermo ? piega : Math.atan2(yd - yl, 2 * t), rot: q.i, centro: !!q.tipo })); };
   const togli = q => { for (const c of q.m) if (c.smossa || Math.hypot(c.x - q.x, c.z - q.z) > 3) vaganti.push(c); else { fleet.libera(c); molle(c); } q.m.length = 0; };
   function occupa(q) {
     const n = q.turno;
-    if (q.due) { for (let k = -1.35; k < 1.5; k += .9) if (caso(q.i, n * 9 + k * 10 | 0) > .25) metti(q, duePick(caso(q.i, n * 5 + k * 7 | 0) * 997 | 0), q.x + Math.sin(q.a) * k, q.z + Math.cos(q.a) * k, q.a + Math.PI / 2 + q.v + (caso(q.i, n + 40 + k) - .5) * .16); return; }
+    if (q.due) { // motorini e moto come li lascia la gente: distanze diverse, chi più avanti e chi storto, chi sul cavalletto di lato, ogni tanto uno messo per il lungo
+      let k = -2.1 + caso(q.i, n * 9) * .5, j = 0; const sa = Math.sin(q.a), ca = Math.cos(q.a);
+      while (k < 2.1 && j < 6) { const c = e => caso(q.i, n * 17 + j * 5 + e); if (c(1) > .16) { const m = duePick(c(2) * 9973 | 0), S = STYLES[m.style], storto = c(3) < .22 ? (c(4) - .5) * .95 : (c(4) - .5) * .24, d = (c(5) - .5) * .42, lungo = c(6) < .05, a = q.a + q.v + (lungo ? 0 : Math.PI / 2) + storto + (c(7) < .1 ? Math.PI : 0); if (lungo) k += .55;
+          metti(q, m, q.x + sa * k - ca * d, q.z + ca * k + sa * d, a, S?.stampella || c(8) < .4 ? -(.09 + .07 * c(9)) : 0); if (lungo) k += .5; } k += .66 + c(10) * .42; j++; } return; }
     let m = fleetPick(caso(q.i, n * 3 + 11) * 9973 | 0); for (let k = 0; k < 6 && (STYLES[m.style].L > q.L || STYLES[m.style].W > q.W); k++) m = fleetPick(caso(q.i, n * 3 + 60 + k) * 9973 | 0);
     if (q.stretta || STYLES[m.style].L > q.L) m = { ...m, style: PICCOLE.filter(s => STYLES[s])[caso(q.i, n + 21) * 10 | 0] || m.style }; if (STYLES[m.style].L > q.L) m = { ...m, style: 'duep' };
-    const contro = caso(q.i, n + 31) < (q.par ? .07 : .3) ? Math.PI : 0; const via = q.par && q.bordo && caso(q.i, n + 77) < .1 ? .62 : 0;     // divieto: uno su dieci sale con due ruote sul marciapiede, senza togliere spazio alla corsia
+    const contro = caso(q.i, n + 31) < (q.par ? 0 : .3) ? Math.PI : 0; const via = q.par && q.bordo && caso(q.i, n + 77) < .1 ? .62 : 0;     // divieto: uno su dieci sale con due ruote sul marciapiede, senza togliere spazio alla corsia
     metti(q, m, q.x + (via && q.bordo[0] * via), q.z + (via && q.bordo[1] * via), q.a + q.v + contro + (caso(q.i, n + 5) - .5) * .05);     // fra un'auto e l'altra balla un grado, non la posizione
   }
   /** Nuovo turno? Il posto resta com'è finché chi c'è non ha finito. */

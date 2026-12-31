@@ -197,7 +197,7 @@ export function makeDay(renderer, scene, sky, hills, sun, mobile) {
     // Nebbia atmosferica calda al tramonto, azzurro-notte dopo il crepuscolo
     const f = scene.fog.color.setRGB(.42, .44, .45);
     f.lerp(new THREE.Color(.52, .28, .17), dusk * .82).multiplyScalar(Math.pow(day, 1.35));
-    if (ch > 0) f.lerp(grigio_.setRGB(.40, .42, .45).multiplyScalar(Math.pow(day, 1.35) * mx(1, .6, dusk)), ch * .85); if (a_) scene.fog.density = .0026 * (1 + .55 * a_.velo + 1.5 * a_.piove) * (1 - .72 * (scene.fog.volo || 0)) + (mobile ? .0075 * a_.foschia : .0009 * a_.foschia);
+    if (ch > 0) f.lerp(grigio_.setRGB(.40, .42, .45).multiplyScalar(Math.pow(day, 1.35) * mx(1, .6, dusk)), ch * .85); if (a_) scene.fog.density = .0026 * (1 + .55 * a_.velo + 1.5 * a_.piove) * (1 - .9 * Math.min(1, (scene.fog.volo || 0) / .82)) + (mobile ? .0075 * a_.foschia : .0009 * a_.foschia);
     f.r += .014 * dark; f.g += .012 * dark; f.b += .018 * dark;
 
     if (hills.monti) hills.monti.update(KEY, sun, hemi, f, dusk, a_);

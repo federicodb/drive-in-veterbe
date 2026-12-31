@@ -202,6 +202,8 @@ exec(compile(open(Q + '/landmark_luoghi.py').read(), 'landmark_luoghi.py', 'exec
 exec(compile(open(Q + '/landmark_frazioni.py').read(), 'landmark_frazioni.py', 'exec'))
 exec(compile(open(Q + '/landmark_buratti.py').read(), 'landmark_buratti.py', 'exec'))
 exec(compile(open(Q + '/landmark_moderni.py').read(), 'landmark_moderni.py', 'exec'))
+exec(compile(open(Q + '/landmark_sancarluccio.py').read(), 'landmark_sancarluccio.py', 'exec'))
+exec(compile(open(Q + '/landmark_teatro.py').read(), 'landmark_teatro.py', 'exec'))
 # ================= ombra ambiente: raggi sui pezzi di dettaglio pieno, più il suolo
 ov, of = [], []
 for p in PEZZI:
@@ -239,7 +241,7 @@ for p in PEZZI:
             for l in me.loops: a.data[l.index].uv = U0[l.vertex_index]
             for nm, dt in (('_dati', D), ('_aux', AX), ('_tinta', C)): t = me.attributes.new(nm, 'FLOAT_VECTOR', 'POINT'); t.data.foreach_set('vector', np.array(dt, np.float32).ravel())
             me.normals_split_custom_set_from_vertices(N); nt = sum(len(f) - 2 for f in F); tot += nt * (liv == 0); print(o.name, 'triangoli', nt, flush=True)
-            if nome == 'p' and liv == 0: c = V(p.at(p.L / 2, 0)); o['lm'] = json.dumps(dict(a=p.a, b=p.b, fronte=p.fronte, muro=p.muro, sol=p.sol, neg=p.neg, **(dict(arco=p.arco) if hasattr(p, 'arco') else {})))
+            if nome == 'p' and liv == 0: c = V(p.at(p.L / 2, 0)); o['lm'] = json.dumps(dict(a=p.a, b=p.b, fronte=p.fronte, muro=p.muro, sol=p.sol, neg=p.neg, **(dict(arco=p.arco) if hasattr(p, 'arco') else {}), **(dict(verde=p.verde) if hasattr(p, 'verde') else {})))
 print('totale livello pieno', tot, 'pezzi', len(PEZZI))
 for o in list(bpy.data.objects):
     if o.name[0] == 's' and '_' not in o.name: bpy.data.objects.remove(o)

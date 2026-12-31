@@ -1,0 +1,11 @@
+// La logica delle forze dell'ordine senza browser: soglie, multa, fuga, arresto, sequestro. uso: node tools/test/legge.mjs
+import assert from 'node:assert/strict'; import { creaLegge } from '../../src/legge.js';
+const nuova = () => { const m = { d: {} }; return [creaLegge(m), m]; }, gira = (L, s, q) => { for (let t = 0; t < s; t += .1) { const r = L.passo(.1, q); if (r) return r; } return null; }, lontano = { v: 10, pattuglia: 1e9, vista: false };
+{ const [L] = nuova(); assert(!L.fatto('passante', 20)); assert.equal(L.st.livello, 0, 'un fatto solo non basta'); gira(L, 90, lontano); assert.equal(L.st.punti, 0, 'guidando bene si dimentica'); }
+{ const [L] = nuova(); assert(!L.fatto('urto', 3)); L.fatto('urto', 9); L.fatto('urto', 9); assert(L.st.punti === 1, 'un contatto conta una volta'); }
+{ const [L] = nuova(); L.fatto('passante', 8); assert(L.fatto('passante', 8)); assert.equal(L.st.livello, 1); assert.equal(gira(L, 2, { v: 0, pattuglia: 9, vista: true }), null); const r = gira(L, 3, { v: 0, pattuglia: 9, vista: true }); assert.deepEqual([r.tipo, r.importo, r.motivo], ['multa', 90, 'investimento']); assert.equal(L.st.livello, 0); }
+{ const [L] = nuova(); L.fatto('passante', 20); L.fatto('passante', 20); assert.equal(L.st.livello, 2); const r = gira(L, 200, { v: 15, pattuglia: 30, vista: true }); assert.deepEqual(r, { tipo: 'sale', livello: 3 }, 'chi scappa peggiora'); assert.equal(gira(L, 5, { v: 0, pattuglia: 8 }).tipo, 'arresto'); }
+{ const [L] = nuova(); L.fatto('passante', 8); L.fatto('passante', 8); assert.equal(gira(L, 44, { v: 20, pattuglia: 300, vista: false }), null); assert.deepEqual(gira(L, 3, { v: 20, pattuglia: 300, vista: false }), { tipo: 'scende', livello: 0 }); }
+{ const [L, m] = nuova(); assert(!L.sequestra('ebike')); assert(L.sequestra('golf')); assert(L.chiuso('golf')); assert.equal(L.manca('golf'), '24 ore'); assert.deepEqual(L.trascorre(1439), []); assert.equal(L.manca('golf'), '1 minuto'); assert.deepEqual(L.trascorre(2), ['golf']); assert(!L.chiuso('golf')); assert.deepEqual(m.d.sequestri, {}); }
+{ const [L] = nuova(); L.st.attiva = false; L.fatto('passante', 20); L.fatto('passante', 20); assert.equal(L.st.livello, 0); }
+console.log('legge: tutto in ordine');

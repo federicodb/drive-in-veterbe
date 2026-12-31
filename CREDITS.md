@@ -99,6 +99,7 @@ Londrina Solid (Marcelo Magalhães) e Barlow / Barlow Condensed (Jeremy Tribby),
 Percorso da OpenStreetMap, quote dal rilievo; la pendenza della rampa d'ingresso, la larghezza e l'altezza interna sono **stimate**.
 
 ## Attività, piazze e palazzi (dicembre 2026)
+- Numeri civici per la ricerca della meta: © OpenStreetMap contributors, ODbL 1.0; Overture Maps Foundation, tema Addresses 2026-12 (fonte italiana «it/countrywide», OpenAddresses).
 - Attività (nome, genere, indirizzo): © OpenStreetMap contributors, ODbL 1.0; Overture Maps Foundation, tema Places 2026-12, CDLA-Permissive-2.0 / Apache-2.0. I nomi appartengono ai rispettivi titolari e indicano solo il luogo reale; nessun logo, nessuna affiliazione. La scelta delle 200 più note è una stima.
 - Piazza del Gesù: forme lette dalle fotografie di Daderot (pubblico dominio) e Cruz.croce (CC0) su Wikimedia Commons; Torre del Borgognone da Claudio Caravano (CC BY-SA 4.0), solo consultazione.
 - Alberi, fontana di piazza della Morte, Santa Maria della Peste: posizioni lette sulle ortofoto regionali 2014-2023.
@@ -130,11 +131,14 @@ Tutti i suoni del gioco sono registrazioni dal vero, tagliate e montate con gli 
 | 55054 | genova_dove.wav | suonidigenova | CC0 | colomba |
 | 71710 | 20090419.swifts.wav | dobroide | CC BY 3.0 | rondoni |
 | 71739 | Chrysler LHS tire squeal 04 (04-25-2009).wav | audible-edge | CC BY 3.0 | sgommata |
+| 76097 | Laugh-Porto-19_07_2009.wav | emilia | CC BY 3.0 | risate |
 | 76814 | door knock.mp3 | DJ Burnham | CC BY 3.0 | legno |
 | 85603 | walk-grass.wav | JanKoehl | CC BY 3.0 | passo_erba |
+| 92638 | Glasses clinked in a toast.mp3 | CGEffex | CC BY 3.0 | brindisi |
 | 97159 | CPI Scooter Fast Start and acceleration.wav | loljames | CC BY 3.0 | scooter |
 | 118515 | Windshield_Hit_02.wav | thefsoundman | CC0 | vetro |
 | 119161 | 110419-000_sheep_bleating.wav | reinsamba | CC BY 3.0 | pecora |
+| 127981 | Big Block V8 Rev 2.mp3 | Henaway | CC0 | v8 e motori sportivi |
 | 148862 | motorbike crm 250cc 2 stroke  ride by powervalve flutter.wav | martian | CC BY 3.0 | cross |
 | 153277 | Beating wings of a pigeon | gerardcatala | CC0 | volo |
 | 156223 | Lawnmower background sound | astrand | CC0 | tosaerba |
@@ -143,6 +147,7 @@ Tutti i suoni del gioco sono registrazioni dal vero, tagliate e montate con gli 
 | 161579 | Helicopter Flyover | doctor567 | CC0 | elicottero |
 | 162726 | City Crossing.wav | synthetic-oz | CC BY 3.0 | citta |
 | 166899 | Cicadas.wav | PookyG | CC BY 3.0 | cicale |
+| 169048 | 1940 Fodge-Fourth and final start.wav | lonemonk | CC BY 3.0 | v8 e motori sportivi |
 | 170421 | nissan-leaf | Eelke | CC0 | elettrico |
 | 176638 | peugot 206 car exterior engine stationary horn claxon reverb | jorickhoofd | CC BY 3.0 | clacson |
 | 176641 | peugot 206 car interior accelerating and breaking suddenly suspension and tire squeek bumping objects inside vehicle | jorickhoofd | CC BY 3.0 | benzina |
@@ -152,12 +157,16 @@ Tutti i suoni del gioco sono registrazioni dal vero, tagliate e montate con gli 
 | 195617 | Animals - Crickets (Loop) | xDimebagx | CC BY 3.0 | grilli |
 | 198612 | vintage moped horn.wav | extrafonia | CC BY 3.0 | clacson_moto |
 | 203121 | Kitty Meow | Npeo | CC BY 3.0 | miagolio |
+| 205507 | mustang 4.wav | music.boy | CC0 | v8 e motori sportivi |
+| 210581 | Clink Glasses Wine.wav | Agonda | CC BY 3.0 | brindisi |
 | 218178 | S-Bahn Driving Away | qubodup | CC BY 3.0 | elettrico |
 | 219047 | Church Clock Strikes 1.wav | JarredGibb | CC0 | rintocco |
 | 219673 | Footsteps on Concrete.mp3 | harrietniamh | CC0 | passo_asfalto |
 | 242405 | pigeons_wings.flac | Zabuhailo | CC BY 3.0 | volo |
 | 245359 | cobblestoneroad 1 car 02 140807_01.wav | klankbeeld | CC BY 3.0 | rotola_selciato |
 | 269771 | car idle | Sevin7 | CC0 | benzina |
+| 272192 | SE LAUGHS woman with small crowd Czech.wav | SoundEnsemble | CC0 | risate |
+| 294425 | Cambridge_pub_beergarden_rowdy_short_atmos.wav | alex@vsi.tv | CC BY 3.0 | dehors |
 | 319184 | traffic.wav | jjjeahh | CC0 | viale |
 | 321847 | Footsteps_In_Gravel.wav | n_audioman | CC BY 3.0 | passo_ghiaia |
 | 322458 | Riding skateboard on road | FartBiscuit1700 | CC BY 3.0 | skate |
@@ -167,10 +176,18 @@ Tutti i suoni del gioco sono registrazioni dal vero, tagliate e montate con gli 
 | 334434 | Cat single meow 2 | ebcrosby | CC BY 3.0 | miagolio |
 | 334903 | Cars_Passing_By_Rainy_Day_Atmo.WAV | equiloud | CC BY 3.0 | rotola_bagnato |
 | 338121 | Motorcycle Ducati Monster.wav | akoros | CC0 | bicilindrica |
+| 338125 | Ducati monster 5.wav | akoros | CC0 | bicilindrica |
+| 338127 | Ducati monster 3.wav | akoros | CC0 | bicilindrica |
 | 338128 | Ducati monster 2.wav | akoros | CC0 | bicilindrica |
+| 338129 | ducati monster 1.wav | akoros | CC0 | bicilindrica |
 | 340454 | FOOTSTEPS_005.wav | rollingmill | CC0 | passo_pietra |
+| 341509 | Sound inside school.wav | PaSoul | CC0 | scuola |
 | 343718 | THUD-FRIDGE-DOOR-CLOSING.wav | Maurice_J_K | CC BY 3.0 | tonfo |
 | 346299 | Car Crash_EXT.wav | PauliusI | CC0 | urto |
+| 346696 | Chink_04.wav | Adam_N | CC0 | brindisi |
+| 346697 | Chink_03.wav | Adam_N | CC0 | brindisi |
+| 346699 | Chink_01.wav | Adam_N | CC0 | brindisi |
+| 346701 | Chink_05.wav | Adam_N | CC0 | brindisi |
 | 353977 | honda cbf500 roar | dycmaster | CC BY 3.0 | bicilindrica |
 | 353978 | honda cbf 500 roar | dycmaster | CC BY 3.0 | bicilindrica |
 | 360702 | Large_crowd_far_away_stereo.wav | eguobyte | CC0 | voci |
@@ -192,10 +209,12 @@ Tutti i suoni del gioco sono registrazioni dal vero, tagliate e montate con gli 
 | 394148 | Church bells | Maurice_J_K | CC BY 3.0 | campane |
 | 398733 | roosters.wav | Anthousai | CC0 | gallo |
 | 398734 | owl.wav | Anthousai | CC0 | gufo |
+| 399089 | 3 people laughing together.mp3 | rwan0731 | CC0 | risate |
 | 400188 | thud_me.wav | opriema | CC0 | tonfo |
 | 400832 | Bump against metal plate 02 170704_1197.wav | klankbeeld | CC BY 3.0 | lamiera, urto_lieve |
 | 400991 | Construction, Jackhammer Excavator, A.wav | InspectorJ | CC BY 3.0 | martello |
 | 401552 | SFX_Car_Engine_Outside_Idle.wav | GiocoSound | CC0 | diesel |
+| 403058 | laughs | wrc4all | CC0 | risate |
 | 403455 | carr_beep.wav | anez | CC BY 3.0 | clacson |
 | 404472 | walking on wet road.wav | Ethanred1 | CC0 | passo_bagnato |
 | 406717 | Tea Cups Clinking_medium.wav | tlcolbe | CC0 | stoviglie |
@@ -204,6 +223,7 @@ Tutti i suoni del gioco sono registrazioni dal vero, tagliate e montate con gli 
 | 414263 | MZ ETZ250 motorcycle two-stroke engine | Silbad | CC BY 3.0 | cinquantino, duetempi, scooter |
 | 415136 | singing bowl - single strike 5 | s-light | CC0 | tocco |
 | 416414 | Construction work | pfranzen | CC BY 3.0 | cantiere |
+| 416703 | Laugh Group of Children.wav | FunWithSound | CC0 | risate_bimbi |
 | 417281 | Construction, Jackhammer Manual, A.wav | InspectorJ | CC BY 3.0 | martello |
 | 417453 | Cutlery 2 | Aiwha | CC BY 3.0 | stoviglie |
 | 417660 | Long-haul train passing by very fast.wav | dersinnsspace | CC0 | treno |
@@ -220,8 +240,9 @@ Tutti i suoni del gioco sono registrazioni dal vero, tagliate e montate con gli 
 | 428395 | Church bells of Siena Cathedral (Duomo di Siena) | SoundsExciting | CC BY 3.0 | campane |
 | 429185 | SCOPS OWL - 1 | SamuelGremaud | CC0 | assiolo |
 | 432304 | XSR700 tickover loop.wav | richwise | CC0 | bicilindrica |
+| 432638 | Starting and revving a 74 Corvette.mp3 | DigPro120 | CC0 | v8 e motori sportivi |
 | 433578 | Nissan Altima car horn honk (raw) | ChrisReierson | CC0 | clacson |
-| 433861 | Bicycle - rear hub ratchet clicking.wav | jodybruchon | CC0 | ruota_libera |
+| 433861 | Bicycle - rear hub ratchet clicking.wav | jodybruchon | CC0 | cricchetto, ruota_libera |
 | 434438 | Glass Smash 11 | MysteryPancake | CC BY 3.0 | vetro |
 | 434818 | Bike bell | dersuperanton | CC BY 3.0 | campanello |
 

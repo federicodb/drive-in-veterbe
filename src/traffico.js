@@ -119,7 +119,7 @@ export function creaTraffico(city, mobile, fleet) {
   for (let i = 0; i < N; i++) { const v = fleet.add({ ...trafficoPick(i), x: 0, y: -99, z: 0, yaw: 0, pitch: 0, rot: 0, hidden: true }); auto.push({ v, id: i, s: 0, sp: 0, via: null, fretta: .86 + Math.random() * .28, presi: new Set(), multe: new Map(), fatti: new Set(), S_: STYLES[v.style] }); }
   // autobus di linea: tre mezzi e tre pulmini fuori conto, che seguono un tragitto dato e si fermano alle paline (trasporti.js)
   if (STYLES.autobus) for (let i = 0; i < 6; i++) { const style = i < 3 || !STYLES.pulmino ? 'autobus' : 'pulmino', v = fleet.add({ style, color: 0xe8e8e2, x: 0, y: -99, z: 0, yaw: 0, pitch: 0, rot: 0, hidden: true }); auto.push({ v, id: 1000 + i, serv: true, corto: style === 'pulmino', s: 0, sp: 0, via: null, fretta: .92, presi: new Set(), multe: new Map(), fatti: new Set(), S_: STYLES[style] }); }
-  const togli = c => { c.linea = null; c.passeggero = c.aperte = false; lascia(c); c.via = c.P = null; c.v.hidden = true; c.fermo = 0; c.capo = null; c.rotta = 0; c.urto = null; };
+  const togli = c => { c.indietro = c.aspetta = c.stallo = 0; c.vecchio = false; c.sveglia = 0; c.linea = null; c.passeggero = c.aperte = false; lascia(c); c.via = c.P = null; c.v.hidden = true; c.fermo = 0; c.capo = null; c.rotta = 0; c.urto = null; };
 
   let bx = 1e9, bz = 1e9, bk = -1, vicini = [], cum = [];
   /** Due ruote in giro: d'inverno molte meno, e gli scooter soprattutto quando si va e si torna da scuola e ufficio (indicazione di chi vive a Viterbo; quote STIMATE). */
@@ -129,7 +129,7 @@ export function creaTraffico(city, mobile, fleet) {
     if (!vicini.length || DUE.test(c.v.style) && Math.random() > dueRuote()) return;
     for (let k = 0; k < 5; k++) {
       const t = Math.random() * cum[cum.length - 1]; let a = 0, b = cum.length - 1; while (a < b) { const m = a + b >> 1; cum[m] < t ? a = m + 1 : b = m; } const e = vicini[a]; if (!buono(e) || lungo(c) && (e.r.w < 5.8 || e.g < 2) || c.v.style === 'apecar' && city.inCentro?.(...e.a)) continue;
-      const f = Math.random() * e.L, x = e.a[0] + e.ux * f, z = e.a[1] + e.uz * f, d = Math.hypot(x - px, z - pz); if (d < minR || d > R * .95 || inVista(x, z) || auto.some(o => o.via && Math.hypot(o.v.x - x, o.v.z - z) < 17)) continue;
+      const f = Math.random() * e.L, x = e.a[0] + e.ux * f, z = e.a[1] + e.uz * f, d = Math.hypot(x - px, z - pz); if (d < minR || d > R * .95 || inVista(x, z) || T.vietato?.(x, z) || auto.some(o => o.via && Math.hypot(o.v.x - x, o.v.z - z) < 17)) continue;
       c.via = [e]; c.P = null; c.fine = false; c.s = f; c.scarto = c.meta = c.vlat = 0; c.cede = false; c.dyaw = 0; c.fermo = c.attesa = c.bloccata = 0; c.capo = null; c.attesa_ = false; c.rotta = 0; c.q = 0; allunga(c); riaggancia(c, ...pt(e, f)); c.sp = c.V[c.q] * .85; c.v.hidden = false; c.nuova = true; return;
     }
   }
@@ -143,9 +143,39 @@ export function creaTraffico(city, mobile, fleet) {
       return z; }
   };
 
-  const T = {
+  /** Lo sblocca-ingorghi alla viterbese: quando suona chi gioca, tutta la fila ferma nei dintorni si sveglia. Al primo colpo riparte chi dormiva o aspettava; insistendo (tre colpi in pochi secondi) si passa anche nello stretto. Il rosso resta rosso. Restituisce quanti mezzi si sono mossi. */
+  let colpi = 0, ultimoColpo = -9;
+  /** Marcia indietro: l'auto e tutte quelle che ha in coda lasciano libero il passaggio, accostano e aspettano che si passi. */
+  function arretra(c, m, visti = new Set()) { if (visti.has(c) || visti.size > 7 || c.serv) return; visti.add(c); c.indietro = Math.max(c.indietro || 0, m); c.aspetta = 0; for (const o of auto) if (o.via && o.P && !o.urto && !visti.has(o) && Math.hypot(o.v.x - c.v.x, o.v.z - c.v.z) < m + 9 && Math.cos(o.v.yaw - c.v.yaw) > .4 && (o.v.x - c.v.x) * Math.sin(c.v.yaw) + (o.v.z - c.v.z) * Math.cos(c.v.yaw) < 0) arretra(o, m + 1, visti); }
+  /** Il massimo spazio a destra (fino a t metri) senza toccare i muri, per tutta la lunghezza dell'auto. */
+  function accosto(c) { let t = 0; for (let k = .15; k <= 1.8; k += .15) { let ok = true; for (const d of [-c.S_.L / 2, 0, c.S_.L / 2]) { in_(c, c.s + d, B); const e = c.via[c.P[c.q][2]], K = k + c.S_.W / 2 + .12, X = B[0] - e.uz * K, Z = B[1] + e.ux * K; if (city.solidAt(X, Z) || city.pub?.(X, Z) === 0) ok = false; } if (!ok) break; t = k; } in_(c, c.s); return t; }
+  /** Nessuno resta incastrato per sempre: chi è fermo da dieci secondi senza un rosso, un pedone o chi gioca davanti si sveglia da solo, con tutta la catena che lo blocca. */
+  function districa(c) { const l = [c]; for (let i = 0; i < 12; i++) { const o = l[i]?.capo; if (!o || l.includes(o)) break; l.push(o); } const h = l.at(-1); if (h.urto || h.rosso || h.serv || h.chi && !h.chi.c) return; for (const o of l) if (o.sp < .5 && !o.urto) { o.sveglia = 6; o.insiste = 3; o.spinta = 5; o.attesa = 9; o.attesa_ = false; if (o.rotta) { o.rotta = 0; T.riprendi(o); o.rotta = 0; } for (const i of o.incroci || []) { const N_ = nodi.get(i.k); if (N_) for (const [q] of [...N_]) if (q !== o && q.sp < .5) { N_.delete(q); q.presi.delete(i.k); } } } }
+  function sblocca(x, z, yaw) {
+    colpi = orologio - ultimoColpo < 4 ? colpi + 1 : 1; ultimoColpo = orologio; const s = Math.sin(yaw), k = Math.cos(yaw); let n = 0; const fila = [];
+    for (const c of auto) { if (!c.via || !c.P || c.urto || c.v.hidden) continue; const a = c.v.x - x, b = c.v.z - z, av = a * s + b * k, la = Math.abs(a * k - b * s); if (av < -4 || av > 48 || la > 5 + av * .35) continue; fila.push(c); }
+    for (let i = 0; i < fila.length && fila.length < 40; i++) { const o = fila[i].capo; if (o && o.via && o.P && !o.urto && !fila.includes(o)) fila.push(o); }      // anche chi blocca la fila da più lontano
+    for (const c of fila) { const ferma = c.sp < .8 || c.rotta;
+      if (c.rotta) { c.rotta = 0; T.riprendi(c); c.rotta = 0; c.dyaw = cl(c.dyaw, -1.2, 1.2); }
+      if (c.chi?.io) { if (ferma && Math.cos(c.v.yaw - yaw) < .3) { arretra(c, 14); n++; } continue; }      // ce l'ha con noi, muso contro muso: fa marcia indietro lui, e con lui chi ha dietro
+      c.sveglia = 10; c.stallo = 0; c.spinta = 9; c.attesa = 9; c.attesa_ = false; c.insiste = Math.min(3, colpi + 1); if (ferma) { c.bloccata = Math.max(c.bloccata || 0, 2.7); n++; for (const i of c.incroci || []) { const N_ = nodi.get(i.k); if (N_) for (const [o] of [...N_]) if (o !== c && o.sp < .5) { N_.delete(o); o.presi.delete(i.k); } } }
+      if (!c.meta && !c.serv) { in_(c, c.s + 3, B); const e = c.via[c.P[c.q][2]], t = .75; if (!city.solidAt(B[0] - e.uz * (t + 1.1), B[1] + e.ux * (t + 1.1)) && city.pub?.(B[0] - e.uz * (t + 1), B[1] + e.ux * (t + 1)) !== 0) { c.meta = t; c.giro = c.s + 12; } } }
+    if (n && Math.random() < .6) { const c = fila[Math.random() * fila.length | 0]; eventi.clacson(c.v.x, c.v.z, c.id); } return n;      // qualcuno risponde, ovvio
+  }
+  /** Ogni tanto un anziano sbaglia e imbocca un senso unico al contrario, piano, con la freccia dimenticata accesa. Uno alla volta; esce alla prima via buona. */
+  let prossimoVecchio = 90 + Math.random() * 150;
+  function sbaglia(c, minR) {
+    const L = vicini.filter(e => e.r.oneway && !e.r.roundabout && e.r.w >= 4.2 && e.L > 12); for (let g = 0; g < 14 && L.length; g++) {
+      let e = L[Math.random() * L.length | 0]; const x = (e.a[0] + e.b[0]) / 2, z = (e.a[1] + e.b[1]) / 2, d = Math.hypot(x - px, z - pz); if (d < minR || d > R * .8 || inVista(x, z) || auto.some(o => o.via && Math.hypot(o.v.x - x, o.v.z - z) < 25)) continue;
+      const via = [], volta = o => ({ n: -1 - o.n, r: o.r, i: o.i, d: -o.d, L: o.L, a: o.b, b: o.a, ka: o.kb, kb: o.ka, ux: -o.ux, uz: -o.uz, g: 1, z: o.z, v: 5.2, ang: Math.atan2(-o.ux, -o.uz), out: [], sem: null, meta: null, arr: null, storta: true }); let ok = false, L_ = 0;
+      for (let k = 0; k < 30; k++) { via.push(volta(e)); L_ += e.L; const fuori = (da.get(e.ka) || []).filter(o => o.r !== e.r && RETE[ztl].dentro[o.n] && o.ux * -e.ux + o.uz * -e.uz > -.5); if (fuori.length && L_ > 40) { via.at(-1).out = fuori; ok = true; break; } const p = prima[e.n].find(o => o.r === e.r) || prima[e.n].find(o => o.r.oneway && !o.r.roundabout); if (!p) break; e = p; }
+      if (!ok || L_ > 420) continue; const t = via[0].L * .5; c.via = via; c.P = null; c.fine = false; c.s = t; c.scarto = c.meta = c.vlat = 0; c.cede = false; c.dyaw = 0; c.fermo = c.attesa = c.bloccata = 0; c.capo = null; c.attesa_ = false; c.rotta = 0; c.q = 0; c.vecchio = true; c.detto = false; allunga(c); riaggancia(c, ...pt(via[0], t)); c.sp = 4; c.v.hidden = false; c.nuova = true; return true; }
+    return false;
+  }
+
+  const T = { get vecchio() { return auto.find(c => c.vecchio && c.via) || null; }, set vecchioFra(t) { prossimoVecchio = t; },
     /** Qualcuno suona da (x,z) verso yaw: chi è fermo davanti senza motivo riparte, chi va piano si tiene a destra. */
-    clacson(x, z, yaw) { const s = Math.sin(yaw), k = Math.cos(yaw); for (const c of auto) { if (!c.via || !c.P || c.urto || c.rotta || c.v.hidden) continue; const a = c.v.x - x, b = c.v.z - z, av = a * s + b * k, la = Math.abs(a * k - b * s); if (av < 1 || av > 26 || la > 3.2 || Math.cos(c.v.yaw - yaw) < .5) continue;
+    clacson(x, z, yaw, io) { if (io) return sblocca(x, z, yaw); const s = Math.sin(yaw), k = Math.cos(yaw); for (const c of auto) { if (!c.via || !c.P || c.urto || c.rotta || c.v.hidden) continue; const a = c.v.x - x, b = c.v.z - z, av = a * s + b * k, la = Math.abs(a * k - b * s); if (av < 1 || av > 26 || la > 3.2 || Math.cos(c.v.yaw - yaw) < .5) continue;
       c.attesa = 9; c.spinta = 4; if (!c.meta) { in_(c, c.s + 3, B); const e = c.via[c.P[c.q][2]], t = .75; if (!city.solidAt(B[0] - e.uz * (t + 1.1), B[1] + e.ux * (t + 1.1)) && city.pub?.(B[0] - e.uz * (t + 1), B[1] + e.ux * (t + 1)) !== 0) { c.meta = t; c.giro = c.s + 12; } } } },
     /** Il tragitto di una linea (spezzata) come catene di tratti contigui della rete (più d'una se la rete ha un'interruzione); null se la copre per meno di metà. */
     tragitto(p) {
@@ -171,7 +201,7 @@ export function creaTraffico(city, mobile, fleet) {
       px = p.x; pz = p.z; Object.assign(st, sguardo); st.vista = vista; orologio += dt; via_.aggiornaOra(h);
       const voluti = Math.max(1, Math.round(N * traffico(h, tipo) * (.45 + .55 * VISTA.q))); via_.meta = voluti; let vive = 0; for (const c of auto) if (c.via && !c.serv) vive++;
       ost.length = 0; for (const c of auto) if (c.via) { const v = c.v; ost.push({ x: v.x, y: v.y, z: v.z, yaw: v.yaw, vx: Math.sin(v.yaw) * c.sp, vz: Math.cos(v.yaw) * c.sp, hw: c.S_.W / 2, hl: c.S_.L / 2, c, rotta: c.rotta || c.urto }); } for (const o of oss) ost.push(o);
-      let nate = 0;
+      let nate = 0; if ((prossimoVecchio -= dt) < 0) { if (T.vecchio) prossimoVecchio = 60; else { const c = auto.find(c => !c.via && !c.serv && !DUE.test(c.v.style) && !lungo(c) && c.v.style !== 'apecar'); prossimoVecchio = c && sbaglia(c, 45) ? 240 + Math.random() * 300 : 6; } }
       for (const c of auto) {
         if (!c.via) { if (c.serv) continue; if (vive < voluti && nate < 3) { nasce(c, 30); if (c.via) { vive++; nate++; } } if (!c.via) continue; }
         const v = c.v; if (c.urto) { c.capo = null; continue; }     // la muove la fisica (urti.js)
@@ -179,13 +209,14 @@ export function creaTraffico(city, mobile, fleet) {
           const d = Math.hypot(v.x - px, v.z - pz), visto = inVista(v.x, v.z); c.fermo = c.sp < .3 ? c.fermo + dt : 0;
           if (c.serv ? !c.passeggero && (c.fine && !visto || d > R + 90) : !visto && (d > R || vive > voluti + 2 || c.fermo > 8 || c.fine || c.rotta && c.fermo > 3) || !c.serv && d > R * 1.6) { togli(c); if (!c.serv) vive--; continue; }
           if (c.rotta) { v.freccia = 3; v.freno = 0; continue; }
-          allunga(c);
+          allunga(c); if (c.vecchio) { const e = c.via[c.P[Math.min(c.q, c.P.length - 1)][2]]; if (!e.storta) c.vecchio = false; else { if (!c.detto && d < 55 && visto) { c.detto = true; eventi.contromano?.(v.x, v.z); } } }
+          c.sveglia = Math.max(0, (c.sveglia || 0) - dt); if (c.sveglia && c.sp < .4) { if ((c.stallo = (c.stallo || 0) + dt) > 1.6) c.insiste = 3; } if (c.fermo > 10 && !c.rosso && !c.sveglia && !c.serv) { c.fermo = 4; districa(c); }
           // ---- velocità: curva, distanza da chi precede (modello IDM), rossi, precedenze
           in_(c, c.s); const q0 = c.q, sp = c.sp, sm = c.S_.L / 2; let lib = 1e9, dv = 0, capo = null; const ALT = 7 + sp * 2.6; const sn = Math.sin(v.yaw), cs = Math.cos(v.yaw);
           for (const o of ost) { if (o.c === c || o.ped && !o.ped.m.G.visible || o.y !== undefined && Math.abs(o.y - v.y) > 2.4) continue; const ax = o.x - v.x, az = o.z - v.z, dd = ax * ax + az * az; if (dd > (ALT + 5) ** 2 || ax * sn + az * cs < (o.c && !o.rotta ? c.id > o.c.id ? -1.3 : 1.3 : -.5)) continue;   // affiancati: va avanti chi è più avanti, alla pari uno solo dei due
             let bd = 1e9, bi = q0, bl = 0; for (let i = q0; i + 1 < c.P.length && c.S[i] < c.s + ALT + 3; i++) { const P0 = c.P[i], P1 = c.P[i + 1], l = c.S[i + 1] - c.S[i] || 1, ux = (P1[0] - P0[0]) / l, uz = (P1[1] - P0[1]) / l, rx = o.x - P0[0], rz = o.z - P0[1], t = cl(rx * ux + rz * uz, 0, l), d2 = (rx - ux * t) ** 2 + (rz - uz * t) ** 2; if (d2 < bd) { bd = d2; bi = c.S[i] + t; bl = -rx * uz + rz * ux; O[0] = ux; O[1] = uz; } }
             const ux = O[0], uz = O[1], k = Math.abs(Math.sin(o.yaw) * ux + Math.cos(o.yaw) * uz), j = Math.sqrt(1 - Math.min(1, k * k)), largo = o.hw * k + o.hl * j, lungo = o.hl * k + o.hw * j, verso = o.vx * ux + o.vz * uz;
-            if (Math.abs(bl - c.scarto) > c.S_.W / 2 + largo + (o.c ? .12 : o.ped ? .14 : .25)) continue;
+            if (Math.abs(bl - c.scarto) > c.S_.W / 2 + largo + (o.c ? c.sveglia ? c.insiste > 1 ? -.22 : 0 : .12 : o.ped ? .14 : .25)) continue; if (c.sveglia && c.insiste > 2 && o.c && Math.hypot(o.vx, o.vz) < .6 && (Math.sin(o.yaw) * sn + Math.cos(o.yaw) * cs < .6 || o.c.capo === c)) continue;   // al terzo colpo passa anche chi era incastrato di traverso
             if (o.c && !o.rotta && Math.sin(o.yaw) * ux + Math.cos(o.yaw) * uz < -.75) { // ci si incrocia nello stretto: ognuno si stringe sulla propria destra
               const t = bl + largo + c.S_.W / 2 + .14; if (!c.meta && t > 0 && t < 1.3) { in_(c, c.s + 2, B); const e = c.via[c.P[c.q][2]]; if (!city.solidAt(B[0] - e.uz * (t + .9), B[1] + e.ux * (t + .9))) { c.meta = t; c.giro = c.s - 6; } } if (t < .45) continue; }
             if (o.c && o.c.capo === c && c.id < o.c.id && !o.rotta && (c.fermo > 1.2 || c.attesa_)) { c.attesa_ = true; if (!c.serv && !inVista(v.x, v.z)) c.fine = true; continue; }             // due che si aspettano a vicenda: passa il primo
@@ -200,9 +231,9 @@ export function creaTraffico(city, mobile, fleet) {
           c.spinta = Math.max(0, (c.spinta || 0) - dt); let v0 = Math.max(1.2, c.V[q0] * (c.spinta ? 1.2 : 1)), stop = 1e9;
           for (const r of c.rossi) { const g = r.s - 1.2 - c.s - sm; if (g < -1.5 || g > 45) continue; const l = luce(r.G, r.f); if (l === 3) { if (g < 22 && g > 0) v0 = Math.min(v0, 6.5); continue; }
             if ((l === 2 || l === 1 && g > sp * sp / 5) && !(l === 2 && !r.G.pl && indisciplinato(c, r.n) && sgombro(c, r.G.x, r.G.z))) stop = Math.min(stop, g); }
-          for (const r of c.arresti) { if (!r.stop || c.fatti.has(r.n)) continue; const g = r.s - .8 - c.s - sm; if (g < -2.5 || g > 45) continue; if (indisciplinato(c, r.n)) { if (g < 14) v0 = Math.min(v0, 3.2); continue; } stop = Math.min(stop, g); if (g < 2.6 && sp < .35 && (c.alloStop = (c.alloStop || 0) + dt) > 1.1) { c.fatti.add(r.n); c.alloStop = 0; } }
+          c.rosso = stop < 14; for (const r of c.arresti) { if (!r.stop || c.fatti.has(r.n)) continue; const g = r.s - .8 - c.s - sm; if (g < -2.5 || g > 45) continue; if (indisciplinato(c, r.n)) { if (g < 14) v0 = Math.min(v0, 3.2); continue; } stop = Math.min(stop, g); if (g < 2.6 && sp < .35 && (c.alloStop = (c.alloStop || 0) + dt) > 1.1) { c.fatti.add(r.n); c.alloStop = 0; } }
           if (c.serv) { const f = c.paline[0]; c.aperte = false; if (f) { let b = 0, bd = 1e9; for (let i = q0; i < c.P.length; i++) { const D = (c.P[i][0] - f.x) ** 2 + (c.P[i][1] - f.z) ** 2; if (D < bd) { bd = D; b = i; } } const g = c.S[b] - c.s; if (bd < 200 && (b < c.P.length - 2 || c.fine)) { if (g < -5) { c.paline.shift(); c.sosta = 0; } else { stop = Math.min(stop, g); if (g < 2.4 && sp < .3) { c.aperte = true; c.sosta += dt; if (c.sosta > 8 && !c.trattieni) { c.paline.shift(); c.sosta = 0; } } } } } else if (c.fine) stop = Math.min(stop, c.S[c.S.length - 1] - 165 - c.s); }
-          v.freccia = 0;
+          v.freccia = c.vecchio ? 1 : 0;
           for (const n of c.incroci) { const g = n.s - c.s; if (g < -6) { if (c.presi.has(n.k)) { nodi.get(n.k).delete(c); c.presi.delete(n.k); } continue; } if (g > 32) break;
             if (Math.abs(n.gira) > .6 && !v.freccia) v.freccia = n.gira > 0 ? 1 : 2;
             if (c.presi.has(n.k) || g > Math.max(13, sp * sp / 3.4 + 8)) continue; const N_ = nodo(n.k); let no = false;
@@ -219,9 +250,13 @@ export function creaTraffico(city, mobile, fleet) {
           if (immobile) { c.bloccata += dt; if (capo.ped && c.bloccata > .7 && !c.avvisa) { c.avvisa = 6; eventi.clacson(v.x, v.z, c.id); capo.ped.fretta = 2.5; capo.ped.occhio = 1.5; } if (capo.io && c.bloccata > (c.suona || 2.2)) { c.suona = c.bloccata + 4 + Math.random() * 6; eventi.clacson(v.x, v.z, c.id); }
             if (c.bloccata > (capo.ped ? 1.2 : 2.6) && !c.meta) { let m = 0; for (const lato of [-1, 1]) { const t = c.lat + lato * (c.largo + c.S_.W / 2 + .42); if (Math.abs(t) > 5.2) continue; let ok = true; for (let d = -1; d < 17 && ok; d += 2) { in_(c, c.s + d, B); const e = c.via[c.P[c.q][2]]; for (const k of [-.85, 0, .85]) { const X = B[0] - e.uz * (t + k), Z = B[1] + e.ux * (t + k); if (city.solidAt(X, Z) || city.pub && city.pub(X, Z) === 0) ok = false; } const X = B[0] - e.uz * t, Z = B[1] + e.ux * t; for (const o of ost) if (o.c !== c && o !== capo && Math.hypot(o.x - X, o.z - Z) < 2.6) ok = false; }
               if (ok && lato < 0) for (const o of ost) if (o.c && o.c !== c && (o.vx * sn + o.vz * cs) < -1 && Math.hypot(o.x - v.x, o.z - v.z) < 38) ok = false; if (ok && (!m || Math.abs(t) < Math.abs(m))) m = t; } c.meta = m; c.giro = c.s; } }
-          else { c.avvisa = Math.max(0, (c.avvisa || 0) - dt); c.bloccata = Math.max(0, c.bloccata - dt * 2); if (!c.bloccata) c.suona = 0; if (c.meta && c.s > c.giro + 13) { c.meta = 0; c.cede = false; } }
+          else { if (capo?.c?.vecchio && lib < 14 && (c.suonaV = (c.suonaV || 0) - dt) < 0) { c.suonaV = 1.6 + Math.random() * 3; eventi.clacson(v.x, v.z, c.id); }
+            c.avvisa = Math.max(0, (c.avvisa || 0) - dt); c.bloccata = Math.max(0, c.bloccata - dt * 2); if (!c.bloccata) c.suona = 0; if (c.meta && c.s > c.giro + 13) { c.meta = 0; c.cede = false; } }
           if (c.meta && c.sp < 1.6 && immobile && lib > .6) c.sp = Math.min(1.6, c.sp + 1.2 * dt);
         }
+        if (c.indietro > 0) { const sn = Math.sin(c.v.yaw), cs = Math.cos(c.v.yaw), dietro = ost.some(o => { if (o.c === c) return false; const X = o.x - c.v.x, Z = o.z - c.v.z, a = X * sn + Z * cs, l = Math.abs(X * cs - Z * sn); return a < 0 && a > -c.S_.L / 2 - o.hl - (o.c?.indietro > 0 ? .5 : 1.2) && l < c.S_.W / 2 + o.hw + .1; }); c.sp = 0; c.v.freno = false;
+          if (!dietro && c.s > c.S_.L * .3 + 1.2) { const w = Math.min(2.6, .6 + c.indietro * .5) * dt; c.s -= w; c.indietro -= w; c.scarto += cl(accosto(c) - c.scarto, -.25 * w, .25 * w); if (c.indietro <= 0) { c.indietro = 0; c.aspetta = 9; } } else if ((c.indietro -= dt * 2) <= 0) { c.indietro = 0; c.aspetta = 9; } c.meta = c.scarto; c.giro = c.s; c.vlat = 0; }
+        else if (c.aspetta > 0) { c.aspetta -= dt; c.sp = 0; c.meta = c.scarto; c.giro = c.s; const g = ost.find(o => o.io); if (g) { const X = g.x - c.v.x, Z = g.z - c.v.z; if (X * Math.sin(c.v.yaw) + Z * Math.cos(c.v.yaw) < -c.S_.L / 2 || Math.hypot(X, Z) > 40) c.aspetta = 0; } }
         const ds = c.sp * dt; c.s += ds; { // spostamento di lato come lo fa chi guida: parte piano, resta sotto un passo d'uomo, si ferma piano
           const k = (c.meta || 0) - c.scarto, A = c.cede ? .9 : 1.5, W = Math.min(c.cede ? .8 : 1.35, c.sp * .42), w = Math.sign(k) * Math.min(W, Math.sqrt(2 * A * .7 * Math.abs(k))); c.vlat = (c.vlat || 0) + cl(w - (c.vlat || 0), -A * dt, A * dt); c.vlat = cl(c.vlat, -c.sp * .42, c.sp * .42); if (Math.abs(k) < .01 && Math.abs(c.vlat) < .03) c.vlat = 0; c.scarto += c.vlat * dt; } c.dyaw *= Math.exp(-ds / 3.2);
         const ps = Math.max(1.25, c.S_.L * .3); in_(c, c.s - ps, B); in_(c, c.s + ps); const yaw = Math.atan2(O[0] - B[0], O[1] - B[1]), sn = Math.sin(yaw), cs = Math.cos(yaw); in_(c, c.s); const r = c.via[c.P[c.q][2]].r;

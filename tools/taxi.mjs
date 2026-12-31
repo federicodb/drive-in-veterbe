@@ -1,0 +1,3 @@
+// Dieci corse da tassista proposte dal generatore. uso: curl --data-binary @tools/taxi.mjs 127.0.0.1:7799
+return await b.ev(`(()=>{const g=window.__g,S=g.partita.sfide,o=[];for(const m of ['golf','utilitaria','furgone','goccia','panda']){const evita=Object.keys(S.TIPI).filter(k=>k!=='taxi');const s=S.proponi(m,g.auto.pos,evita);o.push(s?[m,s.tipo,s.titolo,s.testo,s.L+' m',s.tappe.map(t=>t.fa+' '+t.n+' ('+t.x+','+t.z+')').join(' > '),JSON.stringify(s.tempi)].join(' | '):m+' niente')}
+const s=S.proponi('golf',g.auto.pos,Object.keys(S.TIPI).filter(k=>k!=='taxi'));if(s){g.partita.comincia(s);for(let i=0;i<30;i++)g.frame(1/60,true);o.push('insegna '+g.auto.A.m.body.children.some(c=>c.geometry?.type==='BoxGeometry'))}return o.join('\\n')})()`)

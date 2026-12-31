@@ -5,7 +5,7 @@ ANELLI = { # nome: (clip, da, a, taglio basso, livello dB, taglio alto)
  'catena': ('426731', 9.5, 16, 250, -20, None), 'ruota_libera': ('433861', 3, 11, 300, -20, None), 'bici_strada': ('425843', 10.0, 16.0, 600, -20, None), 'skate': ('322458', 2.4, 8.0, 90, -20, None),
  'pioggia': ('391687', .3, 12.2, 150, -20, None), 'scroscio': ('427602', .5, 14, 120, -20, None), 'foglie': ('390849', .2, 8.7, 200, -20, None), 'vento': ('361120', .2, 11.1, 60, -20, None),
  'citta': ('162726', .05, 4.9, 50, -20, None), 'voci': ('360702', .2, 11.2, 160, -20, None), 'uccelli': ('30338', .2, 20, 900, -20, None), 'rondoni': ('71710', .1, 3.6, 1200, -20, None), 'cicale': ('166899', .2, 11.5, 1500, -20, None), 'grilli': ('195617', .2, 9.9, 1500, -20, None),
- 'fontana': ('156969', 1, 20, 150, -20, None), 'treno': ('417660', 4.3, 9.3, 50, -19, None), 'bambini': ('52882', 3, 26, 220, -20, None), 'tosaerba': ('156223', 1, 18.5, 90, -20, 5000),
+ 'fontana': ('156969', 1, 20, 150, -20, None), 'treno': ('417660', 4.3, 9.3, 50, -19, None), 'bambini': ('52882', 3, 26, 220, -20, None), 'dehors': ('294425', 1, 13.5, 180, -20, 7000), 'scuola': ('341509', .1, 17.4, 200, -20, None), 'tosaerba': ('156223', 1, 18.5, 90, -20, 5000),
  # voci di Roma, da Radio Aporee su Internet Archive (pubblico dominio)
  'voci_vicoli': ('aporee_24845_28826', 99, 123, 160, -20, None), 'voci_mercato': ('aporee_24930_28924', 70, 94, 160, -20, None), 'voci_piazza': ('aporee_41154_46967', 161, 185, 160, -20, None),
  # traffico di un viale, auto ferme e in ripartenza a un semaforo, scavatore al lavoro, compressore d'officina
@@ -13,7 +13,7 @@ ANELLI = { # nome: (clip, da, a, taglio basso, livello dB, taglio alto)
  'rotore': ('187681', .1, 6, 40, -18, None),
 }
 # fondi corti da allungare a pezzi casuali: secondi finali
-TESSUTI = {'rotola_selciato': 16, 'rotola_asfalto': 16, 'rotola_sterrato': 12, 'rotola_bagnato': 16, 'vento_corsa': 16, 'bici_strada': 14, 'citta': 18, 'foglie': 18, 'vento': 20, 'skate': 14, 'compressore': 9}
+TESSUTI = {'dehors': 18, 'scuola': 20, 'rotola_selciato': 16, 'rotola_asfalto': 16, 'rotola_sterrato': 12, 'rotola_bagnato': 16, 'vento_corsa': 16, 'bici_strada': 14, 'citta': 18, 'foglie': 18, 'vento': 20, 'skate': 14, 'compressore': 9}
 COLPI = { # nome: (picco, taglio basso, [(clip, inizio, durata)] o [(clip, 'auto', durata, quanti)])
  'passo_pietra': (.7, 90, [('340454', 'auto', .30, 9)]), 'passo_asfalto': (.6, 90, [('219673', 'auto', .28, 7), ('195017', 0, .28)]), 'passo_erba': (.55, 120, [('85603', 'auto', .34, 6)]),
  'passo_ghiaia': (.6, 140, [('321847', 'auto', .34, 7), ('422743', .55, .32)]), 'passo_bagnato': (.5, 250, [('404472', 'auto', .28, 7)]),
@@ -28,5 +28,9 @@ COLPI = { # nome: (picco, taglio basso, [(clip, inizio, durata)] o [(clip, 'auto
  'stoviglie': (.55, 400, [('406717', 0, .5), ('406717', 1.0, .5), ('417453', 5.6, .9), ('417453', 6.7, .7), ('417453', 1.6, .8)]), 'cantiere': (.6, 90, [('416414', .4, 4.4), ('416414', 4.8, 3.0)]),
  'campane': (.7, 120, [('428395', 14.5, 13.0, None, 4.0), ('394148', 6.0, 10.5, None, 3.0)]), 'elicottero': (.7, 45, [('161579', 0, 14.2, None, 2.0)]),
  'officina': (.6, 120, [('386321', 0, .74), ('386202', 0, 1.5), ('386204', 0, .74), ('386113', 0, .74), ('386109', 0, .74), ('386230', 0, 1.7)]), 'martello': (.6, 80, [('400991', 1.0, 4.6, None, .8), ('400991', 8.0, 6.0, None, .8), ('417281', 6.0, 5.0, None, .8)]),
+ # bar all'aperto, scuole, mozzo della bici (31 dicembre)
+ 'risate': (.6, 160, [('403058', 0, 2.2, None, .7), ('403058', 2.3, 2.0, None, .8), ('399089', 0, 2.75, None, .6), ('76097', 0, 1.5, None, .8), ('272192', 2.0, 2.4, None, .8)]),
+ 'brindisi': (.5, 500, [('210581', 1.0, 1.4, None, .9), ('346696', 0, .45), ('346697', 0, .45), ('346699', 0, .5), ('346701', 0, .4), ('92638', 'auto', .6, 3)]),
+ 'risate_bimbi': (.6, 220, [('416703', 0, 1.9, None, .7), ('416703', 1.9, 2.3, None, .8), ('416703', 4.3, 2.3, None, .8)]), 'cricchetto': (.7, 900, [*(('433861', t, .03, None, .012) for t in (5.044, 5.108, 5.707, 6.395, 6.924, 7.288, 7.653, 8.406))]),
  'sirena': (.6, 200, [('28426', 'auto', 9.0, 1, 3.0)]), 'colomba': (.6, 200, [('55054', 'auto', 1.4, 2)]),
 }

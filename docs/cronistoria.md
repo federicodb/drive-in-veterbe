@@ -75,6 +75,14 @@ Le tappe in breve sono nel [README](../README.md). Qui che cosa si è imparato. 
 - **Nuovi luoghi modellati**: liceo Buratti, liceo Ruffini, monumento di piazza della Repubblica, chiesa del Murialdo e fontana a sfera, questura (volumi e facciate; cancellata ancora da fare).
 - **Cento luoghi** da scoprire e **proverbi viterbesi**.
 - **Marciapiedi regolari** in via Cavour e via Garibaldi.
+- **Forze dell’ordine**: dodici mezzi con livrea e lampeggianti, dodici missioni, pattuglie sul radar, multe, arresto con uscita dalla questura e sequestro di 24 ore.
+- **Quadricottero** elettrico, sempre disponibile, con guida automatica da Bannella.
+- **Saetta**: assistente che tiene la corsia, sorpassa e porta a destinazione; modalità estrema con derapate, senza contatti con auto, muri, piante e pali; energia consumata e recuperata; danni parte per parte e riparazione istantanea.
+- **Destinazioni** con il numero civico; **missioni da tassista** da Porta Fiorentina; anziani contromano, motorini assortiti in sosta.
+- **Suoni**: sportive V4, V6, V8 e V12, dehors, scuole, bicicletta, clacson diversi.
+- **Paesaggio**: monti e boschi veri verso Bagnaia, luoghi lontani con i prospetti cotti, sottopasso e ponte della ferrovia rifatti.
+- *Imparato*: un commento aggiunto a metà riga può spegnere il codice che segue; il controllo di sintassi non lo vede, la prova di avvio sì.
+- *Imparato*: chi insegue non ha bisogno di tutta la rotta: basta il prossimo tratto, ricalcolato spesso.
 - **Striscia di viale Capocci**: era la pendenza dello scavo della galleria letta dallo shader sul bordo. Corretta per tutti gli scavi.
 - *Imparato*: un difetto a terra può non stare nella carta né nel suolo cotto: prima si chiede al gioco quale maglia lo disegna.
 - *Imparato*: se in una foto di prova mancano gli edifici, spesso è solo il caricamento: si rifà dallo stesso punto.

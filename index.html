@@ -110,6 +110,7 @@
       <label class="bilancia">Suoni <span><i>motore</i><input type="range" min="-100" max="100" step="5" value="0" aria-label="Equilibrio fra motore e città"><i>città</i></span></label>
       <label><input type="checkbox" id="gente" checked>Voci della gente <small>registrate nelle vie di Roma, quando vai piano</small></label>
       <label><input type="checkbox" id="soste" checked>Auto in sosta in centro</label>
+      <label><input type="checkbox" id="legge-si" checked>Forze dell’ordine <small>multe e arresti per chi fa danni</small></label>
       <label><input type="checkbox" id="fx" checked>Luci e ombre ricche <small>toglile se il gioco va a scatti</small></label>
     </section>
 
@@ -179,7 +180,7 @@
     <form id="dove" hidden aria-label="Scegli una meta">
       <label for="dove-nome">Dove andiamo?</label>
       <div class="row">
-        <input type="search" id="dove-nome" list="names" placeholder="Via, piazza o monumento" autocomplete="off">
+        <input type="search" id="dove-nome" list="names" placeholder="Via e numero, piazza o monumento" autocomplete="off">
         <button class="bt" type="submit">Vai</button>
       </div>
       <div id="dove-vicini" class="chips"></div>
@@ -206,7 +207,19 @@
       <small><i id="goal-md"></i><span id="time"></span></small>
     </div>
 
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+      <symbol id="t-sole" viewBox="0 0 32 32"><circle cx="16" cy="16" r="6.5" fill="#ffc94d"/><path d="M16 3v4M16 25v4M3 16h4M25 16h4M6.8 6.8l2.9 2.9M22.3 22.3l2.9 2.9M25.2 6.8l-2.9 2.9M9.7 22.3l-2.9 2.9" stroke="#ffc94d" stroke-width="2.4" stroke-linecap="round"/></symbol>
+      <symbol id="t-luna" viewBox="0 0 32 32"><path d="M20.5 4.5a12 12 0 1 0 7 16.5A10 10 0 0 1 20.500 4.500z" fill="#e8ecf4"/></symbol>
+      <symbol id="t-nube" viewBox="0 0 32 32"><path d="M9 24a5.500 5.500 0 0 1-.4-11 7.500 7.500 0 0 1 14.300 1.400A4.900 4.900 0 0 1 22.800 24z" fill="#dfe4ea"/></symbol>
+      <symbol id="t-sereno" viewBox="0 0 32 32"><use href="#t-sole"/></symbol><symbol id="t-serenon" viewBox="0 0 32 32"><use href="#t-luna"/></symbol>
+      <symbol id="t-velato" viewBox="0 0 32 32"><use href="#t-sole" x="9" y="-1" width="21" height="21"/><use href="#t-nube" y="2"/></symbol><symbol id="t-velaton" viewBox="0 0 32 32"><use href="#t-luna" x="13" y="1" width="17" height="17"/><use href="#t-nube" y="2"/></symbol>
+      <symbol id="t-coperto" viewBox="0 0 32 32"><use href="#t-nube" x="8" y="-3" width="24" height="24" opacity=".6"/><use href="#t-nube" y="2"/></symbol>
+      <symbol id="t-pioggia" viewBox="0 0 32 32"><use href="#t-nube" y="-4"/><path d="M10 23l-1.500 5M16 23l-1.500 5M22 23l-1.500 5" stroke="#6fb7ff" stroke-width="2.4" stroke-linecap="round"/></symbol>
+      <symbol id="t-neve" viewBox="0 0 32 32"><use href="#t-nube" y="-4"/><path d="M10 25h.01M16 28h.01M22 25h.01" stroke="#fff" stroke-width="4" stroke-linecap="round"/></symbol>
+      <symbol id="t-nebbia" viewBox="0 0 32 32"><path d="M5 10h22M8 16h19M5 22h20" stroke="#dfe4ea" stroke-width="2.800" stroke-linecap="round"/></symbol>
+    </defs></svg>
     <div id="loc-pill">
+      <span id="tempo-hud" hidden><svg viewBox="0 0 32 32" aria-hidden="true"><use id="tempo-ico" href="#t-sereno"/></svg><b id="tempo-gradi"></b><small id="tempo-stato"></small></span>
       <span id="orologio"><b id="or-ora">00:00</b> <span id="or-data"></span> <b id="borsa" title="Soldi in tasca"></b></span>
       <strong id="loc-street">Viterbo</strong>
       <small id="loc-zone">Centro storico</small>
@@ -220,11 +233,23 @@
       <span class="num" id="kmh">0</span>
       <small id="info">km/h</small>
       <div id="odo" title="Strada percorsa in tutto"><span id="odo-cifre" aria-hidden="true"></span><span>km</span><small id="odo-mezzo"></small></div>
+      <div id="danni-hud" hidden title="Parti danneggiate"><svg viewBox="0 0 60 104" role="img" aria-label="Schema dei danni, visto dall'alto">
+<rect data-z="ruota_as" x="3" y="17" width="6" height="16" rx="2"/><rect data-z="ruota_ad" x="51" y="17" width="6" height="16" rx="2"/><rect data-z="ruota_ps" x="3" y="71" width="6" height="16" rx="2"/><rect data-z="ruota_pd" x="51" y="71" width="6" height="16" rx="2"/>
+<path data-z="a" d="M20 3h20v7H20z"/><path data-z="as" d="M19 3v7q-3 1-3 5v17h-5V14Q11 4 19 3z"/><path data-z="ad" d="M41 3v7q3 1 3 5v17h5V14Q49 4 41 3z"/>
+<path data-z="cofano" d="M20 11h20q3 1 3 4v14H17V15q0-3 3-4z"/><path data-z="vetroa" d="M17 31h26l-4 8H21z"/><path class="tetto" d="M21 41h18v24H21z"/>
+<path data-z="vetro_s" d="M16 34l4 7v24l-4 5z"/><path data-z="vetro_d" d="M44 34l-4 7v24l4 5z"/><path data-z="porta_s" d="M11 34h4v36h-4z"/><path data-z="porta_d" d="M45 34h4v36h-4z"/>
+<path data-z="vetrop" d="M21 67h18l4 7H17z"/><path data-z="baule" d="M17 76h26v12q0 4-3 5H20q-3-1-3-5z"/><path data-z="ps" d="M11 72h5v16q0 5 3 6v7q-8-1-8-11z"/><path data-z="pd" d="M49 72h-5v16q0 5-3 6v7q8-1 8-11z"/><path data-z="p" d="M20 94h20v7H20z"/>
+<path data-z="motore" d="M25 15h3v-2h4v2h3l2 3v5l-2 2h-8l-3-2v-2h-2v-4h3z"/></svg><span><b id="danni-quanto"></b><small id="danni-dove"></small></span></div>
+      <div id="energia" hidden title="Energia presa dalla batteria e recuperata rallentando"><span class="en-pista"><i id="en-barra"></i></span><span class="en-riga"><svg id="en-batt" viewBox="0 0 72 28" role="img" aria-label="Carica della batteria"><rect class="guscio" x="1.5" y="1.5" width="65" height="25" rx="5"/><rect class="polo" x="68" y="9" width="3.5" height="10" rx="1.5"/><rect id="en-pieno" x="3" y="3" width="62" height="22" rx="3"/><path class="tacche" d="M18.5 3v22M34 3v22M49.5 3v22"/></svg><b id="en-carica">100%</b><b id="en-kwh"></b></span><span><b id="en-ora">0 kW</b></span><span><b id="en-usata">0 Wh</b></span><span><b id="en-resa">0 Wh</b></span></div>
     </div>
+
+    <button id="adas-scheda" type="button" hidden title="Assistente di guida (Ctrl)"><canvas id="adas"></canvas><span id="adas-testo" role="status"></span></button>
 
     <div id="sospeso" hidden>In pausa: tocca per riprendere</div>
     <aside id="corsa" hidden aria-label="Mezzi pubblici"><strong id="corsa-dove"></strong><ul id="corsa-lista"></ul><button id="corsa-fai" type="button" hidden></button></aside>
     <button id="entra" type="button" hidden><kbd class="k">F</kbd><span><strong></strong><small></small></span></button>
+    <div id="legge" role="status" hidden><i></i><i></i><i></i><span></span></div>
+    <div id="verbale" role="alertdialog" aria-labelledby="ver-titolo" hidden><div><strong id="ver-titolo"></strong><p id="ver-testo"></p><button class="bt" id="ver-ok">Va bene</button></div></div>
     <div id="note" role="status"></div>
     <div id="azioni" role="status" hidden></div>
     <div id="premio" role="status"><span class="gettone"><b></b></span><div><strong></strong><small></small></div></div>
@@ -269,6 +294,9 @@
       <div class="pl-riga"><h2>Sfide</h2><p id="pl-medaglie"></p><button class="bt bt-sec" id="pl-altre">Altre sfide</button></div>
       <button class="bt" id="pl-premio" hidden>Hai un premio da scegliere</button>
       <div id="pl-attiva" hidden><span>In corso: <strong id="pl-attiva-nome"></strong></span><button class="bt bt-sec" id="pl-riparti">Ricomincia</button><button class="bt bt-sec" id="pl-lascia">Abbandona</button></div>
+      <h3 class="pl-sotto">In servizio: tre missioni per corpo, a ogni vittoria il mezzo resta a te</h3>
+      <div id="pl-servizio"></div>
+      <h3 class="pl-sotto">Sfide in città</h3>
       <div id="pl-lista"></div>
     </div>
 

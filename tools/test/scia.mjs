@@ -1,6 +1,6 @@
 // La scia dei fanali non deve mai intersecare se stessa. Si guidano a tavolino rettilinei, tornanti, zigzag, testacoda, retromarcia, derapate, con uno o due fanali; a ogni fotogramma si cercano incroci in pianta fra i bordi dei nastri visibili.
 import * as THREE from 'three'; import { creaScie } from '../../src/scie.js';
-const N = 40, DT = [1 / 60, 1 / 30, 1 / 20], cam = { position: new THREE.Vector3() };
+const N = 64, DT = [1 / 60, 1 / 30, 1 / 20], cam = { position: new THREE.Vector3() };
 // prova: (t) => [km/h, velocità di sterzo rad/s, giro del muso rispetto al moto rad]
 const PROVE = { dritto: () => [260, 0, 0], curva: () => [120, 1.1, 0], tornante: t => [90, t % 3 < 1.2 ? 2.7 : 0, 0], stretta: () => [80, 6, 0], zigzag: t => [140, Math.sin(t * 6) * 4, 0], testacoda: t => [110, 0, t > 2.5 ? (t - 2.5) * 7 : 0], derapata: t => [130, .8, Math.min(1.5, Math.max(0, t - 2.5))], retromarcia: t => [t % 4 > 3.2 ? -100 : 160, 0, 0], vortice: t => [90, 9, t * 3] };
 const incrocio = (a, b, c, d) => { const o = (p, q, r) => (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]), e = 1e-7, s = (x, y) => x > e && y < -e || x < -e && y > e; return s(o(a, b, c), o(a, b, d)) && s(o(c, d, a), o(c, d, b)); };

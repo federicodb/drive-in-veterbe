@@ -470,8 +470,10 @@ export function contactShadow(w, l, opacity = 1) {
 /** Ombra a terra di un due ruote: ovale e sfumata fino a zero, senza spigoli. Sta nel gruppo del mezzo ma resta stesa sul suolo anche in piega, in impennata e in salto. */
 let ovale = null;
 // Alone largo, più il buio stretto fra le due gomme
+const trameOvali = () => {
+  if (!ovale) { const n = 64, d = new Uint8Array(n * n * 4); for (let y = 0, k = 0; y < n; y++) for (let x = 0; x < n; x++, k += 4) { const a = x / (n - 1) * 2 - 1, b = y / (n - 1) * 2 - 1, t = Math.max(0, 1 - Math.hypot(a, b) * 1.04), g = Math.max(0, 1 - Math.hypot(a * 2.6, Math.max(0, Math.abs(b) - .52) * 3.4)); d[k + 3] = 255 * (1 - (1 - .72 * t * t * (3 - 2 * t)) * (1 - .8 * g * g * (3 - 2 * g))); } ovale = new THREE.DataTexture(d, n, n); ovale.magFilter = ovale.minFilter = THREE.LinearFilter; ovale.needsUpdate = true; } return ovale; };
 export function ombraDueRuote(w, l, forza = .8) {
-  if (!ovale) { const n = 64, d = new Uint8Array(n * n * 4); for (let y = 0, k = 0; y < n; y++) for (let x = 0; x < n; x++, k += 4) { const a = x / (n - 1) * 2 - 1, b = y / (n - 1) * 2 - 1, t = Math.max(0, 1 - Math.hypot(a, b) * 1.04), g = Math.max(0, 1 - Math.hypot(a * 2.6, Math.max(0, Math.abs(b) - .52) * 3.4)); d[k + 3] = 255 * (1 - (1 - .72 * t * t * (3 - 2 * t)) * (1 - .8 * g * g * (3 - 2 * g))); } ovale = new THREE.DataTexture(d, n, n); ovale.magFilter = ovale.minFilter = THREE.LinearFilter; ovale.needsUpdate = true; }
+  trameOvali();
   const o = new THREE.Mesh(new THREE.PlaneGeometry(w * 1.9, l * 1.28).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: ovale, opacity: forza, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 })), inv = new THREE.Quaternion(), e = new THREE.Euler(0, 0, 0, 'YXZ'); o.renderOrder = 1;
   /** G già in posizione; y verso; pend pendenza del suolo; suolo quota sotto il mezzo; su quanto è impennato (rad) */
   o.userData.stendi = (G, y, pend, suolo, su = 0) => { const alto = Math.max(0, G.position.y - suolo); inv.copy(G.quaternion).invert(); o.quaternion.setFromEuler(e.set(-pend, y, 0)).premultiply(inv); const z = -.5 * Math.min(1, Math.max(0, su) * 1.6), k = 1 - .45 * Math.min(1, Math.abs(su)); o.position.set(Math.sin(y) * z, suolo - G.position.y + .014 + z * Math.sin(pend), Math.cos(y) * z).applyQuaternion(inv); o.scale.set(1 + alto * .3, 1, k + alto * .2); o.material.opacity = forza / (1 + alto * 1.8) * (.75 + .25 * k); };
@@ -486,6 +488,15 @@ function sagoma() { // due tronchi: scocca e abitacolo, in proporzioni di un'aut
   tronco(.14, .60, .44, .49, -.49, .44, .47, -.48); tronco(.60, .97, .42, .24, -.45, .34, .02, -.36);
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setIndex(ix); return g;
 }
+/** Sagoma d'ombra dei due ruote, a misura vera (metri): ruote tonde, corpo stretto, sella, manubrio; con chi guida anche gambe, busto e testa. */
+function sagomaMoto(guida) {
+  const p = [], ix = [], prisma = (P, w) => { const n = p.length / 3, k = P.length; for (const x of [-w, w]) for (const [z, y] of P) p.push(x, y, z); for (let i = 1; i < k - 1; i++) ix.push(n, n + i, n + i + 1, n + k, n + k + i + 1, n + k + i); for (let i = 0; i < k; i++) { const j = (i + 1) % k; ix.push(n + i, n + k + i, n + k + j, n + i, n + k + j, n + j); } };
+  const tondo = (z, y, r, w, n = 10) => prisma(Array.from({ length: n }, (_, i) => [z + r * Math.cos(i / n * 6.283), y + r * Math.sin(i / n * 6.283)]), w);
+  tondo(.64, .24, .24, .05); tondo(-.62, .24, .24, .06); prisma([[-.85, .45], [-.5, .22], [.25, .2], [.32, .32], [-.05, .36], [-.12, .76], [-.82, .78]], .15); prisma([[.62, .3], [.36, 1], [.27, 1], [.42, .3]], .12); prisma([[.36, .94], [.36, 1.02], [.27, 1.02], [.27, .94]], .33);
+  if (guida) { prisma([[-.38, .72], [-.38, .9], [.16, .74], [.22, .3], [.08, .3], [.02, .62]], .19); prisma([[-.42, .76], [-.14, .76], [-.06, 1.32], [-.28, 1.34]], .2); tondo(-.1, 1.52, .15, .12, 8); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setIndex(ix); return g;
+}
+const SU_DUE = /^(scooter|vespa|ciclomotore|(cross|enduro|motoev|sportiva)F$)/;
 export function buildFleet(mobile) {
   const root = new THREE.Group(), mat = vehicleMaterial(0xffffff, false), matP = vehicleMaterial(0xffffff, false, atlanteDi.parco), names = [...new Set([...FLEET_STYLES, ...DUE_RUOTE, 'autobus', 'pulmino', 'apecar', 'scooterG', 'vespaG', 'ciclomotoreG'].filter(k => STYLES[k]))], MAX = mobile ? 130 : 420;
   const matI = vehicleMaterial(0xffffff, false);   // le ruote sono istanze, le scocche un lotto: con lo stesso materiale three rifaceva il programma a ogni disegno
@@ -505,7 +516,9 @@ export function buildFleet(mobile) {
   const LO = lotto(mat, gruppo(false)), LP = lotto(matP, gruppo(true)), R0 = .30, wh = inst(wheelGeometry(R0, true), matI, 16), wl = inst(wheelGeometry(R0, false), matI, MAX * 2); wh.receiveShadow = wl.receiveShadow = true;
   // la sagoma si vede solo nella mappa delle ombre: nel passo normale finisce fuori campo
   const omb = inst(sagoma(), new THREE.ShaderMaterial({ vertexShader: 'void main(){gl_Position=vec4(2.,2.,2.,1.);}', fragmentShader: 'void main(){discard;}', colorWrite: false, depthWrite: false }), MAX); omb.castShadow = true;
-  const sh = contactShadow(1.9, 4.15), blob = inst(sh.geo, sh.mat, MAX), tutte = [wh, wl, blob, omb];
+  const sh = contactShadow(1.9, 4.15), blob = inst(sh.geo, sh.mat, MAX);
+  // due ruote: ombra di contatto ovale e sagoma da motorino, non quelle di un'auto rimpicciolita
+  const NM = mobile ? 40 : 120, ov = inst(new THREE.PlaneGeometry(1.35, 2.35).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: trameOvali(), opacity: .8, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), NM), ombM = [false, true].map(g => { const o = inst(sagomaMoto(g), omb.material, NM); o.castShadow = true; return o; }), tutte = [wh, wl, blob, omb, ov, ...ombM];
   const all = [], M = new THREE.Matrix4(), W = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(0, 0, 0, 'YXZ'), P = V(), ONE = V(1, 1, 1), SC = V(), HALF = new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), Math.PI), X = V(1, 0, 0), QX = new THREE.Quaternion(), WQ = new THREE.Quaternion();
   const put = (o, m) => { if (o.count >= o.instanceMatrix.count) return false; o.setMatrixAt(o.count++, m); return true; };
   const CELLA = 48, griglia = new Map(), vicine = []; let gx = 1e9, gz = 1e9, spente = false; const fw = V();
@@ -545,6 +558,7 @@ export function buildFleet(mobile) {
           W.compose(P.set(S.uno && fr ? 0 : (right ? 1 : -1) * S.track, S.R, fr ? S.wf : S.wr), WQ, SC).premultiply(M);
           if (!(hi && put(wh, W))) put(wl, W);
         } }
+        if (SU_DUE.test(c.style)) { if (d < 75) put(ombM[c.style.endsWith('G') ? 1 : 0], M); P.set(c.x, c.y + .012, c.z); M.compose(P, Q, ONE); put(ov, M); continue; }
         if (d < 75) { W.copy(M).scale(P.set(S.fermo ? S.W * .55 : S.W * .94, S.H, S.L)); put(omb, W); }
         P.set(c.x, c.y + (S.fermo ? .012 : .025), c.z); M.compose(P, Q, ONE); M.scale(P.set(S.W / 1.9, 1, S.L / 4.15)); put(blob, M);
       }
@@ -556,7 +570,8 @@ export function buildFleet(mobile) {
 // Quote riviste sulla lista delle auto e dei furgoni più probabili a Viterbo data da chi ci vive (30/12/2026): Panda e Punto davanti a tutte, poi 500, Ypsilon, Fiesta, Polo, Clio, Corsa, Yaris, C3, Sandero; SUV compatti; Ducato, Daily, Doblò, Transit, Fiorino.
 const QUANTE = { pandatre: 13, segb: 11, tonda: 7, segb3: 7, vecchia: 6, scatola: 5, util: 6, suvb: 8, comp: 6, suvc: 4, quadro: 3, duep: 2, fami: 2, berl: 2, mono: 2, vetrato: 3, fino: 4, furg: 4, furgalto: 2, pick: 1, segbtun: 1, comptun: 1, tondatun: 1, vecchiatun: 1, bicilindrica: 1 };
 export const FLEET_STYLES = Object.entries(QUANTE).flatMap(([s, n]) => Array(n).fill(s)), ELABORATE = /tun$|^bicilindrica$/;
-export const DUE_RUOTE = ['scooter', 'vespa', 'scooter', 'ciclomotore', 'scooter'];
+export const DUE_RUOTE = ['scooter', 'vespa', 'sportivaF', 'scooter', 'ciclomotore', 'enduroF', 'vespa', 'scooter', 'motoevF', 'scooter', 'crossF', 'vespa', 'sportivaF'];
+const TINTE_DUE = { vespa: [0xe6e2d6, 0x9db7b0, 0x8a1716, 0x2c4a3a, 0xd8b65a, 0x5c7a8c, 0x16181b], scooter: [0x23272c, 0xe9eaea, 0x74797e, 0x1f3350, 0x6e1f1c, 0xc3c7ca, 0x3d4247], ciclomotore: [0x1f3350, 0x8a1716, 0xe6e2d6, 0x3c4a3a], crossF: [0x1c56b5, 0xc4531a, 0x4f8f3a, 0xe6c21a], enduroF: [0xa3201a, 0xe9eaea, 0x2f5f9e], motoevF: [0xd9dcda, 0x23272c], sportivaF: [0xa80f12, 0x16181b, 0x1d5fb0, 0xe9eaea, 0x4f8f3a] };
 // tinte: più di metà fra bianco, grigi e nero, come sulle strade vere; 47 voci, numero primo, così ogni modello le incontra tutte
 export const FLEET_COLORS = [0xe9eaea, 0x74797e, 0xf0efe9, 0x16181b, 0xc3c7ca, 0xe4e5e3, 0x1f3350, 0xe9eaea, 0x8a1716, 0x3d4247, 0xa9adb0, 0xf0efe9, 0x20242a, 0x5c7a8c, 0xe4e5e3, 0xb9bcbc, 0x54504a, 0xe9eaea, 0x16181b, 0x2f5f9e, 0x74797e, 0xf0efe9, 0xc3c7ca, 0x2c4a3a, 0xe4e5e3, 0x20242a, 0x9fb4c0, 0xe9eaea, 0x3d4247, 0xa9adb0, 0x6e1f1c, 0xf0efe9, 0x16181b, 0xddd8cb, 0x74797e, 0xb5521f, 0xb9bcbc, 0x1f3350, 0x20242a, 0xc9b48a, 0x8a1716, 0xe9eaea, 0x54504a, 0xc3c7ca, 0x2f5f9e, 0x16181b, 0xa9adb0];
 const VIVE = [0xc9a21a, 0xa3141a, 0x1d5fb0, 0xf0efe9, 0xc4531a, 0x16181b, 0x4f8f3a], LAVORO = [0xeceded, 0xeceded, 0xf0efe9, 0xc3c7ca, 0xeceded, 0x5c7a8c];
@@ -564,7 +579,7 @@ export const fleetPick = i => { const n = FLEET_STYLES.length; let style = FLEET
 // In marcia: più furgoni la mattina non serve inventarli, ma un mezzo su cinque è un motorino con chi lo guida e ogni tanto passa un'apecar; gli autobus sono solo quelli di linea, con orari e percorsi veri (trasporti.js)
 const APE = [0x6f8f9a, 0x8fa39a, 0xdfe2df, 0x4d6b52], GUIDATI = ['scooterG', 'vespaG', 'scooterG', 'ciclomotoreG'];
 export const trafficoPick = i => { const c = (s, L, k = i) => ({ style: s, color: L[k % L.length] }); if (i % 38 === 7 && STYLES.apecar) return c('apecar', APE, i / 38 | 0); if (i % 5 === 2) { const s = GUIDATI[(i / 5 | 0) % 4]; if (STYLES[s]) return c(s, [0x7a2f2c, 0xe6e2d6, 0x2b3a55, 0x3c4a3a, 0x23272c, 0xc98a2e], i / 5 | 0); } return fleetPick(i * 5 + 3); };
-export const duePick = i => { const style = DUE_RUOTE[i % DUE_RUOTE.length]; return { style, color: [0xe6e2d6, 0x9db7b0, 0x8a1716, 0x23272c][(i * 3) % 4] }; };
+export const duePick = i => { let style = DUE_RUOTE[i % DUE_RUOTE.length]; if (!STYLES[style]) style = 'scooter'; const T = TINTE_DUE[style]; return { style, color: T[(i / DUE_RUOTE.length | 0) % T.length] }; };
 
 // ---- Due ruote dalla libreria: telaio, sterzo (asse inclinato), ruote, pedivella
 function dueRuote(gltf) {

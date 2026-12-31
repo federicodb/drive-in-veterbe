@@ -8,7 +8,7 @@ const C = 96, GRANDI = /^(trunk|primary|secondary|tertiary)/, dentro = (x, z, r)
 const LETTERE = { S: [[1, .85, .8, 1], [.8, 1, .2, 1], [.2, 1, 0, .85], [0, .85, 0, .62], [0, .62, 1, .4], [1, .4, 1, .15], [1, .15, .8, 0], [.8, 0, .2, 0], [.2, 0, 0, .15]], T: [[0, 1, 1, 1], [.5, 1, .5, 0]], O: [[.2, 1, .8, 1], [.8, 1, 1, .8], [1, .8, 1, .2], [1, .2, .8, 0], [.8, 0, .2, 0], [.2, 0, 0, .2], [0, .2, 0, .8], [0, .8, .2, 1]], P: [[0, 0, 0, 1], [0, 1, .8, 1], [.8, 1, 1, .85], [1, .85, 1, .6], [1, .6, .8, .45], [.8, .45, 0, .45]] };
 
 /** Strisce lungo un muro, che non attraversano la carreggiata: dalla Porta della Verità al sottopasso di piazza Crispi (ortofoto 2014, 2017 e 2020). [x, z, verso, da, a, mezza larghezza] */
-const CAMMINATE = [[258.95, 62, Math.PI / 2, -9.6, 10.2, 1]];
+const CAMMINATE = [[258.9, 65, 1.6, -7.2, 6.4, 1.1]];
 export function creaSegnaletica({ carta, city, T, mobile }) {
   const root = new THREE.Group(), celle = new Map(), A = carta.arredi, H = carta.heightAt;
   const cella = (x, z) => { const i = Math.floor(x / C), j = Math.floor(z / C), k = i + ',' + j; let c = celle.get(k); if (!c) celle.set(k, c = { x: (i + .5) * C, z: (j + .5) * C, l: [], f: [], m: null }); return c; };

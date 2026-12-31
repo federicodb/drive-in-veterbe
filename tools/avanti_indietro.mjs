@@ -1,0 +1,10 @@
+// Il mezzo «pompa» avanti e indietro rispetto alla camera? Distanza camera–mezzo lungo la marcia e avanzamento per secondo, con fotogrammi regolari, irregolari e lenti. uso: curl --data-binary @tools/avanti_indietro.mjs 127.0.0.1:7799
+return await b.ev(`(()=>{const g=window.__g,out=[];for(const k of ['up','dn','lf','rt'])g.key[k]=false;g.sim.attiva=true;let sd=7;const R=()=>(sd=(sd*16807)%2147483647)/2147483647;
+const r=g.city.roads.filter(r=>r.car&&r.w>=6&&!(r.ponte>=0)).map(r=>{let L=0;for(let i=1;i<r.p.length;i++)L+=Math.hypot(r.p[i][0]-r.p[i-1][0],r.p[i][1]-r.p[i-1][1]);return{r,L,d:Math.hypot(r.p.at(-1)[0]-r.p[0][0],r.p.at(-1)[1]-r.p[0][1])}}).filter(o=>o.L>260&&o.d/o.L>.995).sort((a,b)=>b.L-a.L)[0].r,a=r.p[0],q=r.p.at(-1),h=Math.atan2(q[0]-a[0],q[1]-a[1]);
+for(const [modo,mz] of [['auto','utilitaria'],['auto','saetta'],['moto','vespa'],['bici','ebike']])for(const [nome,D] of [['60',()=>1/60],['irr',()=>.012+R()*.012],['30-50',()=>.03+R()*.02],['lento',()=>.045+R()*.05]]){
+ g.enter(modo);const P=g[modo==='auto'?'auto':'P'][modo==='auto'?'pos':modo]?(modo==='auto'?g.auto:g.P[modo]):g.P[modo];if(modo==='auto')try{P.monta(mz)}catch{}
+ P.place({x:a[0]+Math.sin(h)*8,y:g.H(a[0],a[1])+(modo==='auto'?.6:.05),z:a[1]+Math.cos(h)*8},h);g.key.up=true;for(let i=0;i<150;i++)g.frame(1/60,false);
+ const F=[];let x=0,m0=null;for(let i=0;i<60;i++){const dt=D();g.frame(dt,true);const o=modo==='auto'?P.A.G:null,p=o?o.position:((P.M||P.E).G.position),c=g.cam.position,s=Math.sin(h),k=Math.cos(h);const m=p.x*s+p.z*k;F.push([(p.x-c.x)*s+(p.z-c.z)*k,m0===null?0:(m-m0)/dt,P.S.v,p.y-c.y]);m0=m}g.key.up=false;
+ let j=0,jm=0,w=0,wm=0;for(let i=3;i<F.length;i++){const d=Math.abs(F[i][0]-2*F[i-1][0]+F[i-2][0]);j+=d;jm=Math.max(jm,d);const e=Math.abs(F[i][1]-F[i][2]);w+=e;wm=Math.max(wm,e)}
+ out.push([modo,mz,nome,'v '+(F.at(-1)[2]*3.6|0),'pompa cm '+(j/57*100).toFixed(2)+' max '+(jm*100).toFixed(1),'passo m/s '+(w/57).toFixed(2)+' max '+wm.toFixed(2)].join(' '))}
+return r.n+'\\n'+out.join('\\n')})()`)

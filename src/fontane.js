@@ -1,0 +1,10 @@
+// Dove stanno davvero le fontane. OpenStreetMap segna un punto a mano; la carta regionale rileva l'orlo della vasca: se entro 14 m c'è una vasca rilevata, chiusa e piccola, vale il suo centro.
+export function fontaneVere(lista, carta) {
+  if (!carta) return lista; const V = [], area = l => { let s = 0; for (let i = 0, j = l.length - 1; i < l.length; j = i++) s += l[j][0] * l[i][1] - l[i][0] * l[j][1]; return Math.abs(s / 2); }, per = l => l.reduce((s, p, i) => { const q = l[(i + 1) % l.length]; return s + Math.hypot(q[0] - p[0], q[1] - p[1]); }, 0);
+  const inVia = (x, z) => carta.strade.some(r => r.car && r.p.some((b, i) => { if (!i) return false; const a = r.p[i - 1], X = b[0] - a[0], Z = b[1] - a[1], l = Math.hypot(X, Z); if (l < .05) return false; const t = ((x - a[0]) * X + (z - a[1]) * Z) / l; return t > -.5 && t < l + .5 && Math.abs(((z - a[1]) * X - (x - a[0]) * Z) / l - (r.o || 0)) < r.w / 2 + 1; }));
+  for (const f of lista) { if (!inVia(f[0], f[1])) continue; let m = null;      // chi sta già fuori dalla corsia resta dov'è
+    for (const s of carta.sup) for (const l of s.r) { if (l.length < 6 || Math.abs(l[0][0] - f[0]) > 20 || Math.abs(l[0][1] - f[1]) > 20) continue; const A = area(l), p = per(l); if (A < 2 || A > 60 || 4 * Math.PI * A / (p * p) < .78) continue; const c = [0, 1].map(i => l.reduce((q, v) => q + v[i], 0) / l.length), d = Math.hypot(c[0] - f[0], c[1] - f[1]); if (d < 14 && (!m || d < m.d) && !inVia(...c)) m = { c, d, r: Math.sqrt(A / Math.PI) }; }
+    if (m) { f[0] = m.c[0]; f[1] = m.c[1]; f[3] = m.r; } }
+  // un punto segnato dentro una casa è una fontanella a muro che qui non si può disegnare
+  return lista.filter(([x, z]) => !carta.edifici.some(({ r: [l] }) => { let s = false; if (Math.abs(l[0][0] - x) > 90 || Math.abs(l[0][1] - z) > 90) return false; for (let i = 0, j = l.length - 1; i < l.length; j = i++) if (l[i][1] > z !== l[j][1] > z && x < (l[j][0] - l[i][0]) * (z - l[i][1]) / (l[j][1] - l[i][1]) + l[i][0]) s = !s; return s; }));
+}

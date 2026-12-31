@@ -10,7 +10,7 @@ const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), UP = V(0, 1, 0), 
 const segui = (a, b0, b1, k, dt) => { if (dt < 1e-5) return a; const l = (b1 - b0) / dt / k; return b1 - l + (a - b0 + l) * Math.exp(-k * dt); };
 /** Molla a smorzamento critico (soluzione esatta): parte e si ferma con dolcezza, senza gradini di velocità. s[k] = posizione, s[w] = velocità. */
 const molla = (s, k, w, meta, o, dt) => { const y = s[k] - meta, j = s[w] + o * y, e = Math.exp(-o * dt); s[k] = meta + (y + j * dt) * e; s[w] = (s[w] - j * o * dt) * e; return s[k]; };
-const SUOLO = .4, ATTESA = .22;       // m sopra il suolo; s prima di riallungare il braccio
+const SUOLO = .4, ATTESA = .55;       // m sopra il suolo; s prima di riallungare il braccio
 
 export function creaCamera({ cam, world, RAPIER, city, quota }) {
   const sfere = new Map(), sfera = r => { let s = sfere.get(r); if (!s) sfere.set(r, s = new RAPIER.Ball(r)); return s; };
@@ -18,7 +18,7 @@ export function creaCamera({ cam, world, RAPIER, city, quota }) {
   // si vedono attraverso anche i sostegni sottili (pali, paletti, fusti giovani): passarci davanti è meno fastidioso di uno strappo in avanti
   const esile = c => { const t = c.shapeType(); if (t === RAPIER.ShapeType.Cuboid) { const h = c.halfExtents(); return Math.min(h.x, h.z) < .2 && Math.max(h.x, h.z) < .3; } return (t === RAPIER.ShapeType.Cylinder || t === RAPIER.ShapeType.Capsule) && c.radius() < .24; };
   const pieno = c => (!c.parent() || c.parent().isFixed()) && !city.velo?.has(c.handle) && !esile(c);
-  const st = { id: null, yaw: 0, dist: 0, attesa: 0, alza: 0, scarta: 0, verso_: 0, morb: 0, dentro: 0, retro: 0, vAlza: 0, vDist: 0, su: 0, vSu: 0, vy: 0, cp: V(), base: V(), taglio: true, tempo: 0 };
+  const st = { id: null, yaw: 0, dist: 0, attesa: 0, alza: 0, scarta: 0, verso_: 0, morb: 0, dentro: 0, retro: 0, vAlza: 0, vDist: 0, stretto: 0, lat: 0, su: 0, vSu: 0, vy: 0, cp: V(), base: V(), taglio: true, tempo: 0 };
   const buona = { p: V(), q: new THREE.Quaternion(), ok: false };
   const G = { braccio: null, scarti: { nan: 0, muro: 0 }, get dentro() { return st.dentro; }, get yaw() { return st.yaw; }, get dist() { return st.dist; }, get alza() { return st.alza; }, get stato() { return st; }, urtato: null, opz: { distanza: 1, fov: 1 } };
 
@@ -59,36 +59,38 @@ export function creaCamera({ cam, world, RAPIER, city, quota }) {
     if (nuovo) { st.cp.copy(base); st.alza = st.vAlza = st.vDist = st.su = st.vSu = st.vy = 0; st.dentro = 0; st.attesa = 0; t3.copy(base); }
     else { const k = o.segue || 22; st.cp.x = segui(st.cp.x, px, base.x, k, dt); st.cp.z = segui(st.cp.z, pz, base.z, k, dt); { st.py = st.cp.y; molla(st, 'py', 'vy', base.y, (o.segueY || 7) * 1.7, dt); st.cp.y = st.py; } }      // in verticale più calma: buche e giunti li prende il mezzo, non l'immagine
     const a = st.yaw + (o.giro || 0), sa = Math.sin(a), ca = Math.cos(a);
+    // quando il braccio si accorcia non si finisce sulla schiena: il perno sale sopra la testa e lo sguardo va più avanti, sulla strada
+    const lungo = (st.lungo = nuovo ? o.lungo : damp(st.lungo, o.lungo, 3, dt)) * G.opz.distanza, str = nuovo ? 0 : 1 - ss(o.corto * 1.05, Math.max(o.corto * 1.6, lungo * .72), st.dist); st.stretto = nuovo ? 0 : damp(st.stretto, str, str > st.stretto ? 3.2 : 1.1, dt);
     // perno: dalla base si sale e poi ci si sposta di lato, fermandosi prima di ogni ostacolo
-    t1.set(st.cp.x, st.cp.y + o.alto, st.cp.z); libera(base, t1, r, ex, perno);
-    if (o.lato) { t1.set(perno.x - ca * o.lato, perno.y, perno.z + sa * o.lato); libera(perno, t1, r, ex, t2); perno.copy(t2); }
-    const lungo = (st.lungo = nuovo ? o.lungo : damp(st.lungo, o.lungo, 3, dt)) * G.opz.distanza;
+    t1.set(st.cp.x, st.cp.y + o.alto + st.stretto * (o.sopra ?? .5), st.cp.z); libera(base, t1, r, ex, perno);
+    if (o.lato) { t1.set(perno.x - ca * o.lato, perno.y, perno.z + sa * o.lato); const c = corsa(perno, t1, r, ex) * o.lato; st.lat = nuovo ? c : Math.min(c, damp(st.lat, c, 2.5, dt)); perno.x -= ca * st.lat; perno.z += sa * st.lat; }
     // braccio: se è troppo corto si prova più in alto (vicoli) e si tiene la soluzione già scelta finché serve
-    const prova = (e, w = st.scarta) => { const q = cl(o.el + e, -.45, 1.25), c = Math.cos(q); t1.set(perno.x - Math.sin(a + w) * c * lungo, perno.y + Math.sin(q) * lungo, perno.z - Math.cos(a + w) * c * lungo); t1.y += st.su; const L = perno.distanceTo(t1); return { k: corsa(perno, t1, r, ex) * L, L, e: t1.clone(), d: t1.clone().sub(perno).multiplyScalar(1 / L) }; };
+    const rs = Math.max(.07, r * .68);      // il limite duro usa una sfera piccola: sfiorare uno spigolo non tira avanti la camera
+    const prova = (e, w = st.scarta) => { const q = cl(o.el + e, -.45, 1.25), c = Math.cos(q); t1.set(perno.x - Math.sin(a + w) * c * lungo, perno.y + Math.sin(q) * lungo, perno.z - Math.cos(a + w) * c * lungo); t1.y += st.su; const L = perno.distanceTo(t1); return { k: corsa(perno, t1, rs, ex) * L, L, e: t1.clone(), d: t1.clone().sub(perno).multiplyScalar(1 / L) }; };
     if (nuovo || !o.libera) st.scarta = 0;
     // rilievo sotto il braccio: si guarda tutto il tratto fra mezzo e occhio e un poco più avanti, così l'altezza comincia a cambiare prima di doverlo fare
     { const q = cl(o.el + st.alza, -.45, 1.25), c = Math.cos(q), h = Math.sin(q), w = a + st.scarta, sw = Math.sin(w), cw = Math.cos(w); let serve = 0, duro = 0;
       for (const k of [1.12, 1, .82, .62, .4]) { const x = perno.x - sw * c * lungo * k, z = perno.z - cw * c * lungo * k, y = perno.y + h * lungo * Math.min(1, k), m = quota(x, z, Math.max(y, base.y) + .3) + SUOLO - y; if (m > serve) serve = m; if (k === 1) duro = m - SUOLO * .6; }
       if (nuovo) { st.su = serve; st.vSu = 0; } else molla(st, 'su', 'vSu', serve, serve > st.su ? 9 : 3.2, dt); if (st.su < duro) { st.su = duro; st.vSu = Math.max(0, st.vSu); } }
     let m = prova(st.alza); const basta = Math.min(lungo * .62, o.corto * 2.2); let vuole = 0;
-    if (m.k < basta && !o.libera) { let best = m.k; for (const e of [0, .3, .6]) { const n = prova(e); if (n.k > best + .35) { best = n.k; vuole = e; } } } else if (st.alza > .02) { const n = prova(0); vuole = n.k > basta * 1.15 ? 0 : st.vuole || 0; }
+    if (m.k < basta && !o.libera) { let best = m.k; for (const e of [0, .3, .6]) { const n = prova(e); if (n.k > best + .8) { best = n.k; vuole = e; } } } else if (st.alza > .02) { const n = prova(0); vuole = n.k > basta * 1.15 ? 0 : st.vuole || 0; }
     // a piedi si cammina rasente ai muri: invece di finire sulla nuca il braccio ruota di lato, dalla parte libera, finché dietro non torna spazio
-    if (o.libera) { let w = st.scarta; const dritta = prova(0, 0); if (dritta.k > basta * 1.1) w = 0; else { let best = prova(0, st.verso_ || 0).k + .3; w = st.verso_ || 0; for (const x of [0, .3, -.3, .6, -.6, .9, -.9]) { const k = prova(0, x).k - Math.abs(x) * .25; if (k > best) { best = k + .3; w = x; } } } st.verso_ = w; st.scarta = nuovo ? w : damp(st.scarta, w, 4, dt); m = prova(st.alza); }
-    st.vuole = vuole; if (nuovo) { st.alza = vuole; st.vAlza = 0; } else molla(st, 'alza', 'vAlza', vuole, 4.6, dt); if (nuovo && vuole) m = prova(vuole);
+    if (o.libera) { let w = st.scarta; const dritta = prova(0, 0); if (dritta.k > basta * 1.1) w = 0; else { let best = prova(0, st.verso_ || 0).k + .55; w = st.verso_ || 0; for (const x of [0, .3, -.3, .6, -.6, .9, -.9]) { const k = prova(0, x).k - Math.abs(x) * .45; if (k > best) { best = k + .55; w = x; } } } st.verso_ = w; st.scarta = nuovo ? w : damp(st.scarta, w, 2, dt); m = prova(st.alza); }
+    st.vuole = vuole; if (nuovo) { st.alza = vuole; st.vAlza = 0; } else molla(st, 'alza', 'vAlza', vuole, 2.6, dt); if (nuovo && vuole) m = prova(vuole);
     // accorciare: subito; riallungare: dopo una breve attesa e piano
     // Una sfera più larga sente l'ostacolo prima che tocchi: il braccio comincia ad accorciarsi con dolcezza e il limite duro (L) interviene di rado.
-    const L = Math.min(m.k, m.L), largo = nuovo ? L : Math.min(L, Math.max(o.corto * 1.3, corsa(perno, m.e, r * 2.4, ex) * m.L));
-    // stessa prova dove il mezzo sarà fra un terzo di secondo: muri e spigoli in arrivo accorciano il braccio con anticipo
-    let poi = largo; if (!nuovo && dt > 1e-5) { const vx = (base.x - px) / dt, vz = (base.z - pz) / dt, v = Math.hypot(vx, vz), k = Math.min(.33, 7 / Math.max(1, v)); if (v > 1.5) { t1.set(perno.x + vx * k, perno.y, perno.z + vz * k); libera(perno, t1, r, ex, t3); t1.copy(t3).addScaledVector(m.d, m.L); poi = Math.min(largo, Math.max(o.corto * 1.1, corsa(t3, t1, r * 1.3, ex) * m.L)); } }
+    const L = Math.min(m.k, m.L), largo = nuovo ? L : Math.min(L, Math.max(o.corto * 1.3, corsa(perno, m.e, r * 1.7, ex) * m.L));
+    // stessa prova dove il mezzo sarà fra poco più di mezzo secondo: muri e spigoli in arrivo accorciano il braccio con anticipo
+    let poi = largo; if (!nuovo && dt > 1e-5) { const vx = (base.x - px) / dt, vz = (base.z - pz) / dt, v = Math.hypot(vx, vz), k = Math.min(.6, 9 / Math.max(1, v)); if (v > 1.5) { t1.set(perno.x + vx * k, perno.y, perno.z + vz * k); libera(perno, t1, r, ex, t3); t1.copy(t3).addScaledVector(m.d, m.L); poi = Math.min(largo, Math.max(o.corto * 1.1, corsa(t3, t1, r, ex) * m.L)); } }
     if (nuovo) { st.dist = L; st.vDist = 0; } else {
       if (poi < st.dist - .02) st.attesa = ATTESA; else st.attesa -= dt;
-      molla(st, 'dist', 'vDist', st.attesa > 0 ? Math.min(st.dist, poi) : poi, poi < st.dist ? 8 : 2.8, dt); if (st.dist > L) { st.dist = L; st.vDist = Math.min(0, st.vDist); } }
+      molla(st, 'dist', 'vDist', st.attesa > 0 ? Math.min(st.dist, poi) : poi, poi < st.dist ? 5 : 1.7, dt); if (st.dist > L) { st.dist = L; st.vDist = Math.min(0, st.vDist); } }
     t2.copy(perno).addScaledVector(m.d, st.dist);
     if (o.scossa) { t3.copy(t2); t3.x += o.scossa.x; t3.y += o.scossa.y; libera(t2, t3, r, ex, t1); t2.copy(t1); }
-    const av = o.avanti ?? 2; mira.set(perno.x + sa * av, perno.y + (o.miraY || 0), perno.z + ca * av);
+    const av = (o.avanti ?? 2) + st.stretto * 5; mira.set(perno.x + sa * av, perno.y + (o.miraY || 0) * (1 + st.stretto * 5 / Math.max(1, o.avanti || 1)) - st.stretto * .35, perno.z + ca * av);
     M4.lookAt(t2, mira, UP); Q.setFromRotationMatrix(M4);
     // senza spazio: passaggio graduale alla vista interna, sempre lungo un tratto libero
-    const d = 1 - ss(o.corto * .75, o.corto * 1.25, st.dist); st.dentro = nuovo ? d : damp(st.dentro, d, d > st.dentro ? 9 : 4, dt);
+    const d = 1 - ss(o.corto * .5, o.corto * .85, st.dist); st.dentro = nuovo ? d : damp(st.dentro, d, d > st.dentro ? 9 : 4, dt);
     if (st.dentro > .004 && o.interno) { t3.copy(t2).lerp(o.interno, st.dentro); libera(base, t3, Math.min(r, .16), ex, t1); t2.copy(t1); M4.lookAt(t2, mira.set(t2.x + sa * 6, t2.y - (o.el || 0) * 1.6, t2.z + ca * 6), UP); Q.slerp(t4q.setFromRotationMatrix(M4), st.dentro); } else st.dentro = st.dentro > .004 ? st.dentro : 0;
     fine(t2, Q, base, r, ex); return G;
   };

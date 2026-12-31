@@ -13,14 +13,15 @@ export function creaPanorama({ celle, C, masse, mat, scena, vicino }) {
     const T = new Map(); for (const c of celle) { const k = Math.floor(c.x / LATO) + ',' + Math.floor(c.z / LATO); (T.get(k) || T.set(k, []).get(k)).push(c); }
     for (const l of T.values()) { const bins = {}, cel = [];
       for (const c of l) { masse(c, bins); const n = (bins.far?.p.length || 0) / 3, a = Math.floor(c.x / C) - ci, b = Math.floor(c.z / C) - cj; while (cel.length < n * 2) cel.push(a, b); yield; }
-      const b = bins.far; if (!b) continue; const g = new THREE.BufferGeometry(); for (const [n, a, s] of [['position', b.p, 3], ['normal', b.n, 3], ['color', b.c, 3], ['g', b.g, 1], ['cella', cel, 2]]) g.setAttribute(n, new THREE.Float32BufferAttribute(a, s)); g.setIndex(b.i); const o = new THREE.Mesh(g, m); o.renderOrder = 42; root.add(o); yield; }
+      const b = bins.far; if (!b) continue; const g = new THREE.BufferGeometry(); for (const [n, a, s] of [['position', b.p, 3], ['normal', b.n, 3], ['color', b.c, 3], ['g', b.g, 1], ['cella', cel, 2]]) g.setAttribute(n, new THREE.Float32BufferAttribute(a, s)); g.setIndex(b.i); const o = new THREE.Mesh(g, m); g.computeBoundingSphere(); o.renderOrder = 42; root.add(o); yield; }
   }
   let lavoro = null, pronto = false;
   return { root, get pronto() { return pronto; },
     /** acceso: si sta volando. ms: tempo concesso alla preparazione in questo fotogramma */
-    update(acceso, ms = 4) {
+    update(acceso, ms = 4, x = 0, z = 0, R = 1e9) {
       root.visible = acceso; if (!acceso) return; if (!pronto) { lavoro ||= costruisci(); const t = performance.now(); do if (lavoro.next().done) { pronto = true; lavoro = null; break; } while (performance.now() - t < ms); }
       let cambia = false; for (const c of celle) { const i = (Math.floor(c.z / C) - cj) * nc + Math.floor(c.x / C) - ci, v = vicino(c) ? 255 : 0; if (dati[i] !== v) { dati[i] = v; cambia = true; } } if (cambia) tex.needsUpdate = true;
+      for (const o of root.children) { const s = o.geometry.boundingSphere; if (s) o.visible = Math.hypot(s.center.x - x, s.center.z - z) - s.radius < R; }
     } };
 }
 
@@ -45,5 +46,5 @@ export function creaChiome({ celle, C, FAR, prepara, forme, scena }) {
     for (const l of T.values()) { const a = l.flatMap(c => c.a).filter(t => t.s > .9); if (!a.length) continue; const o = new THREE.InstancedMesh(geo, mat, a.length); let k = 0; for (const t of a) { if (!t.m) prepara(t); M.fromArray(t.m); const f = forme[t.k]; D.makeScale(f.r, f.h, f.r).setPosition(0, f.y, 0); M.multiply(D); o.setMatrixAt(k, M); o.setColorAt(k++, col.setRGB(...t.c)); if (k % 400 === 0) yield; } o.renderOrder = 44; o.computeBoundingSphere(); root.add(o); yield; }
   }
   let lavoro = null, pronto = false;
-  return { root, rifai() { for (const o of [...root.children]) { root.remove(o); o.dispose(); } lavoro = null; pronto = false; }, update(acceso, x, z, ms = 2) { root.visible = acceso; if (!acceso) return; uP.value.set(x, z); if (pronto) return; lavoro ||= costruisci(); const t = performance.now(); do if (lavoro.next().done) { pronto = true; lavoro = null; break; } while (performance.now() - t < ms); } };
+  return { root, rifai() { for (const o of [...root.children]) { root.remove(o); o.dispose(); } lavoro = null; pronto = false; }, update(acceso, x, z, ms = 2, R = 1e9) { root.visible = acceso; if (!acceso) return; uP.value.set(x, z); for (const o of root.children) o.visible = Math.hypot(o.boundingSphere.center.x - x, o.boundingSphere.center.z - z) - o.boundingSphere.radius < R; if (pronto) return; lavoro ||= costruisci(); const t = performance.now(); do if (lavoro.next().done) { pronto = true; lavoro = null; break; } while (performance.now() - t < ms); } };
 }

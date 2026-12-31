@@ -25,5 +25,5 @@ Dubbi che i dati pubblici non risolvono. Una risposta vale più di un'ora di cal
 
 ## Forze dell'ordine
 
-- Dov'è la caserma dei vigili del fuoco? Le fonti danno via Valerio Tedeschi 22 e Cassia Nord km 84,5.
-- Dov'è il comando della polizia locale?
+- Dov'è il comando della polizia locale? Per ora le sue missioni partono dalla strada.
+- *Risolta il 31 dicembre 2026*: i vigili del fuoco stanno sulla Cassia Nord, km 84,5 (conferma di chi ci vive e del [sito del Corpo](https://www.vigilfuoco.it/contatti/sedi-sul-territorio?page=10)); in OpenStreetMap la rotonda lì davanti è «Rotonda Vigili del fuoco», circa (−1465, −2533).

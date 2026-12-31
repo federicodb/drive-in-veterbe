@@ -5,10 +5,16 @@ import { impronta } from './memoria.js';
 
 const cl = (x, a, b) => Math.min(b, Math.max(a, x)), dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 // velocità media di chi va svelto senza essere un pilota (m/s): serve ai tempi delle medaglie. STIMATO, tarato in gioco
-const VELOCE = { piedi: 5.2, gatto: 6.5, naked: 12.5, vespa: 10.5, scooter: 11.5, ciclomotore: 9, ebike: 6.2, muscolare: 5.4, bmx: 5, monopattino: 5.8, skate: 5.4, pattini: 6, apecar: 8, apecross: 13, special: 15, autobus: 7.5, furgone: 9.5 };
+const VELOCE = { piedi: 5.2, gatto: 6.5, naked: 12.5, vespa: 10.5, scooter: 11.5, ciclomotore: 9, ebike: 6.2, muscolare: 5.4, bmx: 5, monopattino: 5.8, skate: 5.4, pattini: 6, apecar: 8, apecross: 13, special: 15, autobus: 7.5, furgone: 9.5, vfpompa: 9, psfurgone: 10, ccmoto: 13.5, plmoto: 13, ccberlina: 14, pscoupe: 14, plsport: 13.5, vflampo: 14 };
 const SENZA_SCALE = new Set(['monopattino', 'skate', 'pattini', 'ebike', 'muscolare']), RUOTINE = new Set(['skate', 'pattini', 'monopattino']);
 export const classeDi = m => MEZZI[m]?.classe || m;
 
+/** I taxi di Viterbo aspettano a Porta Fiorentina, vicino allo Chalet (indicazione di chi ci vive); in carta la piazzola non c'è, il punto è la via più vicina allo Chalet. */
+const PIAZZOLA = { x: -196.3, z: -515.7 }, TAXI = new Set(['utilitaria', 'golf', 'panda', 'renegade', 'goccia', 'utilev', 'furgone', 'furgoneev', 'smart']);
+// [chi sale, cosa dice salendo, cosa pretende]. «Annamo piano, che cc'hò pprèscia» è nel lessico di F. Petroselli; il resto è nostro
+const CLIENTI = [
+  ['una signora col gatto nel trasportino', 'Piano sulle buche, che lui soffre', 'calmo'], ['un notaio in ritardo', 'Annamo piano, che cc’hò pprèscia', ''], ['due sposi', 'Il prete ci aspetta da mezz’ora!', ''], ['un turista con tre valigie', 'Mi fa vedere qualcosa di bello, strada facendo?', ''], ['un violinista', 'Il violino è del Settecento: niente scossoni', 'calmo'],
+  ['una nonna con una teglia di fettuccine', 'Se il sugo tocca il sedile, pago io', 'calmo'], ['uno studente', 'L’interrogazione è alla prima ora!', ''], ['un signore che non parla', '…', ''], ['una guida con quattro pellegrini', 'Fino a Roma no, ma ci avvicini', ''], ['un collaudatore di materassi', 'Io mi metto comodo, lei guidi pulito', 'calmo']];
 const TIPI = {
   consegna: { nome: 'Consegna', peso: 1.2, per: m => m !== 'gatto' && m !== 'autobus' },
   porte: { nome: 'Giro delle porte', peso: 1, per: m => m !== 'autobus' && m !== 'skate' },
@@ -24,9 +30,10 @@ const TIPI = {
   traversata: { nome: 'Traversata', peso: 1, per: m => m !== 'gatto' && m !== 'piedi' },
   tesoro: { nome: 'Acqua e fuoco', peso: 1, per: m => /piedi|gatto|bike|bmx/.test(m) },
   sorvolo: { nome: 'Sorvolo', peso: 1, per: m => m === 'quadri' },
+  taxi: { nome: 'Tassista', peso: 2.4, per: m => TAXI.has(m) },
   mura: { nome: 'Attorno alle mura', peso: 1, per: m => /naked|vespa|scooter|ebike|muscolare/.test(m) || classeDi(m) === 'auto' && m !== 'autobus' }
 };
-export const NOMI_TIPO = Object.fromEntries(Object.entries(TIPI).map(([k, t]) => [k, t.nome]));
+export const NOMI_TIPO = { ...Object.fromEntries(Object.entries(TIPI).map(([k, t]) => [k, t.nome])), servizio: 'Servizio' };
 const MERCI = ['il pane appena sfornato', 'una torta che non deve arrivare storta', 'i fiori per un matrimonio', 'una cassa d’olio nuovo', 'i libri dimenticati a scuola', 'la spesa per i nonni', 'un pacco che scotta', 'le chiavi di casa', 'due pizze', 'un violino'];
 
 export function creaSfide({ city, nav, H, luoghi, visto, memoria, caso = Math.random }) {
@@ -65,6 +72,8 @@ export function creaSfide({ city, nav, H, luoghi, visto, memoria, caso = Math.ra
   const passo = m => ({ piedi: 1, gatto: .55, autobus: 3 }[m] || (classeDi(m) === 'bici' ? 1.8 : 3.2)), dalle = l => l.length > 1 ? l.slice(0, -1).join(', ') + ' e ' + l[l.length - 1] : l[0] || '';
   const FAI = {
     consegna(s, m) { const k = passo(m), n = int(1, 3), l = []; let c = s; for (let i = 0; i < n; i++) { c = attorno(c, 140 * k, 330 * k, m); if (!c) return null; l.push({ ...c, fa: 'Consegna' }); } return { tappe: l, titolo: n > 1 ? n + ' consegne' : 'Consegna in ' + l[0].n, testo: 'Porta ' + pesca(MERCI) + ': ' + dalle(l.map(q => q.n)) + '.' }; },
+    taxi(_, m) { const pz = aggancio(PIAZZOLA.x, PIAZZOLA.z, m, 70), s = pz && attorno(pz, 70, 190, m); if (!s) return null; const [chi, dice, vuole] = pesca(CLIENTI), mete = mescola(vicini(luoghi, pz, 2600)).filter(l => dist(l, pz) > 550), l = []; for (const p of mete) { const q = aggancio(p.x, p.z, m, 45, p.n); if (q && !l.some(k => dist(k, q) < 300)) l.push(q); if (l.length === (R() < .25 ? 2 : 1)) break; } if (!l.length) return null; const giri = l.length > 1;
+      return { parte: s, tappe: [{ ...pz, n: 'Porta Fiorentina, davanti allo Chalet', fa: 'Fai salire', sosta: 2, dice: '«' + dice + '»' }, ...l.map((q, i) => ({ ...q, fa: giri && !i ? 'Aspetta' : 'Fai scendere', sosta: giri && !i ? 5 : 2 }))], vincoli: vuole ? { urti: 0, limite: 55 } : null, titolo: 'Taxi: ' + chi, testo: 'Alla piazzola di Porta Fiorentina sale ' + chi + '. Destinazione: ' + dalle(l.map(q => q.n)) + '.' + (vuole ? ' Senza urti, contromano o velocità oltre i 50.' : ' Ha fretta: conta il tempo.') }; },
     porte(s, m) { const l = mescola(vicini(porte, s, 500 + 260 * passo(m))).slice(0, int(3, 5)).map(p => { const q = aggancio(p.x, p.z, m, 24, p.n); return q; }).filter(Boolean); return l.length < 2 ? null : { tappe: inOrdine(s, l), titolo: l.length + ' porte', testo: 'Tocca ' + dalle(inOrdine(s, l).map(q => q.n)) + '.' }; },
     fontane(s, m) { const l = mescola(vicini(fontane, s, 420 + 150 * passo(m))).slice(0, int(3, m === 'gatto' ? 3 : 6)).map(p => aggancio(p.x, p.z, m, 30, p.n)).filter(Boolean), o = inOrdine(s, l).filter((q, i, a) => !i || dist(q, a[i - 1]) > 30); return o.length < 2 ? null : { tappe: o, titolo: o.length + ' fontane', testo: 'Una sorsata d’acqua a ogni tappa: ' + dalle(o.map(q => q.n)) + '.' }; },
     chiese(s, m) { const l = mescola(vicini(chiese, s, 900)).slice(0, int(3, 5)).map(p => aggancio(p.x, p.z, m, 40, p.n)).filter(Boolean), o = inOrdine(s, l).filter((q, i, a) => !i || dist(q, a[i - 1]) > 40); return o.length < 2 ? null : { tappe: o, titolo: o.length + ' chiese', testo: dalle(o.map(q => q.n)) + '.' }; },
@@ -81,7 +90,7 @@ export function creaSfide({ city, nav, H, luoghi, visto, memoria, caso = Math.ra
   };
 
   const firma = (t, m, tappe, mod) => impronta([t, m, ...tappe.map(p => Math.round(p.x / 40) + ':' + Math.round(p.z / 40)), mod || ''].join('|'));
-  function tempi(m, q, tappe, t) { const auto = classeDi(m) === 'auto' && !VELOCE[m], v = VELOCE[m] || 10.5, salita = classeDi(m) === 'bici' && m !== 'ebike' ? q.su * 1.1 : m === 'piedi' ? q.su * .5 : 0; let b = q.L / v + q.curve * (classeDi(m) === 'auto' || classeDi(m) === 'moto' ? 1.5 : .5) + salita + tappe.reduce((a, p) => a + (p.sosta ? 6 : p.guarda ? 3 : 0), 0) + 4; if (auto) b *= 1; if (t === 'pulita') b *= 1.35; if (t === 'salti') b *= 1.45; if (t === 'tesoro') b *= 2.2; const a5 = x => Math.ceil(x / 5) * 5; return { oro: a5(b * 1.08), argento: a5(b * 1.4), bronzo: a5(b * 1.95), limite: a5(b * 3) }; }
+  function tempi(m, q, tappe, t) { const auto = classeDi(m) === 'auto' && !VELOCE[m], v = VELOCE[m] || 10.5, salita = classeDi(m) === 'bici' && m !== 'ebike' ? q.su * 1.1 : m === 'piedi' ? q.su * .5 : 0; let b = q.L / v + q.curve * (classeDi(m) === 'auto' || classeDi(m) === 'moto' ? 1.5 : .5) + salita + tappe.reduce((a, p) => a + (p.sosta ? 6 : p.guarda ? 3 : 0), 0) + 4; if (auto) b *= 1; if (t === 'pulita') b *= 1.35; if (t === 'taxi') b *= 1.12; if (t === 'salti') b *= 1.45; if (t === 'tesoro') b *= 2.2; const a5 = x => Math.ceil(x / 5) * 5; return { oro: a5(b * 1.08), argento: a5(b * 1.4), bronzo: a5(b * 1.95), limite: a5(b * 3) }; }
 
   /** In volo non servono strade: si passa in quota sopra luoghi veri, in linea d'aria. */
   function sorvolo(m, pos) {
@@ -119,10 +128,10 @@ export function creaSfide({ city, nav, H, luoghi, visto, memoria, caso = Math.ra
     return null;
   }
   return {
-    proponi, misura, TIPI,
+    proponi, misura, TIPI, kit: { aggancio, attorno, misura, tempi, mescola, vicini, inOrdine, porte, dist, int, pesca, dalle },
     /** Una proposta per ogni modo di muoversi che ancora non ne ha una, prima quelli che si hanno; pronta(s) a ogni sfida trovata, così la schermata si riempie subito. Le proposte viste non tornano più. */
     async tutte(pos, ho, pronta = () => {}, viva = () => true) {   // completa memoria.d.proposte: chi c'è già resta
-      const d = memoria.d, fatti = new Set(d.proposte.map(s => s.mezzo)), out = [], evita = [], resto = [...CLASSI.moto, ...CLASSI.bici, ...CLASSI.auto, 'quadri'].filter(m => !ho.includes(m)), mescola = l => l.map(m => [R(), m]).sort((a, b) => a[0] - b[0]).map(q => q[1]);
+      const d = memoria.d, fatti = new Set(d.proposte.map(s => s.mezzo)), out = [], evita = [], resto = [...CLASSI.moto, ...CLASSI.bici, ...CLASSI.auto, 'quadri'].filter(m => !ho.includes(m) && !MEZZI[m].servizio), mescola = l => l.map(m => [R(), m]).sort((a, b) => a[0] - b[0]).map(q => q[1]);
       for (const m of ['piedi', ...mescola(ho), 'gatto', ...mescola(resto)]) { if (fatti.has(m)) continue; if (!viva()) break; let s = null; for (let k = 0; k < 3 && !s; k++) { s = proponi(m, pos, k ? [] : evita.slice(-3)); await new Promise(r => setTimeout(r)); } if (!s) continue; s.prestito = s.classe !== 'piedi' && s.classe !== 'gatto' && !ho.includes(s.mezzo); out.push(s); evita.push(s.tipo); d.viste.push(s.id); d.proposte.push(s); pronta(s); }
       memoria.tocca(); return out;
     }

@@ -40,7 +40,7 @@ export function createPipeline(renderer, scene, camera, mobile) {
   const quad = new FullScreenQuad(), bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), .24, .5, 1), out = new OutputPass(); out.renderToScreen = bloom.renderToScreen = false;
   const refl = new PlanarReflection(renderer, scene);
   const pass = (mat, rt) => { quad.material = mat; renderer.setRenderTarget(rt); quad.render(renderer); };
-  let W = 4, Hh = 4, on = true, nf = 0, lieve = 0, ombre = 2;   // ombre a fotogrammi alterni, nel fotogramma in cui il riflesso riposa
+  let W = 4, Hh = 4, on = true, nf = 0, lieve = 0, ombre = 2;   // ogni quanti fotogrammi si rifà l'ombra di tutta la scena
 
   // ---- 01 greybox: un solo materiale neutro per tutta la scena
   const grigio = new THREE.MeshStandardMaterial({ color: 0x9a9a9a, roughness: .9, flatShading: true }), sfondo = new THREE.Color(0xb9bdc2);
@@ -108,9 +108,9 @@ export function createPipeline(renderer, scene, camera, mobile) {
       // chi fa ombra ha un suo shader di profondità, che compile() non vede: uno per tipo anche per quelli
       const chiavi = new Set(); scene.traverse(o => { if (!o.castShadow || !o.material || !o.geometry) return; for (const m of [o.material].flat()) { const k = [o.customDepthMaterial?.uuid, !!o.isInstancedMesh, !!o.isSkinnedMesh, !!o.isBatchedMesh, m.alphaTest > 0 && (m.map || m.alphaMap)?.uuid, m.shadowSide ?? m.side, !!m.onBeforeCompile && !!o.customDepthMaterial].join(); if (chiavi.has(k)) continue; chiavi.add(k); scelti.push(o); break; } });
       for (const o of scelti) { if (o.isInstancedMesh && !o.count) metti(o, 'count', 1); metti(o.layers, 'mask', o.layers.mask | L); metti(o, 'frustumCulled', false); for (let q = o; q; q = q.parent) metti(q, 'visible', true); }
-      camera.layers.mask = L; renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true; if (on) renderer.setRenderTarget(sceneRT);
+      if (this.ombre) this.ombre.tutto = true; camera.layers.mask = L; renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true; if (on) renderer.setRenderTarget(sceneRT);
       try { renderer.render(scene, camera); const px = new Uint8Array(4), gl = renderer.getContext(); gl.finish(); renderer.setRenderTarget(null); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); }
-      finally { camera.layers.mask = maschera; renderer.shadowMap.autoUpdate = ombre; renderer.setRenderTarget(prima); torna.reverse().forEach(f => f()); }
+      finally { if (this.ombre) this.ombre.tutto = false; camera.layers.mask = maschera; renderer.shadowMap.autoUpdate = ombre; renderer.setRenderTarget(prima); torna.reverse().forEach(f => f()); }
       return scelti.length;
     },
     livello(n) {
@@ -125,7 +125,7 @@ export function createPipeline(renderer, scene, camera, mobile) {
       camera.updateMatrixWorld(); const cc = renderer.getClearColor(new THREE.Color()), ca = renderer.getClearAlpha();
       salta.v = true; scene.updateMatrixWorld(); salta.v = false; scene.matrixWorldAutoUpdate = false;                       // una volta per fotogramma, non una per passaggio
       if (o.f08 && on && !o.f01 && ctx.bagnato > .01) refl.render(camera, o.refl.forza); else refl.spento(); refl.ogni = o.refl.ogni;
-      const sm = renderer.shadowMap; sm.autoUpdate = false; if (!nf || nf % ombre === 1) sm.needsUpdate = true; nf++;    // ombre a fotogrammi alterni quando serve
+      const sm = renderer.shadowMap; sm.autoUpdate = false; sm.needsUpdate = true; if (this.ombre) this.ombre.ogni = ombre; nf++;    // chi gioca ha l'ombra di adesso, il resto a turno (ombre.js)
       const draw = () => renderer.render(scene, camera);
       if (!on) { renderer.setRenderTarget(null); o.f01 ? greybox(draw) : draw(); renderer.toneMappingExposure = ex0; scene.matrixWorldAutoUpdate = true; return; }
       renderer.setRenderTarget(sceneRT); renderer.setClearColor(cc, ca); renderer.clear(); o.f01 ? greybox(draw) : draw();
@@ -146,7 +146,7 @@ export function createPipeline(renderer, scene, camera, mobile) {
       let cur = A, alt = B;
       const dt = Math.max(.001, ctx.dt);
       if (f10) {
-        velocity(ctx, dt); const u = m.mb.uniforms; u.tIn.value = cur.texture; u.tVel.value = velRT.texture; { const k = mosso; u.uOtt.value = o.mb.otturatore * k * Math.min(2, (1 / 60) / dt); u.uMaxPx.value = Math.max(1e-5, o.mb.max * Math.min(1.5, mosso)); u.uPassi.value.x = lieve || mobile ? 8 : o.mb.campioni; }
+        velocity(ctx, dt); const u = m.mb.uniforms; u.tIn.value = cur.texture; u.tVel.value = velRT.texture; { const k = mosso; u.uOtt.value = o.mb.otturatore * k * Math.min(2, (1 / 60) / dt); u.uMaxPx.value = Math.max(1e-5, o.mb.max * Math.min(1.5, mosso)); u.uPassi.value.x = o.mb.fitti || (lieve || mobile ? 8 : o.mb.campioni); }
         u.uVista.value = o.vista === 'velocità' ? 1 : 0;
         pass(m.mb, alt); [cur, alt] = [alt, cur];
       } else prevCam.set(1e9, 0, 0);
