@@ -2,7 +2,7 @@
 
 Scritto da `npm run indice` il 2026-12-31: non modificare a mano. Le descrizioni sono la prima riga di commento di ciascun file. Torna alla [mappa](mappa.md) o alle [novità](novita.md).
 
-**1544 file** in 42 cartelle. Esclusi: `node_modules`, `.git`, `dist`, i file `.env`.
+**1546 file** in 44 cartelle. Esclusi: `node_modules`, `.git`, `dist`, i file `.env`.
 
 ## drive_in_veterbe
 
@@ -33,7 +33,7 @@ Il progetto (repository git): pagina, configurazione, licenze.
 |---|---|--:|--:|
 | [.gitignore](../.gitignore) |  |  | 134 B |
 | [CREDITS.md](../CREDITS.md) | Crediti | 292 | 25 KB |
-| [index.html](../index.html) | Drive in Veterbe | 344 | 25 KB |
+| [index.html](../index.html) | Drive in Veterbe | 349 | 26 KB |
 | [LICENSE](../LICENSE) |  |  | 33 KB |
 | [package-lock.json](../package-lock.json) |  |  | 26 KB |
 | [package.json](../package.json) |  |  | 525 B |
@@ -47,6 +47,14 @@ Il progetto (repository git): pagina, configurazione, licenze.
 | File | Che cosa fa | Righe | Peso |
 |---|---|--:|--:|
 | [SKILL.md](../.claude/skills/viterbo-visual/SKILL.md) |  | 26 | 2,8 KB |
+
+## viterbo-2027/.github/workflows
+
+
+
+| File | Che cosa fa | Righe | Peso |
+|---|---|--:|--:|
+| [pages.yml](../.github/workflows/pages.yml) |  |  | 838 B |
 
 ## viterbo-2027/assets-src
 
@@ -62,7 +70,7 @@ Le note del second brain. Si parte da [mappa.md](mappa.md).
 |---|---|--:|--:|
 | [architettura.md](architettura.md) | Architettura | 53 | 3,1 KB |
 | [calcoli-pesanti.md](calcoli-pesanti.md) | Calcoli pesanti su Google Colab | 89 | 6,1 KB |
-| [cronistoria.md](cronistoria.md) | Cronistoria | 106 | 12 KB |
+| [cronistoria.md](cronistoria.md) | Cronistoria | 108 | 12 KB |
 | [dati.md](dati.md) | Dati e carta | 61 | 4,9 KB |
 | [decisioni.md](decisioni.md) | Decisioni | 175 | 22 KB |
 | [domande.md](domande.md) | Domande per chi conosce Viterbo | 30 | 2,8 KB |
@@ -266,6 +274,7 @@ File serviti così come sono.
 |---|---|--:|--:|
 | [app.webmanifest](../public/app.webmanifest) |  |  | 274 B |
 | [icona.svg](../public/icona.svg) |  | 2 | 259 B |
+| [sw.js](../public/sw.js) | Non conserva niente. Serve solo a tenere il gioco separato da altri siti sullo stesso indirizzo: con un proprio service worker, | 5 | 385 B |
 
 ## viterbo-2027/public/assets/audio
 
@@ -1739,7 +1748,7 @@ Dalla cartografia pubblica ai file di public/data.
 
 Sonde usa e getta, foto e registri delle prove (non versionato).
 
-94738 file, 18314,4 MB.
+96620 file, 18650,8 MB.
 
 ## viterbo-2027/tools/test
 

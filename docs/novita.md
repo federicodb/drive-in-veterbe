@@ -2,6 +2,11 @@
 
 Scritta da `npm run indice`: a ogni giro, che cosa è comparso, cambiato o sparito. Le ragioni stanno nella [cronistoria](cronistoria.md) e nei commit.
 
+## 2026-12-31 00:17
+
+- **nuovi** (2): `.github/workflows/pages.yml`, `public/sw.js`
+- **modificati** (2): `docs/cronistoria.md`, `index.html`
+
 ## 2026-12-31 00:02
 
 - **nuovi** (159): `public/data/suolo/m-1_-1.webp`, `public/data/suolo/m-1_-2.webp`, `public/data/suolo/m-1_-3.webp`, `public/data/suolo/m-1_-4.webp`, `public/data/suolo/m-1_-5.webp`, `public/data/suolo/m-1_-6.webp`, `public/data/suolo/m-1_-7.webp`, `public/data/suolo/m-1_0.webp`, `public/data/suolo/m-1_1.webp`, `public/data/suolo/m-1_2.webp`, `public/data/suolo/m-1_3.webp`, `public/data/suolo/m-1_4.webp`, `public/data/suolo/m-1_5.webp`, `public/data/suolo/m-2_-1.webp`, `public/data/suolo/m-2_-2.webp`, `public/data/suolo/m-2_-3.webp`, `public/data/suolo/m-2_-4.webp`, `public/data/suolo/m-2_-5.webp`, `public/data/suolo/m-2_-6.webp`, `public/data/suolo/m-2_-7.webp`, `public/data/suolo/m-2_0.webp`, `public/data/suolo/m-2_1.webp`, `public/data/suolo/m-2_2.webp`, `public/data/suolo/m-2_3.webp`, `public/data/suolo/m-2_4.webp`, `public/data/suolo/m-2_5.webp`, `public/data/suolo/m-3_-1.webp`, `public/data/suolo/m-3_-2.webp`, `public/data/suolo/m-3_-3.webp`, `public/data/suolo/m-3_-4.webp`, `public/data/suolo/m-3_-5.webp`, `public/data/suolo/m-3_-6.webp`, `public/data/suolo/m-3_-7.webp`, `public/data/suolo/m-3_0.webp`, `public/data/suolo/m-3_1.webp`, `public/data/suolo/m-3_2.webp`, `public/data/suolo/m-3_3.webp`, `public/data/suolo/m-3_4.webp`, `public/data/suolo/m-3_5.webp`, `public/data/suolo/m-4_-1.webp`, `public/data/suolo/m-4_-2.webp`, `public/data/suolo/m-4_-3.webp`, `public/data/suolo/m-4_-4.webp`, `public/data/suolo/m-4_-5.webp`, `public/data/suolo/m-4_-6.webp`, `public/data/suolo/m-4_-7.webp`, `public/data/suolo/m-4_0.webp`, `public/data/suolo/m-4_1.webp`, `public/data/suolo/m-4_2.webp`, `public/data/suolo/m-4_3.webp`, `public/data/suolo/m-4_4.webp`, `public/data/suolo/m-4_5.webp`, `public/data/suolo/m-5_-1.webp`, `public/data/suolo/m-5_-2.webp`, `public/data/suolo/m-5_-3.webp`, `public/data/suolo/m-5_-4.webp`, `public/data/suolo/m-5_-5.webp`, `public/data/suolo/m-5_-6.webp`, `public/data/suolo/m-5_-7.webp`, `public/data/suolo/m-5_0.webp`…
@@ -148,7 +153,3 @@ Scritta da `npm run indice`: a ogni giro, che cosa è comparso, cambiato o spari
 ## 2026-12-29 12:11
 
 - **modificati** (1): `vite.config.js`
-
-## 2026-12-29 12:11
-
-- primo indice: 220 file

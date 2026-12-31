@@ -103,3 +103,5 @@ Le tappe in breve sono nel [README](../README.md). Qui che cosa si è imparato. 
 - **Luce cotta sulle facciate** (1 gennaio 2027), **avvio più svelto** (da 58 a 39 s a memoria vuota), **miniature del garage** in 0,6 s, Bannella Racing in cima.
 - *Imparato*: una domanda fatta milioni di volte («qui c'è un monumento?») va messa in caselle: 200 volte più veloce. Il primo fotogramma non deve disegnare la città, altrimenti gli shader si compilano uno alla volta. Dove va il tempo lo dice [avvio_tempi.mjs](../tools/avvio_tempi.mjs).
 - *Imparato*: chi usa una texture nuova in uno shader deve anche collegarla, o il materiale sparisce.
+
+- **Gioco online** (1 gennaio 2027): https://federicodb.github.io/drive-in-veterbe/ , compilato da GitHub a ogni invio su `main` ([pages.yml](../.github/workflows/pages.yml)). Lo stesso indirizzo ospita altri siti: [sw.js](../public/sw.js) tiene separati i file.

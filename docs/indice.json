@@ -33,6 +33,10 @@
    "h": "8179ece360fa",
    "b": 2910
   },
+  "viterbo-2027/.github/workflows/pages.yml": {
+   "h": "e7dbab975abb",
+   "b": 838
+  },
   "viterbo-2027/.gitignore": {
    "h": "ced953c22e4c",
    "b": 134
@@ -50,8 +54,8 @@
    "b": 6275
   },
   "viterbo-2027/docs/cronistoria.md": {
-   "h": "f0515fa336f5",
-   "b": 12411
+   "h": "497cec1d8c17",
+   "b": 12675
   },
   "viterbo-2027/docs/dati.md": {
    "h": "5f4cfd84d05c",
@@ -690,8 +694,8 @@
    "b": 227475
   },
   "viterbo-2027/index.html": {
-   "h": "364ff6642b4d",
-   "b": 25834
+   "h": "181a49f1b2ba",
+   "b": 26455
   },
   "viterbo-2027/LICENSE": {
    "h": "f473958ef4cd",
@@ -4580,6 +4584,10 @@
   "viterbo-2027/public/icona.svg": {
    "h": "65fe9f7b0485",
    "b": 259
+  },
+  "viterbo-2027/public/sw.js": {
+   "h": "1cda2b253008",
+   "b": 385
   },
   "viterbo-2027/README.md": {
    "h": "deddbc11024d",

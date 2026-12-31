@@ -6,6 +6,11 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
   <meta name="description" content="Viterbo in scala reale, da girare a piedi, in Vespa, in bici, in auto o da gatto. Nel browser, senza installare niente.">
   <meta name="theme-color" content="#1e1a1c">
+  <script>
+    // Se la pagina è in mano al service worker di un altro sito sullo stesso indirizzo, prima ce ne si stacca e poi si carica il gioco (public/sw.js)
+    (() => { const c = navigator.serviceWorker?.controller, mio = new URL('sw.js', location.href).href; if (!c || c.scriptURL === mio || sessionStorage.getItem('viterbo-sw')) return;
+      sessionStorage.setItem('viterbo-sw', '1'); window.stop(); const via = () => location.reload(); setTimeout(via, 5000); navigator.serviceWorker.addEventListener('controllerchange', via, { once: true }); navigator.serviceWorker.register(mio).catch(via); })();
+  </script>
   <link rel="icon" href="/icona.svg" type="image/svg+xml">
   <link rel="preload" href="/fonts/londrina-solid-900.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/fonts/caratteri.css">
