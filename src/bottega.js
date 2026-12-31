@@ -1,7 +1,7 @@
 // Soldi e botteghe: si guadagna con le sfide, si spende dove si è davvero, davanti alla porta. Nessuna animazione: un foglio con voci e prezzi.
 // Prezzi STIMATI su quelli correnti. L'officina Bannella elabora i mezzi a due ruote (conti in officina.js).
 import { MEZZI, ABITI } from './catalogo.js';
-import { ELABORABILI, componenti, elaborato, numeri } from './officina.js';
+import { CON_ADAS, ELABORABILI, componenti, elaborato, numeri } from './officina.js';
 const $ = i => document.getElementById(i), el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
 export const euro = n => (Number.isInteger(n) ? String(n) : n.toFixed(2).replace('.', ',')) + ' €';
 export const PAGA = { oro: 120, argento: 80, bronzo: 50 };
@@ -41,7 +41,8 @@ export function creaBottega(g) {
   function vendita(a, id) {
     const L = Object.keys(MEZZI).filter(q => MEZZI[q].prezzo && !g.partita().ha(q)), l = el('ul', 'bt-lista'), pil = d().modifiche.quadri?.pilota;
     l.append(riga('Guida automatica del quadricottero', 'Scegli una meta: decolla, passa sopra i tetti e atterra da solo. Se tocchi i comandi guidi tu', PILOTA, pil ? 'Montata' : '', () => { if (!paga(PILOTA, a.n)) return; (d().modifiche.quadri ||= {}).pilota = 1; g.memoria.scrivi(); officina(a, id); esito('Guida automatica montata: sali sul quadricottero (tasto 6) e scegli dove andare'); }));
-    for (const q of L) l.append(riga(MEZZI[q].nome, MEZZI[q].nota, MEZZI[q].prezzo, '', () => { if (!paga(MEZZI[q].prezzo, a.n)) return; d().sbloccati.push(q); g.memoria.scrivi(); g.scegli(q); officina(a, id); esito(MEZZI[q].nome + ' è tua: la trovi fra le auto (tasto 4)'); })); return [l];
+    for (const q of CON_ADAS.filter(g.partita().ha)) { const f = d().modifiche[q]?.adas; l.append(riga('Guida assistita: ' + MEZZI[q].nome, 'Tiene la corsia, dosa la frenata, legge i cartelli e con una meta ti porta. Comandi sempre tu', PILOTA, f ? 'Montata' : '', () => { if (!paga(PILOTA, a.n)) return; (d().modifiche[q] ||= {}).adas = 1; g.memoria.scrivi(); officina(a, id); esito('Guida assistita montata: ' + MEZZI[q].nome + '. Ctrl la spegne e la riaccende'); })); }
+    for (const q of L) l.append(riga(MEZZI[q].nome, MEZZI[q].nota, MEZZI[q].prezzo, '', () => { if (!paga(MEZZI[q].prezzo, a.n)) return; d().sbloccati.push(q); g.memoria.scrivi(); g.scegli(q); officina(a, id); esito(MEZZI[q].nome + ' è tua: la trovi fra ' + (MEZZI[q].classe === 'moto' ? 'le moto (tasto 2)' : 'le auto (tasto 4)')); })); return [l];
   }
 
   // ---- officina: si sceglie il mezzo, si concordano i pezzi, si vede il preventivo, si paga tutto insieme
@@ -68,6 +69,6 @@ export function creaBottega(g) {
     incassa(n) { d().soldi += n; g.memoria.scrivi(); saldo(); },
     /** Davanti a quale porta ci si è fermati. attivo = si può entrare adesso */
     guarda(x, z, v, attivo) { let b = null, m = 7.5; if (attivo && v < 1.6) for (const a of g.city.attivita || []) { if (!VOCI[a.g] && a.g !== 'officina') continue; const q = a.posto, r = Math.hypot(q.x - x, q.z - z) - (a.g === 'benzinaio' ? 6 : a.g === 'officina' ? 4 : 0); if (r < m) { m = r; b = a; } }
-      if (b === qui) return; qui = b; if (b) Object.assign(b, { x: b.posto.x, z: b.posto.z }); tasto.hidden = !b; if (b) { tasto.querySelector('strong').textContent = b.n; tasto.querySelector('small').textContent = b.g === 'officina' ? 'Elabora le due ruote, vende la Saetta e la guida automatica del quadricottero' : 'Entra e compra'; } }
+      if (b === qui) return; qui = b; if (b) Object.assign(b, { x: b.posto.x, z: b.posto.z }); tasto.hidden = !b; if (b) { tasto.querySelector('strong').textContent = b.n; tasto.querySelector('small').textContent = b.g === 'officina' ? 'Elabora le due ruote, vende la Saetta, la vespa elettrica da gara e la guida assistita per tutti gli elettrici' : 'Entra e compra'; } }
   };
 }

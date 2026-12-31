@@ -1,6 +1,6 @@
 """Forma 3D di un veicolo da una fotografia, su Colab T4: TripoSG (codice e pesi MIT, VAST-AI) solo per la geometria; sfondo tolto con rembg/ISNet (licenza aperta).
 Le fotografie servono da riferimento e restano fuori dal progetto: dal modello esce solo una maglia senza colori, che poi si raddrizza, si misura e si rifà in Blender.
-uso: invia.sh --gpu T4 --upload foto.jpg … tools/veicoli/forme.py passi=40 semi=1"""
+uso: invia.sh --gpu T4 --upload foto.jpg … tools/veicoli/forme.py passi=40 semi=1 minuti=28   (minuti: almeno 8 meno di --max-min)"""
 import sys, os, time, subprocess, json; sys.path.insert(0, "/content")
 from comune import args, input_files, pip, segnale, gpu_info, fine_lavoro, USCITA
 A = dict(a.split('=') for a in args() if '=' in a); PASSI = int(A.get('passi', 40)); SEMI = int(A.get('semi', 1)); os.makedirs(USCITA, exist_ok=True)
@@ -20,9 +20,11 @@ for f in F:                                         # ritaglio su fondo bianco, 
     a = np.asarray(im).astype(np.float32) * m[..., None] + 255 * (1 - m[..., None]); c = a[y0:y1, x0:x1].astype(np.uint8); s = round(max(c.shape[:2]) * 1.2); q = Image.new('RGB', (s, s), (255, 255, 255)); q.paste(Image.fromarray(c), ((s - c.shape[1]) // 2, (s - c.shape[0]) // 2)); nm = os.path.basename(f).rsplit('.', 1)[0]; P[nm] = q.resize((1024, 1024), Image.LANCZOS); P[nm].resize((320, 320)).save(f'{USCITA}/{nm}_ritaglio.jpg'); print('ritaglio', nm, flush=True)
 from triposg.pipelines.pipeline_triposg import TripoSGPipeline
 w = snapshot_download(repo_id='VAST-AI/TripoSG'); pipe = TripoSGPipeline.from_pretrained(w).to('cuda', torch.float16); print('modello pronto', flush=True); T = {}
-for nm, im in P.items():
-    for s in range(SEMI):
+MINUTI = float(A.get('minuti', 28)); FINE = time.time() + MINUTI * 60      # prima un tentativo per tutte, poi i successivi; allo scadere si consegna ciò che c'è: invia.sh allo stop non scarica nulla
+for s in range(SEMI):
+    for nm, im in P.items():
         t0 = time.time()
+        if t0 > FINE - 150: continue
         try:
             with torch.no_grad(): o = pipe(image=im, generator=torch.Generator(device='cuda').manual_seed(42 + s), num_inference_steps=PASSI, guidance_scale=7.0).samples[0]
             v, f = o[0].astype(np.float32), np.ascontiguousarray(o[1]).astype(np.int32); n0 = len(f)

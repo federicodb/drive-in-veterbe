@@ -20,6 +20,8 @@ const KIT = {
     ['assetto', 'Assetto', 'stabilità e prontezza', [L('Gommini nuovi', 25, { sterzo: 1.05, pronto: 1.1 }), L('Attacchi rigidi', 95, { sterzo: 1.1, pronto: 1.2 }), L('Assetto da discesa', 210, { sterzo: 1.15, pronto: 1.35, cx: .93 })]], ['freno', 'Freno', 'spazio di arresto', [L('Tampone nuovo', 20, { freno: 1.12 }), L('Tampone largo', 60, { freno: 1.28 }), L('Freno a disco', 180, { freno: 1.55 })]],
     ['elettrico', 'Spinta elettrica', 'un motore nelle ruote', [L('Motore singolo, 50 all’ora', 260, {}, { assist: 2, potenza: 17, limite: 14.3 }), L('Due motori, 70 all’ora', 480, {}, { assist: 2.6, potenza: 31, limite: 19.9 }), L('Due motori da gara, 90 all’ora', 920, {}, { assist: 3.2, potenza: 55, limite: 25.2 })]]]
 };
+/** Elettrici che possono montare la guida assistita (la Saetta l'ha di serie, il quadricottero ha il suo pilota). */
+export const CON_ADAS = Object.keys(MEZZI).filter(id => (MEZZI[id].elettrica || MEZZI[id].batteria) && !MEZZI[id].assistita && MEZZI[id].classe !== 'drone');
 const famiglia = id => { const m = MEZZI[id]; return m.classe === 'moto' ? m.elettrica ? 'elettrica' : 'termica' : id === 'monopattino' ? 'monopattino' : m.pedala ? 'pedali' : 'rotelle'; };
 /** Quanto pesa il cartellino: una moto grossa costa più di un cinquantino, una bici meno. */
 const listino = id => { const m = MEZZI[id]; return m.classe === 'moto' ? m.vmax > 58.5 ? 1.8 : m.vmax > 41.6 ? 1.35 : 1 : .8; };

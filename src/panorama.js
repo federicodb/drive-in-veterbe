@@ -8,7 +8,8 @@ export function creaPanorama({ celle, C, masse, mat, scena, vicino }) {
   const ci = Math.min(...celle.map(c => Math.floor(c.x / C))), cj = Math.min(...celle.map(c => Math.floor(c.z / C))), nc = Math.max(...celle.map(c => Math.floor(c.x / C))) - ci + 1, nr = Math.max(...celle.map(c => Math.floor(c.z / C))) - cj + 1;
   const dati = new Uint8Array(nc * nr), tex = new THREE.DataTexture(dati, nc, nr, THREE.RedFormat); tex.needsUpdate = true;
   const root = new THREE.Group(); root.visible = false; root.name = 'panorama'; scena.add(root);
-  const m = mat.clone(); m.onBeforeCompile = (s, r) => { mat.onBeforeCompile(s, r); s.uniforms.tCelle = { value: tex }; s.vertexShader = 'uniform sampler2D tCelle;attribute vec2 cella;\n' + s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nif(texelFetch(tCelle,ivec2(cella),0).r>.5)gl_Position=vec4(2.,2.,2.,1.);'); }; m.customProgramCacheKey = () => mat.customProgramCacheKey() + 'panorama';
+  const nasce = { value: 0 };   // tutte le masse insieme, in dissolvenza: mai un quartiere per volta
+  const m = mat.clone(); m.onBeforeCompile = (s, r) => { mat.onBeforeCompile(s, r); s.uniforms.tCelle = { value: tex }; s.uniforms.uNasce = nasce; s.fragmentShader = 'uniform float uNasce;\n' + s.fragmentShader.replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\nif(uNasce<1.&&fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))))>uNasce)discard;'); s.vertexShader = 'uniform sampler2D tCelle;attribute vec2 cella;\n' + s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nif(texelFetch(tCelle,ivec2(cella),0).r>.5)gl_Position=vec4(2.,2.,2.,1.);'); }; m.customProgramCacheKey = () => mat.customProgramCacheKey() + 'panorama';
   function* costruisci() {
     const T = new Map(); for (const c of celle) { const k = Math.floor(c.x / LATO) + ',' + Math.floor(c.z / LATO); (T.get(k) || T.set(k, []).get(k)).push(c); }
     for (const l of T.values()) { const bins = {}, cel = [];
@@ -19,7 +20,7 @@ export function creaPanorama({ celle, C, masse, mat, scena, vicino }) {
   return { root, get pronto() { return pronto; },
     /** acceso: si sta volando. ms: tempo concesso alla preparazione in questo fotogramma */
     update(acceso, ms = 4, x = 0, z = 0, R = 1e9) {
-      root.visible = acceso; if (!acceso) return; if (!pronto) { lavoro ||= costruisci(); const t = performance.now(); do if (lavoro.next().done) { pronto = true; lavoro = null; break; } while (performance.now() - t < ms); }
+      root.visible = acceso && pronto; if (!acceso) return; if (pronto) nasce.value = Math.min(1, nasce.value + .014); else { lavoro ||= costruisci(); const t = performance.now(); do if (lavoro.next().done) { pronto = true; lavoro = null; break; } while (performance.now() - t < ms); }
       let cambia = false; for (const c of celle) { const i = (Math.floor(c.z / C) - cj) * nc + Math.floor(c.x / C) - ci, v = vicino(c) ? 255 : 0; if (dati[i] !== v) { dati[i] = v; cambia = true; } } if (cambia) tex.needsUpdate = true;
       for (const o of root.children) { const s = o.geometry.boundingSphere; if (s) o.visible = Math.hypot(s.center.x - x, s.center.z - z) - s.radius < R; }
     } };
@@ -37,7 +38,7 @@ export function piantaSuolo(carta, mobile, luci = []) {
 
 /** Chiome lontane: una sfera schiacciata per albero, a riquadri. lista: celle da 32 m con gli alberi · FAR: oltre questa distanza le chiome vere non si disegnano più */
 export function creaChiome({ celle, C, FAR, prepara, forme, scena }) {
-  const root = new THREE.Group(), uP = { value: new THREE.Vector2(1e9, 0) }, geo = new THREE.IcosahedronGeometry(1, 1), mat = new THREE.MeshLambertMaterial({ flatShading: true }); root.visible = false; scena.add(root);
+  const root = new THREE.Group(), uP = { value: new THREE.Vector2(1e9, 0) }, livelli = [[60, new THREE.IcosahedronGeometry(1, 1)], [420, new THREE.IcosahedronGeometry(1.05, 0)], [1e9, new THREE.OctahedronGeometry(1.12, 0)]], geo = livelli[2][1], mat = new THREE.MeshLambertMaterial({ flatShading: true }); root.visible = false; scena.add(root);
   mat.onBeforeCompile = s => { s.uniforms.uVicino = uP; s.vertexShader = 'uniform vec2 uVicino;varying float vAlto;\n' + s.vertexShader.replace('#include <project_vertex>', `vAlto=position.y;
     #include <project_vertex>
     vec2 ce=(floor(instanceMatrix[3].xz/${C}.)+.5)*${C}.,dd=max(vec2(0.),abs(ce-uVicino)-${C / 2}.);if(length(dd)<${FAR}.)gl_Position=vec4(2.,2.,2.,1.);`); s.fragmentShader = 'varying float vAlto;\n' + s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb*=mix(.42,1.05,smoothstep(-.8,.7,vAlto));'); };
@@ -46,5 +47,5 @@ export function creaChiome({ celle, C, FAR, prepara, forme, scena }) {
     for (const l of T.values()) { const a = l.flatMap(c => c.a).filter(t => t.s > .9); if (!a.length) continue; const o = new THREE.InstancedMesh(geo, mat, a.length); let k = 0; for (const t of a) { if (!t.m) prepara(t); M.fromArray(t.m); const f = forme[t.k]; D.makeScale(f.r, f.h, f.r).setPosition(0, f.y, 0); M.multiply(D); o.setMatrixAt(k, M); o.setColorAt(k++, col.setRGB(...t.c)); if (k % 400 === 0) yield; } o.renderOrder = 44; o.computeBoundingSphere(); root.add(o); yield; }
   }
   let lavoro = null, pronto = false;
-  return { root, rifai() { for (const o of [...root.children]) { root.remove(o); o.dispose(); } lavoro = null; pronto = false; }, update(acceso, x, z, ms = 2, R = 1e9) { root.visible = acceso; if (!acceso) return; uP.value.set(x, z); for (const o of root.children) o.visible = Math.hypot(o.boundingSphere.center.x - x, o.boundingSphere.center.z - z) - o.boundingSphere.radius < R; if (pronto) return; lavoro ||= costruisci(); const t = performance.now(); do if (lavoro.next().done) { pronto = true; lavoro = null; break; } while (performance.now() - t < ms); } };
+  return { root, rifai() { for (const o of [...root.children]) { root.remove(o); o.dispose(); } lavoro = null; pronto = false; }, update(acceso, x, z, ms = 2, R = 1e9) { root.visible = acceso && pronto; if (!acceso) return; uP.value.set(x, z); for (const o of root.children) { const d = Math.hypot(o.boundingSphere.center.x - x, o.boundingSphere.center.z - z) - o.boundingSphere.radius; o.visible = d < R; if (o.visible) o.geometry = livelli.find(l => d < l[0])[1]; }   /* 80, 20 o 8 triangoli a chioma: da lontano sono pochi pixel e costavano metà del fotogramma */ if (pronto) return; lavoro ||= costruisci(); const t = performance.now(); do if (lavoro.next().done) { pronto = true; lavoro = null; break; } while (performance.now() - t < ms); } };
 }

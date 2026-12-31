@@ -4,19 +4,19 @@ const DIR = (import.meta.env?.BASE_URL ?? '/') + 'assets/audio/';
 const cl = (v, a, b) => Math.max(a, Math.min(b, v)), mix = (a, b, t) => a + (b - a) * t, ss = (a, b, v) => { const t = cl((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 /** voce di ogni mezzo: [banco, quanti giri veri per ogni giro del modello, volume] */
 const VOCI = {
-  naked: ['bicilindrica', .84, .82], vespa: ['vespa', 1, 1.05], special: ['vespa_corsa', 1.15, 1.2], apecross: ['vespa_corsa', 1.28, 1.25], scooter: ['scooter', .74, .85], ciclomotore: ['cinquantino', .72, .8], cross: ['cross', .82, 1], enduro: ['mono', .82, .8], sportiva: ['v4', 1, 1],
-  auto: ['benzina', 1, .7], golf: ['v6', 1.04, 1.2], pandino16: ['v12', 1.08, 1.2], cinquecento: ['v4', 1.05, 1], renegade: ['diesel', .74, .9], furgone: ['diesel', .72, 1], furgoncino: ['diesel', .8, .9], pick: ['diesel', .7, 1.05], assettata: ['v8', 1.05, 1.3], autobus: ['diesel', .5, 1.15], apecar: ['vespa', .72, .95],
-  monopattino: ['elettrico', 1.1, .7], ebike: ['elettrico', 1.05, .4], cittaev: ['elettrico', 1.05, .75], goccia: ['elettrico', 1, .75], furgoneev: ['elettrico', .85, .78], motoev: ['elettrico', 1.15, .64], utilev: ['elettrico', 1, .76], saetta: ['elettrico', 1.2, .85], quadri: ['elettrico', 1.5, .62]
+  naked: ['bicilindrica', .84, .82], vespa: ['vespa', 1, 1.05], special: ['vespa_corsa', 1.15, 1.2], apecross: ['vespa_corsa', 1.28, 1.25], scooter: ['bicilindrica', .72, .74], scooterbr: ['bicilindrica', .98, 1.1], scooterino: ['scooter', .92, .8], ciclomotore: ['cinquantino', .72, .8], cross: ['cross', .82, 1], enduro: ['mono', .82, .8], sportiva: ['v4', 1, 1],
+  auto: ['benzina', 1, .7], golf: ['v6', 1.04, 1.2], unoturbo: ['v12', 1.14, 1.3], pandino16: ['v12', 1.08, 1.2], cinquecento: ['v4', 1.05, 1], renegade: ['diesel', .74, .9], furgone: ['diesel', .72, 1], coupe: ['v4', .98, .95], pandacross: ['diesel', .92, .85], assettata: ['v8', 1.05, 1.3], cinquina: ['v8', 1.16, 1.3], autobus: ['diesel', .5, 1.15], apecar: ['vespa', .72, .95],
+  monopattino: ['elettrico', 1.1, .7], ebike: ['elettrico', 1.05, .4], cittaev: ['elettrico', 1.05, .75], goccia: ['elettrico', 1.1, .8], furgoncino: ['elettrico', .85, .76], pick: ['elettrico', .75, .9], crossover: ['elettrico', .96, .76], multipla: ['elettrico', .92, .76], poligono: ['elettrico', 1.08, .75], furgoneev: ['elettrico', .85, .78], motoev: ['elettrico', 1.15, .64], vespaev: ['elettrico', 1.1, .55], specialev: ['elettrico', 1.28, .74], utilev: ['elettrico', 1, .76], saetta: ['elettrico', 1.2, .85], quadri: ['elettrico', 1.5, .62]
 };
 
 /** mezzi con la turbina: quanto si sente il fischio */
-const TURBO = { apecross: 1.6, pandino16: 1, assettata: .8, golf: .9, cinquecento: .7, sportiva: .45 };
+const TURBO = { scooterbr: .7, unoturbo: 1.7, apecross: 1.6, pandino16: 1, assettata: 1.2, cinquina: 1.3, golf: .9, cinquecento: .7, sportiva: .45 };
 
 import { creaEco } from './eco.js';
 export function sound() {
-  let spinta = 0, eco = null, c, master, fuori, mezzo, propulsore, bilancia = 0, amb, coda, K = null, chiuso = false, spento = false, gasL = 0, ora = 0, prossimo = 3, tazza = 0, attrezzo = 0, colpi = 0, suonata = '', scorso = '', cabina = 0, guida = 0;
+  let spinta = 0, sfiatata = -9, valvola = false, eco = null, c, master, fuori, mezzo, propulsore, bilancia = 0, amb, coda, K = null, chiuso = false, spento = false, gasL = 0, ora = 0, prossimo = 3, tazza = 0, attrezzo = 0, colpi = 0, suonata = '', scorso = '', cabina = 0, guida = 0;
   const memo = new Map(), attivi = new Map(), ultimo = {}, slot = [], piccolo = typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches;
-  const to = (p, v, t = .05) => p.setTargetAtTime(v, c.currentTime, t);
+  let muta = 0; const to = (p, v, t = .05) => { if (Number.isFinite(v)) p.setTargetAtTime(v, c.currentTime, t); else if (!muta++) console.warn('suono: valore non valido', new Error().stack); };      // un numero sbagliato non deve fermare il gioco
 
   // ---- caricamento: ogni file una volta sola, quando serve; se manca, quel suono tace e basta
   const campione = f => {
@@ -191,7 +191,8 @@ export function sound() {
       if (blocco && (!chi || c.currentTime - blocco.visto > .9)) lascia();
       if (chi) { const el = chi[0] === 'elettrico', vola = m === 'drone' ? s.giri || 0 : 0, respira = Math.sin(ora * 2.3) * .5 + Math.sin(ora * 5.17 + 1) * .3 + Math.sin(ora * 11.3) * .2, giri = vola ? 6 * chi[1] * (180 + 620 * vola + 430 * gasL + 3.2 * v + 14 * (s.vy || 0)) * (1 + respira * .006) : el ? 6 * chi[1] * (240 + 1500 * (1 - Math.exp(-v / 22))) : (s.rpm || 900) * chi[1] * (1 + respira * mix(.016, .003, ss(1100, 3500, s.rpm || 900))); const spinge = m === 'bici' ? s.motor || 0 : gasL, su = vola ? ss(.08, .7, vola) * chi[2] * (.55 + .45 * gasL) : m === 'drone' ? 0 : el ? ss(.2, 2.5, v) * chi[2] * (m === 'bici' && s.pedala ? spinge ? .22 : 0 : 1) : 0; if (el) regola('fruscio_ev', su * (vola ? .45 + .4 * gasL : .25 + .55 * ss(1, 16, v)), (vola ? 1 + .35 * gasL : .8) + v * .009, { bus: propulsore, taglio: 1600 + v * 330, t: .08 }); motore('io', chi[0], giri, el ? Math.max(.25, spinge) : gasL, (el ? su * .85 : chi[2]) * 1.05, { legato: !el }); }
       // turbina: prende giri con un attimo di ritardo, fischia sotto carico, e sfiata quando si chiude il gas; a fondo corsa si sente il protossido
-      const TB = chi && TURBO[s.tipo]; { const vuole = TB ? gasL * ss(1300, 4600, s.rpm || 0) : 0; spinta += (vuole - spinta) * Math.min(1, dt * (vuole > spinta ? 2.6 : 4.5)); if (TB) { regola('turbina', TB * spinta ** 1.5 * .30, .5 + .8 * spinta, { bus: propulsore, taglio: 3500 + 9000 * spinta, t: .06 }); regola('soffio', TB * ss(.82, .97, spinta) * .10, 1, { bus: propulsore, t: .1 });
+      const TB = chi && TURBO[s.tipo]; { const vuole = TB ? gasL * ss(1300, 4600, s.rpm || 0) : 0; if (s.tipo === 'unoturbo' && !valvola) { valvola = true; for (const f of K.colpi.popoff || []) campione(f); } if (s.tipo === 'unoturbo' && spinta > .38 && (s.gas || 0) < .12 && ora - sfiatata > .9) { sfiatata = ora; colpo('popoff', .22 + .5 * spinta, { bus: propulsore, ritmo: 1.12 - .16 * spinta }); }      // valvola pop-off: si lascia il gas con la turbina in pressione, l'aria esce di colpo
+        spinta += (vuole - spinta) * Math.min(1, dt * (vuole > spinta ? 2.6 : 4.5)); if (TB) { regola('turbina', TB * spinta ** 1.5 * .30, .5 + .8 * spinta, { bus: propulsore, taglio: 3500 + 9000 * spinta, t: .06 }); regola('soffio', TB * ss(.82, .97, spinta) * .10, 1, { bus: propulsore, t: .1 });
       } }
       // gomme: due fondi alla volta, più l'acqua; l'altezza cresce poco con la velocità, il volume di più
       const suolo = s.air ? 0 : 1, k = s.surf.k, ruote = m === 'auto' ? 1 : m === 'moto' ? .6 : 0, F = suolo * ruote * cl(v / 22, 0, 1) ** 1.15, r = 1, apre = 700 + v * 260, duro = k === 'erba' || k === 'sterrato' ? 0 : 1, sel = k === 'basolato' || k === 'pietra' ? 1 : 0;

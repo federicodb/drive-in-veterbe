@@ -2,9 +2,9 @@
 const GIRA = ['Mouse', 'Guardarti intorno (clic per catturarlo, Esc per lasciarlo)'], V = ['V', 'Inquadratura larga o vicina'], F = ['F', 'Entrare in una bottega, da fermi'], R = ['R', 'Rimetterti in strada se resti incastrato'];
 export const COMANDI = {
   piedi: ['A piedi', [['W A S D', 'Camminare'], ['Shift', 'Correre: tieni premuto, o un tocco per continuare'], ['Spazio', 'Saltare'], ['C', 'Chiedere permesso'], ['F', 'Salire su autobus e treni, entrare nelle botteghe'], GIRA, R]],
-  moto: ['In moto', [['W S', 'Gas e freno'], ['A D', 'Sterzare'], ['Shift', 'Guida sportiva'], ['Spazio', 'Impennare'], ['C', 'Clacson'], F, V, R]],
-  bici: ['In bici, skate, pattini', [['W S', 'Pedalare e frenare'], ['A D', 'Sterzare'], ['Shift', 'Correre: tieni premuto, o un tocco per continuare'], ['Spazio', 'Saltare'], ['C', 'Campanello'], F, V, R]],
-  auto: ['In auto', [['W S', 'Gas, freno e retromarcia'], ['A D', 'Sterzare'], ['Spazio', 'Freno a mano'], ['Q E', 'Scalare e salire di marcia'], ['K', 'Saetta: assistente sì o no'], ['C', 'Clacson'], F, V, R]],
+  moto: ['In moto', [['W S', 'Gas e freno'], ['A D', 'Sterzare'], ['Shift', 'Guida sportiva'], ['Spazio', 'Impennare'], ['C', 'Clacson'], ['K', 'Guida assistita sì o no, se montata da Bannella (elettriche)'], F, V, R]],
+  bici: ['In bici, skate, pattini', [['W S', 'Pedalare e frenare'], ['A D', 'Sterzare'], ['Shift', 'Correre: tieni premuto, o un tocco per continuare'], ['Spazio', 'Saltare'], ['C', 'Campanello'], ['K', 'Guida assistita sì o no, se montata da Bannella (elettriche)'], F, V, R]],
+  auto: ['In auto', [['W S', 'Gas, freno e retromarcia'], ['A D', 'Sterzare'], ['Spazio', 'Freno a mano'], ['Q E', 'Scalare e salire di marcia'], ['K', 'Guida assistita sì o no, se il mezzo la monta (anche Ctrl)'], ['C', 'Clacson'], F, V, R]],
   gatto: ['Da gatto', [['W A S D', 'Muoverti'], ['Shift', 'Correre: tieni premuto, o un tocco per continuare'], ['Spazio', 'Saltare sul cerchio luminoso o su per i muri'], ['C', 'Scendere dal tetto, miagolare'], ['V', 'Visuale esterna o dal dorso'], R]],
   drone: ['In volo', [['W A S D', 'Volare e girare'], ['Spazio', 'Salire'], ['Shift', 'Scendere'], ['K', 'Guida automatica sì o no, se montata da Bannella'], V, R]]
 };

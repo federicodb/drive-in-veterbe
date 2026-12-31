@@ -20,11 +20,36 @@
 |---|---|
 | Vespa | "VESPA" di Stéphane Agullo — https://sketchfab.com/3d-models/bf3699774a564ecb9671146281859b41 |
 | Scooter | "Genio CBS Low Poly 3D Scan" di trisutrisno — https://sketchfab.com/3d-models/1f287cf20d824bceba323a2a16ee044d |
+| Citycar tonda elettrica, Cinquina 1970, Saetta, pandino da campagna, sei posti, crossover, coupé 1971, furgone elettrico, citycar elettrica, granturismo, monovolume, citycar sfaccettata, maxi scooter e motoretta a ruote alte | Modelli nostri: forma ricavata da fotografie di riferimento con TripoSG (MIT, VAST-AI), poi divisa e alleggerita in Blender; nessuna foto è nel gioco |
 | Ciclomotore | "Piaggio SI Scooter" di Tomaso — https://sketchfab.com/3d-models/fe75689a108744b7acf5003d677d4c8e |
+
+## Auto e furgone dalle linee vere (CC BY 4.0, Sketchfab; convertiti con tools/blender/parco.py e parco_monta.py: stemmi, scritte, interni e ruote tolti, scala reale, tre livelli di dettaglio, atlante unico)
+| Modello | Opera e autore |
+|---|---|
+| Utilitaria squadrata anni Ottanta | "Fiat Panda 1984" di Bratva02 — https://sketchfab.com/3d-models/fiat-panda-1984-72669ecac7564a389f2c7714a16f71fb |
+| Citycar tonda | "Fiat 500 Abarth" di attix84work — https://sketchfab.com/3d-models/fiat-500-abarth-c14dac5368f94dc886dbdd78e0cd9644 |
+| Compatta sportiva | "Golf R32" di Nick Broad — https://sketchfab.com/3d-models/golf-r32-8171332b39be45e896a7fdf3c3e66354 |
+| Utilitaria a tre porte anni Novanta | "(FREE) 1995 Fiat Punto GT" di Karol Miklas — https://sketchfab.com/3d-models/free-1995-fiat-punto-gt-48db6facb4b64e99b60f36b8c01185e1 |
+| SUV compatto | "Generic SUV - Low poly model" di Daniel Zhabotinsky — https://sketchfab.com/3d-models/generic-suv-low-poly-model-2866efdfa943484391ef8313768e074d |
+| Fuoristrada | "Jeep Renegade 2016" di Jose Bronze — https://sketchfab.com/3d-models/jeep-renegade-2016-192f7e81dce84c6780434f692a0f96c5 |
+| Due posti | "Smart ForTwo w451 Low poly model" di Daniel Zhabotinsky — https://sketchfab.com/3d-models/smart-fortwo-w451-low-poly-model-25c6874d173a4f6ca63e150bbd505686 |
+| SUV economico | "2011 Dacia (Renault) Duster" di razor24 — https://sketchfab.com/3d-models/2011-dacia-renault-duster-30bc2e09de66426bb67be72c95fa2476 |
+| Utilitaria squadrata a tre porte | "Fiat Uno 2001" di B.M.A — https://sketchfab.com/3d-models/fiat-uno-2001-cf685e42e7b54f348f6d5c145f1175dc |
+| Utilitaria dal muso basso | "PEUGEOT 206 OBJ" di bastien — https://sketchfab.com/3d-models/49c5d6b718054ba185772171ca43f49a |
+| Familiare anni Novanta | "Audi A4 B5.5 Avant" di Tomaso — https://sketchfab.com/3d-models/audi-a4-b55-avant-2f6aea1435bd4ad093146c019c8e0fb6 |
+| Berlina | "BMW 320i E90 Low Polly" di rifdanzz — https://sketchfab.com/3d-models/bmw-320i-e90-low-polly-28f0bc2f0083417a8e521150529034d6 |
+| Utilitaria tonda anni Novanta | "Nissan Micra" di Atlas — https://sketchfab.com/3d-models/nissan-micra-7b23a6f6c4494647ae613963d21da89f |
+| Utilitaria a spigoli | "- NISSAN MICRA -" di Nissan France — https://sketchfab.com/3d-models/nissan-micra-66aa00a8fd2c44498d1541c399df3673 |
+| Familiare | "Generic USA/EU Station wagon" di Anserkon — https://sketchfab.com/3d-models/generic-usaeu-station-wagon-c14f271c9d414b8e8d25e7cec3bb44f5 |
+| Coupé | "OPEL Astra GTC 2012" di Comrade1280 — https://sketchfab.com/3d-models/opel-astra-gtc-2012-d76ad5a0495443eda24a9052565ef9a8 |
+| Furgone | "2014 Fiat Ducato" di razor24 — https://sketchfab.com/3d-models/2014-fiat-ducato-8a651ad182414bb0a8b6c6d8d5bd7c01 |
+| Utilitaria bicilindrica recente | da un solido fornito dall'autore del gioco |
+
+I titoli delle opere sono citati perché la licenza lo richiede: nel gioco le auto non hanno né marchi né nomi veri.
 
 ## Auto, furgoni e pick-up
 
-Tutte le carrozzerie a quattro ruote del traffico, delle soste e del garage sono **modelli nostri**, generati da `tools/blender/kit.py`, `parco_nostro.py`, `elettrici.py` e `autoev.py`. Sono tipi generici, senza marchi: dai modelli reali vengono solo ingombri e proporzioni, STIMATI. Hanno sostituito i modelli di terzi usati fino al 28 dicembre 2026.
+Le altre carrozzerie a quattro ruote sono **modelli nostri**, generati da `tools/blender/nuove.py` ed `elettrici.py`, senza marchi. Il pick-up è costruito a volumi guardando una foto. Hanno sostituito i modelli di terzi usati fino al 28 dicembre 2026.
 
 Per la forma dell'utilitaria bicilindrica del 2016 ho guardato queste foto (non incluse e non usate come texture):
 
@@ -109,8 +134,6 @@ Percorso da OpenStreetMap, quote dal rilievo; la pendenza della rampa d'ingresso
 I modelli sono disegnati da noi nel codice e con tools/blender; dai progetti aperti vengono proporzioni e disposizione delle parti, nessun file è stato copiato. Potenze, pesi e velocità sono STIMATI.
 
 - Quadriciclo elettrico: telaio TABBY / TABBY EVO di OSVehicle, poi Open Motors (CC BY-SA 4.0).
-- Furgone elettrico: stessa piattaforma TABBY EVO, carrozzeria nostra.
-- Goccia: CarBEN EV5 di Neil Blanchard (Creative Commons).
 - Quadricottero: passenger_drone di sfalcon121, https://github.com/sfalcon121/passenger_drone (Apache 2.0).
 - Moto elettrica: telaio a piastre come nel progetto FOSMC, https://github.com/fictiv/FOSMC (TAPR OHL 1.0).
 - Moto da cross: disposizione generica, nessun modello di riferimento.
@@ -162,6 +185,7 @@ Tutti i suoni del gioco sono registrazioni dal vero, tagliate e montate con gli 
 | 218178 | S-Bahn Driving Away | qubodup | CC BY 3.0 | elettrico |
 | 219047 | Church Clock Strikes 1.wav | JarredGibb | CC0 | rintocco |
 | 219673 | Footsteps on Concrete.mp3 | harrietniamh | CC0 | passo_asfalto |
+| 240263 | air hiss.wav | kgatto | CC BY 3.0 | popoff |
 | 242405 | pigeons_wings.flac | Zabuhailo | CC BY 3.0 | volo |
 | 245359 | cobblestoneroad 1 car 02 140807_01.wav | klankbeeld | CC BY 3.0 | rotola_selciato |
 | 269771 | car idle | Sevin7 | CC0 | benzina |
@@ -193,6 +217,7 @@ Tutti i suoni del gioco sono registrazioni dal vero, tagliate e montate con gli 
 | 360702 | Large_crowd_far_away_stereo.wav | eguobyte | CC0 | voci |
 | 361120 | Tree in the wind | martin12ha | CC BY 3.0 | vento |
 | 364866 | Japan_Tokyo_Train_Departing_Engine.wav | RutgerMuller | CC0 | elettrico |
+| 367125 | Air Hiss | josepharaoh99 | CC0 | popoff |
 | 386109 | Anvil - Lokomo 125 kg - Hammer on 16mm steel 1 times short | ldezem | CC0 | officina |
 | 386113 | Anvil - Lokomo 125 kg - Hammer on 3mm steel 1 time short | ldezem | CC0 | officina |
 | 386140 | Air compressor - Start run | ldezem | CC0 | compressore |

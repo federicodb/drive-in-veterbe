@@ -20,6 +20,9 @@ export function sistemaCrispi(c) {
   c.alberi = c.alberi.filter(q => !VERITA.some(v => Math.hypot(v[0] - q[0], v[1] - q[1]) < 4)); c.alberi.push(...VERITA.map(q => [...q, 'prugno']), ...FILARE.map(q => [...q, 'prugno'])); (A.bollard ||= []).push(...PALETTI.map(q => [...q, 0]));
   c.chiome = c.chiome.filter(([x, z]) => !(x > 286 && x < 290 && z > 23 && z < 27.5));      // all'angolo della trincea c'è un cespuglio in basso, non un albero
   c.soste = c.soste.filter(([x, z]) => !(x > 270 && x < 294 && z > 28 && z < 64));
+  // passaggio pedonale nelle mura, a sinistra della porta per chi guarda dalla piazza (arco in porte.js): dalla via interna alle strisce, senza confine in mezzo
+  c.pub.push([[[245.9, 75.2], [251.6, 73.6], [255, 73.2], [255.3, 75.4], [252.2, 75.8], [246.4, 77.4]]]);
+  c.confine = c.confine.flatMap(l => { const out = []; let q = [l[0]]; for (let i = 1; i < l.length; i++) { const a = l[i - 1], b = l[i], n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / .4)); let taglio = false; for (let k = 0; k <= n; k++) { const x = a[0] + (b[0] - a[0]) * k / n, z = a[1] + (b[1] - a[1]) * k / n; if (x > 245 && x < 256 && Math.abs(z - (75.8 - (x - 248.35) * .27)) < 1.15) taglio = true; } if (taglio) { if (q.length > 1) out.push(q); q = [b]; } else q.push(b); } if (q.length > 1) out.push(q); return out; });
   c.crispi = true;
 }
 

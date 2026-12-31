@@ -52,6 +52,10 @@ export function opaco(T, shared, mappa) {
        vec3 st=mix(vec3(.018,.020,.022),vec3(.30,.28,.24)*mix(pie,.8,smoothstep(.02,.08,f.x)),ten*.75);float on=smoothstep(0.,.035,uLit-fract(k*9.7));
        gE=on*(1.-tel)*mix(vec3(1.,.55,.22),vec3(1.,.80,.52),fract(k*5.1))*(.10+.13*ten+.10*smoothstep(0.,wh.y,q.y));
        c=mix(st,c*(.86+.2*mac),tel);gR=mix(.07,.55,tel);gS=mix(.55,1.,tel);gN.xy=(1.-tel)*vec2(sin(k*91.+step(wh.x*.5,q.x)*2.),cos(k*57.))*.012;
+     }else if(tipo==16){                                     // nastro di vetro a specchio: lastre da un metro e mezzo, ognuna appena storta, che riflettono il cielo
+       float lx=wh.x/max(1.,floor(wh.x/1.5+.5)),id=caso(vec2(floor(q.x/lx),k*37.)),tel=max(bordo(q,wh,f,.05),righe(q.x+.025,f.x,lx,.05));vec3 v=normalize(vP-cameraPosition),r=reflect(v,N0);
+       float nube=texture2D(tZ,vec2(r.x+r.z,r.y)*.35+id*.13+q*.05).r,giorno=1.-uLit;c*=mix(.42,1.25,smoothstep(-.05,.75,r.y+(nube-.5)*.5))*(.86+.26*id);c=mix(c,vec3(.62,.66,.70),smoothstep(.62,.8,nube)*.35)*(.25+.75*giorno);
+       gE=smoothstep(0.,.035,uLit-.45-fract(id*9.7))*(1.-tel)*vec3(1.,.86,.62)*.07;c=mix(c,vec3(.16,.17,.18),tel);gR=mix(.08,.5,tel);gS=mix(.6,1.,tel);gN.xy=(1.-tel)*vec2(sin(id*91.),cos(id*57.))*.010;
      }else if(tipo==3){                                      // persiana: telaio e stecche inclinate
        float an=min(wh.x,wh.x>.8?wh.x*.5:wh.x),x=mod(q.x,an);vec2 e=vec2(an,wh.y);float t=max(bordo(vec2(x,q.y),e,f,.055),asta(q.y,f.y,wh.y*.48,.07)),st=righe(q.y,f.y,.048,.013),v=1.-smoothstep(.012,.05,f.y);
        c*=(.84+.3*mac)*(.92+.16*fract(k*17.));c*=1.-(1.-t)*st*.72;gR=.62;gN.y=(1.-t)*v*.55;
@@ -97,8 +101,9 @@ export function ringhiera(shared) {
   const m = new THREE.MeshStandardMaterial({ roughness: .5, metalness: .2, transparent: true, depthWrite: false, side: THREE.DoubleSide });
   m.onBeforeCompile = s => {
     s.vertexShader = VS + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvP=position;vNw=normal;vG=g;vQ=aQ;vT=aT;vM=aM;vTin=color;');
-    s.fragmentShader = 'varying vec4 vQ;varying vec3 vTin;\n' + TESTA.slice(TESTA.indexOf('// frazione')) + '\n' + s.fragmentShader.replace('#include <map_fragment>', `
-     {vec2 q=vQ.xy,f=fwidth(q);float a=righe(q.x,f.x,.11,.016);a=max(a,asta(q.y,f.y,.05,.03));a=max(a,asta(q.y,f.y,vQ.w-.02,.04));a=max(a,asta(q.y,f.y,vQ.w*.86,.018));diffuseColor=vec4(vTin,a);}`);
+    s.fragmentShader = 'varying vec4 vQ,vT;varying vec3 vTin,vP,vNw;\n' + TESTA.slice(TESTA.indexOf('// frazione')) + '\n' + s.fragmentShader.replace('#include <map_fragment>', `
+     {vec2 q=vQ.xy,f=fwidth(q);float a=righe(q.x,f.x,.11,.016);a=max(a,asta(q.y,f.y,.05,.03));a=max(a,asta(q.y,f.y,vQ.w-.02,.04));a=max(a,asta(q.y,f.y,vQ.w*.86,.018));if(vT.x>14.){vec3 v=normalize(vP-cameraPosition),n=normalize(vNw);float co=max(.05,abs(dot(v,n))),larga=min(.25,.11+.05*sqrt(1.-co*co)/co);a=righe(q.x,f.x,.25,larga);a=max(a,asta(q.y,f.y,.55,.07));a=max(a,asta(q.y,f.y,2.35,.07));}   /* lame della questura: di sbieco si chiudono, come quelle vere */
+     diffuseColor=vec4(vTin,a);if(vT.x>14.)diffuseColor.rgb*=1.-.5*smoothstep(.2,.9,1.-abs(dot(normalize(vP-cameraPosition),normalize(vNw))));}`);
   };
   m.customProgramCacheKey = () => 'ringhiera'; return m;
 }

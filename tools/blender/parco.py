@@ -12,7 +12,7 @@ LU=(0,.10,.5,(.75,.78,.8)); RU='ruota'   # LU: faro davanti, fanale dietro
 def tex(im,masc=None,cella=(341,341),r=.35,**k): return dict(im=im,masc=masc,cella=cella,r=r,**k)
 M={ # file, lunghezza vera (m), avanti nel modello Blender, materiali
  'panda':('panda84',3.38,'+x',lambda n,c:V if n in('Material.168','Material.169','Material.151','Material.149','Material.150','Material.152','Material.148') else FA if n in('Material.158','Material.159','Material.017','Material.005') else FR if c[0]>.5 and c[1]<.1 else AR if c[0]>.5 and c[1]<.35 else N),
- 'cinquecento':('z_500a',3.546,None,{'Car_Paint':V,'Glass_Windscreen':G,'Chrome':C,'Glass':FA,'Glass_Red':FR,'Red_Chrome':FR,'Abarth_Logo':X,'Logo500_Back':C,'Satin_Metal':C,'Seat':X}),
+ 'cinquecento':('z_500a',3.546,None,{'Car_Paint':V,'Glass_Windscreen':G,'Chrome':C,'Glass':FA,'Glass_Red':FR,'Red_Chrome':FR,'Abarth_Logo':X,'Logo500_Back':X,'Satin_Metal':C,'Seat':X}),
  'golf':('z_golf32',4.149,None,{'Paint2':V,'Paint':V,'Glass':G,'GlassTinted':G,'GlassHeater':G,'BlackGloss':N,'GlassTaillight':FR,'TaillightInside':FR,'TaillightRedDeep':FR,'GlassHeadlight':FA,'Chrome':C,'GlassTaillightAmber':AR,'TaillightAmber':AR,'FrontBumper':N,'LicenseYellow':TG,'LicenseWhite':TG,'Mirror':C,'RedStripes':FR}),
  'punto':('punto95',3.77,None,{'gt_body':tex('Image_15','sat',(682,682)),'gt_windows':G,'gt_details':N,'gt_shadow':X,'gt_black':N,'gt_license':TG,'Hemi.001':tex('Image_13',None,(341,341),.12,luci=1)}),
  'suv':('dz_urban10',4.315,None,{'dust_body':V,'dust_bottom':N,'dust_glass':G,'dust_glass_rim':N,'dust_void':N,'dust_headlights':tex('Image_1',None,(341,341),.12,luci=1)}),
@@ -23,6 +23,7 @@ M={ # file, lunghezza vera (m), avanti nel modello Blender, materiali
  'focus':('z_focus',4.362,None,lambda n,c:V if n.startswith(('body','Color_C')) else G if n.startswith(('glass','black_glass')) else FR if 'glass_red' in n else FA if 'glass_cle' in n or n.startswith('reflector') else C if n.startswith('chrome') else X if n.startswith(('leather','bump','headliner','gauge','digital','textured','mottled')) else N),
  # aggiunte a fine dicembre 2026: carrozzerie vere del parco italiano (Objaverse, CC BY; elenco in CREDITS.md)
  'p206':('p206_classi',3.835,None,{'vernice':V,'vetro':G,'gomma':N,'nero':N,'cromo':C,'faro':FA,'fanale':FR,'targa':TG,'ruota':RU}),   # da p206_classi.py
+ 'pandanuova':('panda16_classi',3.653,None,{'vernice':V,'vetro':G,'gomma':N,'nero':N,'cromo':C,'faro':FA,'fanale':FR,'targa':TG,'ruota':RU}),   # da panda16_classi.py
  'uno':('cf685e42',3.69,None,{'Material.004':tex('Image_0','lum',(682,682),.35),'Material.002':N,'Wheel':RU,'Material.006':G}),
  'c1':('334053c2',3.435,None,{'Tire':RU,'BrightRedTricoat_840978':V,'Steel_Rough':RU,'Chrome_Polished_4':C,'Hard_Shiny_Plastic_Red_2':FR,'Glass_Cubes_White':FA,'Glass_Basic_Grey':G,'Glass_Basic_Black':G,'Glass_Ridges_Black_1':FR}),
  'giulietta':('32a03e40',4.351,None,{'polished_aluminum228233237':RU,'gloss_red12533':V,'chromium_plate163170173':C,'tire_tread255255255':RU,'tire_tread255255255_0':G,'candy_apple_red25500':FR,'red_high_gloss_plastic1772525':FR,'color202209238':TG,'gloss_blue167185245':FA,'polished_gold255206127':FA}),
@@ -42,6 +43,7 @@ M={ # file, lunghezza vera (m), avanti nel modello Blender, materiali
  'ciclomotore':('z_si',1.66,'fermo',{'Piaggio_SI':tex('Image_1',None,(682,682),.4),'Wheels':GR}),
  'furgone':('ducato',4.963,None,{'varnish':V,'glass':G,'black_plastic':N,'black_plastic.001':N,'chrome':C,'chrome.001':C,'metal':C,'brakelights_red':FR,'front_lamps':FA,'blinker_lamps':AR,'back_blinkers':AR,'rearlights_white':TG,'panel':N,'mirror_right':C,'mirror_left':C}),
 }
+ZONA_FANALI={'e90':(.42,.6,.98),'uno':(.5,.55,1.0),'duster':(.55,.7,1.25)}; SALDA={'giulietta':.004}
 AT=np.zeros((2048,2048,4),np.float32); AT[...,3]=.1; AT[:8,:8]=1; info={}; tieni=[]; celle={}
 SCAF=[(683*a,683*b,682,682) for a in range(3) for b in range(3) if a or b]+[(342,0,341,341),(0,342,341,341),(342,342,341,341)]  # x y w h liberi
 def pix(i,w,h):
@@ -131,6 +133,14 @@ for nm,(f,LV,tipo,MT) in M.items():
     for c,r in pn:
         q=(c[0]>0,c[1]>0); 
         if q not in mozzi or r>mozzi[q][1]: mozzi[q]=(c,r)
+    if not fermo and len(mozzi)<2:              # ruote in tanti pezzi: si misurano dalle facce già segnate come ruota
+        q=P[F[np.array([usate[k]=='ruota' for k in K])]].reshape(-1,3)
+        if len(q):
+            mozzi={}
+            for a in (0,1):
+                for b_ in (0,1):
+                    w=q[((q[:,0]>0)==a)&((q[:,1]>0)==b_)]
+                    if len(w): mozzi[(a,b_)]=((w.min(0)+w.max(0))/2,np.ptp(w[:,2])/2)
     print('AUTO',nm,'dim',(e*s).round(2) if ax else (e[[1,0,2]]*s).round(2),'pneumatici',len(pn),'mozzi',len(mozzi)); assert fermo or len(mozzi)>=2,(nm,[(b[0].round(2).tolist(),b[1].round(2).tolist()) for b in bb.values() if b[0][2]<.05][:12])
     if fermo: mozzi={0:(np.zeros(3),0.)}
     Rr=float(np.mean([r for _,r in mozzi.values()])); ya=sorted({round(float(c[1]),3) for c,_ in mozzi.values()}); tk=float(np.mean([abs(c[0]) for c,_ in mozzi.values()])); y0,y1=ya[0],ya[-1]
@@ -147,13 +157,24 @@ for nm,(f,LV,tipo,MT) in M.items():
             c=(l+h)/2; d=h-l; g=lab==i; q=usate[K[np.argmax(g)]]
             if abs(c[1])>ye-.55 and max(d)<.24 and .35<c[2]<1.25 and abs(c[0])<(.13 if q is not C else .62) and q not in (FA,FR,AR,LU,G,TG) and min(d)<.05: via|=g; tolti+=1
         print('  stemmi e scritte tolti',tolti)
+    if not fermo:                               # stemmi tondi a metà muso o coda; targhe di qualunque tinta: bianche
+        for i,(l,h) in bb.items():
+            c=(l+h)/2; d=h-l
+            if abs(c[0])>.03 or abs(c[1])<ye-.45 or not .3<c[2]<1.2: continue
+            if .06<d[0]<.17 and abs(d[0]-d[2])<.045 and d[1]<.12: via|=lab==i
+            elif .27<d[0]<.56 and .085<d[2]<.145 and d[1]<.06: K[lab==i]='TARGA'
+    usate['TARGA']=TG; usate['VERNICE_']=V; usate['FANALE_']=FR
     F,U,K=F[~via],U[~via],K[~via]
     # avanti = -Y: il parabrezza sta più in basso davanti; si decide dal baricentro dei vetri rispetto alla metà (muso più lungo) e si forza se serve
     vet=np.array([usate[k] is G for k in K]); luciF=np.array([usate[k] is FA for k in K]); luciR=np.array([usate[k] is FR for k in K]); cy=P[F].mean(1)[:,1]
     dav=-1 if (cy[luciF].mean() if luciF.any() else 0)<(cy[luciR].mean() if luciR.any() else 0) else 1
-    if not (luciF.any() and luciR.any()): dav={'punto':-1,'suv':1,'p208':-1,'renegade':-1,'smart':1}.get(nm,-1)
+    if not (luciF.any() and luciR.any()): dav={'punto':-1,'suv':1,'familiare':1,'p208':-1,'renegade':-1,'smart':1}.get(nm,-1)
     dav=int(os.environ.get('GIRA_'+nm,dav))
     if dav>0: P[:,:2]*=-1; y0,y1=-y1,-y0
+    q=P[F].mean(1); ye=P[F][:,:,1].max()          # muso verso -Y: correzioni per zona dove il modello di partenza sbaglia
+    if nm in ZONA_FANALI: a,z0,z1=ZONA_FANALI[nm]; g=(q[:,1]>ye-.42)&(abs(q[:,0])>a)&(q[:,2]>z0)&(q[:,2]<z1)&np.array([usate[k] in (N,G) if not isinstance(usate[k],dict) else False for k in K]); K[g]='FANALE_'; print('  fanali rifatti',g.sum())
+    if nm=='punto': g=(K=='gt_body')&(q[:,1]>ye-.5)&((q[:,2]<.60)|(abs(q[:,0])<.60)&(q[:,2]<.92)); K[g]='VERNICE_'
+    if nm=='renegade': g=(K=='car_jeep')&(abs(q[:,0])<.2)&(q[:,2]>.93)&(q[:,1]<P[F][:,:,1].min()+.4)|(K=='car_jeep')&(abs(q[:,0])<.42)&(q[:,2]>.93)&(q[:,2]<1.12)&(q[:,1]>ye-.3); K[g]='VERNICE_'
     if nm=='panda': # il modello non ha vetri: si chiude l'abitacolo con l'involucro convesso dei montanti
         q=np.array([usate[k] is V for k in K]); j=np.unique(F[q]); j=j[(P[j,2]>.84)&(P[j,1]>-.86)]; bm=bmesh.new(); c=P[j].mean(0); [bm.verts.new(tuple((p-c)*(.97,.985,.93)+c-(0,0,.03))) for p in P[j]]; h=bmesh.ops.convex_hull(bm,input=bm.verts); bmesh.ops.triangulate(bm,faces=bm.faces); bm.verts.index_update(); nv=len(P); P=np.r_[P,[v.co[:] for v in bm.verts]]; f_=np.array([[v.index+nv for v in f.verts] for f in bm.faces]); F=np.r_[F,f_]; U=np.r_[U,np.zeros((len(f_),3,2))]; K=np.r_[K,np.array(['vetro']*len(f_),object)]; usate['vetro']=G; bm.free()
     # visibilità dall'esterno: raggi dal centro della faccia verso l'esterno
@@ -186,7 +207,7 @@ for nm,(f,LV,tipo,MT) in M.items():
         for v in me.vertices:
             lz=luc if not isinstance(q,dict) else ((.5 if v.co.y<0 else 1) if q.get('luci') else 0); dietro=(nm=='cinquecento' and q is FA or q is LU) and v.co.y>0; k1.data[v.index].color=(ver,r,1 if dietro else lz,1); k2.data[v.index].color=(*(FR[3] if dietro else col),1)
         o=bpy.data.objects.new(n,me); sc.collection.objects.link(o); parti.append(o)
-        bm=bmesh.new(); bm.from_mesh(me); bmesh.ops.remove_doubles(bm,verts=bm.verts,dist=.0012); bmesh.ops.dissolve_degenerate(bm,edges=bm.edges,dist=.0005); bm.to_mesh(me); bm.free()
+        bm=bmesh.new(); bm.from_mesh(me); bmesh.ops.remove_doubles(bm,verts=bm.verts,dist=SALDA.get(nm,.0012)); bmesh.ops.dissolve_degenerate(bm,edges=bm.edges,dist=.0005); bm.to_mesh(me); bm.free()
     def versione(suff,tot):
         L=[]; A={o:sum(p.area for p in o.data.polygons) for o in parti}; tt=sum(tri(o) for o in parti); at=sum(A.values()); k=min(1,tot/tt)
         for o in parti:

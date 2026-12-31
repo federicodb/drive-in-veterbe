@@ -3,10 +3,10 @@
 import * as THREE from 'three';
 import { H } from './city.js';
 import { inPiazzaGesu } from './piazzagesu.js';
-import { STYLES, fleetPick, duePick } from './vehicles.js';
+import { STYLES, CARR, fleetPick, duePick } from './vehicles.js';
 
 // nei vicoli del centro stanno le auto piccole
-const PICCOLE = ['pandatre', 'scatola', 'tonda', 'pandatre', 'segb3', 'vecchia', 'util', 'pandatre', 'tonda', 'duep'];
+const PICCOLE = ['pandanuova', 'uno', 'cinquecento', 'pandatre', 'p206', 'k11', 'punto', 'panda', 'cinquecento', 'smart'];
 const QE = new THREE.Quaternion(), EU = new THREE.Euler(0, 0, 0, 'YXZ');
 
 export function creaSoste({ city, world, RAPIER, fix, fleet }) {
@@ -43,7 +43,7 @@ export function creaSoste({ city, world, RAPIER, fix, fleet }) {
       while (k < 2.1 && j < 6) { const c = e => caso(q.i, n * 17 + j * 5 + e); if (c(1) > .16) { const m = duePick(c(2) * 9973 | 0), S = STYLES[m.style], storto = c(3) < .22 ? (c(4) - .5) * .95 : (c(4) - .5) * .24, d = (c(5) - .5) * .42, lungo = c(6) < .05, a = q.a + q.v + (lungo ? 0 : Math.PI / 2) + storto + (c(7) < .1 ? Math.PI : 0); if (lungo) k += .55;
           metti(q, m, q.x + sa * k - ca * d, q.z + ca * k + sa * d, a, S?.stampella || c(8) < .4 ? -(.09 + .07 * c(9)) : 0); if (lungo) k += .5; } k += .66 + c(10) * .42; j++; } return; }
     let m = fleetPick(caso(q.i, n * 3 + 11) * 9973 | 0); for (let k = 0; k < 6 && (STYLES[m.style].L > q.L || STYLES[m.style].W > q.W); k++) m = fleetPick(caso(q.i, n * 3 + 60 + k) * 9973 | 0);
-    if (q.stretta || STYLES[m.style].L > q.L) m = { ...m, style: PICCOLE.filter(s => STYLES[s])[caso(q.i, n + 21) * 10 | 0] || m.style }; if (STYLES[m.style].L > q.L) m = { ...m, style: 'duep' };
+    if (q.stretta || STYLES[m.style].L > q.L) m = { ...m, style: PICCOLE.map(s => CARR[s + '_a'] ? s : 'pandatre')[caso(q.i, n + 21) * 10 | 0] || m.style }; if (STYLES[m.style].L > q.L) m = { ...m, style: 'smart' };
     const contro = caso(q.i, n + 31) < (q.par ? 0 : .3) ? Math.PI : 0; const via = q.par && q.bordo && caso(q.i, n + 77) < .1 ? .62 : 0;     // divieto: uno su dieci sale con due ruote sul marciapiede, senza togliere spazio alla corsia
     metti(q, m, q.x + (via && q.bordo[0] * via), q.z + (via && q.bordo[1] * via), q.a + q.v + contro + (caso(q.i, n + 5) - .5) * .05);     // fra un'auto e l'altra balla un grado, non la posizione
   }

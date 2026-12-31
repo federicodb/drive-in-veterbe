@@ -3,7 +3,7 @@
 // e a batteria piena; il resto lo fanno i freni a disco.
 const cl = (x, a, b) => Math.min(b, Math.max(a, x)), G = 9.81, ANDATA = .88, RITORNO = .78, SERVIZI = 350, ROTOLA = .011, GIRANTI = 1.05;      // GIRANTI: ruote e rotore da mettere in moto insieme al mezzo
 /** Batterie, kWh utili (capacità decise da noi, in linea con mezzi di quella taglia). */
-export const CAPACITA = { saetta: 52, cittaev: 24, goccia: 58, utilev: 50, furgoneev: 75, motoev: 14, quadri: 32 };
+export const CAPACITA = { saetta: 52, cittaev: 24, goccia: 58, utilev: 50, furgoncino: 90, pick: 170, crossover: 62, multipla: 60, poligono: 52, furgoneev: 75, motoev: 14, vespaev: 4.2, specialev: 9, quadri: 32 };
 /** Rallentamento a gas lasciato, m/s²: forte da permettere la guida a un pedale solo. */
 export const PEDALE = 2.7;
 /** Potenza alla batteria in W (positiva = consuma). v m/s, a m/s², pend rad (positiva in salita), kW: potenza di picco del motore. */

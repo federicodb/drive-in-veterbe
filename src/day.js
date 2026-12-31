@@ -107,9 +107,9 @@ export function makeDay(renderer, scene, sky, hills, sun, mobile) {
 
   const gm = new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-    uniforms: { n: { value: 0 }, h: { value: 800 } },
+    uniforms: { n: { value: 0 }, h: { value: 800 }, v: { value: 0 } },
     vertexShader: 'uniform float h; varying float d; void main(){ vec4 q = modelViewMatrix * vec4(position, 1.); d = -q.z; gl_Position = projectionMatrix * q; gl_PointSize = clamp(1.7 * h / max(1.0, d), 2., 120.); }',
-    fragmentShader: 'varying float d; uniform float n; void main(){ float r = length(gl_PointCoord - .5) * 2.; float f = exp(-d * .0055); gl_FragColor = vec4(vec3(1.1, .94, .74) * n * f * (pow(max(0., 1. - r), 3.6) * .045 + smoothstep(.10, .03, r) * .55), 1.); }'
+    fragmentShader: 'varying float d; uniform float n, v; void main(){ float r = length(gl_PointCoord - .5) * 2.; float f = exp(-d * mix(.0055, .0016, v)); gl_FragColor = vec4(vec3(1.1, .94, .74) * n * f * (pow(max(0., 1. - r), 3.6) * .045 + smoothstep(.10, .03, r) * .55), 1.); }'
   });
   const iron = new THREE.MeshStandardMaterial({ color: 0x17191a, roughness: .55, metalness: .6 });
   const bulb = new THREE.MeshStandardMaterial({ color: 0xf4f0e6, roughness: .3, emissive: 0xffe9cc, emissiveIntensity: 0 }), zinco = new THREE.MeshStandardMaterial({ color: 0x8b9092, roughness: .5, metalness: .7 });
@@ -140,12 +140,10 @@ export function makeDay(renderer, scene, sky, hills, sun, mobile) {
     inst(new THREE.CylinderGeometry(.05, .085, 1, 10).translate(0, -.5, 0), zinco, pali, (o, q) => { o.position.set(q.x - q.n.x * q.br, q.y + .05, q.z - q.n.z * q.br); o.scale.set(1, q.h + .15, 1); });
     inst(new THREE.BoxGeometry(.05, .05, 1).translate(0, .04, .5), zinco, pali, (o, q) => { gira(o, q); o.scale.set(1, 1, q.br); });
     inst(new THREE.BoxGeometry(.24, .07, .56).translate(0, .06, -.12), zinco, pali, gira); inst(new THREE.BoxGeometry(.18, .012, .40).translate(0, .018, -.12), bulb, pali, gira);
-    const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.Float32BufferAttribute(L.flatMap(l => [l.x, l.y, l.z]), 3));
-    const p = new THREE.Points(g, gm);
-    p.frustumCulled = false;
-    lg.add(p);
+    if (!punti) S.setPunti(L);
   };
+  /** Le lampade di tutta la città sono un solo gruppo di punti, sempre presente: nessuna si accende arrivandoci. */
+  let quotaV = 0; S.volo = v => { quotaV = v; }; let punti = null; S.setPunti = L => { if (punti) { scene.remove(punti); punti.geometry.dispose(); } punti = new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(L.flatMap(l => [l.x, l.y, l.z]), 3)), gm); punti.frustumCulled = false; scene.add(punti); };
 
   S.lampAt = (x, z) => {
     let s = 0;
@@ -219,6 +217,7 @@ export function makeDay(renderer, scene, sky, hills, sun, mobile) {
     bulb.emissiveIntensity = dark * 3.4;
     gm.uniforms.n.value = dark;
     gm.uniforms.h.value = h;
+    gm.uniforms.v.value = quotaV;
 
     if ((nt -= dt) < 0) {
       nt = .22;

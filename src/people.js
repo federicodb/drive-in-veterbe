@@ -15,18 +15,18 @@ const UP = new THREE.Vector3(0, 1, 0), RX = new THREE.Vector3(1, 0, 0), SFERA = 
 // aspetto = { corte: maniche corte, corti: calzoni corti, motivo: 0 tinta unita · 1 righe · 2 quadri · 3 due toni, due: secondo colore, pelle }
 function materiale(src, tinte = {}, aspetto = {}) {
   const pe = new THREE.Color(aspetto.pelle ?? 0xc08d72), du = new THREE.Color(aspetto.due ?? 0xe8e4da), u = {
-    uAsp: { value: new THREE.Vector4(aspetto.corte ? 1 : 0, aspetto.corti ? 1 : 0, aspetto.motivo || 0, aspetto.coperto || 0) }, uPelle: { value: pe }, uDue: { value: du },
+    uAsp: { value: new THREE.Vector4(aspetto.corte ? 1 : 0, aspetto.corti ? 1 : 0, aspetto.motivo || 0, aspetto.coperto || 0) }, uPelle: { value: pe }, uDue: { value: du }, uZuava: { value: aspetto.zuava ? 1 : 0 },
     tSopra: { value: new THREE.Vector4(0, 0, 0, 0) }, tSotto: { value: new THREE.Vector4(0, 0, 0, 0) }, tCapelli: { value: new THREE.Vector4(0, 0, 0, 0) }
   };
   const set = (k, c, f = 1) => { if (c != null) { const q = new THREE.Color(c); u[k].value.set(q.r, q.g, q.b, f); } };
   set('tSopra', tinte.sopra); set('tSotto', tinte.sotto); set('tCapelli', tinte.capelli);
-  const vesti_ = a => { u.uAsp.value.set(a.corte ? 1 : 0, a.corti ? 1 : 0, a.motivo || 0, a.coperto || 0); if (a.due != null) du.set(a.due); if (a.pelle != null) pe.set(a.pelle); };
+  const vesti_ = a => { u.uAsp.value.set(a.corte ? 1 : 0, a.corti ? 1 : 0, a.motivo || 0, a.coperto || 0); u.uZuava.value = a.zuava ? 1 : 0; if (a.due != null) du.set(a.due); if (a.pelle != null) pe.set(a.pelle); };
   const tinge = t => { for (const k of ['tSopra', 'tSotto', 'tCapelli']) u[k].value.set(0, 0, 0, 0); set('tSopra', t.sopra); set('tSotto', t.sotto); set('tCapelli', t.capelli); };
   const m = new THREE.MeshStandardMaterial({ map: src.map, normalMap: src.normalMap, normalScale: new THREE.Vector2(.9, .9), alphaTest: .42, side: THREE.DoubleSide, roughness: 1 });
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, u);
-    s.vertexShader = 'attribute vec4 color;attribute vec4 parte;\nvarying vec2 vTinta;varying vec4 vParte;uniform vec4 uAsp;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n{float g=color.r>.9?step(.5,uAsp.w)*parte.z*.020+step(1.5,uAsp.w)*max(parte.w,parte.x<.3&&parte.y>.93&&parte.y<1.36?.8:0.)*.011:0.;transformed+=objectNormal*g;}').replace('#include <uv_vertex>', '#include <uv_vertex>\nvTinta=color.rg;vParte=parte;');
-    s.fragmentShader = 'uniform vec4 uAsp;float copre(vec2 t,vec4 p){return t.x>.9&&(uAsp.w>.5&&p.z>.45||uAsp.w>1.5&&(p.w>.45||p.x<.3&&p.y>.93&&p.y<1.36))?1.:0.;}\nvarying vec2 vTinta;varying vec4 vParte;uniform vec4 tSopra,tSotto,tCapelli;uniform vec3 uPelle,uDue;\n' + s.fragmentShader
+    s.vertexShader = 'attribute vec4 color;attribute vec4 parte;\nvarying vec2 vTinta;varying vec4 vParte;uniform vec4 uAsp;uniform float uZuava;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n{float g=color.r>.9?step(.5,uAsp.w)*parte.z*.020+step(1.5,uAsp.w)*max(parte.w,parte.x<.3&&parte.y>.93&&parte.y<1.36?.8:0.)*.011:0.;transformed+=objectNormal*g;if(uZuava>.5){float y=parte.y;if(color.r>.37&&color.r<.62)transformed+=objectNormal*(smoothstep(.49,.53,y)*(1.-smoothstep(.56,.80,y))*.024-(1.-smoothstep(.46,.50,y))*.016);if(color.r>.12&&color.r<.37)transformed+=objectNormal*(.014*smoothstep(.12,.40,parte.x)*(1.-smoothstep(.45,.55,parte.x))-.017*smoothstep(.5,.62,parte.x));}}').replace('#include <uv_vertex>', '#include <uv_vertex>\nvTinta=color.rg;vParte=parte;');
+    s.fragmentShader = 'uniform vec4 uAsp;float copre(vec2 t,vec4 p){return t.x>.9&&(uAsp.w>.5&&p.z>.45||uAsp.w>1.5&&(p.w>.45||p.x<.3&&p.y>.93&&p.y<1.36))?1.:0.;}\nvarying vec2 vTinta;varying vec4 vParte;uniform vec4 tSopra,tSotto,tCapelli;uniform vec3 uPelle,uDue;uniform float uZuava;\n' + s.fragmentShader
       .replace('#include <map_fragment>', `#include <map_fragment>
         {vec4 t=vTinta.x<.12?vec4(0.):vTinta.x<.37?tSopra:vTinta.x<.62?tSotto:vTinta.x<.87?tCapelli:vec4(0.);
          float l=dot(diffuseColor.rgb,vec3(.3,.59,.11)); if(vTinta.x<.9)diffuseColor.rgb=mix(vec3(l),diffuseColor.rgb,.72);
@@ -35,7 +35,9 @@ function materiale(src, tinte = {}, aspetto = {}) {
          if(su&&uAsp.z>.5){float y=vParte.y;float r=uAsp.z<1.5?step(.5,fract(y*13.)):uAsp.z<2.5?.5*step(.72,fract(y*11.))+.5*step(.72,fract(vMapUv.x*22.)):step(y,1.24);diffuseColor.rgb=mix(diffuseColor.rgb,uDue*clamp(.35+l*3.2,.3,1.5),r);}
          if(su&&uAsp.x*vParte.x>.5||giu&&uAsp.y*vParte.x>.5)diffuseColor.rgb=uPelle*(.82+.3*l);
          // stagione fredda: dove il modello ha braccia o gambe nude si mettono maniche e calzoni (uAsp.w: 1 gambe, 2 anche braccia)
-         if(copre(vTinta,vParte)>.5){vec4 q=vParte.z>vParte.w&&vParte.y<.95?tSotto:tSopra;vec3 b=q.a>0.?q.rgb:vec3(.022,.026,.034);float pi=sin(vParte.y*61.+vMapUv.x*23.)*sin(vParte.y*37.-vMapUv.y*31.);diffuseColor.rgb=b*(.82+.16*pi+.2*l);}}`)
+         if(copre(vTinta,vParte)>.5){vec4 q=vParte.z>vParte.w&&vParte.y<.95?tSotto:tSopra;vec3 b=q.a>0.?q.rgb:vec3(.022,.026,.034);float pi=sin(vParte.y*61.+vMapUv.x*23.)*sin(vParte.y*37.-vMapUv.y*31.);diffuseColor.rgb=b*(.82+.16*pi+.2*l);}
+         // completo da facchino: lino bianco, calze a coste sotto il ginocchio, scarponcini neri
+         if(uZuava>.5){float y=vParte.y;if(su&&vParte.x<.5||giu)diffuseColor.rgb=(su?tSopra.rgb:tSotto.rgb)*(.84+.5*min(l,.32))*(giu&&y<.49?.93+.05*sin(vMapUv.x*420.):1.);if(su&&vParte.x>.5)diffuseColor.rgb=uPelle*(1.02+.25*l);if(vTinta.x<.12&&y<.22)diffuseColor.rgb=vec3(.012,.012,.013)*(1.+2.*l);if(vTinta.x>.9&&vParte.z>.5&&y<.5)diffuseColor.rgb=tSotto.rgb*.9;}}`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(vTinta.y,.88,copre(vTinta,vParte));')
       .replace('#include <aomap_fragment>', '#include <aomap_fragment>\n{float oc=mix(.55,1.,smoothstep(0.,1.05,vParte.y));reflectedLight.indirectDiffuse*=oc;reflectedLight.indirectSpecular*=oc;}')
       // pelle: la luce filtra al terminatore (rosso prima del verde e del blu) senza passate dedicate
@@ -48,7 +50,7 @@ function materiale(src, tinte = {}, aspetto = {}) {
           #endif
         }`);
   };
-  m.userData.tinge = tinge; m.userData.vesti = vesti_; m.customProgramCacheKey = () => 'persona6';
+  m.userData.tinge = tinge; m.userData.vesti = vesti_; m.customProgramCacheKey = () => 'persona7';
   return m;
 }
 

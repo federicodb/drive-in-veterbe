@@ -200,7 +200,7 @@ export function particles(){ // fumo volumetrico FBM, polvere, spruzzi d'acqua c
 
   const o=new THREE.Points(g,m);o.frustumCulled=false;let i=0;
   // durata, grandezza da nata e da svanita, colore e densità
-  const TIPI={acqua:[.38,.22,.10,.42,[.65,.72,.78,.26]],fumo:[1.0,.9,.26,1.75,[.60,.59,.58,.21]],polvere:[1.0,1.0,.28,1.75,[.47,.41,.32,.22]],zolla:[.7,.6,.2,1.0,[.30,.27,.19,.20]],sasso:[.45,.35,.045,.045,[.24,.20,.15,.9]]};
+  const TIPI={acqua:[.38,.22,.10,.42,[.65,.72,.78,.26]],fumo:[1.0,.9,.26,1.75,[.66,.65,.64,.30]],polvere:[1.0,1.0,.28,1.75,[.47,.41,.32,.22]],zolla:[.7,.6,.2,1.0,[.30,.27,.19,.20]],sasso:[.45,.35,.045,.045,[.24,.20,.15,.9]]};
   function spawnOne(q,vel,type,z_){
     const e=v[i],k=i*3,T=TIPI[type]||TIPI.polvere,G=z_?.grande??1,sp=type==='sasso'?.06:.2;
     p[k]=q.x+(Math.random()-.5)*sp; p[k+1]=q.y+.05+Math.random()*.08; p[k+2]=q.z+(Math.random()-.5)*sp;

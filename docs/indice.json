@@ -38,8 +38,8 @@
    "b": 134
   },
   "viterbo-2027/CREDITS.md": {
-   "h": "4ca41413cf8a",
-   "b": 22185
+   "h": "4a2d3961a840",
+   "b": 25416
   },
   "viterbo-2027/docs/architettura.md": {
    "h": "b567d2e36286",
@@ -50,16 +50,16 @@
    "b": 5450
   },
   "viterbo-2027/docs/cronistoria.md": {
-   "h": "c19f6e48976b",
-   "b": 9561
+   "h": "11bcd9829c48",
+   "b": 11850
   },
   "viterbo-2027/docs/dati.md": {
    "h": "5f4cfd84d05c",
    "b": 5051
   },
   "viterbo-2027/docs/decisioni.md": {
-   "h": "7bcf6db9675a",
-   "b": 15947
+   "h": "650313d0090e",
+   "b": 22880
   },
   "viterbo-2027/docs/domande.md": {
    "h": "1a9d275e9882",
@@ -94,8 +94,8 @@
    "b": 3132
   },
   "viterbo-2027/docs/problemi.md": {
-   "h": "dcb1f1493935",
-   "b": 5016
+   "h": "cba3ae98b6ee",
+   "b": 5326
   },
   "viterbo-2027/docs/prove.md": {
    "h": "3a3a71584dcd",
@@ -256,6 +256,70 @@
   "viterbo-2027/inbox/sample images/206_peugeout.png": {
    "h": "12bd42e79869",
    "b": 208963
+  },
+  "viterbo-2027/inbox/sample images/auto-31-dicembre/coupe128.png": {
+   "h": "a88751e880cf",
+   "b": 658419
+  },
+  "viterbo-2027/inbox/sample images/auto-31-dicembre/crossover.png": {
+   "h": "e4f812276915",
+   "b": 196435
+  },
+  "viterbo-2027/inbox/sample images/auto-31-dicembre/cubf.png": {
+   "h": "6e53e490ba41",
+   "b": 343592
+  },
+  "viterbo-2027/inbox/sample images/auto-31-dicembre/cubl.png": {
+   "h": "d6db1601de63",
+   "b": 504591
+  },
+  "viterbo-2027/inbox/sample images/auto-31-dicembre/cubr.png": {
+   "h": "a27bdfbcc664",
+   "b": 636547
+  },
+  "viterbo-2027/inbox/sample images/auto-31-dicembre/cubx.png": {
+   "h": "79a5ddd09d06",
+   "b": 104696
+  },
+  "viterbo-2027/inbox/sample images/auto-31-dicembre/fuoristradaev.png": {
+   "h": "64db9e28e52c",
+   "b": 239796
+  },
+  "viterbo-2027/inbox/sample images/auto-31-dicembre/furgoneev.png": {
+   "h": "c30a20e70b10",
+   "b": 157079
+  },
+  "viterbo-2027/inbox/sample images/auto-31-dicembre/goccia.png": {
+   "h": "e9a80f36fd8e",
+   "b": 243412
+  },
+  "viterbo-2027/inbox/sample images/auto-31-dicembre/granturismo.png": {
+   "h": "af998763ca08",
+   "b": 165575
+  },
+  "viterbo-2027/inbox/sample images/auto-31-dicembre/monovolume.png": {
+   "h": "cfb4bb694afe",
+   "b": 125402
+  },
+  "viterbo-2027/inbox/sample images/auto-31-dicembre/multipla.png": {
+   "h": "0ee193de68ee",
+   "b": 319234
+  },
+  "viterbo-2027/inbox/sample images/auto-31-dicembre/pandacross.png": {
+   "h": "cc0a414332c2",
+   "b": 222254
+  },
+  "viterbo-2027/inbox/sample images/auto-31-dicembre/poligono.png": {
+   "h": "f2f6cc9216a3",
+   "b": 140175
+  },
+  "viterbo-2027/inbox/sample images/auto-31-dicembre/saettaq.png": {
+   "h": "f2cd8826bdb4",
+   "b": 221557
+  },
+  "viterbo-2027/inbox/sample images/facchino.png": {
+   "h": "a5d1ee91193d",
+   "b": 253359
   },
   "viterbo-2027/inbox/sample images/Immagine incollata (10).png": {
    "h": "a08b0787a96a",
@@ -626,7 +690,7 @@
    "b": 227475
   },
   "viterbo-2027/index.html": {
-   "h": "e3248a797d4c",
+   "h": "364ff6642b4d",
    "b": 25834
   },
   "viterbo-2027/LICENSE": {
@@ -1184,6 +1248,26 @@
   "viterbo-2027/public/assets/audio/c_pecora_3.mp3": {
    "h": "790455f1c4ca",
    "b": 8194
+  },
+  "viterbo-2027/public/assets/audio/c_popoff_0.mp3": {
+   "h": "c99acb13dc1c",
+   "b": 8404
+  },
+  "viterbo-2027/public/assets/audio/c_popoff_1.mp3": {
+   "h": "e60290de3aaf",
+   "b": 7098
+  },
+  "viterbo-2027/public/assets/audio/c_popoff_2.mp3": {
+   "h": "c9839a84406c",
+   "b": 9449
+  },
+  "viterbo-2027/public/assets/audio/c_popoff_3.mp3": {
+   "h": "b761dd3a4b4c",
+   "b": 7882
+  },
+  "viterbo-2027/public/assets/audio/c_popoff_4.mp3": {
+   "h": "22ea9b066ce1",
+   "b": 7098
   },
   "viterbo-2027/public/assets/audio/c_portiera_0.mp3": {
    "h": "b1a9f60b419d",
@@ -1998,12 +2082,364 @@
    "b": 53648
   },
   "viterbo-2027/public/assets/audio/suoni.json": {
-   "h": "6f1b2e0b48c6",
-   "b": 15422
+   "h": "3da3037a1650",
+   "b": 15518
   },
-  "viterbo-2027/public/assets/models/autoev.glb": {
-   "h": "7266c88e1333",
-   "b": 771188
+  "viterbo-2027/public/assets/miniature/apecar.webp": {
+   "h": "05feec186fe8",
+   "b": 5732
+  },
+  "viterbo-2027/public/assets/miniature/apecross.webp": {
+   "h": "ddbde6eece59",
+   "b": 8500
+  },
+  "viterbo-2027/public/assets/miniature/assettata.webp": {
+   "h": "a48ddef99cca",
+   "b": 7926
+  },
+  "viterbo-2027/public/assets/miniature/autobus.webp": {
+   "h": "71af984f6130",
+   "b": 9100
+  },
+  "viterbo-2027/public/assets/miniature/bicilindrica.webp": {
+   "h": "0d3792907201",
+   "b": 4626
+  },
+  "viterbo-2027/public/assets/miniature/bmx.webp": {
+   "h": "01f19a102095",
+   "b": 6144
+  },
+  "viterbo-2027/public/assets/miniature/ccberlina.webp": {
+   "h": "ae7e80c96cfb",
+   "b": 10052
+  },
+  "viterbo-2027/public/assets/miniature/ccfuori.webp": {
+   "h": "36a66f58fdd9",
+   "b": 10306
+  },
+  "viterbo-2027/public/assets/miniature/ccmoto.webp": {
+   "h": "db579895bc3c",
+   "b": 6454
+  },
+  "viterbo-2027/public/assets/miniature/ciclomotore.webp": {
+   "h": "a56edb7df414",
+   "b": 4894
+  },
+  "viterbo-2027/public/assets/miniature/cinquecento.webp": {
+   "h": "2ea3e2b803b5",
+   "b": 8152
+  },
+  "viterbo-2027/public/assets/miniature/cinquina.webp": {
+   "h": "f55fcd104038",
+   "b": 11964
+  },
+  "viterbo-2027/public/assets/miniature/cittaev.webp": {
+   "h": "b0937020ceb7",
+   "b": 10190
+  },
+  "viterbo-2027/public/assets/miniature/corriere.webp": {
+   "h": "8e3e8890e5d7",
+   "b": 4706
+  },
+  "viterbo-2027/public/assets/miniature/coupe.webp": {
+   "h": "c17d8708ee18",
+   "b": 9952
+  },
+  "viterbo-2027/public/assets/miniature/cross.webp": {
+   "h": "49fe8050de6a",
+   "b": 6756
+  },
+  "viterbo-2027/public/assets/miniature/crossover.webp": {
+   "h": "14a248eb498d",
+   "b": 6460
+  },
+  "viterbo-2027/public/assets/miniature/donna1.webp": {
+   "h": "823ffa769e0c",
+   "b": 4144
+  },
+  "viterbo-2027/public/assets/miniature/donna2.webp": {
+   "h": "fb60b20d0c6d",
+   "b": 3852
+  },
+  "viterbo-2027/public/assets/miniature/ebike.webp": {
+   "h": "abdefbbbf843",
+   "b": 9280
+  },
+  "viterbo-2027/public/assets/miniature/enduro.webp": {
+   "h": "18fc92cde1bd",
+   "b": 6288
+  },
+  "viterbo-2027/public/assets/miniature/estate.webp": {
+   "h": "bbe1eed89f5b",
+   "b": 4780
+  },
+  "viterbo-2027/public/assets/miniature/facchino.webp": {
+   "h": "b33f408eb10f",
+   "b": 4924
+  },
+  "viterbo-2027/public/assets/miniature/furgoncino.webp": {
+   "h": "50676f80bd23",
+   "b": 7666
+  },
+  "viterbo-2027/public/assets/miniature/furgone.webp": {
+   "h": "14c29fddb16d",
+   "b": 9076
+  },
+  "viterbo-2027/public/assets/miniature/furgoneev.webp": {
+   "h": "f9df60814952",
+   "b": 9196
+  },
+  "viterbo-2027/public/assets/miniature/gialloblu.webp": {
+   "h": "cc63e429ba7e",
+   "b": 4938
+  },
+  "viterbo-2027/public/assets/miniature/goccia.webp": {
+   "h": "ca99c2404612",
+   "b": 6300
+  },
+  "viterbo-2027/public/assets/miniature/golf.webp": {
+   "h": "db723e192097",
+   "b": 5998
+  },
+  "viterbo-2027/public/assets/miniature/monopattino.webp": {
+   "h": "168d6a9470ba",
+   "b": 3118
+  },
+  "viterbo-2027/public/assets/miniature/motoev.webp": {
+   "h": "41d3d47b1b98",
+   "b": 4770
+  },
+  "viterbo-2027/public/assets/miniature/multipla.webp": {
+   "h": "63022692105a",
+   "b": 8120
+  },
+  "viterbo-2027/public/assets/miniature/muscolare.webp": {
+   "h": "f11993d1d140",
+   "b": 10062
+  },
+  "viterbo-2027/public/assets/miniature/naked.webp": {
+   "h": "e83c778b40eb",
+   "b": 14034
+  },
+  "viterbo-2027/public/assets/miniature/notte.webp": {
+   "h": "a27a111077fc",
+   "b": 3894
+  },
+  "viterbo-2027/public/assets/miniature/olio.webp": {
+   "h": "d98e0e1df451",
+   "b": 4430
+  },
+  "viterbo-2027/public/assets/miniature/panda.webp": {
+   "h": "c7bf61732292",
+   "b": 8960
+  },
+  "viterbo-2027/public/assets/miniature/pandacross.webp": {
+   "h": "ff440ab9b7b2",
+   "b": 9480
+  },
+  "viterbo-2027/public/assets/miniature/pandatre.webp": {
+   "h": "0d3792907201",
+   "b": 4626
+  },
+  "viterbo-2027/public/assets/miniature/pandino16.webp": {
+   "h": "734c1ad4a482",
+   "b": 11490
+  },
+  "viterbo-2027/public/assets/miniature/pattini.webp": {
+   "h": "446b74bea154",
+   "b": 4532
+  },
+  "viterbo-2027/public/assets/miniature/peperino.webp": {
+   "h": "903fd21af47e",
+   "b": 4230
+  },
+  "viterbo-2027/public/assets/miniature/pick.webp": {
+   "h": "13718bb7c035",
+   "b": 8786
+  },
+  "viterbo-2027/public/assets/miniature/plauto.webp": {
+   "h": "fb865ad1a19c",
+   "b": 10406
+  },
+  "viterbo-2027/public/assets/miniature/plmoto.webp": {
+   "h": "4205359b4e6b",
+   "b": 8426
+  },
+  "viterbo-2027/public/assets/miniature/plsport.webp": {
+   "h": "68ec3f5a8c74",
+   "b": 9262
+  },
+  "viterbo-2027/public/assets/miniature/poligono.webp": {
+   "h": "9423bf75b0b1",
+   "b": 7032
+  },
+  "viterbo-2027/public/assets/miniature/psauto.webp": {
+   "h": "675e49025669",
+   "b": 10598
+  },
+  "viterbo-2027/public/assets/miniature/pscoupe.webp": {
+   "h": "8295c6cc46e4",
+   "b": 9558
+  },
+  "viterbo-2027/public/assets/miniature/psfurgone.webp": {
+   "h": "351fbefd5507",
+   "b": 11338
+  },
+  "viterbo-2027/public/assets/miniature/quadri.webp": {
+   "h": "87aeb51664aa",
+   "b": 4386
+  },
+  "viterbo-2027/public/assets/miniature/quotidiano.webp": {
+   "h": "80c838a24893",
+   "b": 4554
+  },
+  "viterbo-2027/public/assets/miniature/renegade.webp": {
+   "h": "7d22ec11f639",
+   "b": 9384
+  },
+  "viterbo-2027/public/assets/miniature/saetta.webp": {
+   "h": "43740219b68c",
+   "b": 8686
+  },
+  "viterbo-2027/public/assets/miniature/scooter.webp": {
+   "h": "26bb88f5897c",
+   "b": 7414
+  },
+  "viterbo-2027/public/assets/miniature/scooterbr.webp": {
+   "h": "290457832d3f",
+   "b": 8356
+  },
+  "viterbo-2027/public/assets/miniature/scooterino.webp": {
+   "h": "832e86acfa9c",
+   "b": 10030
+  },
+  "viterbo-2027/public/assets/miniature/skate.webp": {
+   "h": "ff819df34420",
+   "b": 5670
+  },
+  "viterbo-2027/public/assets/miniature/smart.webp": {
+   "h": "3a900ac7af9b",
+   "b": 8366
+  },
+  "viterbo-2027/public/assets/miniature/special.webp": {
+   "h": "ff8a4291607d",
+   "b": 5856
+  },
+  "viterbo-2027/public/assets/miniature/specialev.webp": {
+   "h": "f55941d3f59a",
+   "b": 7606
+  },
+  "viterbo-2027/public/assets/miniature/sportiva.webp": {
+   "h": "26fbca6a5f95",
+   "b": 6928
+  },
+  "viterbo-2027/public/assets/miniature/terme.webp": {
+   "h": "daef214cdfd1",
+   "b": 4852
+  },
+  "viterbo-2027/public/assets/miniature/unoturbo.webp": {
+   "h": "fec4e4b36259",
+   "b": 9518
+  },
+  "viterbo-2027/public/assets/miniature/uomo1.webp": {
+   "h": "80c838a24893",
+   "b": 4554
+  },
+  "viterbo-2027/public/assets/miniature/uomo2.webp": {
+   "h": "b0cd889bf483",
+   "b": 4000
+  },
+  "viterbo-2027/public/assets/miniature/uomo3.webp": {
+   "h": "92761e316032",
+   "b": 4524
+  },
+  "viterbo-2027/public/assets/miniature/uomo4.webp": {
+   "h": "beba7b22d7b6",
+   "b": 4554
+  },
+  "viterbo-2027/public/assets/miniature/utilev.webp": {
+   "h": "5f1eca38aad6",
+   "b": 7980
+  },
+  "viterbo-2027/public/assets/miniature/utilitaria.webp": {
+   "h": "5a363d26985d",
+   "b": 8350
+  },
+  "viterbo-2027/public/assets/miniature/vespa.webp": {
+   "h": "545cc0216d63",
+   "b": 5880
+  },
+  "viterbo-2027/public/assets/miniature/vespaev.webp": {
+   "h": "51bff42ecdea",
+   "b": 6366
+  },
+  "viterbo-2027/public/assets/miniature/vffuori.webp": {
+   "h": "8d700af46cfe",
+   "b": 10812
+  },
+  "viterbo-2027/public/assets/miniature/vflampo.webp": {
+   "h": "2486f229c5cd",
+   "b": 9850
+  },
+  "viterbo-2027/public/assets/miniature/vfpompa.webp": {
+   "h": "94797d4ffbee",
+   "b": 9196
+  },
+  "viterbo-2027/public/assets/miniature/vino.webp": {
+   "h": "4aef9574c525",
+   "b": 4282
+  },
+  "viterbo-2027/public/assets/models/auto/cin5e.glb": {
+   "h": "6d60f5a6d271",
+   "b": 419652
+  },
+  "viterbo-2027/public/assets/models/auto/cinque.glb": {
+   "h": "5244cb799609",
+   "b": 371792
+  },
+  "viterbo-2027/public/assets/models/auto/coupe128.glb": {
+   "h": "53c935252bbe",
+   "b": 520096
+  },
+  "viterbo-2027/public/assets/models/auto/crossover.glb": {
+   "h": "c8c241f27aef",
+   "b": 564816
+  },
+  "viterbo-2027/public/assets/models/auto/fuoristradaev.glb": {
+   "h": "396e9848e964",
+   "b": 140812
+  },
+  "viterbo-2027/public/assets/models/auto/furgoneev.glb": {
+   "h": "8c847960e987",
+   "b": 588808
+  },
+  "viterbo-2027/public/assets/models/auto/goccia.glb": {
+   "h": "c2fe3ba2e41a",
+   "b": 456684
+  },
+  "viterbo-2027/public/assets/models/auto/granturismo.glb": {
+   "h": "2c6a9d4bf636",
+   "b": 432888
+  },
+  "viterbo-2027/public/assets/models/auto/monovolume.glb": {
+   "h": "e127d58647ee",
+   "b": 574532
+  },
+  "viterbo-2027/public/assets/models/auto/multipla.glb": {
+   "h": "facdf74d1c8d",
+   "b": 608816
+  },
+  "viterbo-2027/public/assets/models/auto/pandacross.glb": {
+   "h": "565312fdb5df",
+   "b": 644864
+  },
+  "viterbo-2027/public/assets/models/auto/poligono.glb": {
+   "h": "71e3842d77d5",
+   "b": 508868
+  },
+  "viterbo-2027/public/assets/models/auto/saetta.glb": {
+   "h": "7fe16ad5ca0a",
+   "b": 483700
   },
   "viterbo-2027/public/assets/models/bici.glb": {
    "h": "637beaa546e0",
@@ -2034,24 +2470,28 @@
    "b": 705728
   },
   "viterbo-2027/public/assets/models/elettrici.glb": {
-   "h": "20b384bf8a8f",
-   "b": 1138828
+   "h": "aa1fb84d0dd0",
+   "b": 484192
   },
   "viterbo-2027/public/assets/models/gatto.glb": {
    "h": "04dc66caf258",
    "b": 320560
   },
   "viterbo-2027/public/assets/models/landmark-lontani.webp": {
-   "h": "4fe0eedad22e",
-   "b": 311614
+   "h": "97c0904fd782",
+   "b": 314570
   },
   "viterbo-2027/public/assets/models/landmark.glb": {
-   "h": "30366738ad39",
-   "b": 10446532
+   "h": "6ee0567240e1",
+   "b": 10870564
   },
   "viterbo-2027/public/assets/models/moto.glb": {
    "h": "24e1f84c5ff4",
    "b": 849768
+  },
+  "viterbo-2027/public/assets/models/nuove.glb": {
+   "h": "7577e1c19da3",
+   "b": 959256
   },
   "viterbo-2027/public/assets/models/palazzi.glb": {
    "h": "9b2664ac974d",
@@ -2061,13 +2501,13 @@
    "h": "19a6221ba33d",
    "b": 64590
   },
-  "viterbo-2027/public/assets/models/parco_nostro.glb": {
-   "h": "d04b69ff0ef6",
-   "b": 2525840
-  },
   "viterbo-2027/public/assets/models/parco.glb": {
-   "h": "31be6fdb56d5",
-   "b": 646960
+   "h": "dc7e97b40a58",
+   "b": 3988908
+  },
+  "viterbo-2027/public/assets/models/scooter.glb": {
+   "h": "d6430f0cdb23",
+   "b": 1758708
   },
   "viterbo-2027/public/assets/models/uomo1.glb": {
    "h": "9d53a87ae3dc",
@@ -2130,8 +2570,8 @@
    "b": 157675
   },
   "viterbo-2027/public/data/landmark-lontani.json": {
-   "h": "de9e065e55d1",
-   "b": 4745
+   "h": "94f53836ad40",
+   "b": 4773
   },
   "viterbo-2027/public/data/suolo/c-1_-1.webp": {
    "h": "6c91bdfa674a",
@@ -3394,8 +3834,8 @@
    "b": 446516
   },
   "viterbo-2027/public/data/viterbo-carta.bin": {
-   "h": "0239a616e50c",
-   "b": 2886100
+   "h": "d8233c21f036",
+   "b": 2903838
   },
   "viterbo-2027/public/data/viterbo-citta.json": {
    "h": "f0c84a8ac049",
@@ -3410,8 +3850,8 @@
    "b": 94718
   },
   "viterbo-2027/public/data/viterbo-est-carta.bin": {
-   "h": "608b5d57b2d9",
-   "b": 591600
+   "h": "1b1558f0812d",
+   "b": 593959
   },
   "viterbo-2027/public/data/viterbo-est-citta.json": {
    "h": "e4be6eb86238",
@@ -3434,8 +3874,8 @@
    "b": 46340
   },
   "viterbo-2027/public/data/viterbo-nord-carta.bin": {
-   "h": "d9a7d47b7936",
-   "b": 287771
+   "h": "c17310734b76",
+   "b": 289003
   },
   "viterbo-2027/public/data/viterbo-nord-citta.json": {
    "h": "4b7aefb1c723",
@@ -3454,8 +3894,8 @@
    "b": 138460
   },
   "viterbo-2027/public/data/viterbo-percorsi.bin": {
-   "h": "b68510690d33",
-   "b": 68294
+   "h": "34b90cb20fb1",
+   "b": 81607
   },
   "viterbo-2027/public/data/viterbo-shops.json": {
    "h": "65b2cf162924",
@@ -3522,8 +3962,8 @@
    "b": 5599
   },
   "viterbo-2027/src/adas.js": {
-   "h": "e6f83d24eb18",
-   "b": 32947
+   "h": "2b2e734d0663",
+   "b": 33602
   },
   "viterbo-2027/src/appoggio.js": {
    "h": "31415831f81a",
@@ -3558,12 +3998,12 @@
    "b": 22181
   },
   "viterbo-2027/src/bannella.js": {
-   "h": "68d9789f77c6",
-   "b": 8424
+   "h": "d6b258e94657",
+   "b": 15330
   },
   "viterbo-2027/src/bottega.js": {
-   "h": "502703fa2754",
-   "b": 10645
+   "h": "02b3dabb70df",
+   "b": 11219
   },
   "viterbo-2027/src/cadute.js": {
    "h": "3de052bb19dd",
@@ -3578,8 +4018,8 @@
    "b": 644
   },
   "viterbo-2027/src/carta.js": {
-   "h": "a40f3f057f29",
-   "b": 45822
+   "h": "dad696d337a3",
+   "b": 45971
   },
   "viterbo-2027/src/cartelli.js": {
    "h": "0a8f36a65412",
@@ -3598,16 +4038,16 @@
    "b": 18935
   },
   "viterbo-2027/src/catalogo.js": {
-   "h": "59b2d2615b45",
-   "b": 14942
+   "h": "53ed17eb9162",
+   "b": 19416
   },
   "viterbo-2027/src/city.js": {
    "h": "27b287d49f7f",
    "b": 32312
   },
   "viterbo-2027/src/comandi.js": {
-   "h": "b39b3470d613",
-   "b": 4292
+   "h": "d9e6cf7d095b",
+   "b": 4468
   },
   "viterbo-2027/src/comparse.js": {
    "h": "bf90e8d65372",
@@ -3618,20 +4058,20 @@
    "b": 3689
   },
   "viterbo-2027/src/crispi.js": {
-   "h": "c760d1048425",
-   "b": 6758
+   "h": "bb980ba55f34",
+   "b": 7574
   },
   "viterbo-2027/src/danni.js": {
-   "h": "92f0d1f0b242",
-   "b": 13015
+   "h": "a10247cd3ada",
+   "b": 13109
   },
   "viterbo-2027/src/dante.js": {
    "h": "b299de61b202",
    "b": 9239
   },
   "viterbo-2027/src/day.js": {
-   "h": "340902e0b236",
-   "b": 12676
+   "h": "0640d80b3c9e",
+   "b": 13019
   },
   "viterbo-2027/src/dem.js": {
    "h": "409fd3dd0fce",
@@ -3650,8 +4090,8 @@
    "b": 4710
   },
   "viterbo-2027/src/energia.js": {
-   "h": "92e6c4ef2a2a",
-   "b": 3338
+   "h": "fa5dd8a36176",
+   "b": 3436
   },
   "viterbo-2027/src/epoche.js": {
    "h": "9dfcfb94d2b4",
@@ -3660,6 +4100,10 @@
   "viterbo-2027/src/erbacce.js": {
    "h": "4e66e2bef589",
    "b": 4199
+  },
+  "viterbo-2027/src/facchino.js": {
+   "h": "75d958fbb37a",
+   "b": 8362
   },
   "viterbo-2027/src/facciate.js": {
    "h": "d2c0be056060",
@@ -3670,8 +4114,8 @@
    "b": 2412
   },
   "viterbo-2027/src/ferrovia.js": {
-   "h": "e038e5acc136",
-   "b": 25234
+   "h": "6fe588441762",
+   "b": 25954
   },
   "viterbo-2027/src/fontane.js": {
    "h": "3447c54eef60",
@@ -3690,12 +4134,12 @@
    "b": 2557
   },
   "viterbo-2027/src/giardini.js": {
-   "h": "8da839f2c73d",
-   "b": 10819
+   "h": "23b4a50f05b3",
+   "b": 11015
   },
   "viterbo-2027/src/gomme.js": {
-   "h": "ad95c273c537",
-   "b": 7752
+   "h": "d151844cb4c9",
+   "b": 7875
   },
   "viterbo-2027/src/gradini.js": {
    "h": "90e0080ad50e",
@@ -3730,8 +4174,8 @@
    "b": 1342
   },
   "viterbo-2027/src/landmark.js": {
-   "h": "2ba84b5e7502",
-   "b": 10794
+   "h": "3ef6f8037908",
+   "b": 11004
   },
   "viterbo-2027/src/landmarks.js": {
    "h": "360a7a963703",
@@ -3782,11 +4226,11 @@
    "b": 3005
   },
   "viterbo-2027/src/mezzi.js": {
-   "h": "84429b87aa80",
-   "b": 34556
+   "h": "994b7bcdf852",
+   "b": 37946
   },
   "viterbo-2027/src/missioni.js": {
-   "h": "6e7e008342b0",
+   "h": "08c6c818afb3",
    "b": 8667
   },
   "viterbo-2027/src/naviga.js": {
@@ -3802,8 +4246,8 @@
    "b": 10247
   },
   "viterbo-2027/src/officina.js": {
-   "h": "f9aa883fd0ae",
-   "b": 8850
+   "h": "7ce4dfa471ac",
+   "b": 9126
   },
   "viterbo-2027/src/orizzonte.js": {
    "h": "d5c71dd3b037",
@@ -3818,16 +4262,16 @@
    "b": 295
   },
   "viterbo-2027/src/palazzi.js": {
-   "h": "bf7d07b7c3ac",
-   "b": 15206
+   "h": "695c85ea0416",
+   "b": 16415
   },
   "viterbo-2027/src/palazzogatti.js": {
    "h": "4ea86dd54b3b",
    "b": 15337
   },
   "viterbo-2027/src/panorama.js": {
-   "h": "3b5c3761c932",
-   "b": 7127
+   "h": "228bb248c674",
+   "b": 7891
   },
   "viterbo-2027/src/panoramax.js": {
    "h": "284bf07b9478",
@@ -3842,8 +4286,8 @@
    "b": 30784
   },
   "viterbo-2027/src/people.js": {
-   "h": "9c207a67efd1",
-   "b": 28417
+   "h": "7c2d50ede780",
+   "b": 29325
   },
   "viterbo-2027/src/physics/surfaces.js": {
    "h": "ad7c832ec637",
@@ -3878,12 +4322,12 @@
    "b": 12452
   },
   "viterbo-2027/src/plancia.js": {
-   "h": "a2c252a4a177",
-   "b": 18309
+   "h": "be13d424dccd",
+   "b": 19848
   },
   "viterbo-2027/src/play.js": {
-   "h": "8a7edf275792",
-   "b": 206193
+   "h": "96c282e49703",
+   "b": 218500
   },
   "viterbo-2027/src/pontedelduomo.js": {
    "h": "38faeec815fe",
@@ -3898,8 +4342,8 @@
    "b": 3510
   },
   "viterbo-2027/src/porte.js": {
-   "h": "b18be975d86c",
-   "b": 17755
+   "h": "883aee0a9eab",
+   "b": 18128
   },
   "viterbo-2027/src/posa.js": {
    "h": "df92d2afc383",
@@ -3909,25 +4353,33 @@
    "h": "df3a2e61249d",
    "b": 14404
   },
+  "viterbo-2027/src/questura-carta.js": {
+   "h": "66e7668ad41a",
+   "b": 2005
+  },
+  "viterbo-2027/src/questura.js": {
+   "h": "3a0ac47d0c42",
+   "b": 2553
+  },
   "viterbo-2027/src/real.js": {
-   "h": "b5c6744f96f3",
-   "b": 53325
+   "h": "0150be604e5e",
+   "b": 53415
   },
   "viterbo-2027/src/render/debug.js": {
    "h": "3363360a8d67",
    "b": 7819
   },
   "viterbo-2027/src/render/lume.js": {
-   "h": "2fef39fa8bc5",
-   "b": 4893
+   "h": "20017f9d007c",
+   "b": 6560
   },
   "viterbo-2027/src/render/ombre.js": {
    "h": "7962b049fc50",
    "b": 9636
   },
   "viterbo-2027/src/render/phases.js": {
-   "h": "52894b657a6a",
-   "b": 3289
+   "h": "869ccbce30a9",
+   "b": 3373
   },
   "viterbo-2027/src/render/pipeline.js": {
    "h": "535c57a3e8bb",
@@ -3940,6 +4392,10 @@
   "viterbo-2027/src/render/shaders.js": {
    "h": "48f8208a1678",
    "b": 12218
+  },
+  "viterbo-2027/src/retro.js": {
+   "h": "df27c3b3cb77",
+   "b": 24421
   },
   "viterbo-2027/src/rientro.js": {
    "h": "454243bf8d43",
@@ -3986,28 +4442,28 @@
    "b": 15268
   },
   "viterbo-2027/src/servizio.js": {
-   "h": "26bb7362b638",
-   "b": 7153
+   "h": "b3eac21c17dc",
+   "b": 7296
   },
   "viterbo-2027/src/sfide.js": {
-   "h": "063c7daff94c",
-   "b": 22946
+   "h": "f234bcb5d6e8",
+   "b": 23472
   },
   "viterbo-2027/src/sgombra.js": {
    "h": "7523c69d663b",
    "b": 8365
   },
   "viterbo-2027/src/soste.js": {
-   "h": "e9a3d76ce449",
-   "b": 9428
+   "h": "b1867fae3009",
+   "b": 9458
   },
   "viterbo-2027/src/sottopasso.js": {
    "h": "d853e46daa78",
    "b": 22515
   },
   "viterbo-2027/src/sound.js": {
-   "h": "9a7f1e9c332e",
-   "b": 33614
+   "h": "94b7770b6f97",
+   "b": 34653
   },
   "viterbo-2027/src/speciali.js": {
    "h": "44e75e8fc8fb",
@@ -4026,8 +4482,8 @@
    "b": 8364
   },
   "viterbo-2027/src/style.css": {
-   "h": "11873f99ed2d",
-   "b": 39202
+   "h": "2fac31094cfc",
+   "b": 40566
   },
   "viterbo-2027/src/suolo.js": {
    "h": "ce5b73117cdc",
@@ -4050,11 +4506,11 @@
    "b": 4826
   },
   "viterbo-2027/src/textures.js": {
-   "h": "7e01b04adc3e",
-   "b": 23372
+   "h": "6961ac16db3b",
+   "b": 23171
   },
   "viterbo-2027/src/things.js": {
-   "h": "412d5e9dff7d",
+   "h": "7b922ad129ac",
    "b": 25575
   },
   "viterbo-2027/src/tombini.js": {
@@ -4066,8 +4522,8 @@
    "b": 44014
   },
   "viterbo-2027/src/trasporti.js": {
-   "h": "fdeaa99124f5",
-   "b": 24608
+   "h": "0e222027be33",
+   "b": 24614
   },
   "viterbo-2027/src/trincee.js": {
    "h": "7a7d231bbaf7",
@@ -4086,8 +4542,8 @@
    "b": 3224
   },
   "viterbo-2027/src/vehicles.js": {
-   "h": "41be0604254d",
-   "b": 56864
+   "h": "5f3302c53a0e",
+   "b": 58430
   },
   "viterbo-2027/src/veneto.js": {
    "h": "ac388a8ed748",
@@ -4098,8 +4554,8 @@
    "b": 12316
   },
   "viterbo-2027/src/vernice.js": {
-   "h": "24b1bfabd61d",
-   "b": 1757
+   "h": "4157a4723941",
+   "b": 1999
   },
   "viterbo-2027/src/vista.js": {
    "h": "e2ada280d819",
@@ -4130,8 +4586,8 @@
    "b": 1088
   },
   "viterbo-2027/tools/adas.mjs": {
-   "h": "89b36469311d",
-   "b": 1960
+   "h": "c3d218af3cbc",
+   "b": 2108
   },
   "viterbo-2027/tools/aperte.mjs": {
    "h": "6467b702e91d",
@@ -4176,6 +4632,10 @@
   "viterbo-2027/tools/audio/motori.py": {
    "h": "27238264181d",
    "b": 3926
+  },
+  "viterbo-2027/tools/audio/popoff.py": {
+   "h": "8534fde080de",
+   "b": 1929
   },
   "viterbo-2027/tools/audio/scelte.py": {
    "h": "1b4dccaa895a",
@@ -4242,8 +4702,8 @@
    "b": 7242
   },
   "viterbo-2027/tools/blender/kit.py": {
-   "h": "08a5fbe21cb0",
-   "b": 16499
+   "h": "3e399ba015e0",
+   "b": 17616
   },
   "viterbo-2027/tools/blender/landmark_buratti.py": {
    "h": "5308bc16bd51",
@@ -4258,24 +4718,28 @@
    "b": 68901
   },
   "viterbo-2027/tools/blender/landmark_moderni.py": {
-   "h": "16b67da97aee",
-   "b": 14146
+   "h": "d8727674970d",
+   "b": 12318
+  },
+  "viterbo-2027/tools/blender/landmark_questura.py": {
+   "h": "92f855449c18",
+   "b": 11555
   },
   "viterbo-2027/tools/blender/landmark_sancarluccio.py": {
    "h": "d1d668e1ee8e",
    "b": 15217
   },
   "viterbo-2027/tools/blender/landmark_suolo.json": {
-   "h": "04e7bd8b4107",
-   "b": 512506
+   "h": "0eab76fb0e89",
+   "b": 523508
   },
   "viterbo-2027/tools/blender/landmark_teatro.py": {
    "h": "c6a3876f8aad",
    "b": 12515
   },
   "viterbo-2027/tools/blender/landmark.py": {
-   "h": "bd8a2dae63f4",
-   "b": 29408
+   "h": "2dd9ccfa5d19",
+   "b": 29811
   },
   "viterbo-2027/tools/blender/landmark.sh": {
    "h": "338a40180a72",
@@ -4284,6 +4748,10 @@
   "viterbo-2027/tools/blender/mezzi.py": {
    "h": "8b32a735c4c9",
    "b": 13553
+  },
+  "viterbo-2027/tools/blender/nuove.py": {
+   "h": "7cc06ec02ba0",
+   "b": 52145
   },
   "viterbo-2027/tools/blender/p206_classi.py": {
    "h": "60fd031d8143",
@@ -4313,13 +4781,17 @@
    "h": "cbe0ace7c9ba",
    "b": 2983
   },
+  "viterbo-2027/tools/blender/parco_monta.py": {
+   "h": "a988b5123b1e",
+   "b": 3450
+  },
   "viterbo-2027/tools/blender/parco_nostro.py": {
    "h": "c3784de416f6",
    "b": 21066
   },
   "viterbo-2027/tools/blender/parco.py": {
-   "h": "f82a49bf0b35",
-   "b": 20841
+   "h": "410032f3ad7c",
+   "b": 22734
   },
   "viterbo-2027/tools/blender/persone.py": {
    "h": "3f31861d628e",
@@ -4332,6 +4804,10 @@
   "viterbo-2027/tools/blender/rifinisci.py": {
    "h": "3d0113f65f49",
    "b": 5353
+  },
+  "viterbo-2027/tools/blender/scooter.py": {
+   "h": "5f3951a08a5f",
+   "b": 13432
   },
   "viterbo-2027/tools/blender/taglio.py": {
    "h": "7da9ba946d1e",
@@ -4440,6 +4916,10 @@
   "viterbo-2027/tools/carta/marciapiedi.py": {
    "h": "471132b40856",
    "b": 4314
+  },
+  "viterbo-2027/tools/carta/misura_alberi.py": {
+   "h": "8e5df017b10c",
+   "b": 3178
   },
   "viterbo-2027/tools/carta/orari.py": {
    "h": "4c577001653c",
@@ -4709,6 +5189,10 @@
    "h": "1ab24621dd2a",
    "b": 1935
   },
+  "viterbo-2027/tools/miniature.mjs": {
+   "h": "363693e5cf5c",
+   "b": 897
+  },
   "viterbo-2027/tools/morbida.mjs": {
    "h": "9f145457b4ad",
    "b": 3777
@@ -4797,6 +5281,10 @@
    "h": "9cf26540328a",
    "b": 661
   },
+  "viterbo-2027/tools/peso.mjs": {
+   "h": "3ac6b01f9af1",
+   "b": 2807
+  },
   "viterbo-2027/tools/piane.mjs": {
    "h": "3a7b6ca9d538",
    "b": 2135
@@ -4816,6 +5304,10 @@
   "viterbo-2027/tools/punti.mjs": {
    "h": "b3e9858a7d1b",
    "b": 1168
+  },
+  "viterbo-2027/tools/retro_quote.mjs": {
+   "h": "4a5eb092cbda",
+   "b": 1987
   },
   "viterbo-2027/tools/riapri.mjs": {
    "h": "2981dc48b4b6",
@@ -4886,8 +5378,8 @@
    "b": 3151
   },
   "viterbo-2027/tools/soste_controllo.mjs": {
-   "h": "d03610310a17",
-   "b": 4675
+   "h": "2585d760b44c",
+   "b": 4770
   },
   "viterbo-2027/tools/stagioni.mjs": {
    "h": "b34a4c39cee5",
@@ -4904,6 +5396,10 @@
   "viterbo-2027/tools/studio-parco.mjs": {
    "h": "032ec5d5ef9f",
    "b": 1697
+  },
+  "viterbo-2027/tools/studio-parco2.mjs": {
+   "h": "658488879512",
+   "b": 1870
   },
   "viterbo-2027/tools/studio-persone.mjs": {
    "h": "ff2b674bcbda",
@@ -4977,21 +5473,41 @@
    "h": "ef4dfe41aa76",
    "b": 2776
   },
+  "viterbo-2027/tools/veicoli/atlante_pulito.py": {
+   "h": "3a123e2f7397",
+   "b": 3950
+  },
+  "viterbo-2027/tools/veicoli/dividi.py": {
+   "h": "d41a0a6499a4",
+   "b": 2025
+  },
+  "viterbo-2027/tools/veicoli/due_ruote.py": {
+   "h": "c42f6ac1ac9b",
+   "b": 6848
+  },
   "viterbo-2027/tools/veicoli/forme.py": {
-   "h": "b51253784ca2",
-   "b": 3942
+   "h": "d151d42e11f9",
+   "b": 4230
   },
   "viterbo-2027/tools/veicoli/misure.json": {
-   "h": "72900f08804f",
-   "b": 1478
+   "h": "cc4809808b92",
+   "b": 5065
   },
   "viterbo-2027/tools/veicoli/mostra.py": {
    "h": "5d6e810398ea",
    "b": 1501
   },
+  "viterbo-2027/tools/veicoli/pelle.py": {
+   "h": "d7c7bb9f2272",
+   "b": 7800
+  },
   "viterbo-2027/tools/veicoli/raddrizza.py": {
-   "h": "15807839d260",
-   "b": 8977
+   "h": "56dd41384c37",
+   "b": 9499
+  },
+  "viterbo-2027/tools/veicoli/sterzo.py": {
+   "h": "908c03cdc0eb",
+   "b": 1903
   },
   "viterbo-2027/tools/verde_controllo.mjs": {
    "h": "25c326e7e554",

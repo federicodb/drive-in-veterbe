@@ -5,6 +5,7 @@ import { loadModel } from './assets.js';
 import { opaco, ringhiera, decodifica } from './palazzi.js';
 import { gemello } from './render/ombre.js';
 
+const RECINTI = /^Rec/;                                                                  // lame vere solo da vicino: poi un velo con la copertura esatta, che non sfarfalla
 const VOLUMI = new Set(['TeaP']);                                            // hanno anche un tetto: restano in tre dimensioni a ogni distanza
 let FRONTI = [], TAV = null;                                                             // { nome, a, b, L, u, muro, sol, fronte }
 export async function caricaLandmark() {
@@ -77,7 +78,7 @@ export function creaLandmark(gltf, { H, T, shared, mobile, celle, col, RAPIER })
   }
   return { root, P, mostra(x, z, vede) {
     for (const p of P) {
-      const { a, u, L: l } = p.f, s = Math.max(0, Math.min(l, (x - a[0]) * u[0] + (z - a[1]) * u[1])), d = Math.hypot(x - a[0] - u[0] * s, z - a[1] - u[1] * s); p.liv = d < R0 * (p.liv ? 1 : 1.08) ? 0 : 1;
+      const { a, u, L: l } = p.f, s = Math.max(0, Math.min(l, (x - a[0]) * u[0] + (z - a[1]) * u[1])), d = Math.hypot(x - a[0] - u[0] * s, z - a[1] - u[1] * s); p.liv = d < (RECINTI.test(p.f.nome) ? R0 * .3 : R0) * (p.liv ? 1 : 1.08) ? 0 : 1;
       const v = VOLUMI.has(p.f.nome) ? d < 900 : (p.f.fronte ? p.cc.some(c => c.G?.visible) : d < VIA && (vede(...p.c) || d < 40)) && (!p.f.cotto || d < R1 * (p.via ? 1 : 1.06)); p.via = !v; p.L.forEach((G, i) => { G.visible = v && i === p.liv; }); p.S.S.visible = d < 130; p.S.nascosto(!v);
     }
     if (tav) { let k = ''; for (const p of lon) k += p.via ? 1 : 0; if (k !== firma) { firma = k; const I = tav.geometry.index; let n = 0; lon.forEach((p, i) => { if (p.via) for (const a of [0, 1, 2, 0, 2, 3]) I.array[n++] = i * 4 + a; }); I.needsUpdate = true; tav.geometry.setDrawRange(0, n); } }

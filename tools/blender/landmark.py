@@ -7,7 +7,7 @@ from mathutils.bvhtree import BVHTree
 A_ = sys.argv[sys.argv.index('--') + 1:]; OUT = A_[0]; SOLO = A_[1].split(',') if len(A_) > 1 else None
 Q = os.path.dirname(os.path.abspath(__file__)); SU = json.load(open(Q + '/landmark_suolo.json'))
 bpy.ops.wm.read_factory_settings(use_empty=True)
-T = dict(intonaco=0, pietra=1, vetro=2, persiana=3, avvolgibile=4, cemento=5, metallo=6, vetrina=7, mattone=8, coppi=10, portone=11, ringhiera=12, bugnato=13, conci=14, foglie=15)
+T = dict(intonaco=0, pietra=1, vetro=2, persiana=3, avvolgibile=4, cemento=5, metallo=6, vetrina=7, mattone=8, coppi=10, portone=11, ringhiera=12, bugnato=13, conci=14, foglie=15, specchio=16, lame=16)
 OX, OZ = 185., 330.; B3 = lambda q: (q[0] - OX, -(q[2] - OZ), q[1])
 lin = lambda h: tuple(((c / 255 + .055) / 1.055) ** 2.4 if c > 10 else c / 3294 for c in bytes.fromhex(h[1:]))
 rum = lambda a, b, k=0: noise.noise(V((a, b, k * 7.3)))
@@ -31,7 +31,8 @@ class Pezzo:                                       # un nodo del modello: telaio
         P = [s.at(*p) for p in P]; nn = s.dir(*n); a, b, c = V(P[0]), V(P[1]), V(P[2]); g = (b - a).cross(c - a)
         if g.length < 1e-9: g = (c - a).cross(V(P[3]) - a)
         uv = uv or [(0, 0), (wh[0], 0), (wh[0], wh[1]), (0, wh[1])]; I = [0, 1, 2, 3] if g.dot(V(nn)) >= 0 else [0, 3, 2, 1]
-        q = dict(P=[P[i] for i in I], n=nn, N=[N[i] for i in I] if N else None, t=T[tipo], c=tinta, wh=wh, uv=[uv[i] for i in I], k=caso, r=tipo == 'ringhiera')
+        q = dict(P=[P[i] for i in I], n=nn, N=[N[i] for i in I] if N else None, t=T[tipo], c=tinta, wh=wh, uv=[uv[i] for i in I], k=caso, r=tipo in ('ringhiera', 'lame'))      # le lame stanno solo nella maglia delle ringhiere: stesso numero dello specchio, altro materiale
+
         for l in ((0, 1) if liv is None else (liv,)): s.q[l].append(q)
     def pan(s, m0, m1, y0, y1, d, tipo, tinta, caso=0., liv=None, uv=None): s.quad([(m0, y0, d), (m1, y0, d), (m1, y1, d), (m0, y1, d)], (0, 0, 1), tipo, tinta, (m1 - m0, y1 - y0), uv, caso, liv)
     def box(s, m0, m1, y0, y1, d0, d1, tipo='pietra', tinta=PEP, caso=0., facce='fsdab', liv=None):
@@ -74,7 +75,7 @@ class Pezzo:                                       # un nodo del modello: telaio
         s.quad([(a, y0, d), (b, y0, d), (b, y1, d), (a, y1, d)], (0, 0, 1), tipo, tinta, wh, [(0, 0), (b - a, 0), (b - a, y1 - y0), (0, y1 - y0)], caso, liv); n = 10
         for i in range(n): x = [o['m'] - o['w'] / 2 * math.cos(math.pi * (i + k) / n) for k in (0, 1)]; y = [y1 + o['r'] * math.sin(math.pi * (i + k) / n) for k in (0, 1)]; s.quad([(x[0], y1, d), (x[1], y1, d), (x[1], y[1], d), (x[0], y[0], d)], (0, 0, 1), tipo, tinta, wh, [(x[0] - a, y1 - y0), (x[1] - a, y1 - y0), (x[1] - a, y[1] - y0), (x[0] - a, y[0] - y0)], caso, liv)
     def apri(s, o, R, muro, tm='intonaco'):          # spallette, serramento, cornice, davanzale, scuri
-        a, b, c, e, inc, k, cs = o['m'] - o['w'] / 2, o['m'] + o['w'] / 2, o['b'], o['h'], o['inc'], o['k'], R.random(); tp, ti = dict(f=('vetro', lin(o.get('telaio', '#8a7a66'))), v=('vetrina', (.05, .05, .055)), p=('portone', lin(o.get('legno', '#4a3626'))), s=('avvolgibile', lin(o.get('legno', '#7f8488'))), n=('metallo', (.012, .012, .013)), c=(tm, muro), i=('persiana', lin(o.get('scuri') or '#5b4636')))[k]
+        a, b, c, e, inc, k, cs = o['m'] - o['w'] / 2, o['m'] + o['w'] / 2, o['b'], o['h'], o['inc'], o['k'], R.random(); tp, ti = dict(g=('specchio', lin(o.get('telaio', '#5d7f9e'))), f=('vetro', lin(o.get('telaio', '#8a7a66'))), v=('vetrina', (.05, .05, .055)), p=('portone', lin(o.get('legno', '#4a3626'))), s=('avvolgibile', lin(o.get('legno', '#7f8488'))), n=('metallo', (.012, .012, .013)), c=(tm, muro), i=('persiana', lin(o.get('scuri') or '#5b4636')))[k]
         if k in 'vs' and c < s.terra(o['m']): s.neg.append([round(o['m'], 2), o['w'], round(e + o['r'], 2)])      # vani di bottega: le insegne vere vanno qui sopra
         z = o.get('z', 0); s.fondo(o, tp, ti, z + .02 + (.02 if k == 'c' else 0), 1, cs); s.fondo(o, tp, ti, z - inc, 0, cs); sp = o.get('spalla', muro if tm == 'intonaco' else PEP); Tm = 'cemento' if tm == 'intonaco' else 'pietra'
         for m, n in ((a, 1), (b, -1)): s.quad([(m, c, z), (m, c, z - inc), (m, e, z - inc), (m, e, z)], (n, 0, 0), Tm, sp, (inc, e - c), liv=0)
@@ -179,6 +180,7 @@ def leone(seduto=True):
     return o
 _L = {}
 def metti(pz, nome, m, y, d, ang, k, tinta=PEPC, tri=(1300, 160)):     # ang nel telaio locale: 0 guarda +s, 90 guarda fuori
+    if SOLO and not any(pz.nome.startswith(q) for q in SOLO): return      # prova parziale: niente sculture altrui
     if nome not in _L: _L[nome] = leone(nome == 'seduto') if nome in ('seduto', 'stante') else SCOL[nome]()
     for liv in (0, 1):
         VV, FF, NN = ritaglia(_L[nome], tri[liv]); c, s_ = math.cos(math.radians(ang)), math.sin(math.radians(ang)); f = lambda p: (p.x * c - p.y * s_, p.z, p.x * s_ + p.y * c)
@@ -202,13 +204,14 @@ exec(compile(open(Q + '/landmark_luoghi.py').read(), 'landmark_luoghi.py', 'exec
 exec(compile(open(Q + '/landmark_frazioni.py').read(), 'landmark_frazioni.py', 'exec'))
 exec(compile(open(Q + '/landmark_buratti.py').read(), 'landmark_buratti.py', 'exec'))
 exec(compile(open(Q + '/landmark_moderni.py').read(), 'landmark_moderni.py', 'exec'))
+exec(compile(open(Q + '/landmark_questura.py').read(), 'landmark_questura.py', 'exec'))
 exec(compile(open(Q + '/landmark_sancarluccio.py').read(), 'landmark_sancarluccio.py', 'exec'))
 exec(compile(open(Q + '/landmark_teatro.py').read(), 'landmark_teatro.py', 'exec'))
 # ================= ombra ambiente: raggi sui pezzi di dettaglio pieno, più il suolo
 ov, of = [], []
 for p in PEZZI:
     for q in p.q[0]:
-        if q['r'] or q['t'] in (T['persiana'], T['vetro'], T['vetrina']): continue        # gli scuri accostati annerivano il muro fra una finestra e l'altra
+        if q['r'] or q['t'] in (T['persiana'], T['vetro'], T['specchio'], T['vetrina']): continue        # gli scuri accostati annerivano il muro fra una finestra e l'altra
         P = q['P'][:3] if q['P'][3] == q['P'][2] else q['P']; k = len(ov); ov += [B3(v) for v in P]; of.append(tuple(range(k, k + len(P))))
 for d in SU.values():
     x0, z0, x1, z1 = d['z']; k = len(ov); w = x1 - x0 + 1; ov += [B3((x0 + i, d['h'][j][i], z0 + j)) for j in range(z1 - z0 + 1) for i in range(w)]; of += [(k + j * w + i, k + j * w + i + 1, k + (j + 1) * w + i + 1, k + (j + 1) * w + i) for j in range(z1 - z0) for i in range(w - 1)]

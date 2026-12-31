@@ -1,4 +1,4 @@
-# Monumento di piazza della Repubblica, liceo scientifico Ruffini, chiesa del Murialdo con la fontana della sfera, questura. Letto da landmark.py dopo landmark_buratti.py.
+# Monumento di piazza della Repubblica, liceo scientifico Ruffini, chiesa del Murialdo con la fontana della sfera. Letto da landmark.py dopo landmark_buratti.py.
 # Piante e gronde dalla carta regionale, posizione del monumento dall'ortofoto; disegno dei fronti a occhio dalle immagini del 2022-2025 indicate dall'utente; misure di dettaglio e numero delle figure STIMATI. Nessuno stemma, nessuna scritta.
 def lungo(a, b, r0, r1, n=6): return [((*(a[i] + (b[i] - a[i]) * k / n for i in (0, 1, 2)),), (r0 + (r1 - r0) * k / n,) * 3) for k in range(n + 1)]
 def spinge():                                      # figura che regge il pilastro: corpo inclinato in avanti, braccia tese in alto
@@ -91,18 +91,3 @@ vasca(0, 0, 7.6, y, .48, 9); vasca(1.1, -.9, 5.2, y, .86, 8); vasca(1.9, -1.4, 3
 for m0, m1, d0, d1, h in ((-4.9, -3.2, .6, 2.0, .95), (-2.9, -1.7, 2.7, 4.2, .8), (.4, 1.9, 3.3, 4.6, 1.15), (3.9, 5.3, 1.4, 2.6, 1.3), (-3.9, -2.5, -3.4, -1.9, 1.1), (1.0, 2.8, -2.3, -.5, 1.75), (3.3, 4.3, -3.2, -2.2, 1.5)): p.box(m0, m1, g, y + h, d0, d1, 'pietra', GR)
 for a in range(9): t = (a + .5) / 9 * math.tau; q = p.at(6.9 * math.cos(t), y, 6.9 * math.sin(t)); p.sol.append([round(q[0], 3), round(y, 3), round(q[2], 3), .75, .5, 2.6, round(math.atan2(math.cos(math.atan2(q[2] - p.a[1], q[0] - p.a[0])), 0) * 0 - math.atan2(q[2] - p.a[1], q[0] - p.a[0]), 4)])
 bronzo(p, 'sfera', 1.9, y + 1.75 + .82, -1.4, 20, .86, lin('#8a6a3c'), (3800, 420))
-# ================= QUESTURA: due blocchi a fasce, pannelli bruni e nastri di vetro azzurrato
-PAN, CAP = lin('#a2806a'), lin('#a98d78')
-def fasce(nome, a, b, top, piani, base, stacco=None):
-    p = Pezzo(nome, a, b, '#a2806a'); R = random.Random(len(nome) * 3 + 2); g = giu(p); H_ = 1.75; pas = (top - 1.5 - base) / piani; O = []; n = max(3, round(p.L / 1.45)); W = p.L / n
-    for i in range(piani):
-        y0 = base + pas * i + pas - H_
-        for k in range(n): st = stacco is not None and abs((k + .5) * W - stacco) < W * .55; O.append(ap((k + .5) * W, W - (.42 if st else .07), y0, y0 + H_, telaio='#5a5f63' if not st else '#2b2622', dav=0, inc=.3 if st else .1))
-    p.parete(0, p.L, g, top, 'cemento', PAN, O); [p.apri(o, R, PAN, 'cemento') for o in O]
-    for i in range(piani + 1):                     # giunti fra i pannelli e filo dei nastri
-        y0 = base + pas * i; p.box(0, p.L, y0 - .05, y0 + .02, 0, .05, 'cemento', tuple(v * .72 for v in PAN), facce='fab', liv=0)
-    p.box(0, p.L, top - 1.35, top + .1, 0, .5, 'cemento', CAP, facce='fsdab'); zoccolo(p, .8, .08, lin('#6f6a62')); return p
-A = dict(top=34.0, piani=5, base=14.6); B = dict(top=33.8, piani=4, base=18.2)
-fasce('QueAn', (277.2, 878.2), (268.9, 869.0), stacco=5.3, **A); fasce('QueAe', (263.6, 890.4), (277.2, 878.2), **A); fasce('QueAo', (268.9, 869.0), (246.2, 889.3), **A); fasce('QueAs', (246.2, 889.3), (255.2, 899.4), stacco=6.2, **A)
-fasce('QueBo', (257.4, 901.5), (272.4, 918.8), **B); fasce('QueBs', (272.4, 918.8), (280.9, 911.0), stacco=5.6, **B); q = fasce('QueBn', (280.9, 911.0), (266.4, 896.6), **B)
-q.box(3.0, 4.1, 20.5, 27.5, .9, 1.05, 'cemento', lin('#2f62a0')); [q.box(x, x + .1, 16.2, 28.0, .92, 1.03, 'metallo', lin('#b9bcbd'), facce='fsdr') for x in (2.85, 4.15)]      # insegna verticale azzurra, senza scritte

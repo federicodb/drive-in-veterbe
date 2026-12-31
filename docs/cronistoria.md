@@ -72,7 +72,8 @@ Le tappe in breve sono nel [README](../README.md). Qui che cosa si è imparato. 
 ## 31 dicembre 2026
 
 - **Gallerie** percorribili con ogni mezzo, a piedi e da gatto; **percorso** senza curve inutili; camminata che torna a guardare avanti; segnaletica e strisce riviste.
-- **Nuovi luoghi modellati**: liceo Buratti, liceo Ruffini, monumento di piazza della Repubblica, chiesa del Murialdo e fontana a sfera, questura (volumi e facciate; cancellata ancora da fare).
+- **Nuovi luoghi modellati**: liceo Buratti, liceo Ruffini, monumento di piazza della Repubblica, chiesa del Murialdo e fontana a sfera, questura (vetrate, cancellata a lame, cortile con le auto di servizio).
+- **Piante a misura vera**: circa 100 mila chiome riportate alla larghezza dell'ortofoto; prima erano troppo grandi.
 - **Cento luoghi** da scoprire e **proverbi viterbesi**.
 - **Marciapiedi regolari** in via Cavour e via Garibaldi.
 - **Forze dell’ordine**: dodici mezzi con livrea e lampeggianti, dodici missioni, pattuglie sul radar, multe, arresto con uscita dalla questura e sequestro di 24 ore. Partenze dalle sedi vere: via Monte Cervino per la polizia locale, Cassia Nord per i vigili del fuoco.
@@ -86,3 +87,16 @@ Le tappe in breve sono nel [README](../README.md). Qui che cosa si è imparato. 
 - **Striscia di viale Capocci**: era la pendenza dello scavo della galleria letta dallo shader sul bordo. Corretta per tutti gli scavi.
 - *Imparato*: un difetto a terra può non stare nella carta né nel suolo cotto: prima si chiede al gioco quale maglia lo disegna.
 - *Imparato*: se in una foto di prova mancano gli edifici, spesso è solo il caricamento: si rifà dallo stesso punto.
+- **Auto dalle linee vere** in strada, in sosta e nel garage; **guida assistita** per tutti gli elettrici; **parabrezza** interi anche da lontano; **varco pedonale** a Porta della Verità; un palo della ferrovia tolto dalla strada.
+- *Imparato*: prima di cuocere luce conviene misurare che cosa pesa: metà del fotogramma erano alberi grandi pochi pixel.
+- *Imparato*: una lista di modelli si cambia solo insieme al file che li contiene, altrimenti chi ricarica resta fermo.
+- **Miniature pronte** per garage e sfide, **due vespe elettriche** (la Racing anche in Zoro) e **Uno Turbo Bannella Racing** con valvola pop-off.
+- *Imparato*: un commento `//` infilato in una riga lunga spegne tutto quel che segue: nelle righe dense si usa `/* */`, e dopo ogni modifica si controlla la sintassi.
+- *Imparato*: un suono che si carica al primo uso manca proprio la prima volta: quelli brevi e rari si caricano quando si sale sul mezzo.
+- **Maxi scooter** (anche Bannella Racing) e **scooter a ruote alte** dalle foto; **sfide 8-12 per volta**: prima se ne preparavano 44, una per mezzo.
+- *Imparato*: per alleggerire una scocca sottile (parabrezza, sella) prima le si dà spessore, poi si rifà la maglia: altrimenti le pareti spariscono da lontano.
+- **Città accesa tutta insieme** vista dal quadricottero; **due 500** (elettrica e 1970 preparata), **206 da raduno**, **completo da facchino**, **garage** con schede uguali, retro dei mezzi in alta definizione.
+- *Imparato*: una luce cotta attorno al giocatore a duecento all'ora resta indietro: se l'insieme si vede tutto, si cuoce tutto, una volta, a maglia larga.
+- *Imparato*: un lavoro remoto a tempo deve fermarsi da solo prima del limite e consegnare ciò che ha: allo scadere la macchina si spegne senza scaricare.
+- **Dieci auto ridisegnate dalle foto** (pandino da campagna, sei posti, crossover, coupé del 1971, furgone, citycar, granturismo, monovolume, sfaccettata, pick-up), **Saetta** e **motoretta** dalle foto; targhe leggibili dietro a tutti i mezzi guidati.
+- *Imparato*: `gltf-transform prune` butta i secondi colori e i nodi vuoti con le misure: servono `--keep-attributes` e `--keep-leaves`.

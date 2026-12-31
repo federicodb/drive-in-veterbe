@@ -44,12 +44,16 @@ def tavola(nm, Q, Nn, C, vis, S):
             y = Y + (H + .1 - t) * k; m = abs(t * 2 - round(t * 2)) < 1e-6; d.line([(X, y), (X + w, y)], fill=(255, 0, 0) if m else (150, 150, 170), width=1); d.text((X + 1, y - 10), f'{t:.1f}', fill=(200, 0, 0))
     T.save(f'{D}/{nm}_t.jpg', quality=88)
 for nm in sys.argv[3:]:
-    Z = np.load(f'{D}/{nm}_0.npz'); P, F = Z['P'].astype(float), Z['F']; S = dict(MIS[nm]); L, W, H, R = S['L'], S['W'], S['H'], S['R']
+    Z = np.load(f'{D}/{nm}_0.npz'); P, F = Z['P'].astype(float), Z['F']; S = dict(MIS[nm]); P = P[:, [2, 1, 0]] * [S['svolta'], 1, -S['svolta']] if S.get('svolta') else P; L, W, H, R = S['L'], S['W'], S['H'], S['R']
     n, l = connected_components(coo_matrix((np.ones(len(F) * 2), (np.r_[F[:, 0], F[:, 1]], np.r_[F[:, 1], F[:, 2]])), shape=(len(P),) * 2), directed=False); T = P[F]; ar = np.linalg.norm(np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0]), axis=1); A = np.bincount(l[F[:, 0]], ar, n); g = A > A.max() * S.get('briciole', .004); F = F[g[l[F[:, 0]]]]
     Q, KF = campioni(P, F); (a, d0), es = simmetria(Q)
-    im = np.asarray(Image.open(glob.glob(f'{FO}/**/{nm}_ritaglio.jpg', recursive=True)[0]).convert('RGB')); mk = nd.binary_fill_holes(nd.binary_opening((im.min(2) < 238), iterations=2)); lb, _ = nd.label(mk); mk = lb == 1 + np.argmax(np.bincount(lb.ravel())[1:]); c0 = (Q.max(0) + Q.min(0)) / 2; p, iou, (k, sx, sy) = posa(Q - c0, mk)
+    ri = glob.glob(f'{FO}/**/{nm}_ritaglio.jpg', recursive=True)      # senza ritaglio si va a occhio sulla sola forma: tavola grigia, lato buono da misure.json
+    if ri: im = np.asarray(Image.open(glob.glob(f'{FO}/**/{nm}_ritaglio.jpg', recursive=True)[0]).convert('RGB')); mk = nd.binary_fill_holes(nd.binary_opening((im.min(2) < 238), iterations=2)); lb, _ = nd.label(mk); mk = lb == 1 + np.argmax(np.bincount(lb.ravel())[1:]); c0 = (Q.max(0) + Q.min(0)) / 2; p, iou, (k, sx, sy) = posa(Q - c0, mk)
     # colori dalla foto, solo dove si vede
-    N1 = norm(P, F); N4 = N1[KF]; u, v, z = proietta(Q - c0, p); X, Y = (u * k + sx), (v * k + sy); i, j = np.clip(Y.astype(int), 0, im.shape[0] - 1), np.clip(X.astype(int), 0, im.shape[1] - 1); C = im[i, j]; q = 4; B = np.full((im.shape[0] // q + 1, im.shape[1] // q + 1), -9e9); np.maximum.at(B, (i // q, j // q), z); vis = z > nd.maximum_filter(B, 3)[i // q, j // q] - .03
+    N1 = norm(P, F); N4 = N1[KF]
+    if not ri: p, iou, C, vis = np.zeros(4), 0, np.zeros((len(Q), 3), np.uint8), np.zeros(len(Q), bool); S.setdefault('lato', 1)
+    else: u, v, z = proietta(Q - c0, p); X, Y = (u * k + sx), (v * k + sy); i, j = np.clip(Y.astype(int), 0, im.shape[0] - 1), np.clip(X.astype(int), 0, im.shape[1] - 1); C = im[i, j]; q = 4; B = np.full((im.shape[0] // q + 1, im.shape[1] // q + 1), -9e9); np.maximum.at(B, (i // q, j // q), z); vis = z > nd.maximum_filter(B, 3)[i // q, j // q] - .03
+    if S.get('gira'): P[:, [0, 2]] *= -1; Q[:, [0, 2]] *= -1; N4[:, [0, 2]] *= -1; d0 = -d0      # foto da dietro: il muso va in avanti
     # raddrizza: normale del piano di simmetria → x
     def R1(V): x, z = V[:, 0], V[:, 2]; return np.c_[x * np.cos(a) + z * np.sin(a), V[:, 1], -x * np.sin(a) + z * np.cos(a)]
     P, Q, N4 = R1(P), R1(Q), R1(N4); P[:, 0] -= d0; Q[:, 0] -= d0; lato = 1 if S.get('lato') is None and np.sin(-p[0]) > 0 else -1; lato = S.get('lato', lato)

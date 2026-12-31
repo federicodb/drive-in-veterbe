@@ -3,7 +3,7 @@
 import { posaCarreggiate } from './carreggiate.js';
 import { sgombra, sgombraVerde } from './sgombra.js';
 import { aNorma } from './norma.js';
-import { aggiungiMarciapiedi, marciapiediRegolari } from './marciapiedi.js';
+import { aggiungiMarciapiedi, marciapiediRegolari } from './marciapiedi.js'; import { sistemaQuestura } from './questura-carta.js';
 import { sistemaVeneto } from './veneto.js';
 import { sistemaDante, terrazzaDante } from './dante.js';
 import { ringhiere, qualeRinghiera } from './ringhiere.js';
@@ -48,7 +48,7 @@ export async function loadCarta() {
   const carta = Object.assign(decodifica(tb, cb), { percorsi, vernice });
   solettaDuomo(carta);
   for (const p of carta.ponti) if (p.r.some(q => Math.hypot(q[0] + 196.7, q[1] + 1606.6) < .5)) p.r = p.r.map(q => q[1] > -1609 && q[0] > -206 ? [q[0] + 1, q[1] + 4] : q[1] < -1619.5 && q[0] < -197 ? [q[0] - 1.1, q[1] - 2.9] : q);   /* via Baracca: l'impalcato raggiunge la strada prima della scarpata, da tutti e due i lati */
-  stradeMorte(carta); sistemaCrispi(carta); sistemaVeneto(carta); sistemaDante(carta); girataPellegrino(carta); aggiungiMarciapiedi(carta); marciapiediRegolari(carta); piazzeLastricate(carta); sistemaPonti(carta); liberaDaiGradini(carta); carta.sgombrati = sgombra(carta); carta.verdeSgombro = sgombraVerde(carta); carta.norma = aNorma(carta);
+  stradeMorte(carta); sistemaCrispi(carta); sistemaVeneto(carta); sistemaDante(carta); girataPellegrino(carta); aggiungiMarciapiedi(carta); marciapiediRegolari(carta); sistemaQuestura(carta); piazzeLastricate(carta); sistemaPonti(carta); liberaDaiGradini(carta); carta.sgombrati = sgombra(carta); carta.verdeSgombro = sgombraVerde(carta); carta.norma = aNorma(carta);
   if (!globalThis.__senzaRaccordi) { raccordaPonti(carta); sottoIlPonte(carta, quotaSu); posaGradini(carta); } posaCarreggiate(carta, piane); sottoIlPonte(carta, quotaSu); scalaDuomo(carta); chiudiTrincea(carta); if (!globalThis.__senzaScavo) scavaSottopasso(carta); terrazzaDante(carta); muroSanBiele(carta); scavaGallerie(carta); scavaPonteFerrovia(carta); const F = await Promise.all(zone); unisciZone(carta, F); if (F.some(Boolean)) verdeSullaCucitura(carta); return carta;
 }
 
@@ -83,7 +83,7 @@ function decodifica(tb, cb, base = null) {
     confine: c.confine.map(L), pub: c.pub.map(P), marc: c.marc.map(P), ponti: c.ponti.map(([r, z, m]) => pulisci({ r: L(r), z: z.map(e => e / 50 - t.base), m: m / 50 - t.base })),
     // via Marconi: il filare rilevato sull'ortofoto 2023 separa le due corsie dalla fascia di sosta a monte, quindi la carreggiata è più stretta e spostata a valle
     strade: c.strade.map(([n, kind, sf, car, oneway, lanes, w, o, mL, mR, rot, ponte, l, segn]) => ({ n, kind, s: sf, car: !!car, oneway, lanes, w: n === 'Via Guglielmo Marconi' ? 6.2 : w / s, o: n === 'Via Guglielmo Marconi' ? -1.3 : o / s, mL: mL / s, mR: mR / s, roundabout: !!rot, ponte, segn: segn ?? 0, p: L(l) })),
-    arredi: c.arredi, semafori: c.semafori || [], alberi: c.alberi.map(p => [p[0] / s, p[1] / s]), boschi: c.boschi.map(P), chiome: (c.chiome || []).map(([x, z, r, k]) => [x / 10, z / 10, r / 10, k]), soste: (c.soste || []).map(([x, z, a, k]) => [x / s, z / s, a / 100, k]), porte: c.porte, ingressi: c.ingressi, mura: c.mura.map(L), interno: L(c.interno)
+    arredi: c.arredi, semafori: c.semafori || [], alberi: c.alberi.map((p, i) => c.alberiR ? [p[0] / s, p[1] / s, undefined, c.alberiR[i] / 10] : [p[0] / s, p[1] / s]), boschi: c.boschi.map(P), chiome: (c.chiome || []).map(([x, z, r, k]) => [x / 10, z / 10, r / 10, k]), soste: (c.soste || []).map(([x, z, a, k]) => [x / s, z / s, a / 100, k]), porte: c.porte, ingressi: c.ingressi, mura: c.mura.map(L), interno: L(c.interno)
   };
   return carta;
 }

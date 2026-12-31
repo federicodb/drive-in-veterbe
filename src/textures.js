@@ -183,8 +183,7 @@ export function groundMaterial(T,shared,marc=false){
      col*=mix(1.,.55,damp);col*=mix(1.,.78,smoothstep(.75,.35,k.a));        // sporco nei punti riparati
      diffuseColor.rgb*=col;`)
     .replace('#include <roughnessmap_fragment>','float roughnessFactor=clamp(mix(mix(a.a,a.a*mix(.62,.92,lontano),damp)+wb*lontano*.16,mix(.05,.24,lontano),wet),.04,1.);')
-    .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
-     if(uLit>.01)totalEmissiveRadiance+=diffuseColor.rgb*kF.b*uLit*vec3(1.,.84,.62)*2.6*smoothstep(150.,230.,length(q-uO));`)
+    
     .replace('#include <normal_fragment_maps>',`vec2 nt=((n.xy*2.-1.)*(1.-lontano*.6)+(mic.gb*2.-1.)*near*.10)*(1.-wet*.96);
      normal=normalize((viewMatrix*vec4(normalize(N0+vec3(nt.x,0.,nt.y)),0.)).xyz);`)
     .replace('#include <aomap_fragment>',AO_SUOLO)};REFL.suolo.add(m);m.customProgramCacheKey=()=>'suolo'+(marc?'m':'');

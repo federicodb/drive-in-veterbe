@@ -81,7 +81,7 @@ export function creaDanni({ scene, mobile }) {
     vive,
     /** v: scheda dell'auto; p (mondo): punto; dir (mondo): verso del colpo; dv: velocità presa */
     colpo(v, p, dir, dv) {
-      const S = STYLES[v.style], src = CARR[v.style + '_a'] || CARR[v.style + '_b']; if (!src || S.fermo || dv < 1.6) return; let o = v.danno;
+      const S = STYLES[v.style], src = [CARR[v.style + '_a'], CARR[v.style + '_b']].find(g => g?.attributes.position.count < 2e4) || CARR[v.style + '_b'] || CARR[v.style + '_a']; if (!src || S.fermo || dv < 1.6) return; let o = v.danno;
       if (!o) { if (vive.length >= MAX) via(vive.reduce((a, b) => a.d > b.d ? a : b)); const g = src.clone(); o = v.danno = { v, m: new THREE.Mesh(g, materia(S, v.color)), L: lamiera(g), d: 0, tot: 0, vista: false }; o.m.castShadow = false; o.m.receiveShadow = true; o.m.matrixAutoUpdate = false; o.m.visible = false; root.add(o.m); vive.push(o); }
       const c = Math.cos(v.yaw), s = Math.sin(v.yaw), loc = (x, y, z) => V(x * c - z * s, y, x * s + z * c), a = loc(p.x - v.x, p.y - v.y, p.z - v.z), e = loc(dir.x, 0, dir.z).normalize(); faccia(a, e, S.W / 2, S.L / 2); a.y = cl(a.y, .3, S.H * .62); o.L.colpo(a, e, dv, .55); o.tot = Math.min(1, o.tot + quota(dv));
     },

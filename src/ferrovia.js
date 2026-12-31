@@ -13,7 +13,7 @@ function scatola(b, x0, x1, y0, y1, z0, z1, c) { quad(b, [x0, y0, z1], [x1, y0, 
 
 const PIETRISCO = lin('#6b655d'), FERRO = lin('#5b4a40'), LUCIDO = lin('#a9a7a2'), TRAVERSA = lin('#8b867c'), PALO = lin('#8c9396'), CEMENTO = lin('#9a958a'), MURO = lin('#5f5a52'), BUIO = lin('#15130f');
 
-export function creaFerrovia({ dati, world, RAPIER, fix, mobile }) {
+export function creaFerrovia({ dati, city, world, RAPIER, fix, mobile }) {
   const root = new THREE.Group(), pezzi = [], M = { tutto: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .92 }), ferro: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .38, metalness: .55 }), tubo: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .95, emissive: '#ffe2b8', emissiveIntensity: 0 }), lampade: new THREE.MeshBasicMaterial({ color: '#ffe9c4' }) };
   const L = {}; for (const k in dati.linee) { const { p, g } = dati.linee[k], S = [0]; for (let i = 1; i < p.length; i++) S.push(S[i - 1] + Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1])); L[k] = { p, g, S, tot: S.at(-1) }; }
   // la Viterbo–Attigliano parte dal terzo binario e si riunisce dopo la stazione
@@ -55,9 +55,11 @@ export function creaFerrovia({ dati, world, RAPIER, fix, mobile }) {
   mesh(lamp, M.lampade, false);
 
   // ---- linea aerea: pali e filo, mai in galleria
+  // un palo non sta mai su una via, né la scavalca partendo dall'asfalto: si sposta lungo la linea fino al terrapieno; se non c'è posto poggia sull'impalcato
+  const inStrada = (c, y) => { if (y - H(...c) > 4.5) return true; const r = city?.nearRoad?.(c[0], c[1], r => r.car); return !!r && Math.hypot(c[0] - r.x, c[1] - r.z) < r.r.w / 2 + Math.abs(r.r.o || 0) + .5 && (city.pub?.(c[0], c[1]) ?? 1) > 0; };
   for (const k in L) { const { p, g } = L[k], b = nuovo(); let prima = null, conta = 0;
-    for (let i = 4; i < p.length; i++) { if (g[i]) { prima = null; conta = 0; continue; } if (conta++ % 11) continue; const u = versore(p, i), n = [-u[1], u[0]], q = p[i], d = i % 2 ? 1 : 1, c = [q[0] + n[0] * 3.1 * d, q[1] + n[1] * 3.1 * d], y = q[2]; const occupato = Object.values(L).some(o => o !== L[k] && o.p.some(e => Math.hypot(e[0] - c[0], e[1] - c[1]) < 2.2));
-      if (!occupato) { scatola(b, c[0] - .1, c[0] + .1, Math.min(y, H(...c)) - .3, y + 7, c[1] - .1, c[1] + .1, PALO); const A = [c[0], y + 6.3, c[1]], B = [q[0], y + 5.75, q[1]]; quad(b, A, B, [B[0], B[1] + .06, B[2]], [A[0], A[1] + .06, A[2]], [u[0], 0, u[1]], PALO); quad(b, A, B, [B[0], B[1] + .06, B[2]], [A[0], A[1] + .06, A[2]], [-u[0], 0, -u[1]], PALO); }
+    for (let i = 4; i < p.length; i++) { if (g[i]) { prima = null; conta = 0; continue; } if (conta++ % 11) continue; const piede = i => { const u = versore(p, i), q = p[i]; return [q[0] - u[1] * 3.1, q[1] + u[0] * 3.1]; }, j = [0, 1, -1, 2, -2, 3, -3, 4, -4].map(k => i + k).find(j => j > 3 && j < p.length && !g[j] && !inStrada(piede(j), p[j][2])), qui = j ?? i, u = versore(p, qui), q = p[qui], c = piede(qui), y = q[2], sospeso = j === undefined; const occupato = Object.values(L).some(o => o !== L[k] && o.p.some(e => Math.hypot(e[0] - c[0], e[1] - c[1]) < 2.2));
+      if (!occupato) { (root.userData.pali ||= []).push([c[0], c[1], sospeso, j !== undefined && j !== i]); scatola(b, c[0] - .1, c[0] + .1, (sospeso ? y - .6 : Math.min(y, H(...c)) - .3), y + 7, c[1] - .1, c[1] + .1, PALO); const A = [c[0], y + 6.3, c[1]], B = [q[0], y + 5.75, q[1]]; quad(b, A, B, [B[0], B[1] + .06, B[2]], [A[0], A[1] + .06, A[2]], [u[0], 0, u[1]], PALO); quad(b, A, B, [B[0], B[1] + .06, B[2]], [A[0], A[1] + .06, A[2]], [-u[0], 0, -u[1]], PALO); }
       const F = [[q[0], y + 5.3, q[1]], [q[0], y + 6.1, q[1]]]; if (prima) F.forEach((f, j) => { const a = prima[j], m = [-(f[2] - a[2]), 0, f[0] - a[0]], l = Math.hypot(m[0], m[2]) || 1; for (const s of [1, -1]) quad(b, a, f, [f[0], f[1] + .022, f[2]], [a[0], a[1] + .022, a[2]], [m[0] / l * s, 0, m[2] / l * s], BUIO); }); prima = F; }
     const o = new THREE.Mesh(geo(b), M.tutto); o.castShadow = false; root.add(o); pezzi.push(o); }
 

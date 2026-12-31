@@ -26,7 +26,7 @@ import { creaAdas, quadroAdas } from './adas.js';
 import { frase } from './avvio.js';
 import { caricaIndirizzi, cercaIndirizzo } from './indirizzi.js';
 import { creaEnergia, PEDALE } from './energia.js'; let enT = 0;
-import { creaPilota } from './pilota.js'; import { creaAttori } from './attori.js'; import { creaLegge, NOMI as LIVELLI } from './legge.js';
+import { creaPilota } from './pilota.js'; import { creaAttori } from './attori.js'; import { autoDellaQuestura } from './questura.js'; import { creaLegge, NOMI as LIVELLI } from './legge.js';
 import { creaZoro } from './zoro.js'; import { CORPI, lampeggianti } from './servizio.js'; import { creaIngombri } from './ingombri.js';
 import { cadutaMezzo, scambio, MASSA } from './cadute.js';
 import { creaBambole, GRUPPO_SELLA, GRUPPO_TUTTI } from './bambola.js';
@@ -43,21 +43,21 @@ import { creaMemoria } from './memoria.js';
 import { creaNebbia } from './nebbia.js';
 import { creaPartita } from './partita.js';
 import { creaBottega } from './bottega.js';
-import { elaborato, tira } from './officina.js';
+import { CON_ADAS, elaborato, tira } from './officina.js';
 import { creaDanni, dannoMio } from './danni.js';
 import { vernicia, verniciabile } from './vernice.js';
 import { creaPlancia } from './plancia.js';
 import { usaCaschi } from './casco.js';
 import { MEZZI, CLASSI, ABITI, PERSONE, NOME_CLASSE } from './catalogo.js';
 import { mettiMotoInSosta, droneModel, motoSpeciale, specialeDueRuote, usaElettrici } from './speciali.js';
-import { motorino, spinta, corpoAuto, misure, mezziDiStrada } from './mezzi.js';
+import { motorino, usaScooter, spinta, corpoAuto, misure, mezziDiStrada } from './mezzi.js';
 import { parametri, scocca } from './physics/varianti.js';
 import { creaAppoggio } from './appoggio.js';
 import { creaQuota } from './suolo.js';
 import { creaCamera } from './camera.js';
 import { creaNavigatore } from './naviga.js';
 import { creaSegnali, fmt } from './segnali.js';
-import { playerCar, motoModel, biciModel, Builder, vehicleMaterial, buildFleet, contactShadow, ombraDueRuote, useCarLibrary, STYLES, daBlender } from './vehicles.js';
+import { CARR, playerCar, motoModel, biciModel, Builder, vehicleMaterial, buildFleet, contactShadow, ombraDueRuote, useCarLibrary, STYLES, daBlender } from './vehicles.js';
 import { loadModel } from './assets.js';
 import { sound } from './sound.js';
 import { creaGomme, onda, ss } from './gomme.js';
@@ -66,7 +66,9 @@ import { patchPBR } from './render/phases.js';
 import { creaAptico } from './aptico.js';
 import { creaOmbraLarga, ombreInDueTempi } from './render/ombre.js';
 import { cullInstances } from './instcull.js';
-import { cuociLume } from './render/lume.js';
+import { vestiFacchino } from './facchino.js';
+import { targaMoto } from './retro.js';
+import { cuociLume, preparaLume, uLume, uLumeC, uLumeA } from './render/lume.js';
 import { creaLampioni, creaFari } from './luci.js';
 import { VISTA } from './merge.js';
 import { loadCat } from './cat.js';
@@ -177,11 +179,13 @@ export async function start(data) {
   sky.scale.setScalar(10);
   const memoria = creaMemoria(), scelte = memoria.d.scelte, vernici = memoria.d.vernici; const legge = creaLegge(memoria); let partita = null, plancia = null, bottega = null;
   if (!PERSONE[scelte.persona]) scelte.persona = 'uomo1';
-  const [gElettrici, gAutoev, gCaschi, gAuto, gParco, gMoto, gBici, gente] = await Promise.all([loadModel('elettrici'), loadModel('autoev'), loadModel('caschi').catch(() => null), loadModel('parco_nostro'), loadModel('parco'), loadModel('moto'), loadModel('bici'), loadPeople(['uomo1', scelte.persona])]);
+  const [gNuove, gScooter, gElettrici, gCaschi, gParco, gMoto, gBici, gente] = await Promise.all([loadModel('nuove'), loadModel('scooter'), loadModel('elettrici'), loadModel('caschi').catch(() => null), loadModel('parco'), loadModel('moto'), loadModel('bici'), loadPeople(['uomo1', scelte.persona])]);
   // chi si interpreta: personaggio e abito scelti nel guardaroba, uguali a piedi e su ogni mezzo
-  const veste = () => (ABITI[scelte.abito] || ABITI.quotidiano), fascia = (M, c = veste().fascia) => { if (!c) return M; const B = new Builder(), n = 22, giro = (y, r) => Array.from({ length: n + 1 }, (_, i) => { const a = i / n * 6.2832; return V(Math.sin(a) * .172 * r, y, Math.cos(a) * .128 * r + .008); }); B.tube(giro(1.035, 1), .021, 'paint', 7, 1, 1.5).tube(giro(1.075, .985), .021, 'paint', 7, 1, 1.5).tube([V(.165, 1.04, .03), V(.185, .90, .05), V(.18, .74, .045)], [.020, .026, .030], 'paint', 7, .5, 1.4); const o = new THREE.Mesh(B.geometry(), vehicleMaterial(c)); o.castShadow = true; M.G.updateMatrixWorld(true); M.G.add(o); M.bones.pelvis.attach(o); return M; };
-  const io = (o = {}) => fascia(makePerson(gente[scelte.persona] || gente.uomo1, { ...o, tinte: { ...o.tinte, ...veste().tinte } }));
-  if (gCaschi) usaCaschi(daBlender(gCaschi)); usaElettrici(gAuto); useCarLibrary(gParco, true); usaElettrici(gElettrici); usaElettrici(gAutoev); mettiMotoInSosta(); mezziDiStrada(gente);
+  const veste = () => (ABITI[scelte.abito] || ABITI.quotidiano), fascia = (M, a = veste()) => { if (a.facchino) return vestiFacchino(M); const c = a.fascia; if (!c) return M; const B = new Builder(), n = 22, giro = (y, r) => Array.from({ length: n + 1 }, (_, i) => { const a = i / n * 6.2832; return V(Math.sin(a) * .172 * r, y, Math.cos(a) * .128 * r + .008); }); B.tube(giro(1.035, 1), .021, 'paint', 7, 1, 1.5).tube(giro(1.075, .985), .021, 'paint', 7, 1, 1.5).tube([V(.165, 1.04, .03), V(.185, .90, .05), V(.18, .74, .045)], [.020, .026, .030], 'paint', 7, .5, 1.4); const o = new THREE.Mesh(B.geometry(), vehicleMaterial(c)); o.castShadow = true; M.G.updateMatrixWorld(true); M.G.add(o); M.bones.pelvis.attach(o); return M; };
+  const io = (o = {}) => fascia(makePerson(gente[scelte.persona] || gente.uomo1, { ...o, tinte: { ...o.tinte, ...veste().tinte }, aspetto: { ...o.aspetto, ...veste().aspetto } }));
+  // le auto nuove arrivano leggere (traffico e soste); il modello da guidare si carica in sottofondo, uno alla volta, dopo l'avvio
+  const leggere = new Set(), arrivi = {}, dettaglia = c => leggere.has(c) ? arrivi[c] ||= loadModel('auto/' + c).then(g => { usaElettrici(g); leggere.delete(c); }, e => { delete arrivi[c]; console.warn('modello', c, e); throw e; }) : Promise.resolve();
+  if (gCaschi) usaCaschi(daBlender(gCaschi)); useCarLibrary(gParco, true); usaElettrici(gElettrici); usaElettrici(gScooter); usaElettrici(gNuove); { const mia = MEZZI[scelte.auto]?.corpo; for (const k in CARR) if (k.endsWith('_b') && !CARR[k.slice(0, -1) + 'a']) { CARR[k.slice(0, -1) + 'a'] = CARR[k]; leggere.add(k.slice(0, -2)); } if (leggere.has(mia)) await dettaglia(mia).catch(() => {}); } usaScooter(); mettiMotoInSosta(); mezziDiStrada(gente);
   const fleet = buildFleet(mobile);
   scene.add(fleet.root);
   const urbanGroup = buildUrban(city, T, RAPIER, world, fleet, mobile);
@@ -267,7 +271,7 @@ export async function start(data) {
   function reato(tipo, v) { if (esente()) return; if (legge.fatto(tipo, v)) avvisaLegge(); }
   const avvisaLegge = () => { note(['', 'Ti hanno segnalato: accosta e aspetta la pattuglia', 'Sei ricercato: fermati o andrà peggio', 'Ti cercano tutti: se ti prendono è un arresto'][legge.st.livello], 4200); snd.hit(740, .2, .22, 3); };
   let approntaT = 0;
-  const QUESTURA = { x: 287, z: 914 }; let oraPrima = null, verT = 0;
+  const QUESTURA = { x: 286, z: 914 }; let oraPrima = null, verT = 0;
   function verbale(titolo, testo, nero, poi) { const e = $('verbale'); $('ver-titolo').textContent = titolo; $('ver-testo').textContent = testo; e.hidden = false; e.classList.toggle('nero', !!nero); clearTimeout(verT); const via = () => { clearTimeout(verT); if (e.hidden) return; e.hidden = true; poi?.(); }; $('ver-ok').onclick = via; verT = setTimeout(via, nero ? 9000 : 6500); }
   /** Toglie il mezzo in uso; se era in prestito la sfida finisce e basta. */
   function sequestra() { const id = P[mode].tipo; if (partita.corso && !partita.corso.esito) partita.ferma('Ti hanno fermato'); if (!partita.ha(id) || !legge.sequestra(id)) return ''; memoria.scrivi(); return MEZZI[id].nome; }
@@ -313,7 +317,7 @@ export async function start(data) {
     if (e.code === 'KeyV' && mode === 'gatto') { gattoFuori = !gattoFuori; note(gattoFuori ? 'Visuale esterna' : 'Dashcam sul dorso'); }
     if (e.code === 'KeyV' && !e.repeat && (mode === 'moto' || mode === 'bici' || mode === 'auto' || mode === 'drone') && !tra?.viaggio) { ampia = !ampia; note(ampia ? 'Inquadratura larga' : 'Inquadratura vicina'); }
     if (e.code === 'KeyR' && mode) P[mode].reset();
-    if (e.code === 'KeyZ' && mode && !(mode === 'auto' && MEZZI[auto.tipo].assistita)) zoomMappa(); else if (e.code === 'KeyZ' && mode && !e.repeat) cambiaZoro();
+    if (e.code === 'KeyZ' && mode && !((mode === 'auto' || mode === 'moto') && MEZZI[P[mode].tipo].assistita)) zoomMappa(); else if (e.code === 'KeyZ' && mode && !e.repeat) cambiaZoro();
     if (e.code === 'KeyC' && mode) avvisa();
     if (e.code === 'KeyF' && mode) { if (!$('corsa').hidden && !$('corsa-fai').hidden || !bottega?.apri()) tra?.premi(); }
     if (e.code === 'KeyV' && tra?.viaggio) tra.vista();
@@ -321,9 +325,9 @@ export async function start(data) {
     if (e.code === 'KeyU') audio(!$('snd').checked);
     if (e.code === 'KeyG' && mode && data) { e.preventDefault(); apriDove($('dove').hidden); }
     if (e.code === 'KeyP' && mode) openRealPhoto();
-    if (/^Control/.test(e.code) && !e.repeat) { ctrlT = performance.now(); if (mode === 'auto' && MEZZI[auto.tipo].assistita) { e.preventDefault(); cambiaAdas(); } }
+    if (/^Control/.test(e.code) && !e.repeat) { ctrlT = performance.now(); if (assisteOra()) { e.preventDefault(); cambiaAdas(); } }
     if ((e.code === 'KeyK' || /^Control/.test(e.code)) && !e.repeat && mode === 'drone' && drone.pilota.ce()) { e.preventDefault(); drone.pilota.cambia(); }
-    if (e.code === 'KeyK' && mode === 'auto' && MEZZI[auto.tipo].assistita) cambiaAdas();
+    if (e.code === 'KeyK' && assisteOra()) cambiaAdas();
     if (e.code === 'KeyT' && mode) {
       const k = aria.stato === 'pioggia' ? 'schiarita' : 'pioggia'; if (aria.scelta === 'auto') aria.vai(k); else { aria.scegli(k); $('meteo').value = k; giorno_ = -1; }
       note(k === 'pioggia' ? 'Si sta mettendo a piovere' : 'Smette di piovere');
@@ -460,6 +464,14 @@ export async function start(data) {
   const paretiA = (x, y, z, dx, dz, L) => { daM.x = x; daM.y = y; daM.z = z; dirM.x = dx; dirM.z = dz; raggioM.origin = daM; raggioM.dir = dirM; const h = world.castRayAndGetNormal(raggioM, L, true, undefined, undefined, undefined, undefined, c => (!c.parent() || c.parent().isFixed()) && !city.velo?.has(c.handle)); return h && Math.abs(h.normal.y) < .5 ? h.timeOfImpact ?? h.toi ?? L : L; };
   const adas = creaAdas({ traffico: life.traffico, fleet, city, stili: STYLES, navigatore: () => nav, raggio: paretiA }), quadro = quadroAdas($('adas')), adasG = {};
   try { adas.st.acceso = localStorage.getItem('viterbo-adas') !== '0'; } catch { /* resta acceso */ }
+  const assiste = id => !!MEZZI[id]?.assistita || CON_ADAS.includes(id) && !!memoria.d.modifiche[id]?.adas, assisteOra = () => (mode === 'auto' || mode === 'moto' || mode === 'bici') && assiste(P[mode].tipo);
+  /** L'assistente sulle due ruote elettriche: gli stessi occhi delle auto, tradotti in rotazione al secondo. Restituisce i comandi corretti, la rotazione da aggiungere e la frenata (m/s²). */
+  const AIUTO = { I: null, gira: 0, frena: 0 }, aiuta = (id, T, p, yaw, v, giro, I) => {
+    AIUTO.I = I; AIUTO.gira = AIUTO.frena = 0; if (I === idle || !assiste(id)) return AIUTO;
+    const passo = T.lati[1] * 1.4, a = adas.passo({ x: p.x, y: p.y, z: p.z, yaw, v, hw: T.lati[0], hl: T.lati[1], gas: I.gas, freno: I.brk, mano: I.act, sterzo: I.x, giro, passo, forte: T.assistita ? .8 : .45, guida: partita?.corso && !partita.corso.esito ? null : guida, meta: nav?.st.R ? { x: nav.st.tx, z: nav.st.tz } : null });
+    if (!adas.st.acceso) return AIUTO; AIUTO.gira = cl(v * Math.tan(cl((Math.abs(I.x) > .05 ? 0 : a.mira) + a.muro, -.6, .6)) / passo, -1.9, 1.9); AIUTO.frena = Math.min(a.frena, T.freno); const J = { ...I, x: I.x * a.filtro };
+    if (!I.gas && !I.brk) { if (a.gas < 0) J.brk = 1; else if (a.va) J.gas = a.gas; } if (AIUTO.frena > .5) J.gas = 0; if (a.suona) { a.suona = false; avvisa(); } AIUTO.I = J; return AIUTO;
+  };
   const cambiaAdas = () => { adas.st.acceso = !adas.st.acceso; try { localStorage.setItem('viterbo-adas', adas.st.acceso ? '1' : '0'); } catch { /* idem */ } note(adas.st.acceso ? 'Assistente acceso: legge la strada, tu comandi sempre' : 'Assistente spento: guidi senza aiuti'); };
   $('adas-scheda').onclick = () => mode === 'drone' ? drone.pilota.cambia() : cambiaAdas();
   let bPrima = -1e9, bAspetta = 0; function ripara() { const d = auto.danno; if (mode !== 'auto') return; if ((d?.totale || 0) < .002) { note('L’auto è già a posto'); return; } d.ripara(); snd.hit(420, .5, .18, .8, 'bandpass'); note('Auto come nuova'); }
@@ -474,13 +486,14 @@ export async function start(data) {
       for (let i = 0; i < 6; i++) { g.save(); g.translate(128, 128); g.rotate(i * Math.PI / 6 + .2); g.scale(1, .018); const q = g.createRadialGradient(0, 0, 0, 0, 0, 118); q.addColorStop(0, 'rgba(255,240,215,.75)'); q.addColorStop(1, 'rgba(255,240,215,0)'); g.fillStyle = q; g.fillRect(-128, -128 / .018, 256, 256 / .018); g.restore(); }
       const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; riflesso = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, fog: false })); riflesso.renderOrder = 50; scene.add(riflesso); }
     const v = V().copy(cam.position).sub(p), d = v.length(), q = Math.max(0, v.dot(f) / d), a = buio * (Math.pow(q, 3) * .9 + alto * .16); riflesso.visible = a > .01; if (a <= .01) return; riflesso.position.copy(p).addScaledVector(v, .12 / d); riflesso.material.opacity = Math.min(1, a); riflesso.scale.setScalar((.35 + 1.5 * Math.pow(q, 5)) * Math.min(2, .6 + d * .05)); }
-  let attori = null, zoro = null, solida = 0; const ZQ = new THREE.Quaternion(), ZE = new THREE.Euler();
-  const spegniZoro = perche => { if (!zoro?.st.attivo) return; zoro.ferma(); solida = 1; if (data) city.stream(auto.pos.x, auto.pos.z, 0, true); rimaterializza(); if (perche) note(perche); };
+  let attori = null, cortile = null, zoro = null, solida = 0, zoroIn = 'auto';      // zoroIn: auto o moto, chi sta guidando Zoro
+  const ZQ = new THREE.Quaternion(), ZE = new THREE.Euler();
+  const spegniZoro = perche => { if (!zoro?.st.attivo) return; zoro.ferma(); solida = 1; { const p = P[zoroIn].pos; if (data) city.stream(p.x, p.z, 0, true); } rimaterializza(); if (perche) note(perche); };
   /** Uscendo da Zoro la carrozzeria torna solida appena non c'è nessuno addosso: nessun urto nemmeno in quel momento. */
-  function rimaterializza() { if (!solida) return; const p = auto.pos, M = auto.A.mis; if (life.traffico.ost.some(o => !o.io && Math.abs((o.y ?? p.y) - p.y) < 3 && Math.hypot(o.x - p.x, o.z - p.z) < (o.hl || .4) + M.L / 2 + .3) && solida++ < 90) return; solida = 0; auto.fantasma(false); }
+  function rimaterializza() { if (!solida) return; const p = P[zoroIn].pos, M = zoroIn === 'moto' ? { L: 1.9 } : auto.A.mis; if (life.traffico.ost.some(o => !o.io && Math.abs((o.y ?? p.y) - p.y) < 3 && Math.hypot(o.x - p.x, o.z - p.z) < (o.hl || .4) + M.L / 2 + .3) && solida++ < 90) return; solida = 0; auto.fantasma(false); }
   function cambiaZoro() {
     if (zoro?.st.attivo) { spegniZoro('Guidi tu'); return; } if (partita?.corso && !partita.corso.esito) { note('In sfida guidi tu'); return; } if (!nav || tra?.viaggio) return;
-    zoro ||= creaZoro({ city, nav, traffico: life.traffico, fleet, stili: STYLES, luoghi: () => segnali.luoghi, ingombro: data ? creaIngombri(city, { giardini, lampioni: lampioni?.tutti, H }) : null }); if (zoro.parti(auto.pos, auto.heading, auto.S.v, guida)) { solida = 0; auto.fantasma(true); note('Zoro'); } else note('Da qui non si parte: torna in strada');
+    zoro ||= creaZoro({ city, nav, traffico: life.traffico, fleet, stili: STYLES, luoghi: () => segnali.luoghi, ingombro: data ? creaIngombri(city, { giardini, lampioni: lampioni?.tutti, H }) : null }); zoroIn = mode; if (zoro.parti(P[mode].pos, P[mode].heading, P[mode].S.v, guida)) { solida = 0; if (mode === 'auto') auto.fantasma(true); note('Zoro'); } else note('Da qui non si parte: torna in strada');
   }
   const cercaVarco = creaVarchi({ traffico: life.traffico, fleet, city }), QV = {}; let viaT = 0, viaA = null;
   const agevola = (p, yaw, v, giro, hw, hl, due, I) => {
@@ -604,7 +617,7 @@ export async function start(data) {
   const piegaMoto = mollaPiega(6, .50, .78), piegaBici = mollaPiega(5, .34, .70), pieghe = { moto: 0, bici: 0 };   // rad/s della molla, tetto, quota della piega fisica
 
   // ---------- 2. MOTO
-  const motoBase = (id, chi) => id === 'naked' ? motoModel(gMoto, chi) : specialeDueRuote(id) ? motoSpeciale(id, chi) : motorino(id, chi);
+  const motoBase = (id, chi) => targaMoto(id === 'naked' ? motoModel(gMoto, chi) : specialeDueRuote(id) ? motoSpeciale(id, chi) : motorino(id, chi), id);
   /** Le moto di servizio: telaio di una moto del gioco, colore del corpo e lampeggianti. */
   const motoDi = (id, chi) => { const q = MEZZI[id]; if (!q?.servizio) return motoBase(id, chi); const m = motoBase(q.base, chi); m.G.traverse(o => { const M = o.material; if (o.isMesh && o.name !== 'casco' && M?.userData?.u?.uPaint) { M.userData.u.uPaint.value.setHex(CORPI[q.servizio].base); M.userData.diserie = { c: CORPI[q.servizio].base, v: M.clearcoat }; } }); m.lampi = lampeggianti(m.body || m.G, null, null, true); return m; };
   const moto = (() => {
@@ -621,10 +634,18 @@ export async function start(data) {
     const p = V(s[0], H(...s), s[1]), o = p.clone();
     let yaw = Math.PI, oy = yaw, v = 0, vy = 0, air = false;
     let lx = 0, st = 0, lean = 0, pit = 0, wheelie = 0, wv = 0, suolo = p.y, oSuolo = p.y, pSuolo = 0, sus = 0, sv = 0, wr = 0, susV = 0, sterzoV = 0;
-    let rpm = 1400, gear = 0, sh = 0, freno = 0, blocca = 0, pattina = 0, coda = 0, oCoda = 0, wrD = 0, metri = 0;      // leva del freno, ruota dietro bloccata o che slitta, scodata
+    let rpm = 1400, gear = 0, sh = 0, freno = 0, blocca = 0, pattina = 0, coda = 0, oCoda = 0, trav = 0, giraV = 0, wrD = 0, metri = 0;      // leva del freno, ruota dietro bloccata o che slitta, scodata
     let maniA = 0; const cad = giuDaSella(12, () => M.persona, () => w.c);
     const S = { v: 0, rpm: 1400, gas: 0, slip: 0, surf: city.surface(...s), air: false, gear: 1 };
     const MGEAR = [2.8, 1.95, 1.45, 1.12, 0.9, 0.74];
+    /** Zoro in sella: traiettoria, velocità e quota le decide zoro.js; qui la piega che serve a tenere quella curva, le ruote e la scodata. */
+    let verso = 0; function magia(I) {
+      const z = zoro.passo(DT, p, I.x, guida, T.lati[1] * 1.4); if (z.fine) { spegniZoro('Arrivo: guidi tu'); return; } const mira = z.v > 1 ? Math.atan2(z.vx, z.vz) : z.yaw, giro = Math.abs(wrap(mira - verso)) < .5 ? wrap(mira - verso) / DT : 0; verso = mira;
+      oY = Y; oPit = pit; oSuolo = suolo; p.x += z.vx * DT; p.z += z.vz * DT; p.y = z.y; yaw = z.yaw; v = z.v; w.put(p); vy = wv = 0; air = false; wheelie = damp(wheelie, 0, 6, DT); pit = damp(pit, z.sale + wheelie, 14, DT); suolo = Y = p.y; pSuolo = z.sale;
+      lean = damp(lean, cl(Math.atan(v * giro / 9.81), -.98, .98), 8, DT); st = z.sterzo * 1.5 * Math.max(1, v * .22); blocca = pattina = trav = 0; giraV = coda = damp(coda, 0, 8, DT); wr += v / M.ruote.RA * DT; wrD += v / M.ruote.RA * DT; sus = damp(sus, 0, 8, DT);
+      const u = S.surf = city.surface(p.x, p.z, p.y), k = cl((Math.abs(z.deriva) - .07) / .4, 0, 1), m = { x: Math.sin(yaw), z: Math.cos(yaw) }; if (k > .02) gomme.ruota('moto', { p: V(p.x - m.x * .7, p.y, p.z - m.z * .7), muso: m, v, vx: z.vx, vz: z.vz, k, fondo: u.k, wet: u.wet ? 1 : 0, largo: .15, dt: DT, gira: k > .3 }); else skid.add('moto', p, V(m.x, 0, m.z), 0); skid.add('motoA', p, V(m.x, 0, m.z), 0);
+      energia.passo(DT, tipo, v, { m: T.massa, cx: T.cx * T.massa, kW: T.elettrica.kW, pend: z.sale, aria: false, tira: true }); M.tail.emissiveIntensity = .8 + day.dark * .4; S.v = v; S.rpm = rpm = 1400 + v / T.vmax * 9000; S.gas = .8; S.slip = k; S.air = false; S.pend = z.sale; S.gear = 'Z';
+    }
 
     return {
       S, pos: p, fov: 62, w, get M() { return M; }, get tipo() { return tipo; }, monta, vesti,
@@ -633,7 +654,7 @@ export async function start(data) {
       place(pos, heading) {
         p.copy(pos); o.copy(pos);
         yaw = oy = heading;
-        v = vy = lean = wheelie = 0; cad.chiudi();
+        v = vy = lean = wheelie = trav = coda = giraV = oCoda = 0; cad.chiudi();
         camera.taglia();
         const P = terra.calcola(p, yaw, 0); pit = oPit = P.pit; p.y = o.y = Y = oY = suolo = oSuolo = P.y; pSuolo = P.pit;
         w.put(p);
@@ -646,7 +667,9 @@ export async function start(data) {
       /** Colpo subito: si perde velocità e, se è forte, si cade di lato e ci si rialza. */
       botta(dv) { partita?.urto(); cad.prova(dv * (T.stabile || 1), v, lean, yaw); v = Math.max(0, v - dv); sh = Math.min(1, sh + dv * .1); },
       step(I) {
-        o.copy(p); oy = yaw; oCoda = coda; if (cad.attiva) { I = idle; v = cad.passo(DT, v, city.surface(p.x, p.z, p.y).wet); }
+        o.copy(p); oy = yaw; oCoda = giraV; if (cad.attiva) { I = idle; v = cad.passo(DT, v, city.surface(p.x, p.z, p.y).wet); }
+        if (zoro?.st.attivo && zoroIn === 'moto') { if (I.brk || I.act || cad.attiva || !T.assistita) spegniZoro('Guidi tu'); else { magia(I); return; } }
+        const A_ = aiuta(tipo, T, p, yaw, v, st, I); I = A_.I;
         const f = V(Math.sin(yaw), 0, Math.cos(yaw));
         let u = S.surf = city.surface(p.x, p.z, p.y); if (T.terra && (u.k === 'erba' || u.k === 'sterrato')) u = { ...u, grip: Math.max(u.grip, .86), drag: u.drag * .35, rough: u.rough * .55 };   // gomme tassellate e sospensioni lunghe
         oY = Y; oPit = pit;
@@ -659,6 +682,7 @@ export async function start(data) {
         const boost = I.run ? 1.2 : 1.0;
         if (!air) {
           if (I.gas) F = I.gas * Math.min(T.spinta * boost, u.grip * 10.5 * (T.presa || 1), T.potenza / Math.max(1, v)) * cl((T.vmax * 1.012 - v) / (T.vmax * .015), 0, 1);
+          if (T.belva && F > 0) F *= 1 - .8 * cl(Math.abs(trav) / .5, 0, 1) * ss(6, 14, v);      // di traverso la potenza va in fumo: in curva non scappa via
           F = suPerLaVia('moto', F, slope, v); S.pend = slope;
           if (T.elettrica && !I.gas && !I.brk && v > .3) F -= PEDALE * cl(.45 + v / 6, 0, 1);      // un pedale solo: a gas lasciato il motore frena e ricarica
           if (I.brk) {
@@ -669,6 +693,7 @@ export async function start(data) {
           if (!I.gas && !I.brk && Math.abs(v) < .4 && 9.81 * Math.sin(-slope) < .3) F = -v * 5;
         }
         const prevV = v;
+        if (A_.frena && !air && v > 0) F -= Math.min(A_.frena * Math.min(1, u.grip), v / DT);
         v += F * DT;
         if (v < 0 && !I.brk) v = 0;
 
@@ -682,8 +707,11 @@ export async function start(data) {
         // Sterzo e piega realistica in curva
         const gripLim = Math.max(2.0, u.grip * 11.5 * (T.presa || 1));
         const maxTurn = Math.min(2.3, gripLim / Math.max(2.8, av)) * T.sterzo;
-        st = damp(st, -I.x * maxTurn, air ? 1.2 : 5, DT);
-        const yr = st * (T.impenna === 2 ? 1 - .5 * cl(wheelie / .6, 0, 1) : 1) * cl(av / 2.0, .25, 1) * (v < -.1 ? -1 : 1) * (air ? .3 : 1);
+        st = damp(st, -I.x * maxTurn, air ? 1.2 : T.belva ? 8 : 5, DT);
+        if (T.belva) { // traverso comandato: gas e sterzo aprono la coda, Spazio la apre di più; lasciando torna dritta da sola. L'angolo è limitato, quindi non si va mai in testacoda
+          const tx = air || cad.attiva || v < 4 ? 0 : -I.x * (I.act ? .52 : I.gas ? .36 : I.brk ? .24 : 0) * ss(4, 9, v) * (1 - .55 * ss(30, 60, v)); trav = damp(trav, tx, Math.abs(tx) > Math.abs(trav) ? 5.5 : 8, DT); }
+        else trav = 0;
+        const yr = st * (1 + .5 * Math.abs(trav)) * (T.impenna === 2 ? 1 - .5 * cl(wheelie / .6, 0, 1) : 1) * cl(av / 2.0, .25, 1) * (v < -.1 ? -1 : 1) * (air ? .3 : 1) + (air ? 0 : A_.gira);
         const vr = agevola(p, yaw, v, yr, T.lati[0], T.lati[1], true, I); lx = damp(lx, air || cad.attiva ? 0 : vr.lato, 9, DT); if (vr.frena && v > 5 && !air) v -= Math.min(v - 4, vr.frena * DT);     // nessun varco: si alza il piede
         yaw += (yr + (air ? 0 : vr.dritto)) * DT;
         const targetLean = cl(Math.atan(v * yr / 9.81) * 1.15 - lx * .07, -.72, .72);
@@ -691,7 +719,7 @@ export async function start(data) {
 
         // Impennata leggera con Spazio / accelerazione forte, beccheggio in frenata
         const accel = (v - prevV) / DT;
-        const wantWheelie = (T.impenna === 1 && I.act && I.gas && v > 3 && v < 22 && !air) ? 0.32 : 0;
+        const wantWheelie = (T.impenna === 1 && I.act && I.gas && v > 3 && v < 22 && !air && !(T.belva && I.x)) ? 0.32 : T.belva && I.gas && !I.x && v > 2 && v < 24 && !air ? .09 : 0;
         if (T.impenna !== 2) wheelie = damp(wheelie, wantWheelie + cl(accel * 0.001, -.01, .01), 8, DT);
         if (T.impenna === 2) { // leggera e corta: con troppo gas l'avantreno si alza da solo, togliendolo (o frenando) scende. Oltre i 55° ci pensa chi guida: non si ribalta. Freno e Spazio: si alza dietro
           const G = air || cad.attiva ? 0 : I.gas * Math.min(T.spinta * boost, u.grip * 10.5 * (T.presa || 1), T.potenza / Math.max(1, v)) + (I.act && I.gas && v > 2 ? 2.5 : 0), giu = I.brk && I.act && v > 5 && wheelie < .05;
@@ -739,17 +767,17 @@ export async function start(data) {
 
         { // la ruota dietro: in frenata si scarica e striscia a strappi, a gas spalancato da fermi slitta; la coda si muove di conseguenza
           metri += Math.max(av, pattina * 5) * DT; const molle = /erba|sterrato/.test(u.k), n = onda(metri * .22, 1), n2 = onda(metri * .9, 2), scarica = (u.wet || molle ? .8 : .28 + .4 * cl(freno * T.freno / 10, 0, 1)) * ss(2.5, 9, av);
-          const vB = !air && I.brk && v > 2.5 ? cl(scarica * (.45 + 1.1 * n) * freno * freno + (I.act && T.impenna !== 2 ? .6 : 0), 0, 1) : !air && Math.abs(lean) > .5 && u.wet ? .4 * n : 0, vP = !air && I.gas > .7 && !I.brk && v > -.1 ? cl(cl((T.spinta * boost - 4) / 5, 0, 1) * (1 - ss(2, u.wet || molle ? 13 : 8, av)) * (.5 + .6 * n2) / Math.max(.6, u.grip), 0, 1) : 0;
+          const vB = !air && I.brk && v > 2.5 ? cl(scarica * (.45 + 1.1 * n) * freno * freno + (I.act && T.impenna !== 2 ? .6 : 0), 0, 1) : !air && Math.abs(lean) > .5 && u.wet ? .4 * n : 0, vP = !air && I.gas > .7 && !I.brk && v > -.1 ? cl(cl((T.spinta * boost - 4) / 5, 0, 1) * (1 - ss(T.belva ? 7 : 2, T.belva ? 24 : u.wet || molle ? 13 : 8, av)) * (.5 + .6 * n2) / Math.max(.6, u.grip), 0, 1) : 0;
           blocca = damp(blocca, vB, vB > blocca ? 9 : 6, DT); pattina = damp(pattina, vP, vP > pattina ? 12 : 5, DT);
-          coda = damp(coda, air || cad.attiva ? 0 : cl((lean * .55 + (onda(metri * .13, 5) - .5) * .34) * blocca * ss(3, 10, av) + (onda(metri * .5, 6) - .5) * .22 * pattina, -.26, .26), 5.5, DT);
+          coda = damp(coda, air || cad.attiva ? 0 : cl((lean * .55 + (onda(metri * .13, 5) - .5) * .34) * blocca * ss(3, 10, av) + (onda(metri * .5, 6) - .5) * (T.belva ? .08 : .22) * pattina, -.26, .26), 5.5, DT);
         }
-        const slip = Math.max(blocca, pattina);
+        const di = Math.min(1, Math.abs(trav) * 2.4), slip = Math.max(blocca, pattina, di); giraV = coda + trav;
         if (!air && !cad.attiva && (av > .3 || pattina > .1)) {
-          const m = { x: Math.sin(yaw + coda), z: Math.cos(yaw + coda) }, g = pattina > blocca, r = { p: V(p.x + f.x * .7 - m.x * 1.4, p.y, p.z + f.z * .7 - m.z * 1.4), muso: m, v: av, vx: f.x * v, vz: f.z * v, k: slip, fondo: u.k, wet: u.wet ? 1 : 0, largo: .15, dt: DT, gira: g };
+          const m = { x: Math.sin(yaw + giraV), z: Math.cos(yaw + giraV) }, g = Math.max(pattina, di) > blocca, r = { p: V(p.x + f.x * .7 - m.x * 1.4, p.y, p.z + f.z * .7 - m.z * 1.4), muso: m, v: av, vx: f.x * v, vz: f.z * v, k: slip, fondo: u.k, wet: u.wet ? 1 : 0, largo: T.belva ? .19 : .15, dt: DT, gira: g, ardore: T.belva ? 4 : 1, fumo: T.belva ? 2.4 : 1 };
           gomme.ruota('moto', r); gomme.ruota('motoA', { ...r, p: V(p.x + f.x * .7, p.y, p.z + f.z * .7), muso: f, k: I.brk ? .2 * freno * ss(6, 14, av) : 0, largo: .10, gira: false });
         } else { skid.add('moto', p, f, 0); skid.add('motoA', p, f, 0); }
 
-        wrD += (v * (1 - Math.min(1, blocca * 1.5)) + pattina * 9) / M.ruote.RA * DT;
+        wrD += (v * (1 - Math.min(1, blocca * 1.5)) + Math.max(pattina, di) * 9) / M.ruote.RA * DT;
         wr += v / M.ruote.RA * DT;
         M.tail.emissiveIntensity = (I.brk && v > -.2 ? 1.6 : .15) + day.dark * .4;
         if (T.elettrica) energia.passo(DT, tipo, v, { m: T.massa || 255, cx: T.cx * (T.massa || 255), kW: T.elettrica.kW || 82, pend: slope, aria: air, tira: !!I.gas });
@@ -760,7 +788,7 @@ export async function start(data) {
         const y = oy + wrap(yaw - oy) * al, le = pieghe.moto = piegaMoto(lean, dt);
         const pi = oPit + (pit - oPit) * al;
         // le ruote restano a terra; il pneumatico in piega sale della propria spalla
-        const cd = oCoda + (coda - oCoda) * al, px = (Math.sin(y) - Math.sin(y + cd)) * .7, pz = (Math.cos(y) - Math.cos(y + cd)) * .7;      // la scodata gira attorno alla ruota davanti
+        const cd = oCoda + (giraV - oCoda) * al, px = (Math.sin(y) - Math.sin(y + cd)) * .7, pz = (Math.cos(y) - Math.cos(y + cd)) * .7;      // la scodata gira attorno alla ruota davanti
         M.G.position.set(q.x + px, oY + (Y - oY) * al + .045 * Math.abs(Math.sin(le)), q.z + pz);
         M.G.rotation.set(-pi, y + cd, -le, 'YXZ'); if (on) cad.scena(M.G, pi, y, le, dt); else if (cad.attiva) cad.chiudi(); M.ombra.userData.stendi(M.G, y, pSuolo, oSuolo + (suolo - oSuolo) * al, wheelie);
         sterzoV = damp(sterzoV, cl(st * .35 / Math.max(1, Math.abs(v) * .22), -.55, .55), 9, dt); M.steer.rotation.y = sterzoV - cd * .85;
@@ -837,9 +865,14 @@ export async function start(data) {
         chassis: rapierChassis(a.b), surface: surf, relief, params: P,
         raycast: (o, d, L) => { const h = ray(o, d, L, a.b); return h && { distance: h.timeOfImpact, normal: h.normal }; }
       });
-      a.danno = dannoMio(a.m.geometrie(), a.mis, a.m.body.children.filter(o => o.userData.adesivo)); setTimeout(() => a.danno.prepara(), 1500); a.P = P; a.len = c.w.map(w => w.len); return { A: a, C: c, corpo: { body: a.bb, wheels: a.ws.map(w => w.g) }, veicolo: { omega: [0, 0, 0, 0] } };
+      a.danno = dannoMio(a.m.geometrie(), a.mis, a.m.body.children.filter(o => o.userData.adesivo || o.userData.retro)); setTimeout(() => a.danno.prepara(), 1500); a.P = P; a.len = c.w.map(w => w.len); return { A: a, C: c, corpo: { body: a.bb, wheels: a.ws.map(w => w.g) }, veicolo: { omega: [0, 0, 0, 0] } };
     }
-    function prendi(id) { for (const k in pronti) if (k !== id) { pronti[k].A.G.visible = false; pronti[k].A.b.setEnabled(false); } const p = pronti[id] ||= costruisci(id); ({ A, C, corpo, veicolo } = p); tipo = id; A.G.visible = true; A.b.setEnabled(true); }
+    /** Arrivato il modello dettagliato, prende il posto di quello leggero: stesso punto, stessa corsa. */
+    function rifai(id) {
+      const v = pronti[id]; if (!v) return; const o = v.A.b, t = o.translation(), r = o.rotation(), l = o.linvel(), w = o.angvel(); scene.remove(v.A.G); delete pronti[id]; if (id !== tipo) { world.removeRigidBody(o); return; }
+      const c = v.A.G.visible; prendi(id); world.removeRigidBody(o); A.b.setTranslation(t, true); A.b.setRotation(r, true); A.b.setLinvel(l, true); A.b.setAngvel(w, true); A.G.position.copy(v.A.G.position); A.G.quaternion.copy(v.A.G.quaternion); A.G.visible = c;
+    }
+    function prendi(id) { const cz = MEZZI[id].corpo; if (leggere.has(cz)) dettaglia(cz).then(() => rifai(id), () => {}); for (const k in pronti) if (k !== id) { pronti[k].A.G.visible = false; pronti[k].A.b.setEnabled(false); } const p = pronti[id] ||= costruisci(id); ({ A, C, corpo, veicolo } = p); tipo = id; A.G.visible = true; A.b.setEnabled(true); }
     prendi(MEZZI[scelte.auto]?.classe === 'auto' ? scelte.auto : 'utilitaria');
     const tocchi = [], qInv = new THREE.Quaternion(); let zoroE = null, filtro = 1, spinge = 0, scatto = null, scattato = false; const RETRO = 14;      // m/s: retromarcia svelta ma governabile (50 km/h)
     let mira = 0, frena = 0, steer = 0, gas = 0, brake = 0, still = 0, len0 = [...A.len];
@@ -873,7 +906,7 @@ export async function start(data) {
           still = Math.abs(C.v) < .03 ? still + dt : 0;
           if (still > 1) { A.b.sleep(); return; }
         } else still = 0;
-        if (on && zoro?.st.attivo) { // guida Zoro: la fisica tiene ruote e sospensioni, traiettoria e velocità le decide zoro.js
+        if (on && zoro?.st.attivo && zoroIn === 'auto') { // guida Zoro: la fisica tiene ruote e sospensioni, traiettoria e velocità le decide zoro.js
           if (I.brk || I.act || !MEZZI[tipo].assistita) spegniZoro('Guidi tu');
           else { if (primo) { zoroE = zoro.passo(DT, p1, I.x, guida, C.P.passo); adas.passo({ x: p1.x, y: p1.y - .57, z: p1.z, yaw, v: C.v, hw: A.mis.W / 2, hl: A.mis.L / 2, gas: 1, freno: 0, mano: 0, sterzo: 1 }); if (zoroE.fine) { spegniZoro('Arrivo: guidi tu'); } }
             steer = zoroE.sterzo; C.step(dt, { throttle: .25, brake: 0, handbrake: 0, steer }); const l = A.b.linvel(), w = A.b.angvel(), f = V(0, 0, 1).applyQuaternion(q1), su = C.w.filter(k => k.on), n = su[0]?.n, sale = n && n.y > .5 ? -(n.x * zoroE.vx + n.z * zoroE.vz) / n.y : l.y;
@@ -887,7 +920,7 @@ export async function start(data) {
         if (on && MEZZI[tipo].scatta) { const vuole = I.act && Math.abs(I.x) > .3; if (primo && vuole && !scatto && !scattato && C.v > 5 && C.air < 3) { const l = Math.sign(I.x); let a = -l * Math.PI / 2; const x = p1.x + Math.sin(yaw) * 3 - Math.cos(yaw) * l * 7, z = p1.z + Math.cos(yaw) * 3 + Math.sin(yaw) * l * 7, n = city.nearRoad(x, z, r => r.car); if (n && n.d < n.r.w / 2 + 2) for (const q of [n.a, n.a + Math.PI]) { const e = wrap(q - yaw - a); if (Math.abs(e) < .6) a += e; } scatto = { resta: a, tot: a, v: C.v }; scattato = true; snd.hit(900, .35, .12, 1.4, 'bandpass'); } if (!I.act) scattato = false;
           if (scatto) { const d = Math.abs(scatto.resta) < 1e-3 ? 0 : Math.sign(scatto.tot) * Math.min(Math.abs(scatto.resta), Math.abs(scatto.tot) * dt / .13); scatto.resta -= d; const q = ZQ.setFromAxisAngle(V(0, 1, 0), d).multiply(q1), f = V(0, 0, 1).applyQuaternion(q), l = A.b.linvel(), h = Math.hypot(f.x, f.z) || 1; A.b.setRotation({ x: q.x, y: q.y, z: q.z, w: q.w }, true); A.b.setAngvel({ x: 0, y: 0, z: 0 }, true); lv.x = f.x / h * scatto.v; lv.z = f.z / h * scatto.v; A.b.setLinvel({ x: lv.x, y: l.y, z: lv.z }, true); if (!scatto.resta || Math.abs(scatto.resta) < 1e-3) scatto = null; return; } if (scattato) I = { ...I, act: 0, x: 0 }; }
         const v = C.v, av = Math.abs(v), man = !C.auto;
-        if (primo && on && MEZZI[tipo].assistita) { const a_ = adas.passo({ x: p1.x, y: p1.y - .57, z: p1.z, yaw, v, hw: A.mis.W / 2, hl: A.mis.L / 2, gas: I.gas, freno: I.brk, mano: I.act, sterzo: I.x, giro: A.b.angvel().y, passo: C.P.passo, guida: partita?.corso && !partita.corso.esito ? null : guida, meta: nav?.st.R ? { x: nav.st.tx, z: nav.st.tz } : null }), q = (1 + .6 * (C.P.guida || 0)) * (1 - C.dietro()); mira = (Math.abs(I.x) > .05 ? 0 : a_.mira / q) + a_.muro / q; filtro = a_.filtro; frena = Math.min(1, a_.frena / 20); spinge = a_.va ? a_.gas : 0; if (a_.suona) { a_.suona = false; avvisa(); } }      // la Saetta tiene la corsia a volante fermo; chi sterza comanda
+        if (primo && on && assiste(tipo)) { const a_ = adas.passo({ x: p1.x, y: p1.y - .57, z: p1.z, yaw, v, hw: A.mis.W / 2, hl: A.mis.L / 2, gas: I.gas, freno: I.brk, mano: I.act, sterzo: I.x, giro: A.b.angvel().y, passo: C.P.passo, forte: MEZZI[tipo].assistita ? 1 : .5, guida: partita?.corso && !partita.corso.esito ? null : guida, meta: nav?.st.R ? { x: nav.st.tx, z: nav.st.tz } : null }), q = (1 + .6 * (C.P.guida || 0)) * (1 - C.dietro()); mira = (Math.abs(I.x) > .05 ? 0 : a_.mira / q) + a_.muro / q; filtro = a_.filtro; frena = Math.min(1, a_.frena / (C.P.freni > 1 ? 20 : 9.5)); spinge = a_.va ? a_.gas : 0; if (a_.suona) { a_.suona = false; avvisa(); } }      // la Saetta tiene la corsia a volante fermo; chi sterza comanda
         else if (primo && on) { filtro = 1; spinge = 0; const e = agevola(p1, yaw, v, A.b.angvel().y, A.mis.W / 2, A.mis.L / 2, false, I), Ld = cl(e.d + 2, 7, 34); mira = e.x ? -Math.atan(2 * 2.4 * e.x / (Ld * Ld)) * 1.4 : e.dritto * 2.4 / Math.max(6, v); frena = v > 6 ? Math.min(1, e.frena / 9) : 0; }
         const lim = C.steerLimit(); steer = damp(steer, cl(-I.x * filtro * lim * (1 - .22 * cl((av - 14) / 20, 0, 1)) + (on ? cl(mira * (1 + .6 * (C.P.guida || 0)), -lim * .7, lim * .7) : 0), -lim, lim), (Math.abs(I.x) > .05 ? 5 : 8) * (MEZZI[tipo].rigida ? 2.6 : 1 + .25 * (C.P.guida || 0)), dt);     // in velocità il volante è meno nervoso
         let g = 0, b = 0;
@@ -1004,7 +1037,7 @@ export async function start(data) {
       get velocita() { return v; }, set velocita(k) { v = k; }, get terra() { return cad.attiva; }, get cad() { return cad; },
       botta(dv) { partita?.urto(); cad.prova(dv, v, lean, yaw); v = Math.max(0, v - dv); sh = Math.min(1, sh + dv * .12); },
       step(I) {
-        o.copy(p); oy = yaw; if (cad.attiva) { I = idle; v = cad.passo(DT, v, city.surface(p.x, p.z, p.y).wet); }
+        o.copy(p); oy = yaw; if (cad.attiva) { I = idle; v = cad.passo(DT, v, city.surface(p.x, p.z, p.y).wet); } const A_ = aiuta(tipo, T, p, yaw, v, st, I); I = A_.I;
         const f = V(Math.sin(yaw), 0, Math.cos(yaw)), u = S.surf = city.surface(p.x, p.z, p.y);
         oY = Y; oPit = pit;
         // quota e inclinazione nel punto d'arrivo del passo: in salita non si resta indietro
@@ -1022,10 +1055,11 @@ export async function start(data) {
           F -= (.07 * (T.scorre || 1) + u.drag * .55 + (T.ruvido || 0) * u.rough * .5) * Math.sign(v) + T.cx * (T.spingi && I.run && !I.gas ? .65 : 1) * v * Math.abs(v);   // Shift senza spingere: ci si accuccia
           if (!I.gas && !I.brk && Math.abs(v) < .5 && F < .05) F = -v * 4;
         }
+        if (A_.frena && !air && v > 0) F -= Math.min(A_.frena * Math.min(1, u.grip), v / DT);
         v += F * DT; if (v < 0 && !I.brk) v = 0; S.motor = I.gas * assist; S.gas = I.gas;
         const gl = Math.max(1.2, u.grip * 8.2 * (T.presa || 1)), mx = Math.min(2.4, gl / Math.max(2.2, Math.abs(v))) * T.sterzo;
         st = damp(st, -I.x * mx, air ? 1 : T.pronto || 4.6, DT);
-        const yr = st * cl(Math.abs(v) / 1.5, .3, 1) * (v < -.1 ? -1 : 1) * (air ? .35 : 1);
+        const yr = st * cl(Math.abs(v) / 1.5, .3, 1) * (v < -.1 ? -1 : 1) * (air ? .35 : 1) + (air ? 0 : A_.gira);
         const vr = agevola(p, yaw, v, yr, T.lati[0], T.lati[1], true, I); lx = damp(lx, air || cad.attiva ? 0 : vr.lato, 9, DT); if (vr.frena && v > 5 && !air) v -= Math.min(v - 4, vr.frena * DT);
         yaw += yr * DT; lean = damp(lean, Math.atan(v * yr / 9.81) - lx * .07, 8, DT);
         const gy = P.y;
@@ -1421,10 +1455,18 @@ export async function start(data) {
 
   let giroC = 0, lampX = 1e9, lampZ = 1e9, cottura = null, lampioni = null; const fari = creaFari({ city, traffico: life.traffico, mobile });
   // lampioni attorno a (x,z): lampade visibili subito, luce a terra e sui muri cotta poco per volta
-  let uLumeQui = [1e9, 0]; function accendi(x, z) {
-    lampioni ||= data && city.pub ? creaLampioni(city) : null; const L = lampioni ? lampioni.attorno(x, z, mobile ? 170 : 215) : lampsFor(x, z); day.setLamps(L);
-    const porte = (city.porte || []).filter(g => Math.hypot(g.x - x, g.z - z) < 200).map(g => ({ x: g.x + g.w.x * 5, y: g.y + 5.5, z: g.z + g.w.z * 5 }));   // il riflettore davanti alle porte
-    cottura = cuociLume([...L, ...porte], x, z, city.vista ? city.vista.solido : city.solidAt); if (Math.hypot(uLumeQui[0] - x, uLumeQui[1] - z) > 200) cottura.fretta = true; uLumeQui = [x, z];
+  let uLumeQui = [1e9, 0], cittaAccesa = false; const muro_ = (x, z) => (city.vista ? city.vista.solido : city.solidAt)(x, z), riflettori = () => (city.porte || []).map(g => ({ x: g.x + g.w.x * 5, y: g.y + 5.5, z: g.z + g.w.z * 5 }));   // il riflettore davanti alle porte
+  function accendi(x, z) {
+    if (!lampioni && data && city.pub) { lampioni = creaLampioni(city); day.setPunti(lampioni.tutti); preparaLume(city.carta?.area || [-1700, -2800, 4620, 1600], mobile ? 5.5 : 3.5); }
+    day.setLamps(lampioni ? lampioni.attorno(x, z, mobile ? 170 : 215) : lampsFor(x, z));
+  }
+  /** Luce a terra e sui muri: prima il riquadro fine attorno a chi sta a terra, poi, una volta sola, tutta la città. In volo il riquadro si spegne piano e resta la città intera. */
+  function lume(p, dt) {
+    const vola = inVolo > .25, d = Math.hypot(p.x - uLumeQui[0], p.z - uLumeQui[1]);
+    if (!cottura && !vola && d > 90) { const x = p.x, z = p.z; uLumeQui = [x, z]; cottura = cuociLume([...(lampioni ? lampioni.attorno(x, z, 240) : lampsFor(x, z)), ...riflettori()], muro_, x, z); if (d > 200) { cottura.fretta = cottura.subito = true; uLumeA.w = 0; } }
+    if (!cottura && !cittaAccesa && lampioni) { cittaAccesa = 1; cottura = cuociLume([...lampioni.tutti, ...riflettori()], muro_); cottura.citta = true; }
+    for (const t0 = performance.now(); cottura && performance.now() - t0 < (cottura.subito && !vola ? 250 : cottura.fretta || vola ? 9 : 2.5);) if (cottura.next().done) { if (cottura.citta) cittaAccesa = 2; if (cottura.subito) uLumeA.w = 1; cottura = null; }
+    if (cittaAccesa === 2) uLumeC.w = Math.min(1, uLumeC.w + dt / 2); uLumeA.w = cl(uLumeA.w + (vola && cittaAccesa === 2 || uLume.x > 1e5 || Math.hypot(uLume.x - p.x, uLume.y - p.z) > 200 ? -dt / 1.5 : dt / .8), 0, 1); day.volo(inVolo);
   }
   function spawn(x, z) {
     if (data) city.stream(x, z, 0, true);
@@ -1836,6 +1878,7 @@ export async function start(data) {
     const r = city.nearRoad(x, z), y = quota(x, z, (city.quota || H)(x, z, r?.r) + .5); if (mode !== m) enter(m); spawnP[m] = Object.assign(V(x, y, z), { a: h }); riposta = m !== 'auto' && riposta; P[m].place(V(x, y, z), h); homeP.set(x, y, z); enter(m); nebbia.scopri(x, z);
   }
   attori = data ? creaAttori({ city, H, nav, traffico: life.traffico, fleet, stili: STYLES, ingombro: creaIngombri(city, { giardini, lampioni: lampioni?.tutti, H }), scene, world, RAPIER, luoghi: () => segnali.luoghi, massimo: mobile ? 2 : 3 }) : null;
+  cortile = data ? autoDellaQuestura({ scene, H, world, RAPIER }) : null;
   if (nebbia) {
     const suoni = { si: [[880, 0], [1175, 110], [1568, 220], [2093, 330]], no: [[330, 0], [220, 160]], scatto: [[2600, 0], [1500, 70]], distintivo: [[1568, 0], [2093, 120]] }, ritratti = new Map(); let mostrato = 0;
     const stato = () => { const p = mode ? P[mode].pos : homeP, l = guida && !partita.nascosta ? (() => { const L = []; for (let d = guida.d; d <= guida.R.L; d += 8) L.push(nav.punto(guida.R, d)); return [L]; })() : null; return { io: { x: p.x, z: p.z, a: mode ? P[mode].heading ?? 0 : 0 }, linea: l, fatte: mode ? prog[mode] : 0 }; };
@@ -1860,9 +1903,13 @@ export async function start(data) {
       /** Ritratto in miniatura del mezzo o del personaggio, disegnato con lo stesso motore mentre il gioco è in pausa. */
       modo: () => mode,
       ritratto(id, cv) {
+        const cotta = MEZZI[id] ? !vernici[id] : PERSONE[id] ? scelte.abito === 'quotidiano' || !ABITI[scelte.abito] : ABITI[id] && scelte.persona === 'uomo1';
+        if (cotta && !ritratti.has('foto ' + id)) { const im = new Image(); im.src = `${import.meta.env?.BASE_URL ?? '/'}assets/miniature/${id}.webp`; return im.decode().then(() => { ritratti.set('foto ' + id, im); return this.ritratto(id, cv); }, () => { ritratti.set('foto ' + id, null); return this.ritratto(id, cv); }); }      // le immagini pronte arrivano subito; se una manca si disegna sul momento
+        const pronta = cotta && ritratti.get('foto ' + id); if (pronta) { cv.width = pronta.naturalWidth; cv.height = pronta.naturalHeight; cv.getContext('2d').drawImage(pronta, 0, 0); return true; }
         const chiave = id + (MEZZI[id] ? '' : scelte.persona + scelte.abito); let img = ritratti.get(chiave);
         if (!img && id === 'gatto') { const G = micio.G, pa = G.parent, ps = G.position.clone(), qs = G.quaternion.clone(), vs = G.visible, g = new THREE.Group(); G.position.set(0, 0, 0); G.quaternion.identity(); G.visible = true; g.add(G); img = fotografa({ g, h: .4, l: .62 }); pa ? pa.add(G) : g.remove(G); G.position.copy(ps); G.quaternion.copy(qs); G.visible = vs; ritratti.set(chiave, img); }
         if (!img && PERSONE[id] && !gente[id]) return loadPeople([id]).then(q => { gente[id] ||= q[id]; return this.ritratto(id, cv); });
+        if (!img && leggere.has(MEZZI[id]?.corpo)) return dettaglia(MEZZI[id].corpo).then(() => this.ritratto(id, cv), () => false);
         if (!img) { const o = modellino(id); if (!o) return false; img = fotografa(o); ritratti.set(chiave, img); }
         cv.width = img.width; cv.height = img.height; cv.getContext('2d').drawImage(img, 0, 0); return true;
       }
@@ -1876,14 +1923,23 @@ export async function start(data) {
   const modellino = id => { const o = modellinoGrezzo(id); if (o && MEZZI[id]) vernicia(o.g, vernici[id]); return o; };
   function modellinoGrezzo(id) {
     const m = MEZZI[id]; if (id === 'quadri') { const o = droneModel(); o.gira(0, 0); return { g: o.G, h: 2.1, l: 4.6 }; } if (m?.classe === 'auto') { const o = corpoAuto(id, m), S = misure(m.corpo); o.wheels.forEach((w, i) => { const a = i < 2; w.position.set(S.uno && a ? 0 : (i % 2 ? 1 : -1) * S.track, S.R - .57, a ? S.wf : S.wr); o.G.add(w); }); o.G.position.y = .57; const g = new THREE.Group(); g.add(o.G); return { g, h: S.H, l: S.L }; }
-    if (PERSONE[id] && !gente[id]) return null; const p = MEZZI[id] ? io() : fascia(makePerson(gente[PERSONE[id] ? id : scelte.persona], { tinte: ABITI[id]?.tinte || veste().tinte }), ABITI[id] ? ABITI[id].fascia || 0 : veste().fascia);
-    if (m) { const o = m.classe === 'moto' ? motoDi(id, p) : telaioBici(id, p); return { g: o.G, h: 1.75, l: 1.9 }; } const g = new THREE.Group(); g.add(p.G); for (let i = 0; i < 12; i++) p.animate(0, 0, false, .05, 1 + i * .05); return { g, h: 1.85, l: .8 };
+    if (PERSONE[id] && !gente[id]) return null; const p = MEZZI[id] ? io() : fascia(makePerson(gente[PERSONE[id] ? id : scelte.persona], { tinte: ABITI[id]?.tinte || veste().tinte, aspetto: (ABITI[id] || veste()).aspetto || {} }), ABITI[id] || veste());
+    if (m) { const o = m.classe === 'moto' ? motoDi(id, p) : telaioBici(id, p); if (id === 'skate' || id === 'pattini') o.G.traverse(q => { if (q.geometry?.type === 'SphereGeometry') q.visible = false; }); if (id === 'pattini') return { g: o.G, h: 1.9, l: .9 }; p.G.visible = !!self.__pilota; /* in vetrina si guarda il mezzo, non chi lo guida */ return { g: o.G, h: 1.75, l: 1.9 }; } const g = new THREE.Group(); g.add(p.G); for (let i = 0; i < 12; i++) p.animate(0, 0, false, .05, 1 + i * .05); return { g, h: 1.85, l: .8 };
   }
-  function fotografa({ g, h, l }) {
-    if (!studio) { studio = { s: new THREE.Scene(), c: new THREE.PerspectiveCamera(24, 1.6, .1, 60) }; const a = new THREE.DirectionalLight(0xfff0dc, 3.2), b = new THREE.HemisphereLight(0xcfdcec, 0x6b5d50, 1.6); a.position.set(3, 5, 4); studio.s.add(a, b); studio.s.background = new THREE.Color(0x262b34); }
-    studio.s.environment = scene.environment; studio.s.environmentIntensity = 1; studio.s.add(g); const d = Math.max(h * 3.25, l * 1.75) * 1.02, k = h > 1.8 && l < 1 ? .25 : .95; studio.c.position.set(Math.sin(k) * d, h * .5 + d * .16, Math.cos(k) * d); studio.c.lookAt(0, h * .47, 0); studio.c.updateProjectionMatrix();
-    const w = 320, hh = 200, S = renderer.getSize(new THREE.Vector2()), q = renderer.getPixelRatio(), vp = renderer.getViewport(new THREE.Vector4()), e = renderer.toneMappingExposure, sm = renderer.shadowMap.enabled, ac = renderer.autoClear; renderer.autoClear = true; renderer.setRenderTarget(null); renderer.setPixelRatio(1); renderer.setSize(w, hh, false); renderer.toneMappingExposure = 1; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.render(studio.s, studio.c);
-    const o = document.createElement('canvas'); o.width = w; o.height = hh; o.getContext('2d').drawImage(renderer.domElement, 0, 0, w, hh); renderer.setPixelRatio(q); renderer.setSize(S.x, S.y, false); renderer.setViewport(vp); renderer.toneMappingExposure = e; renderer.autoClear = ac; studio.s.remove(g); g.traverse(m => { if (m.isMesh && !m.isSkinnedMesh) m.geometry.dispose?.(); }); return o;
+  /** Sala di posa: pannelli luminosi che scorrono sulla lamiera, fondo sfumato e ombra a terra. Le miniature già pronte in assets/miniature nascono da qui (tools/miniature.mjs). */
+  function sala() {
+    const s = new THREE.Scene(), c = new THREE.PerspectiveCamera(20, 1.6, .1, 80), E = new THREE.Scene(), luce = (x, y, z, w, hh, k, col = 0xffffff) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, hh), new THREE.MeshBasicMaterial({ color: new THREE.Color(col).multiplyScalar(k), side: THREE.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, .6, 0); E.add(m); };
+    E.background = new THREE.Color(0x23272e); luce(0, 9, 1, 5, 12, 9); luce(9, 3.4, 4, 3, 7, 7, 0xfff0dc); luce(-9, 3, 2, 2.4, 8, 5, 0xcfe0ff); luce(2, 2.6, 10, 9, 1.2, 5); luce(0, -6, 0, 30, 30, .12, 0x9a8f82); const pm = new THREE.PMREMGenerator(renderer); s.environment = pm.fromScene(E, .015).texture; pm.dispose();
+    const tela = (f, w = 512, hh = 320) => { const o = document.createElement('canvas'); o.width = w; o.height = hh; f(o.getContext('2d'), w, hh); const t = new THREE.CanvasTexture(o); t.colorSpace = THREE.SRGBColorSpace; return t; };
+    s.background = tela((x, w, hh) => { const g = x.createLinearGradient(0, 0, 0, hh); g.addColorStop(0, '#1b2027'); g.addColorStop(.56, '#3a424d'); g.addColorStop(.64, '#2a3038'); g.addColorStop(1, '#14171c'); x.fillStyle = g; x.fillRect(0, 0, w, hh); const r = x.createRadialGradient(w * .5, hh * .5, 0, w * .5, hh * .5, w * .5); r.addColorStop(0, 'rgba(226,190,140,.26)'); r.addColorStop(1, 'rgba(226,190,140,0)'); x.fillStyle = r; x.fillRect(0, 0, w, hh); });
+    const o = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, map: tela((x, w, hh) => { x.scale(w / hh, 1); const r = x.createRadialGradient(hh / 2, hh / 2, hh * .12, hh / 2, hh / 2, hh * .5); r.addColorStop(0, 'rgba(4,5,7,.92)'); r.addColorStop(.55, 'rgba(4,5,7,.62)'); r.addColorStop(1, 'rgba(4,5,7,0)'); x.fillStyle = r; x.fillRect(0, 0, hh, hh); }, 256, 256) })); o.position.y = .004;
+    const a = new THREE.DirectionalLight(0xfff0dc, 2.1), b = new THREE.DirectionalLight(0xbfd4ff, 1.5); a.position.set(4, 6, 5); b.position.set(-5, 4, -5); s.add(o, a, b); return { s, c, o };
+  }
+  function fotografa({ g, h, l }, w = 480, hh = 300, nitido = 1, gira = 0) {
+    studio ||= sala(); const { s: SC, c: K, o: ombra } = studio, figura = h > 1.8 && l < 1; SC.environmentIntensity = 1; SC.add(g); const B = new THREE.Box3(); g.updateMatrixWorld(true); g.traverseVisible(m => { if (m.isMesh && !figura) { const q = m.geometry; q.boundingBox || q.computeBoundingBox(); if (m.isSkinnedMesh) return; B.union(q.boundingBox.clone().applyMatrix4(m.matrixWorld)); } }); const ok = !B.isEmpty() && B.max.y - B.min.y < 6, M = B.getCenter(new THREE.Vector3()), D = B.getSize(new THREE.Vector3()); if (!ok) { M.set(0, h / 2, 0); D.set(.8, h, l); }
+    ombra.scale.set(D.x * 1.75, 1, D.z * 1.42); ombra.position.set(M.x, .004, M.z); ombra.visible = true; const a = (figura ? .25 : .74) + gira, alto = figura ? .1 : .17, L = Math.abs(D.z * Math.sin(a)) + Math.abs(D.x * Math.cos(a)), d = Math.max(L / K.aspect, D.y * 1.12 + Math.abs(D.x) * alto) / 2 / Math.tan(K.fov * Math.PI / 360) * 1.13 + D.x * .4; K.position.set(M.x + Math.sin(a) * d, M.y + d * alto, M.z + Math.cos(a) * d); K.lookAt(M.x, M.y * .96, M.z); K.updateProjectionMatrix();
+    const W = w * nitido, HH = hh * nitido, S = renderer.getSize(new THREE.Vector2()), q = renderer.getPixelRatio(), vp = renderer.getViewport(new THREE.Vector4()), e = renderer.toneMappingExposure, tm = renderer.toneMapping, ac = renderer.autoClear; renderer.autoClear = true; renderer.setRenderTarget(null); renderer.setPixelRatio(1); renderer.setSize(W, HH, false); renderer.toneMappingExposure = 1; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.render(SC, K);
+    const o = document.createElement('canvas'); o.width = w; o.height = hh; const x = o.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(renderer.domElement, 0, 0, w, hh); renderer.toneMapping = tm; renderer.setPixelRatio(q); renderer.setSize(S.x, S.y, false); renderer.setViewport(vp); renderer.toneMappingExposure = e; renderer.autoClear = ac; SC.remove(g); g.traverse(m => { if (m.isMesh && !m.isSkinnedMesh) m.geometry.dispose?.(); }); return o;
   }
   /** La prossima volta si riparte da qui. */
   function ricorda() { if (!mode || !nebbia || navigator.webdriver) return; const p = P[mode].pos; if (nebbia.visto(p.x, p.z)) memoria.d.dove = { x: Math.round(p.x), z: Math.round(p.z), n: city.nearRoad(p.x, p.z, q => q.n)?.r.n || '' }; }
@@ -1923,7 +1979,8 @@ export async function start(data) {
     if (tra?.viaggio) tra.porta(); else { if (KINEMATICS.includes(mode)) P[mode].step(I); sblocca(DT); }
     // Passo fisso: 60 Hz per chi cammina, 120 Hz (o altro, dal banco prova) finché l'auto è in moto
     const on = mode === 'auto', n = on || auto.sveglia ? sim.hz / 60 : 1, h = DT / n;
-    attori?.passo(DT); world.timestep = h; auto.begin(); { const b = urti.prima(DT, zoro?.st.attivo ? null : gioca()); if (b) reato('urto', b); if (b && mode !== 'auto') P[mode].botta?.(b * .85); }
+    if (zoro?.st.attivo && mode !== zoroIn) spegniZoro(); if (zoroIn === 'moto') rimaterializza();
+    attori?.passo(DT); world.timestep = h; auto.begin(); { const b = urti.prima(DT, zoro?.st.attivo || solida && zoroIn === 'moto' ? null : gioca()); if (b) reato('urto', b); if (b && mode !== 'auto') P[mode].botta?.(b * .85); }
     for (let s = 0; s < n; s++) {
       bambole.prima(h); auto.step(on ? I : idle, on, h, s === 0);
       for (const a of parked) if (!a.b.isSleeping()) a.vc.updateVehicle(h, undefined, undefined, c => c.parent()?.handle !== a.b.handle);
@@ -2023,10 +2080,11 @@ export async function start(data) {
     if (birds.update(dt, p, mode === 'gatto' ? sp * .45 : mode ? sp : 0, time.value) > 1) snd.flap();
     birds.near = 9;
 
+    if (giroC % 16 === 0) cortile?.(p.x, p.z);
     if (data && (city.lavora?.() || ++giroC % 4 === 0)) { const vx = dt > 0 ? cl((p.x - giaX) / dt, -100, 100) : 0, vz = dt > 0 ? cl((p.z - giaZ) / dt, -100, 100) : 0; corsaX += (vx - corsaX) * .15; corsaZ += (vz - corsaZ) * .15; city.buffer = zoro?.st.attivo ? zoro.buffer() : null; city.stream(p.x, p.z, mobile ? city.buffer ? 4 : 2.4 : city.buffer ? cl(13 - lavoro, zoro.pronta < 150 ? 7 : 3, 11) : cl(12.5 - lavoro, 1.4, 5.5), false, corsaX, corsaZ); }   // si costruisce nel tempo che avanza al fotogramma, prima ciò che si ha davanti
     giaX = p.x; giaZ = p.z;
     if (Math.hypot(p.x - lampX, p.z - lampZ) > 90 && data) { lampX = p.x; lampZ = p.z; accendi(p.x, p.z); }
-    for (const t0 = performance.now(); cottura && performance.now() - t0 < (cottura.fretta ? 9 : 2.5);) if (cottura.next().done) cottura = null;
+    lume(p, dt);
 
     erbacce?.update(p.x, p.z); city.pisciacane?.update(p.x, p.z); aria.update(dt, p, day.h, day.alt); city.shared.uWet.value = aria.bagnato;
     if (day.adesso && !partita?.corso && Math.abs(((romeHour() - day.h + 36) % 24) - 12) > .004) day.h = romeHour();      // orologio vero: si riallinea anche dopo una pausa
@@ -2122,16 +2180,16 @@ export async function start(data) {
     { // dall'alto si vede lontano: meno foschia, masse e chiome oltre le case vere, monti spostati dietro la città
       inVolo = damp(inVolo, mode === 'drone' ? cl((p.y - H(p.x, p.z) - 6) / 30, 0, 1) : 0, 2, dt); if (inVolo < .002) inVolo = 0; const su = mode === 'drone', k = su ? 6.5 : 1, Rl = su ? 1e9 : 2650;
       // anche da terra il paesaggio c'è tutto, già pronto: masse e chiome fino a due chilometri, poi i monti. Sul telefono solo in volo.
-      const terso = !mobile && !!city.panorama; if (su || terso) { city.panorama?.update(true, inVolo > .1 ? 5 : 3, p.x, p.z, Rl); giardini?.lontane.update(true, p.x, p.z, 2, Rl); } else { city.panorama?.update(false); giardini?.lontane.update(false); } lontano = damp(lontano, terso ? .82 : 0, .8, dt); scene.fog.volo = Math.max(inVolo, lontano); if (!hl.monti) hl.scale.set(k, k, k); const L = su ? 3600 : terso ? 2700 : 950; if (cam.far !== L) cam.far = L;
+      const terso = !mobile && !!city.panorama; if (su || terso) { city.panorama?.update(true, su ? 12 : mode ? 4 : 10, p.x, p.z, Rl); giardini?.lontane.update(true, p.x, p.z, 2, Rl); } else { city.panorama?.update(false); giardini?.lontane.update(false); } lontano = damp(lontano, terso ? .82 : 0, .8, dt); scene.fog.volo = Math.max(inVolo, lontano); if (!hl.monti) hl.scale.set(k, k, k); const L = su ? 3600 : terso ? 2700 : 950; if (cam.far !== L) cam.far = L;
     }
     sky.position.copy(cam.position);
     if (data && !hl.monti) hl.position.set(cam.position.x, 0, cam.position.z);
 
     // Zoro sta sotto i 200 all'ora, ma si deve sentire come il doppio: gli effetti leggono una velocità più alta di quella vera, e salgono e scendono piano
-    { const z = mode === 'auto' && !!zoro?.st.attivo; if (z !== inZoro) { inZoro = z; applica(gradino); } const e = z ? follia : 0; postfx.o.mb.otturatore = .55 + .4 * e; postfx.o.mb.max = .034 + .034 * e; }
-    velFx = damp(velFx, sp * (mode === 'auto' && zoro?.st.attivo ? 1.7 : 1), 3, dt); if (Math.abs(velFx - sp) < .05) velFx = sp;
+    { const z = !!zoro?.st.attivo; if (z !== inZoro) { inZoro = z; applica(gradino); } const e = z ? follia : 0; postfx.o.mb.otturatore = .55 + .4 * e; postfx.o.mb.max = .034 + .034 * e; }
+    velFx = damp(velFx, sp * (zoro?.st.attivo ? 1.7 : 1), 3, dt); if (Math.abs(velFx - sp) < .05) velFx = sp;
     { const k = mode && !quieto ? cl((velFx * 3.6 - 35) / 175, 0, 1) : 0; slancio = damp(slancio, k * k * (3 - 2 * k), slancio < k ? 1.1 : 2.2, dt); if (slancio < .001) slancio = 0; const f = mode && !quieto ? cl((velFx * 3.6 - 200) / 130, 0, 1) : 0; follia = damp(follia, f * f * (3 - 2 * f), follia < f ? .9 : 1.8, dt); if (follia < .001) follia = 0; }
-    const fv = fovT ? fovT * (cam.aspect < 1 ? 1.12 : 1) : mode ? Math.min(112, (P[mode].fov + slancio * 7 + follia * (mode === 'auto' && zoro?.st.attivo ? 17 : 9)) * (cam.aspect < 1 ? 1.12 : 1) * campo()) : cam.aspect < 1 ? 62 : 46;   // le vie sono in scala 1:1: lo spazio lo dà la prospettiva
+    const fv = fovT ? fovT * (cam.aspect < 1 ? 1.12 : 1) : mode ? Math.min(112, (P[mode].fov + slancio * 7 + follia * (zoro?.st.attivo ? 17 : 9)) * (cam.aspect < 1 ? 1.12 : 1) * campo()) : cam.aspect < 1 ? 62 : 46;   // le vie sono in scala 1:1: lo spazio lo dà la prospettiva
     if (Math.abs(cam.fov - fv) > .02) cam.fov = damp(cam.fov, fv, 5, dt);
     cam.updateProjectionMatrix();
     self.__g?.occhio?.(cam); // inquadrature degli strumenti di prova
@@ -2157,7 +2215,7 @@ export async function start(data) {
         if (mode === 'auto') { const Z = auto.danno.zone, k = JSON.stringify(Z), e = $('danni-hud'); if (e.dataset.k !== k) { e.dataset.k = k; e.hidden = k === '{}'; for (const q of e.querySelectorAll('[data-z]')) { const v = Z[q.dataset.z] || 0; q.setAttribute('class', v < .02 ? '' : v < .34 ? 'd1' : v < .67 ? 'd2' : 'd3'); } const N = { cofano: 'cofano', baule: 'bagagliaio', motore: 'motore', vetroa: 'parabrezza', vetrop: 'lunotto', a: 'muso', p: 'coda', as: 'davanti sinistra', ad: 'davanti destra', ps: 'dietro sinistra', pd: 'dietro destra', porta_s: 'porta sinistra', porta_d: 'porta destra', vetro_s: 'vetro sinistro', vetro_d: 'vetro destro', ruota_as: 'ruota ant. sinistra', ruota_ad: 'ruota ant. destra', ruota_ps: 'ruota post. sinistra', ruota_pd: 'ruota post. destra' }; const g = Object.entries(Z).sort((a, b) => b[1] - a[1])[0]; dici('danni-dove', g ? N[g[0]] + (Object.keys(Z).length > 1 ? ' +' + (Object.keys(Z).length - 1) : '') : ''); dici('danni-quanto', Math.round(auto.danno.totale * 100) + '%'); } } else $('danni-hud').hidden = true;
       { const el = mode === 'auto' || mode === 'moto' || mode === 'drone' ? MEZZI[P[mode].tipo]?.elettrica : null, e = $('energia'); if (e.hidden === !!el) e.hidden = !el; if (el) { const q = energia.st, k = q.kW, f = (v, d) => v.toFixed(d).replace('.', ','), max = (el.kW || 90) * (k < 0 ? .7 : 1), u = v => v < 1 ? Math.round(v * 1000) + ' Wh' : f(v, 2) + ' kWh', c = k < -.6 ? 'resa' : ''; if (e.className !== c) e.className = c; dici('en-usata', u(q.usata)); dici('en-resa', u(q.resa)); $('en-barra').style.transform = 'scaleX(' + cl(-k / max, -1, 1).toFixed(3) + ')'; if (time.value - (enT || 0) > .3) { enT = time.value; const w = Math.round(-k); dici('en-ora', (w > 0 ? '+' : w < 0 ? '−' : '') + Math.abs(w) + ' kW'); dici('en-carica', Math.round(q.carica * 100) + '%'); dici('en-kwh', f(q.carica * q.cap, 1) + ' / ' + q.cap + ' kWh'); $('en-pieno').setAttribute('width', (q.carica * 62).toFixed(1)); $('en-batt').setAttribute('class', k < -.6 ? 'su' : q.carica < .1 ? 'rosso' : q.carica < .25 ? 'poco' : ''); } } }
       dici('kmh', Math.round((tra?.viaggio ? tra.vel : sp) * 3.6)); contaKm();
-      { const vola = mode === 'drone' && drone.pilota.ce(), si = vola || mode === 'auto' && !!MEZZI[auto.tipo].assistita, e = $('adas-scheda'), a = adas.st; if (e.hidden === si) e.hidden = !si; if (vola) { const c = 'spento'; if (e.className !== c) e.className = c; dici('adas-testo', drone.pilota.testo); } else if (si) { const c = !a.acceso ? 'spento' : a.grave ? 'grave' : a.avviso ? 'avviso' : ''; if (e.className !== c) e.className = c; dici('adas-testo', !a.acceso ? 'Assistente spento' : zoro?.st.attivo ? 'Zoro' : a.avviso || (guida && a.pausa ? 'In pausa: tocca il gas' : Math.abs(a.muro) > .03 ? 'Lontano dal muro' : Math.abs(a.scarto) > .5 ? 'Evita l’ostacolo' : a.va ? 'Ti porto io' : a.segue ? 'Dosa la frenata' : a.tiene ? 'Tiene la corsia' : 'Guidi tu')); if (a.acceso) quadro(a, Object.assign(adasG, { x: p.x, z: p.z, yaw: auto.heading, freno: key.dn || btn.brk }), time.value); } }
+      { const vola = mode === 'drone' && drone.pilota.ce(), si = vola || assisteOra(), e = $('adas-scheda'), a = adas.st; if (e.hidden === si) e.hidden = !si; if (vola) { const c = 'spento'; if (e.className !== c) e.className = c; dici('adas-testo', drone.pilota.testo); } else if (si) { const c = !a.acceso ? 'spento' : a.grave ? 'grave' : a.avviso ? 'avviso' : ''; if (e.className !== c) e.className = c; dici('adas-testo', !a.acceso ? 'Assistente spento' : zoro?.st.attivo ? 'Zoro' : a.avviso || (guida && a.pausa ? 'In pausa: tocca il gas' : Math.abs(a.muro) > .03 ? 'Lontano dal muro' : Math.abs(a.scarto) > .5 ? 'Evita l’ostacolo' : a.va ? 'Ti porto io' : a.segue ? 'Dosa la frenata' : a.tiene ? 'Tiene la corsia' : 'Guidi tu')); if (a.acceso) quadro(a, Object.assign(adasG, { x: p.x, z: p.z, yaw: P[mode].heading, due: mode !== 'auto', freno: key.dn || btn.brk }), time.value); } }
       $('hud').classList.toggle('via', !!document.pointerLockElement || sp > 2);
       if (touch) dici('info', 'km/h' + (mode === 'drone' ? ' · ' + Math.max(0, Math.round(drone.S.quota || 0)) + ' m' : S.batt != null ? ' · ' + Math.round(S.batt * 100) + '%' : '')); else dici('info', mode === 'drone' ? 'km/h · quota ' + Math.max(0, Math.round(drone.S.quota || 0)) + ' m' : 'km/h · ' + (CORRE[mode] && (key.run || btn.run || corsaFissa) ? 'di corsa · ' : '') + (city.pub?.(p.x, p.z) === 2 ? 'marciapiede' : S.surf.k).replace('basolato', S.surf.lastre ? 'lastre di peperino' : 'sampietrini').replace('sampietrini bagnato', 'sampietrini bagnati').replace('erba bagnato', 'erba bagnata').replace(/lastre( di peperino)? bagnato/, 'lastre di peperino bagnate').replace(/^lastre$/, 'lastre di peperino') + ((mode === 'auto' || mode === 'moto') ? ' · ' + (S.gear > 0 ? 'M' : '') + S.gear : mode === 'bici' ? ' · ' + (S.batt == null ? MEZZI[bici.tipo].nome : Math.round(S.batt * 100) + '%') : '') + dillo(pendenza = damp(pendenza, mode === 'auto' || mode === 'moto' || mode === 'bici' ? S.pend || 0 : 0, 3, dt)));
 
@@ -2197,11 +2255,11 @@ export async function start(data) {
       postfx.setVehicle(mode === 'auto' ? auto.corpo : null);
       { let n = []; if (!quieto && !gattoFuori) { if (mode === 'auto') { const m = auto.mis, G = auto.A.G; n = [luciScia[0].set((m?.W || 1.6) * .38, .12, -(m?.L || 3.8) / 2 + .05), luciScia[1].set(-(m?.W || 1.6) * .38, .12, -(m?.L || 3.8) / 2 + .05)]; for (const q of n) q.applyQuaternion(G.quaternion).add(G.position); }
           else if (mode === 'moto') { const M = moto.M, R = M.ruote; n = [luciScia[0].set(0, (R?.RP || .3) + .5, (R?.zP ?? -.7) - .2)]; M.body.updateWorldMatrix(true, false); M.body.localToWorld(n[0]); } }
-        scie.update(n, velFx * 3.6, day.dark, cam, dt, mode === 'auto' && zoro?.st.attivo ? 1 : 0); }
+        scie.update(n, velFx * 3.6, day.dark, cam, dt, zoro?.st.attivo ? 1 : 0); }
       if (city.shared.uWet.value > 0) postfx.refl.piano(p.x, p.z, H, dt);
       if (dbg) { renderer.info.autoReset = false; renderer.info.reset(); }
       postfx.render({
-        time: time.value, dt, speed: speedNorm, mosso: MOSSO() * slancio * (1 + follia * (mode === 'auto' && zoro?.st.attivo ? 1.1 : .55)), folle: follia, dashcam: mode === 'gatto' && !gattoFuori, notte: day.dark, sole: { dir: KEY, luce: sun, quota: day.alt }, lampioni: day.pool, quota: p.y,
+        time: time.value, dt, speed: speedNorm, mosso: MOSSO() * slancio * (1 + follia * (zoro?.st.attivo ? 1.1 : .55)), folle: follia, dashcam: mode === 'gatto' && !gattoFuori, notte: day.dark, sole: { dir: KEY, luce: sun, quota: day.alt }, lampioni: day.pool, quota: p.y,
         bagnato: city.shared.uWet.value, aria, veicolo: mode === 'auto' ? auto.veicolo : null,
         virtuale: !sim.attiva && mode === 'auto' ? { dir: V(0, 0, 1).applyQuaternion(auto.A.G.quaternion), v: sim.virtuale } : null
       });
@@ -2266,7 +2324,7 @@ export async function start(data) {
   for (let i = 0; i < 60; i++) physics();
   try { frame(1 / 60); } catch (e) { console.warn('Primo fotogramma', e); }      // cielo e luce d'ambiente nascono qui: gli shader vanno preparati dopo, altrimenti se ne preparano altri
   if (city.carta) await postfx.scalda().catch(e => console.warn('Riscaldamento degli shader saltato', e)); else renderer.compile(scene, cam);
-  self.__g = { get attori() { return attori; }, legge, reato, get bottega() { return bottega; }, snd, calendario, scorci, bambole, THREE, RAPIER, aria, erbacce, weather, uNube, get tra() { return tra; }, tTex, T, frame, enter: switchMode, P, route, prog, city, get lampioni() { return lampioni; }, adas, get zoro() { return zoro; }, STYLES, key, cam, renderer, world, look, scene, day, spawn, postfx, sim, auto, banco, life, fleet, urti, tocca, parked, gioca, pieghe, occhio: null, H, camera, quota, nav, segnali, vaiA, get guida() { return guida; }, partita, plancia, nebbia, memoria, cambia, scegli, MEZZI, porta, __rit: (id, c) => { const f = fotografa(modellino(id)); c.width = f.width; c.height = f.height; c.getContext('2d').drawImage(f, 0, 0); }, get mode() { return mode; } };
+  self.__g = { miniatura: async (id, gira = 0, w = 480) => { if (PERSONE[id] && !gente[id]) gente[id] = (await loadPeople([id]))[id]; const v = vernici[id]; delete vernici[id]; try { await dettaglia(MEZZI[id]?.corpo); const o = modellino(id); return o ? fotografa(o, w, w * .625, 3, gira).toDataURL('image/webp', .86) : ''; } finally { if (v) vernici[id] = v; } }, elenchi: () => ({ mezzi: Object.keys(MEZZI), persone: Object.keys(PERSONE), abiti: Object.keys(ABITI) }), get attori() { return attori; }, legge, reato, get bottega() { return bottega; }, snd, calendario, scorci, bambole, THREE, RAPIER, aria, erbacce, weather, uNube, get tra() { return tra; }, tTex, T, frame, enter: switchMode, P, route, prog, city, get lampioni() { return lampioni; }, adas, get zoro() { return zoro; }, STYLES, key, cam, renderer, world, look, scene, day, spawn, postfx, sim, auto, banco, life, fleet, urti, tocca, parked, gioca, pieghe, occhio: null, H, camera, quota, nav, segnali, vaiA, get guida() { return guida; }, partita, plancia, nebbia, memoria, cambia, scegli, MEZZI, porta, __rit: (id, c) => { const f = fotografa(modellino(id)); c.width = f.width; c.height = f.height; c.getContext('2d').drawImage(f, 0, 0); }, get mode() { return mode; } };
   self.__ready = true;
   $('load').hidden = true;
   dispatchEvent(new Event('gioco-pronto'));   // l'ultima frase in viterbese
@@ -2276,5 +2334,6 @@ export async function start(data) {
   const q = new URLSearchParams(location.search);
   if (q.has('demo')) { sim.attiva = false; switchMode('auto'); }
   if (q.has('demo') || q.has('debug')) banco();
+  if (!mobile) setTimeout(async () => { for (const c of [...leggere]) { await dettaglia(c).catch(() => {}); await new Promise(r => setTimeout(r, 900)); } }, 15000);      // su telefono si scarica solo il mezzo scelto
   return live;
 }

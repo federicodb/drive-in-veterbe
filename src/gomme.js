@@ -40,12 +40,12 @@ export function creaGomme({ polveri, segni, mobile }) {
   const R = new Map(), folto = mobile ? .5 : 1; let semi = 1; const v3 = new THREE.Vector3(), q3 = new THREE.Vector3();
   const getta = (E, id, quanti, dt, f) => { E[id] = (E[id] || 0) + quanti * folto * dt * (.4 + 1.2 * Math.random()); while (E[id] >= 1) { E[id]--; f(); } };
   return {
-    /** { p, muso, v m/s, vx, vz velocità del mezzo, k, fondo, wet, largo, dt, gira: la ruota slitta sotto potenza } */
+    /** { p, muso, v m/s, vx, vz velocità del mezzo, k, fondo, wet, largo, dt, gira: la ruota slitta sotto potenza, ardore: quanto in fretta si scalda (1), fumo: quanto ne fa (1) } */
     ruota(id, r) {
       let E = R.get(id); if (!E) R.set(id, E = { seme: semi++, m: 0, k: 0, caldo: 0 });
       const { p, v, dt } = r, terra = /erba|sterrato/.test(r.fondo), pietra = /basol|lastr|pietra/.test(r.fondo), bagnato = r.wet > .5, corre = Math.max(v, r.gira ? 5 * r.k : 0); E.m += corre * dt;
       const presa = .62 * onda(E.m * .45, E.seme) + .38 * onda(E.m * 2.1, E.seme + 9), vuole = cl(r.k * (.55 + .9 * presa)); E.k += (vuole - E.k) * (1 - Math.exp(-dt * (vuole > E.k ? 16 : 8))); const k = E.k;
-      E.caldo = cl(E.caldo + (terra || bagnato ? 0 : k ** 1.5 * Math.min(1, corre / 9) * 3 * dt) - (.2 + .3 * (1 - k)) * dt, 0, 1.25);
+      E.caldo = cl(E.caldo + (terra || bagnato ? 0 : k ** 1.5 * Math.min(1, corre / 9) * 3 * (r.ardore || 1) * dt) - (.2 + .3 * (1 - k)) * dt, 0, 1.25);
       // a terra
       const salta = k < .5 && presa < .3, s = terra ? ss(.12, .7, k) * .5 : bagnato || salta ? 0 : ss(.1, .85, k) * (.22 + .5 * presa) * (pietra ? .6 : 1); segni.add(id, p, r.muso, v > .4 ? s : 0, r.largo, terra);
       const dietro = (a, lato, su) => v3.set(r.vx * a + (Math.random() - .5) * lato, su, r.vz * a + (Math.random() - .5) * lato), punto = () => q3.set(p.x - r.vx * dt * Math.random(), p.y, p.z - r.vz * dt * Math.random());
@@ -56,7 +56,7 @@ export function creaGomme({ polveri, segni, mobile }) {
         if (k > .25) getta(E, 'sassi', k * corre * 1.6, dt, () => polveri.emit(punto(), dietro(r.gira ? -.35 - Math.random() * .3 : .5 + Math.random() * .5, 1.8, .8 + Math.random() * 2.2), 'sasso', 1, null, { grande: .5 + Math.random() }));
       } else {
         const f = ss(.10, .75, E.caldo);      // prima un velo, poi la nuvola; quando la gomma molla ne resta un filo
-        if (f > .02) getta(E, 'fumo', f * (4 + 95 * k * (.35 + 1.1 * presa)), dt, () => { const g = Math.random(); polveri.emit(punto(), dietro(r.gira ? -.1 - .1 * g : .08 + .3 * g, .5 + 1.1 * k, .08 + .5 * Math.random() * f), 'fumo', 1, null, { grande: (.4 + 1.1 * g * g) * (.55 + .75 * f), denso: (.25 + .5 * Math.random()) * (.35 + .6 * f), dura: .55 + 1.1 * Math.random() + .5 * f }); });
+        if (f > .02) getta(E, 'fumo', f * (4 + 95 * k * (.35 + 1.1 * presa)) * Math.sqrt(r.fumo || 1), dt, () => { const g = Math.random(); polveri.emit(punto(), dietro(r.gira ? -.1 - .1 * g : .08 + .3 * g, .5 + 1.1 * k, .08 + .5 * Math.random() * f), 'fumo', 1, null, { grande: (.4 + 1.1 * g * g) * (.55 + .75 * f), denso: (.25 + .5 * Math.random()) * (.35 + .6 * f) * (r.fumo || 1), dura: .55 + 1.1 * Math.random() + .5 * f }); });
         if (pietra && v > 9 && r.asciutto !== false) getta(E, 'velo', (v - 9) * .10, dt, () => polveri.emit(punto(), dietro(.2, .6, .12), 'polvere', 1, null, { grande: .7, denso: .22 }));
       }
       return k;

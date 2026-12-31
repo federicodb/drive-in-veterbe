@@ -6,6 +6,7 @@ const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const ROSA = [.62, .30, .19], CALCE = [.80, .74, .62], LAPIDE = [.86, .82, .72], MURO = [1, 1, 1];
 
 // B semilarghezza del corpo, Ht altezza, D semispessore, ops fornici, mura = altezza della cinta accanto
+export const PASSO_VERITA = [248.35, 75.8];
 const SPEC = [
   [/romana/i, { tipo: 'romana', B: 6.6, D: 1.6, Ht: 14.7, mura: 12, ops: [{ c: 0, a: 2.15, h: 4.9 }] }],
   [/fiorentina/i, { tipo: 'fiorentina', B: 12.4, D: 1.5, Ht: 14, mura: 9.6, ops: [{ c: -8.7, a: 1.8, h: 3.4 }, { c: 0, a: 2.4, h: 5.8 }, { c: 8.7, a: 1.8, h: 3.4 }] }],
@@ -93,8 +94,10 @@ export function buildPorte({ city, mura, ingressi = [], gates, core, H, solidAt,
     if (!s.tipo) for (const [k, sg] of [['Bl', -1], ['Br', 1]]) for (let d = o.a + .4; d < s.B; d += .25) if (solidAt(x + u.x * sg * d, z + u.z * sg * d)) { g[k] = Math.max(o.a + .5, d + .3); break; }
     porte.push(g); }
   // Porta Romana: accanto alla porta le mura non si interrompono, i pedoni passano sotto un arco ribassato (immagine di settembre 2025; luce e altezza ricavate dalla larghezza della porta)
-  const archi = []; { const g = porte.find(p => p.tipo === 'romana'); if (g) { const tx = g.x + g.u.x * 9.1, tz = g.z + g.u.z * 9.1; let b = null, bd = 4; for (const w of mura) for (let i = 0; i + 1 < w.length; i++) { const [ax, az] = w[i], dx = w[i + 1][0] - ax, dz = w[i + 1][1] - az, L2 = dx * dx + dz * dz; if (L2 < .1) continue; const t = Math.max(0, Math.min(1, ((tx - ax) * dx + (tz - az) * dz) / L2)), x = ax + dx * t, z = az + dz * t, d = Math.hypot(x - tx, z - tz); if (d < bd) { bd = d; const l = Math.sqrt(L2); b = { x, z, u: V(dx / l, 0, dz / l) }; } }
-    if (b) { if (b.u.dot(g.u) < 0) b.u.negate(); archi.push({ ...b, w: V(-b.u.z, 0, b.u.x), a: 1.5, h: 1.7, r: .6, g }); } } }
+  // Porta della Verità: guardandola da piazza Crispi il passaggio pedonale è alla sua sinistra (chi ci vive, 31-12-2026); il punto è dove la scaletta di OpenStreetMap attraversa le mura. Luce e altezza dell'arco STIMATE
+  const archi = [], arco = (tx, tz, g, m) => { let b = null, bd = 4; for (const w of mura) for (let i = 0; i + 1 < w.length; i++) { const [ax, az] = w[i], dx = w[i + 1][0] - ax, dz = w[i + 1][1] - az, L2 = dx * dx + dz * dz; if (L2 < .1) continue; const t = Math.max(0, Math.min(1, ((tx - ax) * dx + (tz - az) * dz) / L2)), x = ax + dx * t, z = az + dz * t, d = Math.hypot(x - tx, z - tz); if (d < bd) { bd = d; const l = Math.sqrt(L2); b = { x, z, u: V(dx / l, 0, dz / l) }; } }
+    if (b) { if (b.u.dot(g.u) < 0) b.u.negate(); archi.push({ ...b, w: V(-b.u.z, 0, b.u.x), ...m, g }); } };
+  for (const g of porte) if (g.tipo === 'romana') arco(g.x + g.u.x * 9.1, g.z + g.u.z * 9.1, g, { a: 1.5, h: 1.7, r: .6 }); else if (g.tipo === 'verita') arco(...PASSO_VERITA, g, { a: 1.1, h: 1.95, r: .75 });
   // passaggi pedonali senza architettura propria: nodi senza nome fuori dal corpo delle porte e ingressi mappati
   const varchi = [...ingressi, ...gates.filter(g => !g.n && !porte.some(p => Math.hypot(p.x - g.x, p.z - g.z) < p.B)).map(g => [g.x, g.z])].filter(q => !archi.some(a => Math.hypot(a.x - q[0], a.z - q[1]) < 6)); city.varchi = [...varchi, ...archi.map(a => [a.x, a.z])];
   for (const g of porte) { const F = telaio(kitCella(g.x, g.z), g, g.u, g.w, g.y, col, RAPIER); orna(F, g);

@@ -1,4 +1,4 @@
-// Alberi di viali, boschi e giardini privati. Posizione e larghezza delle chiome dei giardini vengono dall'ortofoto 2023 (tools/carta/chiome.py);
+// Alberi di viali, boschi e giardini privati. Posizione e larghezza delle chiome dei giardini vengono dall'ortofoto 2023 (tools/carta/chiome.py, misura_alberi.py): il numero è già la scala del modello;
 // specie e altezza sono stimate. Modelli leggeri da tools/blender/verde.py, un disegno per specie, e solo nelle celle che si vedono.
 import { verdeLandmark } from './landmark.js';
 import * as THREE from 'three';
@@ -35,10 +35,11 @@ export function creaGiardini(gltf, city, H, time, mobile) {
   // giacitura e tinta si calcolano quando la cella si vede la prima volta: in tutta la città le chiome sono decine di migliaia
   const prepara = t => { const { x, z, s } = t, T = TINTE[t.k]; O.position.set(x, t.y ?? H(x, z) - .05, z); O.rotation.y = caso(x, z, 3) * 6.283; O.scale.set(s, s * t.h, s); O.updateMatrix(); t.m = new Float32Array(O.matrix.elements);
     col.setHex(T[caso(x, z, 5) * T.length | 0]).multiplyScalar(.85 + caso(x, z, 6) * .3); if (t.k === 0) { const v = caso(x, z, 7); col.lerp(FRESCO, stagione.fresco * .55).lerp(AUTUNNO[caso(x, z, 8) * AUTUNNO.length | 0], Math.min(1, Math.max(0, stagione.autunno * 1.6 - v * .6)) * .92); } if (t.rosso === true) col.setHex(0x4a2830).multiplyScalar(.8 + caso(x, z, 6) * .4); if (t.tinta) col.setHex(t.tinta).multiplyScalar(.88 + caso(x + t.y, z, 6) * .24); t.c = [col.r, col.g, col.b]; };
-  for (const [x, z, sp] of city.trees) { if (sp) { if (sp === 'tiglio') { metti(x, z, 0, 2.5 + caso(x, z, 2) * .5, 1.1, 2); continue; } if (sp === 'prugno') { metti(x, z, 0, 2.0 + caso(x, z, 2) * .4, .85, true); continue; } sp === 'pino' ? metti(x, z, 2, 4.2 + caso(x, z, 2), 1.15) : metti(x, z, 0, 1.75 + caso(x, z, 2) * .4, 1.5); continue; } const q = caso(x, z, 1), s = 2.1 + caso(x, z, 2) * 1.1; q < .55 ? metti(x, z, 0, s) : q < .8 ? metti(x, z, 2, s * 1.15) : metti(x, z, 1, 1.7 + caso(x, z, 2) * .5); }
+  for (const [x, z, sp, r] of city.trees) { if (sp) { if (sp === 'tiglio') { metti(x, z, 0, 2.5 + caso(x, z, 2) * .5, 1.1, 2); continue; } if (sp === 'prugno') { metti(x, z, 0, 2.0 + caso(x, z, 2) * .4, .85, true); continue; } sp === 'pino' ? metti(x, z, 2, 4.2 + caso(x, z, 2), 1.15) : metti(x, z, 0, 1.75 + caso(x, z, 2) * .4, 1.5); continue; } const q = caso(x, z, 1), s = r ?? 1.2 + caso(x, z, 2) * 1.1;      // raggio misurato (misura_alberi.py); un pino ha la chioma larga, un cipresso stretta
+    s > 2.4 && q > .55 && q < .8 ? metti(x, z, 2, s) : s < 1.5 && q > .8 ? metti(x, z, 1, .8 + s * .7) : metti(x, z, 0, s, s < 1.4 ? 1.1 : 1); }
   for (const [x, z, r, t] of city.carta?.chiome || []) {
     if (city.solidAt(x, z) || rilevato(x, z)) continue; const q = caso(x, z, 1);
-    if (t === 9) metti(x, z, 1, r, 1.25); else if (t === 3) metti(x, z, 4, r, 1 + q * .5); else if (t === 2) metti(x, z, 3, r * 1.05); else if (r < 1.9 && q < .16) metti(x, z, 1, 1.3 + r * .4); else if (r > 3 && q < .16) metti(x, z, 2, r, .95); else metti(x, z, 0, r, r < 2 ? 1.15 : .95 + q * .2);
+    if (t === 9) metti(x, z, 1, r, 1.25); else if (t === 3) metti(x, z, 4, r, 1 + q * .5); else if (t === 2) metti(x, z, 3, r * 1.05); else if (r < 1.5 && q < .16) metti(x, z, 1, .8 + r * .7); else if (r > 2.5 && q < .16) metti(x, z, 2, r, .95); else metti(x, z, 0, r, r < 1.6 ? 1.1 : .92 + q * .18);
   }
   for (const [x, z, y, k = .62] of city.vasi || []) { metti(x, z, 4, k, 1.7); const c = celle.get(Math.floor(x / C) + ',' + Math.floor(z / C)); c.a[c.a.length - 1].y = y; }   // arbusti nelle fioriere
   if (city.carta) for (const [x, z, y, k] of VERDE_MORTE) { metti(x, z, 4, k, 1.15); const c = celle.get(Math.floor(x / C) + ',' + Math.floor(z / C)); c.a[c.a.length - 1].y = H(x, z) + y; }   // fioriere di piazza della Morte

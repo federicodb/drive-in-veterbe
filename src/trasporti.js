@@ -12,7 +12,7 @@ const COL = { F: 0xf0efe9, C: 0x2c62a4 }, bello = s => (s || '').split('|').pop(
 
 export async function creaTrasporti({ city, world, RAPIER, fix, mobile, traffico, scene, day, P, note, snd, camera }) {
   const [dati, orari] = await Promise.all(['trasporti', 'orari'].map(n => fetch(`${import.meta.env?.BASE_URL ?? '/'}data/viterbo-${n}.json`).then(r => r.ok ? r.json() : null).catch(() => null))); if (!dati || !orari) return null;
-  const F = creaFerrovia({ dati, world, RAPIER, fix, mobile }); scene.add(F.root);
+  const F = creaFerrovia({ dati, city, world, RAPIER, fix, mobile }); scene.add(F.root);
 
   // ---------- passaggio a livello: la via che lo attraversa e i suoi rossi
   for (const X of F.passaggi) { const n = city.nearRoad(X.x, X.z, r => r.car); if (!n || n.d > 6) continue; const a = n.r.p, i = a.findIndex((p, k) => k + 1 < a.length && (() => { const q = a[k + 1], l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, t = ((X.x - p[0]) * (q[0] - p[0]) + (X.z - p[1]) * (q[1] - p[1])) / l; return t > -1 && t < l + 1; })()), p = a[Math.max(0, i)], q = a[Math.max(0, i) + 1], l = Math.hypot(q[0] - p[0], q[1] - p[1]), u = [(q[0] - p[0]) / l, (q[1] - p[1]) / l];

@@ -60,5 +60,7 @@ Ultimo controllo completo: 30 dicembre 2026. Controllo mirato su volo, missioni 
 
 - Torre di San Biele: passaggio piatto invece dell'arco, manca il muro a destra della via. Vedi [Viste dall'alto](viste-dall-alto.md).
 - Fondo stradale: `tools/carreggiata_pulita.mjs` trova terra o verde sotto alcune vie asfaltate, per esempio via Baracca e la Grotticella; da guardare una per una.
-- Questura: mancano la cancellata a lame, il semaforo giallo e le auto di servizio.
+- Questura: il marciapiede non ha ancora le lastre irregolari delle foto; il semaforo pedonale giallo è un modello e non comanda il traffico.
 - `landmark.glb` è salito da 7,2 a 9 MB: da alleggerire prima di aggiungere altri modelli.
+- Porta della Verità: larghezza dell'arco e numero dei gradini da misurare sul posto.
+- Parco auto: sul fianco del fuoristrada resta una piccola scritta illeggibile dipinta nella trama; la forma più lontana (oltre 90 m) di alcune auto è spigolosa.

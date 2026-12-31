@@ -146,6 +146,13 @@ def foto(nm,S):                                 # controllo a occhio: tre viste,
     for i,d in enumerate((Vector((3.6,1.35,5.2)),Vector((-3.6,1.7,-5.2)),Vector((6.6,1.0,0)))[:2 if PIC else 3]):
         d=d*(S['L']/4.2+.12); t=Vector((0,S['H']*.45,0)); c.location=t+d; f=(t-c.location).normalized(); r=f.cross(Vector((0,1,0))).normalized(); u=r.cross(f); from mathutils import Matrix; c.rotation_quaternion=Matrix((r,u,-f)).transposed().to_quaternion(); sc.render.filepath=f'{OUT}/{nm}_{i}.png'; bpy.ops.render.render(write_still=True)
     for o in ex+[s,c]: bpy.data.objects.remove(o)
+def fora(o,T=None,vicino=.025):                                    # sotto i vetri niente lamiera: semplificando, affiorava a chiazze sopra il parabrezza
+    from mathutils.bvhtree import BVHTree
+    bm=bmesh.new(); bm.from_mesh(o.data); bm.normal_update(); g=ix['vetro']; V=[f for f in bm.faces if f.material_index==g]
+    if not V: bm.free(); return
+    prima=T is None; T=T or BVHTree.FromPolygons([v.co.copy() for v in bm.verts],[[v.index for v in f.verts] for f in V]); sotto=(lambda p,n: T.ray_cast(p-n*.002,n,vicino)[0] is not None) if prima else (lambda p,n: any(T.ray_cast(p,d*n,vicino)[0] is not None for d in (1,-1)))
+    via=[f for f in bm.faces if f.material_index!=g and sotto(f.calc_center_median(),f.normal) and all(sotto(v.co.lerp(f.calc_center_median(),.02 if prima else .3),f.normal) for v in f.verts)]
+    bmesh.ops.delete(bm,geom=via,context='FACES'); bm.to_mesh(o.data); bm.free(); return T
 def esegui(TUTTE,FILE,STRADA={}):
     pulisci(); tieni=[]; stili={}
     for nm,f in TUTTE.items():
@@ -158,7 +165,11 @@ def esegui(TUTTE,FILE,STRADA={}):
         bpy.context.view_layer.objects.active=A.pezzi[0]; bpy.ops.object.join(); o=bpy.context.view_layer.objects.active; o.name=o.data.name=nm+'_a'; me=o.data; me.shade_smooth(); me.set_sharp_from_angle(angle=math.radians(38)); stili[nm]=S
         if FOTO: foto(nm,S)
         def ridotto(k,n):                           # livelli di dettaglio: a da vicino, b e c più leggeri
-            b=o.copy(); b.data=o.data.copy(); b.name=b.data.name=nm+'_'+k; bpy.context.scene.collection.objects.link(b); m=b.modifiers.new('d','DECIMATE'); m.ratio=min(1,n/tri(o)); bpy.context.view_layer.objects.active=b; bpy.ops.object.modifier_apply(modifier='d'); return b
+            b=o.copy(); b.data=o.data.copy(); b.name=b.data.name=nm+'_'+k; bpy.context.scene.collection.objects.link(b)
+            T=fora(b) if k!='a' else None
+            m=b.modifiers.new('d','DECIMATE'); m.ratio=min(1,n/tri(o)); bpy.context.view_layer.objects.active=b; bpy.ops.object.modifier_apply(modifier='d')
+            if T: fora(b,T,.06)                     # la semplificazione può richiudere il foro: ciò che torna davanti al vetro si toglie
+            return b
         if nm in STRADA:                            # nel traffico se ne vedono molte insieme
             L=[ridotto(k,n) for k,n in STRADA[nm].items()]; me=o.data; bpy.data.objects.remove(o); bpy.data.meshes.remove(me); o=L[0]; b=L[1]
             for q,k in zip(L,STRADA[nm]): q.name=q.data.name=nm+'_'+k

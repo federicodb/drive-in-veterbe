@@ -168,8 +168,11 @@ export function useCarLibrary(gltf, parco = false) {
     for (let i = 0; i < n; i++) { const vetro = c[i * 3] < .5 && c[i * 3 + 1] < .075; K.set([c[i * 3], c[i * 3 + 1], 0, c[i * 3 + 2] * 2], i * 4); if (vetro) C.set([.018, .024, .028], i * 3); }
     if (parco) C.set(f(G.attributes.color_1, 3).array);
     g.setAttribute('color', new THREE.BufferAttribute(C, 3)); g.setAttribute('k', new THREE.BufferAttribute(K, 4)); g.setIndex(G.index.clone());
-    g.applyMatrix4(o.matrixWorld); { const su = TETTO[(o.name || o.parent.name).slice(0, -2)]?.su; if (parco && su) g.translate(0, su, 0); } const st = STORTI[(o.name || o.parent.name).slice(0, -2)]; if (parco && st) { g.translate(-st[1], 0, 0); g.rotateY(-Math.atan(st[0])); } g.computeBoundingSphere(); CARR[o.name || o.parent.name] = g;
-  });
+    g.applyMatrix4(o.matrixWorld); { const su = TETTO[(o.name || o.parent.name).slice(0, -2)]?.su; if (parco && su) g.translate(0, su, 0); } const st = STORTI[(o.name || o.parent.name).slice(0, -2)]; if (parco && st) { g.translate(-st[1], 0, 0); g.rotateY(-Math.atan(st[0])); } if (/^punto_/.test(o.name || o.parent.name)) { // sigle vere in rilievo sul portellone: via
+      const I = g.index.array, P = g.attributes.position, T = [], v = [V(), V(), V()]; for (let i = 0; i < I.length; i += 3) { for (let q = 0; q < 3; q++) v[q].fromBufferAttribute(P, I[i + q]); const x = Math.abs(v[0].x + v[1].x + v[2].x) / 3, y = (v[0].y + v[1].y + v[2].y) / 3, z = (v[0].z + v[1].z + v[2].z) / 3, a = v[1].sub(v[0]).cross(v[2].sub(v[0])).length() / 2; if (z < -1.2 && x > .30 && x < .57 && y > .80 && y < .95 && a < 4e-4) continue; T.push(I[i], I[i + 1], I[i + 2]); } g.setIndex(T); }
+    g.computeBoundingSphere(); CARR[o.name || o.parent.name] = g;
+
+  }); delete CARR.pandanuova_c;      // la sua forma più leggera è spiegazzata: da lontano resta la media
 }
 
 /** Forme rifinite in Blender (tools/blender/rifinisci.py): { nome: geometria } con gli attributi dei veicoli. COLOR_0 = (vernice, ruvidità, metallo, luce/2), COLOR_1 = tinta per ombra. */
@@ -496,9 +499,9 @@ function sagomaMoto(guida) {
   if (guida) { prisma([[-.38, .72], [-.38, .9], [.16, .74], [.22, .3], [.08, .3], [.02, .62]], .19); prisma([[-.42, .76], [-.14, .76], [-.06, 1.32], [-.28, 1.34]], .2); tondo(-.1, 1.52, .15, .12, 8); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setIndex(ix); return g;
 }
-const SU_DUE = /^(scooter|vespa|ciclomotore|(cross|enduro|motoev|sportiva)F$)/;
+const SU_DUE = /^(scooter|scooterino|vespa|ciclomotore|(cross|enduro|motoev|sportiva)F$)/;
 export function buildFleet(mobile) {
-  const root = new THREE.Group(), mat = vehicleMaterial(0xffffff, false), matP = vehicleMaterial(0xffffff, false, atlanteDi.parco), names = [...new Set([...FLEET_STYLES, ...DUE_RUOTE, 'autobus', 'pulmino', 'apecar', 'scooterG', 'vespaG', 'ciclomotoreG'].filter(k => STYLES[k]))], MAX = mobile ? 130 : 420;
+  const root = new THREE.Group(), mat = vehicleMaterial(0xffffff, false), matP = vehicleMaterial(0xffffff, false, atlanteDi.parco), names = [...new Set([...FLEET_STYLES, ...DUE_RUOTE, 'autobus', 'pulmino', 'apecar', 'scooterG', 'scooterinoG', 'vespaG', 'ciclomotoreG'].filter(k => STYLES[k] && (CARR[k + '_b'] || CARR[k + '_a'])))], MAX = mobile ? 130 : 420;
   const matI = vehicleMaterial(0xffffff, false);   // le ruote sono istanze, le scocche un lotto: con lo stesso materiale three rifaceva il programma a ogni disegno
   mat.side = matP.side = THREE.DoubleSide;                    // se fra due pannelli resta una fessura si vede l'interno dell'auto, mai lo sfondo
   for (const q of [matP, matI]) { q.userData.u.uHead = mat.userData.u.uHead; q.userData.u.uTail = mat.userData.u.uTail; }
@@ -512,7 +515,7 @@ export function buildFleet(mobile) {
       fine() { for (let i = this.n; i < prima; i++) o.setVisibleAt(i, false); prima = this.n; o.visible = this.n > 0; } };
   };
   const inst = (g, m, n) => { const o = new THREE.InstancedMesh(g, m, n); o.count = 0; o.frustumCulled = false; root.add(o); return o; };
-  const gruppo = parco => { const g = {}; for (const k of names) if (!!STYLES[k].parco === parco) for (const l of 'abc') { const q = CARR[k + '_' + l]; if (q) g[k + l] = q; } return g; };
+  const gruppo = parco => { const g = {}; for (const k of names) if (!!STYLES[k].parco === parco) for (const l of 'abc') { const n = CARR[k + '_' + l], q = l === 'a' && n?.attributes.position.count > 2e4 && CARR[k + '_b'] || n; if (q) g[k + l] = q; } return g; };
   const LO = lotto(mat, gruppo(false)), LP = lotto(matP, gruppo(true)), R0 = .30, wh = inst(wheelGeometry(R0, true), matI, 16), wl = inst(wheelGeometry(R0, false), matI, MAX * 2); wh.receiveShadow = wl.receiveShadow = true;
   // la sagoma si vede solo nella mappa delle ombre: nel passo normale finisce fuori campo
   const omb = inst(sagoma(), new THREE.ShaderMaterial({ vertexShader: 'void main(){gl_Position=vec4(2.,2.,2.,1.);}', fragmentShader: 'void main(){discard;}', colorWrite: false, depthWrite: false }), MAX); omb.castShadow = true;
@@ -551,7 +554,7 @@ export function buildFleet(mobile) {
       for (const [d, c] of vis) {
         const S = STYLES[c.style], L = S.parco ? LP : LO;
         E.set(-(c.pitch || 0), c.yaw, c.roll || 0); Q.setFromEuler(E); M.compose(P.set(c.x, c.y, c.z), Q, ONE);
-        const hi = d < (this.alta ? nearD : 8) && nh < (mobile || !this.alta ? 2 : 5), liv = hi ? 'a' : d < medio * VISTA.q || !L.id[c.style + 'c'] ? 'b' : 'c'; if (c.danno) this.danni.metti(c.danno, M, c.sosta, c.freno); else if (!L.metti(c.style + liv, M, c.color, c.sosta, c.freno, lampo ? c.freccia : 0)) continue; if (hi) nh++;
+        const hi = d < (this.alta ? nearD : 8) && nh < (mobile || !this.alta ? 2 : 5), liv = hi ? 'a' : d < medio * (S.parco ? 2.4 : 1.5) * Math.max(.85, VISTA.q) || !L.id[c.style + 'c'] ? 'b' : 'c'; if (c.danno) this.danni.metti(c.danno, M, c.sosta, c.freno); else if (!L.metti(c.style + liv, M, c.color, c.sosta, c.freno, lampo ? c.freccia : 0)) continue; if (hi) nh++;
         if (!S.fermo && d < medio * 3) { SC.setScalar(S.R / R0); for (let i = S.uno ? 1 : 0; i < 4; i++) {
           const right = i % 2, fr = i < 2;
           WQ.copy(right ? QX.setFromAxisAngle(X, c.rot || 0) : QX.setFromAxisAngle(X, -(c.rot || 0))); if (!right) WQ.premultiply(HALF);
@@ -566,18 +569,19 @@ export function buildFleet(mobile) {
     }
   };
 }
-// Parco circolante di una città italiana di provincia, su forme nostre (tools/blender/parco_nostro.py): quante su 103, STIMATE sulle quote nazionali. Molte utilitarie, poi compatte e SUV, qualche furgone, poche elaborate
+// Parco circolante di una città italiana di provincia, su forme nostre (tools/blender/parco.py e nuove.py): quante su 103, STIMATE sulle quote nazionali. Molte utilitarie, poi compatte e SUV, qualche furgone, poche elaborate
 // Quote riviste sulla lista delle auto e dei furgoni più probabili a Viterbo data da chi ci vive (30/12/2026): Panda e Punto davanti a tutte, poi 500, Ypsilon, Fiesta, Polo, Clio, Corsa, Yaris, C3, Sandero; SUV compatti; Ducato, Daily, Doblò, Transit, Fiorino.
-const QUANTE = { pandatre: 13, segb: 11, tonda: 7, segb3: 7, vecchia: 6, scatola: 5, util: 6, suvb: 8, comp: 6, suvc: 4, quadro: 3, duep: 2, fami: 2, berl: 2, mono: 2, vetrato: 3, fino: 4, furg: 4, furgalto: 2, pick: 1, segbtun: 1, comptun: 1, tondatun: 1, vecchiatun: 1, bicilindrica: 1 };
+// Dal 31/12/2026 circolano solo carrozzerie dalle linee vere (parco.glb e nuove.glb: tools/blender/parco.py e nuove.py), senza stemmi né nomi
+const QUANTE = { pandanuova: 9, panda: 6, pandatre: 3, punto: 8, uno: 4, cinquecento: 7, p206: 5, golf: 5, micra: 4, k11: 3, smart: 4, renegade: 5, duster: 5, suv: 4, astra: 3, e90: 3, a4: 3, familiare: 2, furgone: 7, cin5e: 4, pandacross: 5, crossover: 4, multipla: 3, goccia: 2, furgoneev: 2, monovolume: 1, poligono: 1, granturismo: 1, coupe128: 1, bicilindrica: 1 }, PROPRIE = { goccia: [0xd6481a, 0xe9eaea, 0x5c7a8c], multipla: [0x1d5a35, 0xe9eaea, 0x74797e], crossover: [0x47457a, 0xb9bcbc, 0x8a5a24, 0x20242a], coupe128: [0x9c1410, 0xd8b65a], granturismo: [0xb0aebd], monovolume: [0x3a322d, 0x16181b], poligono: [0xa7b6c6], furgoneev: [0xb9bec2, 0xe9eaea, 0x3d4247] };
 export const FLEET_STYLES = Object.entries(QUANTE).flatMap(([s, n]) => Array(n).fill(s)), ELABORATE = /tun$|^bicilindrica$/;
-export const DUE_RUOTE = ['scooter', 'vespa', 'sportivaF', 'scooter', 'ciclomotore', 'enduroF', 'vespa', 'scooter', 'motoevF', 'scooter', 'crossF', 'vespa', 'sportivaF'];
-const TINTE_DUE = { vespa: [0xe6e2d6, 0x9db7b0, 0x8a1716, 0x2c4a3a, 0xd8b65a, 0x5c7a8c, 0x16181b], scooter: [0x23272c, 0xe9eaea, 0x74797e, 0x1f3350, 0x6e1f1c, 0xc3c7ca, 0x3d4247], ciclomotore: [0x1f3350, 0x8a1716, 0xe6e2d6, 0x3c4a3a], crossF: [0x1c56b5, 0xc4531a, 0x4f8f3a, 0xe6c21a], enduroF: [0xa3201a, 0xe9eaea, 0x2f5f9e], motoevF: [0xd9dcda, 0x23272c], sportivaF: [0xa80f12, 0x16181b, 0x1d5fb0, 0xe9eaea, 0x4f8f3a] };
+export const DUE_RUOTE = ['scooter', 'vespa', 'sportivaF', 'scooterino', 'ciclomotore', 'enduroF', 'vespa', 'scooterino', 'motoevF', 'scooter', 'crossF', 'vespa', 'sportivaF'];
+const TINTE_DUE = { vespa: [0xe6e2d6, 0x9db7b0, 0x8a1716, 0x2c4a3a, 0xd8b65a, 0x5c7a8c, 0x16181b], scooter: [0x23272c, 0xe9eaea, 0x74797e, 0x1f3350, 0x6e1f1c, 0xc3c7ca, 0x3d4247], scooterino: [0x7e1512, 0x1d3f7a, 0x7e1512, 0x2c4a3a, 0x24345c, 0x5c7a8c], ciclomotore: [0x1f3350, 0x8a1716, 0xe6e2d6, 0x3c4a3a], crossF: [0x1c56b5, 0xc4531a, 0x4f8f3a, 0xe6c21a], enduroF: [0xa3201a, 0xe9eaea, 0x2f5f9e], motoevF: [0xd9dcda, 0x23272c], sportivaF: [0xa80f12, 0x16181b, 0x1d5fb0, 0xe9eaea, 0x4f8f3a] };
 // tinte: più di metà fra bianco, grigi e nero, come sulle strade vere; 47 voci, numero primo, così ogni modello le incontra tutte
 export const FLEET_COLORS = [0xe9eaea, 0x74797e, 0xf0efe9, 0x16181b, 0xc3c7ca, 0xe4e5e3, 0x1f3350, 0xe9eaea, 0x8a1716, 0x3d4247, 0xa9adb0, 0xf0efe9, 0x20242a, 0x5c7a8c, 0xe4e5e3, 0xb9bcbc, 0x54504a, 0xe9eaea, 0x16181b, 0x2f5f9e, 0x74797e, 0xf0efe9, 0xc3c7ca, 0x2c4a3a, 0xe4e5e3, 0x20242a, 0x9fb4c0, 0xe9eaea, 0x3d4247, 0xa9adb0, 0x6e1f1c, 0xf0efe9, 0x16181b, 0xddd8cb, 0x74797e, 0xb5521f, 0xb9bcbc, 0x1f3350, 0x20242a, 0xc9b48a, 0x8a1716, 0xe9eaea, 0x54504a, 0xc3c7ca, 0x2f5f9e, 0x16181b, 0xa9adb0];
 const VIVE = [0xc9a21a, 0xa3141a, 0x1d5fb0, 0xf0efe9, 0xc4531a, 0x16181b, 0x4f8f3a], LAVORO = [0xeceded, 0xeceded, 0xf0efe9, 0xc3c7ca, 0xeceded, 0x5c7a8c];
-export const fleetPick = i => { const n = FLEET_STYLES.length; let style = FLEET_STYLES[i * 29 % n]; if (!STYLES[style]) style = FLEET_STYLES.find(s => STYLES[s]); const T = ELABORATE.test(style) ? VIVE : /^(furg|fino)/.test(style) ? LAVORO : FLEET_COLORS; return { style, color: T[(i * 8 + (i / n | 0)) % T.length] }; };
+export const fleetPick = i => { const n = FLEET_STYLES.length; let style = FLEET_STYLES[i * 29 % n]; if (!CARR[style + '_a']) { const C = FLEET_STYLES.filter(s => CARR[s + '_a']); style = C[i * 29 % C.length]; } const T = PROPRIE[style] || (ELABORATE.test(style) ? VIVE : /^(furg|fino)/.test(style) ? LAVORO : FLEET_COLORS); return { style, color: T[(i * 8 + (i / n | 0)) % T.length] }; };
 // In marcia: più furgoni la mattina non serve inventarli, ma un mezzo su cinque è un motorino con chi lo guida e ogni tanto passa un'apecar; gli autobus sono solo quelli di linea, con orari e percorsi veri (trasporti.js)
-const APE = [0x6f8f9a, 0x8fa39a, 0xdfe2df, 0x4d6b52], GUIDATI = ['scooterG', 'vespaG', 'scooterG', 'ciclomotoreG'];
+const APE = [0x6f8f9a, 0x8fa39a, 0xdfe2df, 0x4d6b52], GUIDATI = ['scooterG', 'vespaG', 'scooterinoG', 'ciclomotoreG'];
 export const trafficoPick = i => { const c = (s, L, k = i) => ({ style: s, color: L[k % L.length] }); if (i % 38 === 7 && STYLES.apecar) return c('apecar', APE, i / 38 | 0); if (i % 5 === 2) { const s = GUIDATI[(i / 5 | 0) % 4]; if (STYLES[s]) return c(s, [0x7a2f2c, 0xe6e2d6, 0x2b3a55, 0x3c4a3a, 0x23272c, 0xc98a2e], i / 5 | 0); } return fleetPick(i * 5 + 3); };
 export const duePick = i => { let style = DUE_RUOTE[i % DUE_RUOTE.length]; if (!STYLES[style]) style = 'scooter'; const T = TINTE_DUE[style]; return { style, color: T[(i / DUE_RUOTE.length | 0) % T.length] }; };
 
