@@ -1,8 +1,8 @@
 // Dodici missioni di servizio, tre per corpo in ordine fisso: mezzo lento, moto o speciale, velocissimo. A ogni vittoria il mezzo resta a chi gioca.
-// Tappe, tempi, medaglie e vincoli sono quelli delle sfide; qui si sceglie solo dove. La sede della polizia locale non è confermata (docs/domande.md): si parte dalla strada.
+// Tappe, tempi, medaglie e vincoli sono quelli delle sfide; qui si sceglie solo dove. La polizia locale parte dal comando di via Monte Cervino 1.
 // I vigili del fuoco stanno sulla Cassia Nord al km 84,5, novecento metri oltre il bordo della carta: si parte dall'ultimo tratto percorribile nei due sensi.
 import { MEZZI } from './catalogo.js'; import { CORPI } from './servizio.js';
-const SEDI = { cc: { x: -1450, z: -973 }, ps: { x: 285, z: 915 }, vf: { x: -926, z: -1740 } }, dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
+const SEDI = { cc: { x: -1450, z: -973 }, ps: { x: 285, z: 915 }, pl: { x: 1108, z: -94 }, vf: { x: -926, z: -1740 } }, dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const CIVILI = ['golf', 'panda', 'renegade', 'utilev', 'goccia'], TINTE = [0x2a2d31, 0x8f1d1a, 0x9aa0a4, 0x24405e, 0xb9b6ab];
 
 /** fai(k, s, m): k = attrezzi delle sfide, s = partenza, m = mezzo. Torna { tappe, testo, … } o null se qui attorno non viene bene. */

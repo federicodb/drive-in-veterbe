@@ -143,5 +143,6 @@ Deciso il 31 dicembre 2026.
 - **Auto autonome** ([attori.js](../src/attori.js)): fuggitivi, cortei e pattuglie sono istanze di `creaZoro` con `attore` e numeri più umani. Al massimo tre, due su telefono. Le pattuglie preparano solo i prossimi 130-170 m per non creare scatti.
 - **Legge** ([legge.js](../src/legge.js), prova `node tools/test/legge.mjs`): soglie 3, 6, 10. Un fatto solo non basta mai. Multe 40, 90, 200 €; senza soldi il mezzo va sotto sequestro. Al terzo livello arresto e uscita a piedi dalla questura. Sequestro: 24 ore di gioco. Esenti: a piedi, da gatto, in volo, in Zoro, in servizio. Si spegne nelle Opzioni.
 - **Vigili del fuoco**: la caserma è circa 900 m oltre la fine della Cassia Nord nella carta. Le missioni partono da (−926, −1740), l'ultimo tratto percorribile nei due sensi; quando la carta arriverà alla rotonda si sposta `SEDI.vf`.
+- **Polizia locale**: comando in via Monte Cervino 1; le missioni partono dalla via davanti, (1108, −94).
 - **Comparsa delle pattuglie**: i modelli si costruiscono al primo fatto grave e poi si riusano; il fotogramma più lungo scende da 152 a 79 ms.
 - **Da fare**: questura modellata, agenti a piedi, taratura delle soglie giocando.

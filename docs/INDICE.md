@@ -62,10 +62,10 @@ Le note del second brain. Si parte da [mappa.md](mappa.md).
 |---|---|--:|--:|
 | [architettura.md](architettura.md) | Architettura | 53 | 3,1 KB |
 | [calcoli-pesanti.md](calcoli-pesanti.md) | Calcoli pesanti su Google Colab | 80 | 5,3 KB |
-| [cronistoria.md](cronistoria.md) | Cronistoria | 89 | 9,2 KB |
+| [cronistoria.md](cronistoria.md) | Cronistoria | 89 | 9,3 KB |
 | [dati.md](dati.md) | Dati e carta | 61 | 4,9 KB |
-| [decisioni.md](decisioni.md) | Decisioni | 148 | 15 KB |
-| [domande.md](domande.md) | Domande per chi conosce Viterbo | 30 | 2,7 KB |
+| [decisioni.md](decisioni.md) | Decisioni | 149 | 16 KB |
+| [domande.md](domande.md) | Domande per chi conosce Viterbo | 30 | 2,8 KB |
 | [frazioni.md](frazioni.md) | Le frazioni | 75 | 6,1 KB |
 | [frazioni.svg](frazioni.svg) |  | 18 | 7,6 KB |
 | [glossario.md](glossario.md) | Glossario | 25 | 1,4 KB |
@@ -1435,7 +1435,7 @@ Dalla cartografia pubblica ai file di public/data.
 
 Sonde usa e getta, foto e registri delle prove (non versionato).
 
-89463 file, 16651,2 MB.
+89404 file, 16643,7 MB.
 
 ## viterbo-2027/tools/test
 

@@ -2,6 +2,10 @@
 
 Scritta da `npm run indice`: a ogni giro, che cosa è comparso, cambiato o sparito. Le ragioni stanno nella [cronistoria](cronistoria.md) e nei commit.
 
+## 2026-12-31 17:17
+
+- **modificati** (4): `docs/cronistoria.md`, `docs/decisioni.md`, `docs/domande.md`, `src/missioni.js`
+
 ## 2026-12-31 17:06
 
 - **modificati** (1): `CREDITS.md`

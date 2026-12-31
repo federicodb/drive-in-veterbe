@@ -75,7 +75,7 @@ Le tappe in breve sono nel [README](../README.md). Qui che cosa si è imparato. 
 - **Nuovi luoghi modellati**: liceo Buratti, liceo Ruffini, monumento di piazza della Repubblica, chiesa del Murialdo e fontana a sfera, questura (volumi e facciate; cancellata ancora da fare).
 - **Cento luoghi** da scoprire e **proverbi viterbesi**.
 - **Marciapiedi regolari** in via Cavour e via Garibaldi.
-- **Forze dell’ordine**: dodici mezzi con livrea e lampeggianti, dodici missioni, pattuglie sul radar, multe, arresto con uscita dalla questura e sequestro di 24 ore.
+- **Forze dell’ordine**: dodici mezzi con livrea e lampeggianti, dodici missioni, pattuglie sul radar, multe, arresto con uscita dalla questura e sequestro di 24 ore. Partenze dalle sedi vere: via Monte Cervino per la polizia locale, Cassia Nord per i vigili del fuoco.
 - **Quadricottero** elettrico, sempre disponibile, con guida automatica da Bannella.
 - **Saetta**: assistente che tiene la corsia, sorpassa e porta a destinazione; modalità estrema con derapate, senza contatti con auto, muri, piante e pali; energia consumata e recuperata; danni parte per parte e riparazione istantanea.
 - **Destinazioni** con il numero civico; **missioni da tassista** da Porta Fiorentina; anziani contromano, motorini assortiti in sosta.
