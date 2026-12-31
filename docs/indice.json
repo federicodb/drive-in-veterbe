@@ -18,8 +18,8 @@
    "b": 510
   },
   ".obsidian/workspace.json": {
-   "h": "70a54debd06f",
-   "b": 6835
+   "h": "e852a06b9134",
+   "b": 6909
   },
   "make_it_realistic.txt": {
    "h": "e266bac6a96f",
@@ -38,8 +38,8 @@
    "b": 134
   },
   "viterbo-2027/CREDITS.md": {
-   "h": "523e35909f61",
-   "b": 19181
+   "h": "677fe7c4e55f",
+   "b": 19961
   },
   "viterbo-2027/docs/architettura.md": {
    "h": "b567d2e36286",
@@ -58,16 +58,16 @@
    "b": 5051
   },
   "viterbo-2027/docs/decisioni.md": {
-   "h": "118c094c2272",
-   "b": 8662
+   "h": "f335de944fb9",
+   "b": 9072
   },
   "viterbo-2027/docs/domande.md": {
    "h": "9b814d3a0def",
    "b": 2382
   },
   "viterbo-2027/docs/frazioni.md": {
-   "h": "d6a503559937",
-   "b": 4539
+   "h": "574d489ea391",
+   "b": 6196
   },
   "viterbo-2027/docs/frazioni.svg": {
    "h": "28e108263b2c",
@@ -102,8 +102,8 @@
    "b": 4357
   },
   "viterbo-2027/docs/tabella-di-marcia.md": {
-   "h": "891e54d3ed2a",
-   "b": 2694
+   "h": "6c129b864476",
+   "b": 2807
   },
   "viterbo-2027/inbox/panda_twinair_tencent.stl": {
    "h": "e87136f909fc",
@@ -1622,8 +1622,8 @@
    "b": 320560
   },
   "viterbo-2027/public/assets/models/landmark.glb": {
-   "h": "a4be4f26f86c",
-   "b": 4533156
+   "h": "37f45e90a8c4",
+   "b": 6500980
   },
   "viterbo-2027/public/assets/models/moto.glb": {
    "h": "24e1f84c5ff4",
@@ -2973,6 +2973,22 @@
    "h": "f0c84a8ac049",
    "b": 214024
   },
+  "viterbo-2027/public/data/viterbo-est-carreggiate.bin": {
+   "h": "31d9ec2d86b2",
+   "b": 94718
+  },
+  "viterbo-2027/public/data/viterbo-est-carta.bin": {
+   "h": "608b5d57b2d9",
+   "b": 591600
+  },
+  "viterbo-2027/public/data/viterbo-est-citta.json": {
+   "h": "e4be6eb86238",
+   "b": 36582
+  },
+  "viterbo-2027/public/data/viterbo-est-terreno.bin": {
+   "h": "532926c68010",
+   "b": 1072659
+  },
   "viterbo-2027/public/data/viterbo-frasi.json": {
    "h": "3e7bf368b08d",
    "b": 46138
@@ -2980,6 +2996,22 @@
   "viterbo-2027/public/data/viterbo-luoghisuono.json": {
    "h": "d02e8c959fe1",
    "b": 1256
+  },
+  "viterbo-2027/public/data/viterbo-nord-carreggiate.bin": {
+   "h": "264f1928d3ec",
+   "b": 46340
+  },
+  "viterbo-2027/public/data/viterbo-nord-carta.bin": {
+   "h": "d9a7d47b7936",
+   "b": 287771
+  },
+  "viterbo-2027/public/data/viterbo-nord-citta.json": {
+   "h": "4b7aefb1c723",
+   "b": 16475
+  },
+  "viterbo-2027/public/data/viterbo-nord-terreno.bin": {
+   "h": "685cd0779d14",
+   "b": 339466
   },
   "viterbo-2027/public/data/viterbo-orari.json": {
    "h": "80d50f83bf10",
@@ -3102,8 +3134,8 @@
    "b": 644
   },
   "viterbo-2027/src/carta.js": {
-   "h": "be63035da682",
-   "b": 37724
+   "h": "488b397875f4",
+   "b": 40974
   },
   "viterbo-2027/src/cartelli.js": {
    "h": "0a8f36a65412",
@@ -3226,8 +3258,8 @@
    "b": 1342
   },
   "viterbo-2027/src/landmark.js": {
-   "h": "d3f17ea9bb1b",
-   "b": 6044
+   "h": "918646e16d85",
+   "b": 6815
   },
   "viterbo-2027/src/landmarks.js": {
    "h": "360a7a963703",
@@ -3238,8 +3270,8 @@
    "b": 15750
   },
   "viterbo-2027/src/libera.js": {
-   "h": "7d4bf81bfbe6",
-   "b": 4682
+   "h": "c6f478ab1109",
+   "b": 4743
   },
   "viterbo-2027/src/life.js": {
    "h": "2c1d97fe0a1a",
@@ -3278,8 +3310,8 @@
    "b": 13214
   },
   "viterbo-2027/src/nebbia.js": {
-   "h": "25b5f42db8fc",
-   "b": 10376
+   "h": "3c10ce4555c0",
+   "b": 10820
   },
   "viterbo-2027/src/norma.js": {
    "h": "02e5960c6f9f",
@@ -3294,8 +3326,8 @@
    "b": 7860
   },
   "viterbo-2027/src/osm.js": {
-   "h": "8b9581ad1a42",
-   "b": 2122
+   "h": "b5f8885940bc",
+   "b": 2625
   },
   "viterbo-2027/src/palazzi.dati.js": {
    "h": "24c93fe2a50d",
@@ -3386,8 +3418,8 @@
    "b": 14404
   },
   "viterbo-2027/src/real.js": {
-   "h": "0c46d1ac2fea",
-   "b": 51168
+   "h": "339398e59681",
+   "b": 51518
   },
   "viterbo-2027/src/render/debug.js": {
    "h": "3363360a8d67",
@@ -3566,12 +3598,16 @@
    "b": 1736
   },
   "viterbo-2027/src/vista.js": {
-   "h": "15b18c306dc2",
-   "b": 4896
+   "h": "e2ada280d819",
+   "b": 5098
   },
   "viterbo-2027/src/weather.js": {
    "h": "c42c78b276c1",
    "b": 2447
+  },
+  "viterbo-2027/src/zone.js": {
+   "h": "b1c9f580dbd5",
+   "b": 5028
   },
   "viterbo-2027/src/ztl.js": {
    "h": "3d9ef7d1f32e",
@@ -3582,8 +3618,8 @@
    "b": 1328
   },
   "viterbo-2027/tools/aperte.mjs": {
-   "h": "1a6ecbced0d7",
-   "b": 3180
+   "h": "6467b702e91d",
+   "b": 3329
   },
   "viterbo-2027/tools/appoggio.mjs": {
    "h": "d9eab37bb927",
@@ -3677,17 +3713,21 @@
    "h": "08a5fbe21cb0",
    "b": 16499
   },
+  "viterbo-2027/tools/blender/landmark_frazioni.py": {
+   "h": "e685460e6581",
+   "b": 23064
+  },
   "viterbo-2027/tools/blender/landmark_luoghi.py": {
    "h": "0c2a7a4066af",
    "b": 61863
   },
   "viterbo-2027/tools/blender/landmark_suolo.json": {
-   "h": "0596c472ac36",
-   "b": 191336
+   "h": "26ff8a4d8fd3",
+   "b": 346749
   },
   "viterbo-2027/tools/blender/landmark.py": {
-   "h": "db6578e26cc1",
-   "b": 28859
+   "h": "0fdac370ab7e",
+   "b": 28947
   },
   "viterbo-2027/tools/blender/landmark.sh": {
    "h": "338a40180a72",
@@ -3774,8 +3814,8 @@
    "b": 2027
   },
   "viterbo-2027/tools/carreggiate_cuoci.mjs": {
-   "h": "dd70eb8b8379",
-   "b": 13411
+   "h": "779cb0357e78",
+   "b": 13551
   },
   "viterbo-2027/tools/carta/altre_attivita.py": {
    "h": "c2de5887ffda",
@@ -3805,9 +3845,17 @@
    "h": "4f3726592603",
    "b": 3738
   },
+  "viterbo-2027/tools/carta/cuci.py": {
+   "h": "e4785fa60dbc",
+   "b": 3623
+  },
   "viterbo-2027/tools/carta/epoche.py": {
    "h": "c10b91615df8",
    "b": 2711
+  },
+  "viterbo-2027/tools/carta/foto_frazioni.py": {
+   "h": "722ffa8d12a1",
+   "b": 3554
   },
   "viterbo-2027/tools/carta/gobbe.py": {
    "h": "317738bbbae7",
@@ -3998,8 +4046,8 @@
    "b": 2379
   },
   "viterbo-2027/tools/dossi_cuoci.mjs": {
-   "h": "d8b788d42154",
-   "b": 12295
+   "h": "d5a03c2a8e35",
+   "b": 12435
   },
   "viterbo-2027/tools/drone.mjs": {
    "h": "e5c69a1729be",
@@ -4090,8 +4138,8 @@
    "b": 1317
   },
   "viterbo-2027/tools/naviga.mjs": {
-   "h": "dd3fcf4613f4",
-   "b": 2399
+   "h": "bc83841b6b7b",
+   "b": 2697
   },
   "viterbo-2027/tools/occlusione.mjs": {
    "h": "75f8bc8b6dd2",

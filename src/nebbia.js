@@ -1,10 +1,13 @@
 // La mappa si scopre muovendosi: celle di 20 m, un bit ciascuna, che restano scoperte per sempre (nella memoria del browser).
 // Qui anche il disegno in pianta, lo stesso per il menu e per la mappa in pausa.
-const C = 20, X0 = -1700, Z0 = -1900, NX = 165, NZ = 175, PEZZO = 300;
+const C = 20, X0 = -1700, Z0 = -2800, NX = 316, NZ = 220, PEZZO = 300;
 const da64 = t => Uint8Array.from(atob(t), c => c.charCodeAt(0)), a64 = u => { let s = ''; for (const b of u) s += String.fromCharCode(b); return btoa(s); };
 
+/** Memoria di prima delle frazioni (165 × 175 celle da -1700, -1900): si riporta sul foglio più grande, niente di scoperto si perde. */
+function allarga(v) { const n = new Uint8Array(NX * NZ + 7 >> 3), dj = (-1900 - Z0) / C; for (let k = 0; k < 165 * 175; k++) if (v[k >> 3] & 1 << (k & 7)) { const q = ((k / 165 | 0) + dj) * NX + k % 165; n[q >> 3] |= 1 << (q & 7); } return n; }
+
 export function creaNebbia(city, memoria) {
-  let bit = new Uint8Array(NX * NZ + 7 >> 3); const leggi = () => { try { const v = memoria.d.nebbia && da64(memoria.d.nebbia); bit = v && v.length === bit.length ? v : new Uint8Array(bit.length); } catch { bit = new Uint8Array(bit.length); } }; leggi();
+  let bit = new Uint8Array(NX * NZ + 7 >> 3); const leggi = () => { try { let v = memoria.d.nebbia && da64(memoria.d.nebbia); if (v?.length === 165 * 175 + 7 >> 3) v = allarga(v); bit = v && v.length === bit.length ? v : new Uint8Array(bit.length); } catch { bit = new Uint8Array(bit.length); } }; leggi();
   const cella = (x, z) => { const i = Math.floor((x - X0) / C), j = Math.floor((z - Z0) / C); return i < 0 || j < 0 || i >= NX || j >= NZ ? -1 : j * NX + i; }, ha = k => k >= 0 && !!(bit[k >> 3] & 1 << (k & 7));
   // contano solo le celle dove passa una via: il resto non si può raggiungere
   const utili = new Uint8Array(NX * NZ); let tot = 0; for (const r of city.roads) for (let i = 0; i + 1 < r.p.length; i++) { const [a, b] = [r.p[i], r.p[i + 1]], n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 9)); for (let k = 0; k <= n; k++) { const q = cella(a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n); if (q >= 0 && !utili[q]) { utili[q] = 1; tot++; } } }
@@ -33,7 +36,7 @@ export function creaNebbia(city, memoria) {
       const L = [...pezzi.values()].filter(p => dentro(X(p.x), Z(p.z), p.r * v.s)); if (v.s > .16) { cx.fillStyle = '#343b46'; for (const p of L) cx.fill(p.case); }
       for (const giro of v.s < .22 ? ['a', 'g'] : ['p', 's', 'a', 'g']) for (const p of L) for (const [k, t] of p.vie) if (k[0] === giro) { cx.strokeStyle = TINTA[giro]; cx.lineWidth = Math.max((giro === 'g' ? 2.2 : giro === 'a' ? 1.3 : .9) / v.s, +k.slice(1) * .82); cx.stroke(t); }
       if (o.nebbia !== false) { velo(); cx.imageSmoothingEnabled = true; cx.imageSmoothingQuality = 'high'; cx.fillStyle = 'rgb(15,18,23)'; const a = v.x - w / 2 / v.s - 9, b = v.z - h / 2 / v.s - 9, W = w / v.s + 18, H = h / v.s + 18, m0 = X0 - C / 2, n0 = Z0 - C / 2, m1 = X0 + (NX + .5) * C, n1 = Z0 + (NZ + .5) * C; cx.fillRect(a, b, m0 - a, H); cx.fillRect(m1, b, a + W - m1, H); if (n0 > b) cx.fillRect(m0, b, m1 - m0, n0 - b); if (b + H > n1) cx.fillRect(m0, n1, m1 - m0, b + H - n1); cx.drawImage(tela, X0 - C, Z0 - C, (NX + 2) * C, (NZ + 2) * C);
-        cx.strokeStyle = 'rgba(255,255,255,.035)'; cx.lineWidth = 1 / v.s; cx.beginPath(); for (let x = -1600; x <= 1600; x += 200) { cx.moveTo(x, Z0); cx.lineTo(x, n1); } for (let z = -1800; z <= 1600; z += 200) { cx.moveTo(X0, z); cx.lineTo(m1, z); } cx.stroke(); }
+        cx.strokeStyle = 'rgba(255,255,255,.035)'; cx.lineWidth = 1 / v.s; cx.beginPath(); for (let x = -1600; x <= X0 + NX * C; x += 200) { cx.moveTo(x, Z0); cx.lineTo(x, n1); } for (let z = -1800; z <= 1600; z += 200) { cx.moveTo(X0, z); cx.lineTo(m1, z); } cx.stroke(); }
       if (o.linea) for (const l of o.linea) { cx.strokeStyle = '#ffb84d'; cx.lineWidth = Math.max(4 / v.s, 2); cx.beginPath(); l.forEach((p, i) => cx[i ? 'lineTo' : 'moveTo'](p[0], p[1])); cx.stroke(); }
       cx.restore(); cx.textAlign = 'center'; const messi = [], scrivi = (t, a, b, f, col, sotto = 0) => { cx.font = f; const m = cx.measureText(t).width / 2 + 4; if (messi.some(q => Math.abs(q[0] - a) < q[2] + m && Math.abs(q[1] - b) < 14)) return; messi.push([a, b, m]); cx.lineWidth = 3.5; cx.strokeStyle = 'rgba(15,18,23,.92)'; cx.lineJoin = 'round'; cx.strokeText(t, a, b + sotto); cx.fillStyle = col; cx.fillText(t, a, b + sotto); };
       const punto = (x, z, r, c, orlo = '#14171c') => { cx.beginPath(); cx.arc(x, z, r, 0, 6.3); cx.fillStyle = c; cx.fill(); cx.lineWidth = 2; cx.strokeStyle = orlo; cx.stroke(); };

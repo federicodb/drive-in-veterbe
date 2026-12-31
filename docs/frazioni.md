@@ -1,8 +1,18 @@
 # Le frazioni
 
-Progetto del 30 dicembre 2026. Niente è ancora nel gioco. Torna alla [mappa](mappa.md) · [Tabella di marcia](tabella-di-marcia.md)
+Aggiornato il 31 dicembre 2026. **Santa Barbara, La Quercia e Bagnaia sono nel gioco**, unite alla città da strade vere. San Martino, Tobia e Tre Croci restano da costruire. Torna alla [mappa](mappa.md) · [Tabella di marcia](tabella-di-marcia.md)
 
 ![Collegamenti reali fra Viterbo e le frazioni](frazioni.svg)
+
+## Che cosa c'è già
+
+- Due fogli nuovi, *est* (La Quercia, Bagnaia) e *nord* (Santa Barbara), si caricano insieme alla città: 2,4 MB in più da scaricare e circa 140 MB di memoria. Li unisce [zone.js](../src/zone.js): le quote si fondono in una fascia di 60 m a cavallo del confine, le vie si ricuciono con [cuci.py](../tools/carta/cuci.py).
+- Modellati dalle fotografie: facciata e campanile della basilica della Quercia; a Villa Lante le due palazzine, la fontana del Quadrato e quella del Pegaso ([landmark_frazioni.py](../tools/blender/landmark_frazioni.py)). Piante e vasche sono rilevate; spessori, livello dell'acqua e disegno delle statue sono **stimati**. La terrazza della fontana del Quadrato è spianata alla quota media del rilievo.
+- Le immagini si cercano con [foto_frazioni.py](../tools/carta/foto_frazioni.py), solo a licenza aperta. Trovate 22 per La Quercia, 21 per Bagnaia, 9 per San Martino; nessuna per Santa Barbara, Tobia e Tre Croci.
+- Prova fisica del 31 dicembre: 91.847 punti sulle vie delle due zone, 5 chiusi, tutti isolati. Da rivedere: strada Acquabianca (1894, −1476), via Bernardino Parenzo (3669, −1076), via Forno di Sotto (3937, −1214), due vie senza nome (3740, −608) e (902, −2326).
+- Mancano: auto in sosta, segnaletica a terra, semafori, luce e suolo cotti, e il resto dei monumenti (borgo e palazzo Ducale di Bagnaia, le altre fontane, l'interno del convento).
+
+`?senzazone` nell'indirizzo carica la sola città, per confronto.
 
 ## Collegamenti
 
@@ -46,10 +56,10 @@ La città di oggi ha 10.148 edifici. I conteggi del foglio sud comprendono anche
 
 ## Come si costruisce
 
-1. **Riquadri.** La carta si divide in riquadri caricati e scaricati attorno a chi gioca. Oggi si carica tutta all'avvio. È il lavoro più delicato e viene prima di tutto.
+1. **Riquadri**, prima del foglio sud. Per le tre frazioni vicine non sono serviti: bastano due fogli uniti. La carta si divide in riquadri caricati e scaricati attorno a chi gioca. Oggi si carica tutta all'avvio.
 2. **Corridoi.** Fra un abitato e l'altro basta una striscia di 150 m per lato, con campi, muretti e case lungo la strada; oltre, solo il profilo dei monti. Sono 29 riquadri da 250 m fino a Santa Barbara, in buona parte già nella carta di oggi, 37 da lì alla Quercia, 29 da Porta Fiorentina alla Quercia, 30 da lì a Bagnaia, 68 fino a San Martino, 76 da lì a Tre Croci.
-3. **Santa Barbara.** Per prima: tocca la carta di oggi e fa provare i riquadri su un pezzo piccolo. Qui conta la strada, con vie larghe e rotatorie, più che la pietra.
-4. **La Quercia e Bagnaia.** I dati sono già passati dalla catena; con Santa Barbara si chiude l'anello a nord.
+3. **Santa Barbara** (fatta). Per prima: tocca la carta di oggi e fa provare i riquadri su un pezzo piccolo. Qui conta la strada, con vie larghe e rotatorie, più che la pietra.
+4. **La Quercia e Bagnaia** (fatte). I dati sono già passati dalla catena; con Santa Barbara si chiude l'anello a nord.
 5. **San Martino**, in salita: 190 m di dislivello.
 6. **Tobia**, che chiude l'anello, e poi **Tre Croci**.
 

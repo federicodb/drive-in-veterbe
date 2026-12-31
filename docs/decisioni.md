@@ -92,3 +92,7 @@ Deciso il 30 dicembre 2026. Stile in `src/telefono.css`.
 ## Volo e notte dall'alto
 
 Il quadricottero vede la città intera: il paesaggio lontano e le chiazze dei lampioni stanno in una sola immagine per il terreno ([panorama.js](../src/panorama.js)). In quota un fotogramma costa circa 18 ms di giorno e 22 di notte. I lampioni che la carta non riporta sono **stimati** ogni 30 metri.
+
+## Le frazioni in fogli uniti
+
+La Quercia, Bagnaia e Santa Barbara sono due fogli in più della stessa carta, non mondi separati: ci si arriva guidando, senza attese ([zone.js](../src/zone.js)). Il caricamento a riquadri è rimandato al foglio sud, più grande: qui costava più lavoro di quanto facesse risparmiare. Le fotografie servono solo a leggere forme e proporzioni; nel gioco non entra nessun pixel.

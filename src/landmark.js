@@ -1,4 +1,4 @@
-// Luoghi simbolo modellati lato per lato (tools/blender/landmark.py): piazza del Plebiscito, piazza delle Erbe, via Saffi.
+// Luoghi simbolo modellati lato per lato (tools/blender/landmark.py): piazza del Plebiscito, piazza delle Erbe, via Saffi; nelle frazioni la basilica della Quercia e Villa Lante.
 // Ogni facciata prende il posto del lato generico della stessa casa; fisica, sagome lontane e visibilità restano quelle dell'impronta rilevata.
 import * as THREE from 'three';
 import { loadModel } from './assets.js';
@@ -33,14 +33,19 @@ export function sistemaLandmark(B) {
   if (FRONTI.some(f => f.nome === 'TorS')) for (const b of B) if (b.t.name === 'Torre dei Priori') b.proprio = b.pellegrino = true;      // doppione OSM della torre: vale il volume della carta regionale
   for (const b of B) if (b.o.some(p => Math.hypot(p[0] - 256.5, p[1] - 338) < .3) && b.topY > 45) { b.t = { ...b.t, building: 'tower' }; b.cella = true; }      // torre di San Sisto a Porta Romana: cieca, con poche feritoie (immagine di settembre 2025)
   for (const b of B) { const t = INTONACI.find(q => Math.hypot(b.cx - q[0], b.cz - q[1]) < 1); if (t) { const c = new THREE.Color(t[2]); b.tintaFronte = [c.r, c.g, c.b]; } }
+  if (FRONTI.some(f => f.nome === 'QueF')) for (const b of B) {              // La Quercia: la facciata finisce allo spigolo della navata, a sinistra resta il muro basso col portale; il campanile ha il coronamento piatto
+    const i = b.o.findIndex(p => Math.hypot(p[0] - 1833.5, p[1] + 1346.8) < .4); if (i >= 0 && b.topY > 80) for (const [x, z, X, Z] of [[1833.5, -1346.8, 1833.72, -1339.95], [1835.8, -1346.8, 1836.05, -1339.92]]) for (const p of b.o) if (Math.hypot(p[0] - x, p[1] - z) < .4) { p[0] = X; p[1] = Z; }
+    if (b.topY > 95 && Math.hypot(b.cx - 1824, b.cz + 1315) < 3) b.t = { ...b.t, building: 'tower' };
+  }
   for (const b of B) {
     if (b.modello || !bb.some(q => b.bb[2] > q[0] && b.bb[0] < q[2] && b.bb[3] > q[1] && b.bb[1] < q[3])) continue;
     b.o.forEach((p, i) => { const q = b.o[(i + 1) % b.o.length]; if (Math.hypot(q[0] - p[0], q[1] - p[1]) < .5) return; const f = fronteDi(p[0], p[1], q[0], q[1]); if (!f) return; (f.case ||= new Set()).add(b); b.tintaFronte ||= f.muro; const g = GRONDE[f.nome]; if (g && b.topY > g) { b.top -= b.topY - g; b.topY = g; } });
   }
 }
 /** Punti occupati da fontana, scale e fioriere. */
-export const suLandmark = (x, z) => { for (const f of FRONTI) for (const [cx, , cz, hx, , hz, r] of f.sol) { const X = x - cx, Z = z - cz; if (X * X + Z * Z > 40) continue; const c = Math.cos(r), s = Math.sin(r); if (Math.abs(X * c - Z * s) < hx + .1 && Math.abs(X * s + Z * c) < hz + .1) return true; } return false; };
-export const conFontana = (x, z) => FRONTI.some(f => f.nome === 'Leoni' && Math.hypot(x - f.a[0], z - f.a[1]) < 12);
+export const suLandmark = (x, z) => { for (const f of FRONTI) for (const [cx, , cz, hx, , hz, r] of f.sol) { const X = x - cx, Z = z - cz; if (X * X + Z * Z > Math.max(40, (hx + hz + .2) ** 2)) continue; const c = Math.cos(r), s = Math.sin(r); if (Math.abs(X * c - Z * s) < hx + .1 && Math.abs(X * s + Z * c) < hz + .1) return true; } return false; };
+const RAGGIO = { Leoni: 12, LanQ: 23, LanP: 14 };
+export const conFontana = (x, z) => FRONTI.some(f => RAGGIO[f.nome] && Math.hypot(x - f.a[0], z - f.a[1]) < RAGGIO[f.nome]);
 
 export function creaLandmark(gltf, { H, T, shared, mobile, celle, col, RAPIER }) {
   const root = new THREE.Group(), vuota = new THREE.DataTexture(new Uint8Array([255, 0, 0, 255]), 1, 1), muro = opaco(T, shared, vuota), ferro = ringhiera(shared), P = [], nodi = {}; vuota.needsUpdate = true;

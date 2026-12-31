@@ -269,11 +269,13 @@ export function buildReal(data,T,RAPIER,world,mobile){
     rilievi?.mostra(VI);palazzi?.mostra(ox_,oz_,VI?VI.case:()=>true,view);luoghi?.mostra(ox_,oz_,VI?VI.case:()=>true)};
   const OMB=mobile?150:230;let pronte=0;city.pronte=()=>pronte+(rilievi?.pronte||0); // gemelli d'ombra: contano i gruppi già costruiti
   const near=mobile?90:130,view=mobile?300:460,ORA=20,PRONTE=mobile?45:60;let job=null,ras=null,rx=1e9,rz=1e9;const list=[...cells.values()];
-  const tempi=city.tempi={},cr=(n,f)=>{const t=performance.now(),v=f();tempi[n]=(tempi[n]||0)+performance.now()-t;return v};   // quanto costa ogni parte dello scorrimento (tools/scatti.mjs)
+  let eraVivo=false;const tempi=city.tempi={},cr=(n,f)=>{const t=performance.now(),v=f();tempi[n]=(tempi[n]||0)+performance.now()-t;return v};   // quanto costa ogni parte dello scorrimento (tools/scatti.mjs)
   city.stream=(x,z,ms=4,all=false,vx=0,vz=0)=>{ox_=x;oz_=z;const px=x+vx*1.6,pz=z+vz*1.6,corre=Math.hypot(vx,vz)>4,urg=c=>corre?Math.min(c.d,Math.hypot(c.x-px,c.z-pz)-C*.7)+(((c.x-x)*vx+(c.z-z)*vz)<-30*Math.hypot(vx,vz)?60:0):c.d;const t0=performance.now(),D=c=>Math.max(0,Math.hypot(c.x-x,c.z-z)-C*.7);let changed=false;
     cr('suolo',()=>suolo?.update(x,z));cr('segnaletica',()=>segnaletica?.update(x,z,all));cr('rilievi',()=>rilievi?.update(x,z,all?1e9:Math.min(ms,2.5),all));
     if(cotto?.rotto){cotto=null;rx=1e9}      // un riquadro non è arrivato: subito il calcolo dal vivo, senza aspettare che ci si sposti
-    if(cotto&&!all){const m=cotto.prendi();if(m)cr('raster',()=>scambia(m));
+    // le frazioni non hanno ancora il suolo cotto: lì la mappa si disegna dal vivo, come quando un riquadro manca
+    const vivo=!!cotto&&!!carta?.zone&&(x+Math.max(-40,Math.min(40,vx*1.2))>1395||z+Math.max(-40,Math.min(40,vz*1.2))<-1695);if(vivo!==eraVivo){eraVivo=vivo;rx=1e9;if(vivo)cotto.scarta();else ras=null}
+    if(cotto&&!all&&!vivo){const m=cotto.prendi();if(m)cr('raster',()=>scambia(m));
       // la finestra si centra un po' avanti nel verso di marcia, e i riquadri di fra tre secondi si aprono già ora
       const av=(v,t,m)=>Math.max(-m,Math.min(m,v*t)),cx=Math.round((x+av(vx,1.2,40))/.8)*.8,cz=Math.round((z+av(vz,1.2,40))/.8)*.8;if(!cotto.attesa&&Math.hypot(cx-rx,cz-rz)>40){rx=cx;rz=cz;cotto.chiedi(cx,cz);if(corre)cotto.scalda(x+av(vx,4,200),z+av(vz,4,200))}}
     else if(all||!ras&&Math.hypot(x-rx,z-rz)>45){if(all&&cotto){cotto.scarta();ras=null}if(!ras&&Math.hypot(x-rx,z-rz)>(all&&cotto?0:45)){rx=x;rz=z;ras=raster(x,z)}}
@@ -281,7 +283,7 @@ export function buildReal(data,T,RAPIER,world,mobile){
     for(const c of list){c.d=D(c);const v=c.d<view;if(v&&!c.L&&(all||c.d<view*.98)){if(!all&&performance.now()-t0>ms)continue;cr('sagome',()=>{far(c);c.S=gemello(c.L,root)});pronte++}if(c.d<120)c.L&&!c.col&&cr('collisioni',()=>solid(c));else if(c.col&&c.d>200){world.removeCollider(c.col,false);c.col=null}
       if(c.full&&c.d>near+(mobile?90:320)){molla(c);c.fu=0;root.remove(c.G);c.G.traverse(o=>o.geometry?.dispose());c.G=null;c.full=false}
       if(c.L&&!c.col&&c.d>view+(mobile?120:500)){molla(c);c.S?.via();c.S=null;root.remove(c.L);c.L.traverse(o=>o.geometry?.dispose());c.L=c.pos=c.idx=null}} // la città è grande: ciò che resta lontano si libera e si rifà tornandoci
-    if(ras){const t1=performance.now(),tetto=all?1e9:Math.min(ms,corre&&Math.hypot(x-rx,z-rz)>70?4:1.6);do{if(cr('raster',()=>ras.next()).done){ras=null;changed=true;if(cotto&&!cotto.rotto)rx=1e9}}while(ras&&performance.now()-t1<tetto)}      // il suolo ha un tetto suo: non ferma le case e non allunga il fotogramma
+    if(ras){const t1=performance.now(),tetto=all?1e9:Math.min(ms,corre&&Math.hypot(x-rx,z-rz)>70?4:1.6);do{if(cr('raster',()=>ras.next()).done){ras=null;changed=true;if(cotto&&!cotto.rotto&&!vivo)rx=1e9}}while(ras&&performance.now()-t1<tetto)}      // il suolo ha un tetto suo: non ferma le case e non allunga il fotogramma
     do{{if(!job){const n=list.filter(c=>!c.full&&c.L&&(all?c.d<ORA:urg(c)<(vede(c)?near*VISTA.q:PRONTE*VISTA.q))).reduce((a,b)=>!a||urg(b)<urg(a)?b:a,null);if(!n)break;job=detail(n)}if(cr('case',()=>job.next()).done)job=null}}while(all||performance.now()-t0<ms);
     city.mostra();return changed};
   city.panorama=carta?creaPanorama({celle:list,C,masse:(c,bins)=>masse(c,bins,[],[],true),mat:mats.far,scena:root,vicino:c=>!!c.L&&c.d<view}):null;

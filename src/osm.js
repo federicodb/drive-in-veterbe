@@ -1,4 +1,5 @@
 // Nomi e monumenti di Viterbo da OpenStreetMap (© collaboratori OpenStreetMap, ODbL) e piccola cache IndexedDB per i file scaricati.
+import { ZONE } from './zone.js';
 
 const DB_NAME = 'viterbo-2027-osm';
 const STORE = 'maps';
@@ -57,5 +58,7 @@ export async function fetchRealViterbo(onStatus = () => {}) {
   if (!res.ok) throw new Error('HTTP ' + res.status);
   const text = await res.text();
   if (!text.includes('"elements"')) throw new Error('dati incompleti');
-  return { text };
+  const base = (import.meta.env?.BASE_URL ?? '/') + 'data/', altre = await Promise.all(ZONE.map(z => fetch(base + `viterbo-${z.nome}-citta.json`).then(r => r.ok ? r.json() : null).catch(() => null)));      // luoghi delle frazioni
+  const d = JSON.parse(text), noti = new Set(d.elements.map(e => e.type + e.id)); for (const a of altre) for (const e of a?.elements || []) if (!noti.has(e.type + e.id)) { noti.add(e.type + e.id); d.elements.push(e); }
+  return { text: JSON.stringify(d) };
 }

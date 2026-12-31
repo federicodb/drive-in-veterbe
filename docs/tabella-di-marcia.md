@@ -18,7 +18,7 @@ Il parco mezzi richiesto è fatto: vedi [Parco mezzi](decisioni.md#parco-mezzi).
 
 ## Poi: le frazioni
 
-Espansioni che si sbloccano esplorando. Il progetto, con strade vere, quote e ordine dei lavori, è in [Le frazioni](frazioni.md).
+Santa Barbara, La Quercia e Bagnaia sono nel gioco dal 31 dicembre 2026; mancano San Martino, Tobia e Tre Croci. Espansioni che si sbloccano esplorando. Il progetto, con strade vere, quote e ordine dei lavori, è in [Le frazioni](frazioni.md).
 
 | Frazione | Perché è interessante | Come ci si arriva dalla carta di oggi |
 |---|---|---|

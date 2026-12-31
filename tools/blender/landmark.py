@@ -199,6 +199,7 @@ def chioma(tipo):
     return f
 rn_ = random.Random(5); SCOL = dict(scudo=scudo, palma=palma, cono=chioma('cono'), palla=chioma('palla'))
 exec(compile(open(Q + '/landmark_luoghi.py').read(), 'landmark_luoghi.py', 'exec'))
+exec(compile(open(Q + '/landmark_frazioni.py').read(), 'landmark_frazioni.py', 'exec'))
 # ================= ombra ambiente: raggi sui pezzi di dettaglio pieno, più il suolo
 ov, of = [], []
 for p in PEZZI:

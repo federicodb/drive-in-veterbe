@@ -30,8 +30,8 @@ export function calcolaVia(city, r, sosta) {
 /** Lettura: city.libera(via, tratto, frazione, traccia) → scarto in metri; city.passa(via, tratto) → bandierine. Se il file non corrisponde alla carta si torna allo scarto fisso. */
 export function creaLibera(strade, buf) {
   const via = new Map(); let ok = false;
-  if (buf) { const b = new Int8Array(buf); let p = 0, tot = 0; for (const r of strade) { const n = tratti(r), M = n.reduce((s, k) => s + k + 1, 0); tot += n.length + M * 5; } ok = tot === b.length;
-    if (ok) for (const r of strade) { const n = tratti(r), i0 = []; let M = 0; for (const k of n) { i0.push(M); M += k + 1; } const F = b.subarray(p, p += n.length), T = []; for (let k = 0; k < 5; k++) { const t = b.slice(p, p += M); for (let i = 1; i < M; i++) t[i] += t[i - 1]; T.push(t); } via.set(r, { n, i0, F, T }); }
+  if (buf) { const b = new Int8Array(buf); let p = 0, tot = 0, fino = 0; for (const r of strade) { if (tot >= b.length) break; fino++; const n = tratti(r), M = n.reduce((s, k) => s + k + 1, 0); tot += n.length + M * 5; } ok = tot === b.length;
+    if (ok) for (const r of strade.slice(0, fino)) { const n = tratti(r), i0 = []; let M = 0; for (const k of n) { i0.push(M); M += k + 1; } const F = b.subarray(p, p += n.length), T = []; for (let k = 0; k < 5; k++) { const t = b.slice(p, p += M); for (let i = 1; i < M; i++) t[i] += t[i - 1]; T.push(t); } via.set(r, { n, i0, F, T }); }
     else console.warn('Percorsi non aggiornati: rilanciare tools/percorsi_cuoci.mjs'); }
   return { ok, passa: (r, i) => via.get(r)?.F[i] || 0,
     libera(r, i, t, k = 0) { const v = via.get(r); if (!v) return voluto(r, k); const u = Math.max(0, Math.min(1, t)) * v.n[i], j = Math.min(v.n[i] - 1, Math.floor(u)), T = v.T[k], a = T[v.i0[i] + j], b = T[v.i0[i] + j + 1]; return (a + (b - a) * (u - j)) * PASSO; } };

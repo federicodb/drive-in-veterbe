@@ -16,6 +16,7 @@ import { sistemaPonti, sottoIlPonte } from './ponti.js';
 import { liberaDaiGradini, posaGradini } from './gradini.js';
 import { solettaDuomo, scalaDuomo } from './scaladuomo.js';
 import { muroSanBiele } from './sanbiele.js';
+import { ZONE, BASE, unisciZone } from './zone.js';
 import { stradeMorte } from './piazzamorte.js';
 import { gradinoSbagliato } from './piazzaduomo.js';
 import { pulisci, triangoli, quotaSu } from './impalcati.js';
@@ -27,13 +28,29 @@ const DATI = (import.meta.env?.BASE_URL ?? '/') + 'data/';   /* vale anche da un
 const gunzip = async url => { const r = await fetch(url); if (!r.ok) throw new Error(url + ' ' + r.status); return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); };
 const anello = (a, s) => { const o = []; let x = 0, z = 0; for (let i = 0; i < a.length; i += 2) { x += a[i]; z += a[i + 1]; o.push([x / s, z / s]); } return o; };
 
+/** Una frazione: stessa carta e stesse correzioni generali della città, quote riferite alla sua base (BASE della città). */
+export async function loadZona(nome, base = BASE) {
+  const [tb, cb, piane] = await Promise.all([gunzip(DATI + `viterbo-${nome}-terreno.bin`), gunzip(DATI + `viterbo-${nome}-carta.bin`), gunzip(DATI + `viterbo-${nome}-carreggiate.bin`).catch(() => null)]), c = decodifica(tb, cb, base);
+  aggiungiMarciapiedi(c); sistemaPonti(c); liberaDaiGradini(c); c.sgombrati = sgombra(c); c.verdeSgombro = sgombraVerde(c); c.norma = aNorma(c); if (!globalThis.__senzaRaccordi) { raccordaPonti(c); sottoIlPonte(c, quotaSu); posaGradini(c); } posaCarreggiate(c, piane); sottoIlPonte(c, quotaSu); return c;
+}
+
 export async function loadCarta() {
+  const zone = (globalThis.__senzaZone || new URLSearchParams(globalThis.location?.search).has('senzazone')) ? [] : ZONE.map(z => loadZona(z.nome, BASE).catch(e => { console.warn('Zona non caricata: ' + z.nome, e); return null; }));
   const [tb, cb, percorsi, piane, vernice] = await Promise.all([gunzip(DATI + 'viterbo-terreno.bin'), gunzip(DATI + 'viterbo-carta.bin'), gunzip(DATI + 'viterbo-percorsi.bin').catch(() => null), gunzip(DATI + 'viterbo-carreggiate.bin').catch(() => null), gunzip(DATI + 'viterbo-vernice.bin').catch(() => null)]);
+  const carta = Object.assign(decodifica(tb, cb), { percorsi, vernice });
+  solettaDuomo(carta);
+  for (const p of carta.ponti) if (p.r.some(q => Math.hypot(q[0] + 196.7, q[1] + 1606.6) < .5)) p.r = p.r.map(q => q[1] > -1609 && q[0] > -206 ? [q[0] + 1, q[1] + 4] : q[1] < -1619.5 && q[0] < -197 ? [q[0] - 1.1, q[1] - 2.9] : q);   /* via Baracca: l'impalcato raggiunge la strada prima della scarpata, da tutti e due i lati */
+  stradeMorte(carta); sistemaCrispi(carta); sistemaVeneto(carta); sistemaDante(carta); girataPellegrino(carta); aggiungiMarciapiedi(carta); sistemaPonti(carta); liberaDaiGradini(carta); carta.sgombrati = sgombra(carta); carta.verdeSgombro = sgombraVerde(carta); carta.norma = aNorma(carta);
+  if (!globalThis.__senzaRaccordi) { raccordaPonti(carta); sottoIlPonte(carta, quotaSu); posaGradini(carta); } posaCarreggiate(carta, piane); sottoIlPonte(carta, quotaSu); scalaDuomo(carta); chiudiTrincea(carta); if (!globalThis.__senzaScavo) scavaSottopasso(carta); terrazzaDante(carta); muroSanBiele(carta); unisciZone(carta, await Promise.all(zone)); return carta;
+}
+
+/** Dai due file (quote e pianta) agli oggetti di gioco. base: quota zero a cui riferire tutto (predefinita: quella del file). */
+function decodifica(tb, cb, base = null) {
   // ---- quote: due griglie (2 m sulla città, 40 m attorno), differenze a 16 bit
-  const n = new DataView(tb).getUint32(0, true), t = JSON.parse(new TextDecoder().decode(new Uint8Array(tb, 4, n))); let off = 4 + n;
+  const n = new DataView(tb).getUint32(0, true), t = JSON.parse(new TextDecoder().decode(new Uint8Array(tb, 4, n))); const su = base === null ? 0 : t.base - base; t.base -= su; let off = 4 + n;
   const G = t.griglie.map(g => {
     const d = new Int16Array(tb, off, g.nx * g.nz), h = new Float32Array(g.nx * g.nz); off += d.byteLength;
-    for (let j = 0, r = 0; j < g.nz; j++) { r += d[j * g.nx]; for (let i = 0, v = r; i < g.nx; i++) { if (i) v += d[j * g.nx + i]; h[j * g.nx + i] = v * t.q; } }
+    for (let j = 0, r = 0; j < g.nz; j++) { r += d[j * g.nx]; for (let i = 0, v = r; i < g.nx; i++) { if (i) v += d[j * g.nx + i]; h[j * g.nx + i] = v * t.q + su; } }
     return { ...g, h };
   });
   // stessa divisione in triangoli del collider di Rapier: ciò che si vede è ciò che si tocca
@@ -52,7 +69,7 @@ export async function loadCarta() {
   const bb = r => { let a = 1e9, b = 1e9, d = -1e9, e = -1e9; for (const [x, z] of r) { if (x < a) a = x; if (x > d) d = x; if (z < b) b = z; if (z > e) e = z; } return [a, b, d, e]; };
   const sup = []; for (const [k, l] of c.sup) for (const p of l) { const r = P(p); sup.push({ k, r, b: bb(r[0]) }); }
   const carta = {
-    percorsi, vernice, base: t.base, baseElev: t.base, minH, maxH, span: 4000, heightAt, griglia: g0, area: c.area, lat: c.la, lon: c.lo, dx: c.dx, dz: c.dz, sup,
+    base: t.base, baseElev: t.base, minH, maxH, span: 4000, heightAt, griglia: g0, area: c.area, lat: c.la, lon: c.lo, dx: c.dx, dz: c.dz, sup,
     edifici: c.edifici.map(([r, z, q, f], i) => ({ r: P(r), z: z / 10 - t.base, q: q / 10 - t.base, f, e: +(c.epoche?.[i] || 0) })),
     gradini: c.gradini.map(([r]) => L(r)).filter(r => !gradinoSbagliato(r)), muri: c.muri.map(([k, v, l, z]) => ({ k, v, p: L(l), z: z.map(e => e / 20) })),
     confine: c.confine.map(L), pub: c.pub.map(P), marc: c.marc.map(P), ponti: c.ponti.map(([r, z, m]) => pulisci({ r: L(r), z: z.map(e => e / 50 - t.base), m: m / 50 - t.base })),
@@ -60,10 +77,7 @@ export async function loadCarta() {
     strade: c.strade.map(([n, kind, sf, car, oneway, lanes, w, o, mL, mR, rot, ponte, l, segn]) => ({ n, kind, s: sf, car: !!car, oneway, lanes, w: n === 'Via Guglielmo Marconi' ? 6.2 : w / s, o: n === 'Via Guglielmo Marconi' ? -1.3 : o / s, mL: mL / s, mR: mR / s, roundabout: !!rot, ponte, segn: segn ?? 0, p: L(l) })),
     arredi: c.arredi, semafori: c.semafori || [], alberi: c.alberi.map(p => [p[0] / s, p[1] / s]), boschi: c.boschi.map(P), chiome: (c.chiome || []).map(([x, z, r, k]) => [x / 10, z / 10, r / 10, k]), soste: (c.soste || []).map(([x, z, a, k]) => [x / s, z / s, a / 100, k]), porte: c.porte, ingressi: c.ingressi, mura: c.mura.map(L), interno: L(c.interno)
   };
-  solettaDuomo(carta);
-  for (const p of carta.ponti) if (p.r.some(q => Math.hypot(q[0] + 196.7, q[1] + 1606.6) < .5)) p.r = p.r.map(q => q[1] > -1609 && q[0] > -206 ? [q[0] + 1, q[1] + 4] : q[1] < -1619.5 && q[0] < -197 ? [q[0] - 1.1, q[1] - 2.9] : q);   /* via Baracca: l'impalcato raggiunge la strada prima della scarpata, da tutti e due i lati */
-  stradeMorte(carta); sistemaCrispi(carta); sistemaVeneto(carta); sistemaDante(carta); girataPellegrino(carta); aggiungiMarciapiedi(carta); sistemaPonti(carta); liberaDaiGradini(carta); carta.sgombrati = sgombra(carta); carta.verdeSgombro = sgombraVerde(carta); carta.norma = aNorma(carta);
-  if (!globalThis.__senzaRaccordi) { raccordaPonti(carta); sottoIlPonte(carta, quotaSu); posaGradini(carta); } posaCarreggiate(carta, piane); sottoIlPonte(carta, quotaSu); scalaDuomo(carta); chiudiTrincea(carta); if (!globalThis.__senzaScavo) scavaSottopasso(carta); terrazzaDante(carta); muroSanBiele(carta); return carta;
+  return carta;
 }
 
 const V2 = p => new THREE.Vector2(p[0], p[1]);
@@ -101,19 +115,20 @@ export function creaSuolo(carta, H, mat, mobile) {
     if (lavoro) { const t0 = performance.now(); do if (lavoro.next().done) { lavoro = null; break; } while (performance.now() - t0 < .8); } } };
 }
 
-export function colliderSuolo(carta, RAPIER, world, fix) {
-  const g = carta.griglia, h = new Float32Array(g.nx * g.nz); for (let j = 0; j < g.nz; j++) for (let i = 0; i < g.nx; i++) h[i * g.nz + j] = g.h[j * g.nx + i]; // Rapier vuole le colonne
+export function colliderSuolo(carta, RAPIER, world, fix) { for (const g of carta.griglie || [carta.griglia]) {
+  const h = new Float32Array(g.nx * g.nz); for (let j = 0; j < g.nz; j++) for (let i = 0; i < g.nx; i++) h[i * g.nz + j] = g.h[j * g.nx + i]; // Rapier vuole le colonne
   const sx = (g.nx - 1) * g.p, sz = (g.nz - 1) * g.p;
-  world.createCollider(RAPIER.ColliderDesc.heightfield(g.nz - 1, g.nx - 1, h, { x: sx, y: 1, z: sz }).setTranslation(g.x + sx / 2, 0, g.z + sz / 2).setFriction(.85), fix);
+  world.createCollider(RAPIER.ColliderDesc.heightfield(g.nz - 1, g.nx - 1, h, { x: sx, y: 1, z: sz }).setTranslation(g.x + sx / 2, 0, g.z + sz / 2).setFriction(.85), fix); }
 }
 
 /** Pianta dell'area pubblica a 1 m: 0 privato o edificio, 1 pubblico, 2 marciapiede. */
 export function creaMaschera(carta) {
-  const [x0, z0, x1, z1] = carta.area, w = x1 - x0, h = z1 - z0, cv = document.createElement('canvas'); cv.width = w; cv.height = h; const c = cv.getContext('2d', { willReadFrequently: true });
-  const f = (l, col) => { c.fillStyle = col; for (const p of l) { c.beginPath(); for (const r of p) { r.forEach((q, i) => c[i ? 'lineTo' : 'moveTo'](q[0] - x0, q[1] - z0)); c.closePath(); } c.fill('evenodd'); } };
-  f(carta.pub, '#f00'); c.globalCompositeOperation = 'lighter'; f(carta.marc, '#0f0');
-  const d = c.getImageData(0, 0, w, h).data, m = new Uint8Array(w * h); for (let i = 0; i < m.length; i++) m[i] = d[i * 4] < 140 ? 0 : d[i * 4 + 1] > 127 ? 2 : 1;
-  return (x, z) => { const i = Math.floor(x - x0), j = Math.floor(z - z0); return i < 0 || j < 0 || i >= w || j >= h ? 0 : m[j * w + i]; };
+  const [x0, z0, x1, z1] = carta.area, L = 512, nx = Math.ceil((x1 - x0) / L), nz = Math.ceil((z1 - z0) / L), P = new Array(nx * nz).fill(null), cv = document.createElement('canvas'); cv.width = cv.height = L; const c = cv.getContext('2d', { willReadFrequently: true });      // a riquadri: un foglio unico supererebbe il limite dei telefoni, e la campagna vuota non occupa memoria
+  const bb = p => { let a = 1e9, b = 1e9, d = -1e9, e = -1e9; for (const [x, z] of p[0]) { if (x < a) a = x; if (x > d) d = x; if (z < b) b = z; if (z > e) e = z; } return [a, b, d, e]; }, pub = carta.pub.map(p => [p, bb(p)]), marc = carta.marc.map(p => [p, bb(p)]);
+  for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const X = x0 + i * L, Z = z0 + j * L, qui = l => l.filter(([, b]) => b[0] < X + L && b[2] > X && b[1] < Z + L && b[3] > Z), a = qui(pub), m = qui(marc); if (!a.length && !m.length) continue;
+    c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, L, L); const f = (l, col) => { c.fillStyle = col; for (const [p] of l) { c.beginPath(); for (const r of p) { r.forEach((q, k) => c[k ? 'lineTo' : 'moveTo'](q[0] - X, q[1] - Z)); c.closePath(); } c.fill('evenodd'); } };
+    f(a, '#f00'); c.globalCompositeOperation = 'lighter'; f(m, '#0f0'); const d = c.getImageData(0, 0, L, L).data, o = P[j * nx + i] = new Uint8Array(L * L); for (let k = 0; k < o.length; k++) o[k] = d[k * 4] < 140 ? 0 : d[k * 4 + 1] > 127 ? 2 : 1; }
+  return (x, z) => { const i = Math.floor(x - x0), j = Math.floor(z - z0); if (i < 0 || j < 0 || i >= nx * L || j >= nz * L) return 0; const p = P[(j / L | 0) * nx + (i / L | 0)]; return p ? p[(j % L) * L + i % L] : 0; };
 }
 
 const rete = (dis, rip) => { const cv = document.createElement('canvas'); cv.width = cv.height = 128; const c = cv.getContext('2d'); dis(c); const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.repeat.set(rip, 1); return t; };
@@ -223,10 +238,14 @@ export function creaRilievi(carta, { H, T, RAPIER, world, fix, mobile, muro, suo
     const su = q => { let d = false; for (let i = 0, j = n - 1; i < n; j = i++) { const a = p.r[i], b = p.r[j]; if (a[1] > q[1] !== b[1] > q[1] && q[0] < (b[0] - a[0]) * (q[1] - a[1]) / (b[1] - a[1]) + a[0]) d = !d; } return d; };
     const vie = carta.strade.filter(s => s.ponte === ip || su(s.p[0]) || su(s.p.at(-1)));      // anche le vie che proseguono oltre la testata: senza, il parapetto le murava
     for (const s of vie) if (s.ponte < 0) s.testa = ip;                                        // nei primi metri sono ancora sull'impalcato (city.quota)
+    const oltre = vie.filter(s => s.car && s.ponte !== ip), inVia = (s, x, z) => s.p.some((q, t) => { if (!t) return false; const o = s.p[t - 1], dx = q[0] - o[0], dz = q[1] - o[1], l = dx * dx + dz * dz || 1, u = Math.max(0, Math.min(1, ((x - o[0]) * dx + (z - o[1]) * dz) / l)); return Math.hypot(x - o[0] - dx * u, z - o[1] - dz * u) < s.w / 2 + .4; });
     const sg = area(p.r) > 0 ? 1 : -1, lung = p.r.map((a, i) => { const b = p.r[(i + 1) % n]; return Math.hypot(b[0] - a[0], b[1] - a[1]); });
     p.r.forEach((a, i) => { const j = (i + 1) % n, b = p.r[j], L = lung[i], nx = (b[1] - a[1]) / L * sg, nz = -(b[0] - a[0]) / L * sg, mx = (a[0] + b[0]) / 2 + nx * 1.5, mz = (a[1] + b[1]) / 2 + nz * 1.5, passa = vie.some(s => s.p.some((q, t) => t && taglia(s.p[t - 1], q, a, b))), vuoto = !passa && !p.parapettiPropri && (zo(i) + zo(j)) / 2 - H(mx, mz) > .8; if (L < .3) return;
-      const k = pos.length / 3, y = vuoto ? 1 : 0; for (const [q, h] of [[a, zo(i) - .7], [b, zo(j) - .7], [b, zo(j) + y], [a, zo(i) + y]]) { pos.push(q[0], h, q[1]); nor.push(nx, 0, nz); col.push(...BORDO); uv.push(0, 0); gg.push(h); } I.push(k, k + 1, k + 2, k, k + 2, k + 3);
-      if (vuoto) { const e = pos.length / 3; for (const [q, h] of [[a, zo(i)], [b, zo(j)], [b, zo(j) + 1], [a, zo(i) + 1]]) { pos.push(q[0] - nx * .25, h, q[1] - nz * .25); nor.push(-nx, 0, -nz); col.push(...BORDO); uv.push(0, 0); gg.push(h); } I.push(e, e + 2, e + 1, e, e + 3, e + 2, k + 3, k + 2, e + 2, k + 3, e + 2, e + 3); } });
+      // la punta dell'impalcato può finire dentro la via che prosegue: lì il parapetto si interrompe, a tratti di due metri
+      const pezzi = vuoto && L > 2 && oltre.some(s => [0, .25, .5, .75, 1].some(t => inVia(s, a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t))) ? Math.ceil(L / 2) : 1, A = a, B = b, za = zo(i), zb = zo(j);
+      for (let w = 0; w < pezzi; w++) { const mi = t => [A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t], a = mi(w / pezzi), b = mi((w + 1) / pezzi), z0 = za + (zb - za) * w / pezzi, z1 = za + (zb - za) * (w + 1) / pezzi, su1 = vuoto && !(pezzi > 1 && oltre.some(s => inVia(s, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2)));
+      const k = pos.length / 3, y = su1 ? 1 : 0; for (const [q, h] of [[a, z0 - .7], [b, z1 - .7], [b, z1 + y], [a, z0 + y]]) { pos.push(q[0], h, q[1]); nor.push(nx, 0, nz); col.push(...BORDO); uv.push(0, 0); gg.push(h); } I.push(k, k + 1, k + 2, k, k + 2, k + 3);
+      if (su1) { const e = pos.length / 3; for (const [q, h] of [[a, z0], [b, z1], [b, z1 + 1], [a, z0 + 1]]) { pos.push(q[0] - nx * .25, h, q[1] - nz * .25); nor.push(-nx, 0, -nz); col.push(...BORDO); uv.push(0, 0); gg.push(h); } I.push(e, e + 2, e + 1, e, e + 3, e + 2, k + 3, k + 2, e + 2, k + 3, e + 2, e + 3); } } });
     const g = new THREE.BufferGeometry(); for (const [m, a, s] of [['position', pos, 3], ['normal', nor, 3], ['color', col, 3], ['uv', uv, 2], ['g', gg, 1]]) g.setAttribute(m, new THREE.Float32BufferAttribute(a, s)); g.setIndex(I); g.addGroup(0, piano, 0); g.addGroup(piano, I.length - piano, 1); const m = new THREE.Mesh(g, [suolo, pep]); m.castShadow = m.receiveShadow = true; ponti.add(m);
     world.createCollider(RAPIER.ColliderDesc.trimesh(new Float32Array(pos), new Uint32Array(I)).setFriction(.85), fix); }
 

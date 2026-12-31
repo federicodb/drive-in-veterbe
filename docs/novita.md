@@ -2,6 +2,11 @@
 
 Scritta da `npm run indice`: a ogni giro, che cosa è comparso, cambiato o sparito. Le ragioni stanno nella [cronistoria](cronistoria.md) e nei commit.
 
+## 2026-12-30 00:41
+
+- **nuovi** (12): `public/data/viterbo-est-carreggiate.bin`, `public/data/viterbo-est-carta.bin`, `public/data/viterbo-est-citta.json`, `public/data/viterbo-est-terreno.bin`, `public/data/viterbo-nord-carreggiate.bin`, `public/data/viterbo-nord-carta.bin`, `public/data/viterbo-nord-citta.json`, `public/data/viterbo-nord-terreno.bin`, `src/zone.js`, `tools/blender/landmark_frazioni.py`, `tools/carta/cuci.py`, `tools/carta/foto_frazioni.py`
+- **modificati** (19): `.obsidian/workspace.json`, `CREDITS.md`, `docs/decisioni.md`, `docs/frazioni.md`, `docs/tabella-di-marcia.md`, `public/assets/models/landmark.glb`, `src/carta.js`, `src/landmark.js`, `src/libera.js`, `src/nebbia.js`, `src/osm.js`, `src/real.js`, `src/vista.js`, `tools/aperte.mjs`, `tools/blender/landmark_suolo.json`, `tools/blender/landmark.py`, `tools/carreggiate_cuoci.mjs`, `tools/dossi_cuoci.mjs`, `tools/naviga.mjs`
+
 ## 2026-12-30 23:17
 
 - **nuovi** (3): `src/sanbiele.js`, `tools/scia_foto.mjs`, `tools/test/scia.mjs`
