@@ -47,3 +47,13 @@ Ordine consigliato: prima la prova mirata, poi le regressioni complete, infine `
 ## Compatibilità con le altre schede video
 
 Un materiale può leggere al massimo **16 texture**: è il limite di quasi tutti i PC Windows e di molti telefoni. Il portatile di sviluppo ne accetta 32 e non segnala nulla. Il 30 dicembre 2026 il suolo ne usava 18 e su un altro computer la strada spariva; ora ne usa 12. Dopo ogni nuovo materiale: `node tools/unita.mjs` ([unita.mjs](../tools/unita.mjs)).
+
+## Prove del 31 dicembre 2026
+
+| Prova | Comando | Esito |
+|---|---|---|
+| Strisce di scarpata sulle strade | `node tools/pendenze_finte.mjs` | 350.245 vertici, 368 accanto a uno scavo, 0 difettosi |
+| Luoghi raggiungibili | nel gioco, da ogni luogo a un punto pubblico libero | 100 su 100 |
+| Fisica del veicolo | `npm run test:fisica` | superata |
+| Vie Cavour e Garibaldi | `node tools/aperte.mjs` | nessun punto chiuso |
+| Fondo delle vie per auto | `node tools/carreggiata_pulita.mjs` | circa il 5% dei punti non è asfalto né selciato: da distinguere fra errori e strade bianche |

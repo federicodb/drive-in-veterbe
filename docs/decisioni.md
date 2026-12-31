@@ -96,3 +96,17 @@ Il quadricottero vede la città intera: il paesaggio lontano e le chiazze dei la
 ## Le frazioni in fogli uniti
 
 La Quercia, Bagnaia e Santa Barbara sono due fogli in più della stessa carta, non mondi separati: ci si arriva guidando, senza attese ([zone.js](../src/zone.js)). Il caricamento a riquadri è rimandato al foglio sud, più grande: qui costava più lavoro di quanto facesse risparmiare. Le fotografie servono solo a leggere forme e proporzioni; nel gioco non entra nessun pixel.
+
+## Cento luoghi e proverbi
+
+I luoghi da scoprire sono **cento**, porte comprese, in [luoghi.js](../src/luoghi.js): solo luoghi veri, con la posizione della carta o del modello. Niente negozi né alberghi. Chi sta dietro un cancello o lontano dalla via si scopre anche passandogli davanti.
+
+I proverbi in viterbese ([detti.js](../src/detti.js)) escono al momento giusto: una scoperta, un urto, la notte, l'esito di una sfida. Al massimo uno al minuto, con il significato in italiano quando non si capisce da solo. Il dizionario da cui vengono è protetto dal diritto d'autore: si citano poche voci brevi, con la fonte, e il libro non va mai online.
+
+## Pendenza vera accanto agli scavi
+
+Il terreno è una maglia unica, e gallerie, sottopasso e terrazza la abbassano sotto una soletta. I vertici sul bordo dello scavo prendevano la pendenza del pozzo, e lo shader dipingeva sull'asfalto una striscia di tufo e muschio. Ora [carta.js](../src/carta.js) usa la pendenza della superficie ovunque il punto sia in superficie: una regola sola, al posto di un'eccezione per ogni scavo. [pendenze_finte.mjs](../tools/pendenze_finte.mjs) controlla tutte le strade: va rilanciato dopo ogni nuovo scavo.
+
+## Marciapiedi e piazze del centro
+
+In via Cavour e via Garibaldi il marciapiede è ricostruito a distanza costante dalle facciate, su richiesta di chi conosce le vie ([marciapiedi.js](../src/marciapiedi.js)); le larghezze (1,1 e 1,3 metri) sono **stime**. Dentro le mura, i «cortili» della cartografia che sono in gran parte area pubblica diventano selciato; quelli privati restano come rilevati.

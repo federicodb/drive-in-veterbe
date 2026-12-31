@@ -227,6 +227,11 @@ Tutti i suoni del gioco sono registrazioni dal vero, tagliate e montate con gli 
 
 Voci e piazze di Roma: **Radio Aporee** su Internet Archive, pubblico dominio (Public Domain Mark). [Trastevere, narrow streets](https://archive.org/details/aporee_24845_28826) e [mercato di Testaccio](https://archive.org/details/aporee_24930_28924) di maciej janasik; [Campo de' Fiori, chiusura del mercato](https://archive.org/details/aporee_41154_46967) di Benjamin Trimoreau. Modifiche: taglio, filtro, livello, chiusura ad anello.
 
+## Dialetto viterbese
+
+- Proverbi del gioco ([src/detti.js](src/detti.js)), e riscontro per le parole del caricamento (`public/data/viterbo-frasi.json`): **Francesco Petroselli, *Il lessico dialettale viterbese nelle testimonianze di Emilio Maggini*, Vocabolario dialettale della Tuscia viterbese 1, 2009**, edizione promossa dalla Banca di Viterbo Credito Cooperativo; testo consultato nell'archivio GUPEA dell'Università di Göteborg (gupea_2077_21808). © 2009 Francesco Petroselli, tutti i diritti riservati.
+- Il gioco cita singole parole e pochi proverbi popolari brevi, con la grafia del libro. Il volume non è incluso né distribuito.
+
 ## Epoca e aspetto degli edifici
 
 - Epoca di costruzione per sezione di censimento: ISTAT, Basi territoriali e variabili censuarie 2011, CC BY 3.0 IT. Assegnata al singolo edificio per STIMA.

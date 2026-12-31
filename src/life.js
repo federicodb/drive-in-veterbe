@@ -157,7 +157,8 @@ export function buildLife(city, mobile, fleet) {
   let eventi = { investito() {} };
   const scansa = (e, dx, dz, dt) => { const X = e.m.G.position.x + dx * 1.2, Z = e.m.G.position.z + dz * 1.2; if (city.solidAt(X, Z)) return false; e.sx += dx * dt * 3.4; e.sz += dz * dt * 3.4; e.salta = .25; return true; };
   function reagisci(e, g, dt) {
-    const p = e.m.G.position; let a = p.x - g.x, b = p.z - g.z; const v = Math.hypot(g.vx, g.vz);
+    const p = e.m.G.position; if (Math.abs(p.y - g.y) > 2.2) return;   // chi è sulla via sopra la galleria
+    let a = p.x - g.x, b = p.z - g.z; const v = Math.hypot(g.vx, g.vz);
     if (g.mezzo) {
       const s = Math.sin(g.yaw), c = Math.cos(g.yaw), av = a * s + b * c, la = a * c - b * s;
       if (Math.abs(av) < g.hl + .22 && Math.abs(la) < g.hw + .2) {                      // toccato

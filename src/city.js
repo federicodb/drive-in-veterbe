@@ -49,6 +49,7 @@ export function kit({R,bins,col,spots,RAPIER,intero}){
     for(let f=0;f<floors;f++)for(let c=0;c<nc;c++){
       const s0=c*w,s1=s0+w,a=f?yg+(f-1)*fh:y0,b=yg+f*fh,mid=s0+w/2+(R()-.5)*jit,gy=gh(mid);
       if(b<=a+.25)continue;
+      if(o.basso!==undefined&&a<o.basso-.35){if(b>o.basso||!o.coperto)Q(wall,s0,s1,o.coperto?Math.max(a,o.basso):a,b);continue}      // dietro c'è una casa più bassa: le finestre cominciano sopra il suo tetto
       const zoc=(p,q)=>{if(f||!o.zoccolo||q-p<.05)return;const h=.75,p0=gh(p),q0=gh(q);if(p0+h>b||q0+h>b)return;quad(wall,at(p,p0-.5,.035),at(q,q0-.5,.035),at(q,q0+h,.035),at(p,p0+h,.035),n,o.zoccolo);quad(wall,at(p,p0+h),at(q,q0+h),at(q,q0+h,.035),at(p,p0+h,.035),up,o.zoccolo)};
       const r=R(),tipo=f?'finestra':c===portone?'portone':r<(mod?.24:.17)?'serranda':r<(mod?.62:.5)?'bassa':'';
       if(!tipo||(f&&!conBalcone(o.balconi,c,nc)&&(cieca[c]||R()<.04))||w<1.7||(!f&&gy+2.6>b)||(o.skip&&o.skip(mid,f))){Q(wall,s0,s1,a,b);zoc(s0,s1);continue}

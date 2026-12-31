@@ -17,6 +17,7 @@ export async function caricaLandmark() {
 export function fronteDi(px, pz, qx, qz) {
   for (const f of FRONTI) {
     if (!f.fronte) continue; let ok = true;
+    if (f.arco) { const [cx, cz, r] = f.arco, m = [(f.a[0] + f.b[0]) / 2 - cx, (f.a[1] + f.b[1]) / 2 - cz], lim = Math.cos(Math.asin(Math.min(1, f.L / 2 / r)) + .06) * Math.hypot(...m); if ([[px, pz], [qx, qz]].every(([x, z]) => Math.abs(Math.hypot(x - cx, z - cz) - r) < .75 && ((x - cx) * m[0] + (z - cz) * m[1]) / r > lim)) return f; continue; }   // fronte curvo
     for (const [x, z] of [[px, pz], [qx, qz]]) { const X = x - f.a[0], Z = z - f.a[1], s = X * f.u[0] + Z * f.u[1], d = Math.abs(X * f.u[1] - Z * f.u[0]); if (d > .75 || s < -.6 || s > f.L + .6) { ok = false; break; } }
     if (ok && Math.abs((qx - px) * f.u[0] + (qz - pz) * f.u[1]) > .8 * Math.hypot(qx - px, qz - pz)) return f;
   }
@@ -44,7 +45,7 @@ export function sistemaLandmark(B) {
 }
 /** Punti occupati da fontana, scale e fioriere. */
 export const suLandmark = (x, z) => { for (const f of FRONTI) for (const [cx, , cz, hx, , hz, r] of f.sol) { const X = x - cx, Z = z - cz; if (X * X + Z * Z > Math.max(40, (hx + hz + .2) ** 2)) continue; const c = Math.cos(r), s = Math.sin(r); if (Math.abs(X * c - Z * s) < hx + .1 && Math.abs(X * s + Z * c) < hz + .1) return true; } return false; };
-const RAGGIO = { Leoni: 12, LanQ: 23, LanP: 14 };
+const RAGGIO = { Leoni: 12, Sfera: 10, LanQ: 23, LanP: 14 };
 export const conFontana = (x, z) => FRONTI.some(f => RAGGIO[f.nome] && Math.hypot(x - f.a[0], z - f.a[1]) < RAGGIO[f.nome]);
 
 export function creaLandmark(gltf, { H, T, shared, mobile, celle, col, RAPIER }) {

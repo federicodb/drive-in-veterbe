@@ -49,3 +49,10 @@ Ultimo controllo completo: 30 dicembre 2026.
 - Le attività usano il civico verificato, ma quasi nessuna ha una foto dal vivo con licenza aperta: le vetrine sono plausibili, non copiate.
 - Entrando nel gioco dalla home i primi fotogrammi durano fino a 0,4 s (immagini caricate sulla scheda video).
 - Quali spigoli abbiano davvero i pisciacane è **stimato**: `TOLTI` e `AGGIUNTI` in [pisciacane.js](../src/pisciacane.js).
+
+## Aperti dopo il 31 dicembre
+
+- Torre di San Biele: passaggio piatto invece dell'arco, manca il muro a destra della via. Vedi [Viste dall'alto](viste-dall-alto.md).
+- Fondo stradale: `tools/carreggiata_pulita.mjs` trova terra o verde sotto alcune vie asfaltate, per esempio via Baracca e la Grotticella; da guardare una per una.
+- Questura: mancano la cancellata a lame, il semaforo giallo e le auto di servizio.
+- `landmark.glb` è salito da 7,2 a 9 MB: da alleggerire prima di aggiungere altri modelli.

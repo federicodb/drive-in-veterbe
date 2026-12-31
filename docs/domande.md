@@ -22,3 +22,8 @@ Dubbi che i dati pubblici non risolvono. Una risposta vale più di un'ora di cal
 | 19 | La scalinata accanto al ponte del Duomo scende dritta lungo la casa fino a via Sant'Antonio? Quanti gradini ha? | rampa unica di 40 gradini, STIMATA dal dislivello di 7 metri |
 | 20 | In piazza della Morte fioriere bianche, ciotole nere, panca in pietra e fontanella a colonnina sono al posto giusto? | posizioni STIMATE dalle foto |
 | 18 | In via San Bonaventura il negozio di materassi accanto al Beer Shock c'è ancora? | vetrine senza insegna: l'immagine è del 2017 |
+
+## Forze dell'ordine
+
+- Dov'è la caserma dei vigili del fuoco? Le fonti danno via Valerio Tedeschi 22 e Cassia Nord km 84,5.
+- Dov'è il comando della polizia locale?

@@ -13,7 +13,7 @@ export async function apri({ url = URL_, telefono = false, gioco = false, w = 16
   const log = (...a) => { const s = a.join(' ').slice(0, 500); if (!visti.has(s)) { visti.add(s); console.log(s); } };
   ws.onmessage = m => { const d = JSON.parse(m.data); if (d.id) P.get(d.id)?.(d); else if (d.method === 'Runtime.exceptionThrown') log('ECCEZIONE', d.params.exceptionDetails.exception?.description); else if (d.method === 'Runtime.consoleAPICalled' && /error|warning/.test(d.params.type)) log(d.params.type, JSON.stringify(d.params.args.map(a => a.value ?? a.description))); else if (d.method === 'Log.entryAdded') log('LOG', d.params.entry.text, d.params.entry.url || ''); };
   const s = (method, params = {}) => new Promise(r => { P.set(++id, r); ws.send(JSON.stringify({ id, method, params })); });
-  const ev = async e => { const r = await s('Runtime.evaluate', { expression: e, awaitPromise: true, returnByValue: true }); return r.result?.result?.value ?? (r.result?.exceptionDetails ? 'ERR ' + r.result.exceptionDetails.exception?.description : null); };
+  const ev = async e => { const r = await s('Runtime.evaluate', { expression: e, awaitPromise: true, returnByValue: true }); return r.result?.exceptionDetails ? 'ERR ' + r.result.exceptionDetails.exception?.description : r.result?.result?.value ?? null; };
   const foto = async n => { const r = await s('Page.captureScreenshot', { format: 'jpeg', quality: 88 }); fs.writeFileSync(path.join(OUT, 'shots', n + '.jpg'), Buffer.from(r.result.data, 'base64')); };
   const salva = (n, d) => fs.writeFileSync(path.join(OUT, 'shots', n + '.jpg'), Buffer.from(d.split(',')[1], 'base64'));
   const chiudi = () => { ws.close(); ch.kill(); process.exit(0); };

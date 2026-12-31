@@ -3,7 +3,7 @@
 import { posaCarreggiate } from './carreggiate.js';
 import { sgombra, sgombraVerde } from './sgombra.js';
 import { aNorma } from './norma.js';
-import { aggiungiMarciapiedi } from './marciapiedi.js';
+import { aggiungiMarciapiedi, marciapiediRegolari } from './marciapiedi.js';
 import { sistemaVeneto } from './veneto.js';
 import { sistemaDante, terrazzaDante } from './dante.js';
 import { ringhiere, qualeRinghiera } from './ringhiere.js';
@@ -16,6 +16,7 @@ import { sistemaPonti, sottoIlPonte } from './ponti.js';
 import { liberaDaiGradini, posaGradini } from './gradini.js';
 import { solettaDuomo, scalaDuomo } from './scaladuomo.js';
 import { muroSanBiele } from './sanbiele.js';
+import { scavaGallerie } from './trincee.js';
 import { ZONE, BASE, unisciZone } from './zone.js';
 import { stradeMorte } from './piazzamorte.js';
 import { gradinoSbagliato } from './piazzaduomo.js';
@@ -40,8 +41,8 @@ export async function loadCarta() {
   const carta = Object.assign(decodifica(tb, cb), { percorsi, vernice });
   solettaDuomo(carta);
   for (const p of carta.ponti) if (p.r.some(q => Math.hypot(q[0] + 196.7, q[1] + 1606.6) < .5)) p.r = p.r.map(q => q[1] > -1609 && q[0] > -206 ? [q[0] + 1, q[1] + 4] : q[1] < -1619.5 && q[0] < -197 ? [q[0] - 1.1, q[1] - 2.9] : q);   /* via Baracca: l'impalcato raggiunge la strada prima della scarpata, da tutti e due i lati */
-  stradeMorte(carta); sistemaCrispi(carta); sistemaVeneto(carta); sistemaDante(carta); girataPellegrino(carta); aggiungiMarciapiedi(carta); sistemaPonti(carta); liberaDaiGradini(carta); carta.sgombrati = sgombra(carta); carta.verdeSgombro = sgombraVerde(carta); carta.norma = aNorma(carta);
-  if (!globalThis.__senzaRaccordi) { raccordaPonti(carta); sottoIlPonte(carta, quotaSu); posaGradini(carta); } posaCarreggiate(carta, piane); sottoIlPonte(carta, quotaSu); scalaDuomo(carta); chiudiTrincea(carta); if (!globalThis.__senzaScavo) scavaSottopasso(carta); terrazzaDante(carta); muroSanBiele(carta); unisciZone(carta, await Promise.all(zone)); return carta;
+  stradeMorte(carta); sistemaCrispi(carta); sistemaVeneto(carta); sistemaDante(carta); girataPellegrino(carta); aggiungiMarciapiedi(carta); marciapiediRegolari(carta); piazzeLastricate(carta); sistemaPonti(carta); liberaDaiGradini(carta); carta.sgombrati = sgombra(carta); carta.verdeSgombro = sgombraVerde(carta); carta.norma = aNorma(carta);
+  if (!globalThis.__senzaRaccordi) { raccordaPonti(carta); sottoIlPonte(carta, quotaSu); posaGradini(carta); } posaCarreggiate(carta, piane); sottoIlPonte(carta, quotaSu); scalaDuomo(carta); chiudiTrincea(carta); if (!globalThis.__senzaScavo) scavaSottopasso(carta); terrazzaDante(carta); muroSanBiele(carta); scavaGallerie(carta); unisciZone(carta, await Promise.all(zone)); return carta;
 }
 
 /** Dai due file (quote e pianta) agli oggetti di gioco. base: quota zero a cui riferire tutto (predefinita: quella del file). */
@@ -88,6 +89,7 @@ const infittisci = (r, m) => { const o = []; for (let i = 0; i < r.length; i++) 
 
 /** Suolo: tre maglie concentriche a passo crescente che seguono il giocatore; i bordi combaciano, quindi niente fessure né falde. */
 export function creaSuolo(carta, H, mat, mobile) {
+  const vicino = H, larga = carta.heightAt;      // le maglie rade non vedono gli scavi: una fossa larga cinque metri lì diventerebbe un cratere
   const root = new THREE.Group(); root.renderOrder = 45; const LV = (mobile ? [[2, 32, 0], [8, 32, 8], [32, 16, 8], [128, 16, 4]] : [[2, 48, 0], [8, 32, 12], [32, 32, 8], [128, 24, 8]]).map(([p, m, buco], l, tutti) => {
     const n = 2 * m + 1, g = new THREE.BufferGeometry(), gonna = l < tutti.length - 1 ? 4 * (n - 1) : 0, tot = n * n + gonna, I = [], pos = new Float32Array(tot * 3), nor = new Float32Array(tot * 3), gg = new Float32Array(tot);
     for (let j = 0; j < 2 * m; j++) for (let i = 0; i < 2 * m; i++) { if (i >= m - buco && i < m + buco && j >= m - buco && j < m + buco) continue; const k = j * n + i; I.push(k, k + n, k + 1, k + 1, k + n, k + n + 1); }
@@ -99,15 +101,16 @@ export function creaSuolo(carta, H, mat, mobile) {
   });
   let cx = 1e9, cz = 1e9, lavoro = null;
   // si prepara a pezzi in una copia e si scambia tutto insieme: in velocità la maglia segue senza fermare il fotogramma
-  function* riempi() { for (const { p, m, n, pos2: pos, nor2: nor, gg2: gg, giro, est, Q } of LV) { const w = n + 2;
+  function* riempi() { for (const { p, m, n, pos2: pos, nor2: nor, gg2: gg, giro, est, Q } of LV) { const w = n + 2, H = p > 2 ? larga : vicino;
     for (let j = 0, k = 0; j < w; j++) { for (let i = 0; i < w; i++, k++) Q[k] = H(cx + (i - m - 1) * p, cz + (j - m - 1) * p); if (j % 16 === 15) yield; }
     for (let j = 0, k = 0; j < n; j++) for (let i = 0; i < n; i++, k++) {
       const x = cx + (i - m) * p, z = cz + (j - m) * p, q = (j + 1) * w + i + 1; let h = Q[q];
       if (est) { // sul bordo la quota è quella della maglia più larga, interpolata
         const f = (a, b, r) => a + (b - a) * r / est; if ((j === 0 || j === n - 1) && i % est) { const r = i % est; h = f(H(x - r * p, z), H(x + (est - r) * p, z), r); } else if ((i === 0 || i === n - 1) && j % est) { const r = j % est; h = f(H(x, z - r * p), H(x, z + (est - r) * p), r); } }
       pos[k * 3] = x; pos[k * 3 + 1] = h; pos[k * 3 + 2] = z; gg[k] = h;
-      const N = carta.scavo && p < 9 && Math.abs(x - carta.scavo.cx) < 24 && Math.abs(z - carta.scavo.cz) < 24 || p < 9 && carta.sanbiele?.dentro(x, z) ? carta.heightAt : null;      // attorno allo scavo la pendenza è quella della superficie di prima: altrimenti lo shader ci dipinge una scarpata
-      const a = N ? N(x - p, z) - N(x + p, z) : Q[q - 1] - Q[q + 1], b = N ? N(x, z - p) - N(x, z + p) : Q[q - w] - Q[q + w], l = Math.sqrt(a * a + 4 * p * p + b * b); nor[k * 3] = a / l; nor[k * 3 + 1] = 2 * p / l; nor[k * 3 + 2] = b / l;
+      // accanto a uno scavo coperto (gallerie, sottopasso, San Biele, terrazza Dante) la pendenza è quella della superficie, non del pozzo sotto la soletta: altrimenti lo shader dipinge sull'asfalto una striscia di scarpata
+      let a = Q[q - 1] - Q[q + 1], b = Q[q - w] - Q[q + w]; if (p < 9 && carta.scavo && a * a + b * b > .16 * p * p && Math.abs(Q[q] - larga(x, z)) < .1) { a = larga(x - p, z) - larga(x + p, z); b = larga(x, z - p) - larga(x, z + p); }
+      const l = Math.sqrt(a * a + 4 * p * p + b * b); nor[k * 3] = a / l; nor[k * 3 + 1] = 2 * p / l; nor[k * 3 + 2] = b / l;
     }
     giro.forEach((k, q) => { const j = n * n + q; for (let c = 0; c < 3; c++) { pos[j * 3 + c] = pos[k * 3 + c]; nor[j * 3 + c] = nor[k * 3 + c]; } pos[j * 3 + 1] -= .5; gg[j] = gg[k]; }); yield; }
     for (const l of LV) { l.pos.set(l.pos2); l.nor.set(l.nor2); l.gg.set(l.gg2); for (const a of ['position', 'normal', 'g']) l.g.attributes[a].needsUpdate = true; } }
@@ -121,6 +124,19 @@ export function colliderSuolo(carta, RAPIER, world, fix) { for (const g of carta
   world.createCollider(RAPIER.ColliderDesc.heightfield(g.nz - 1, g.nx - 1, h, { x: sx, y: 1, z: sz }).setTranslation(g.x + sx / 2, 0, g.z + sz / 2).setFriction(.85), fix); }
 }
 
+/** La cartografia segna «cortile» (terra battuta) anche piazze e slarghi del centro. Dentro le mura quelli in gran parte pubblici sono lastricati;
+ *  i cortili privati restano come rilevati. Quello del liceo di via della Verità è asfaltato (foto). */
+function piazzeLastricate(carta) {
+  const dentro = (x, z, r) => { let d = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const a = r[i], b = r[j]; if ((a[1] > z) !== (b[1] > z) && x < (b[0] - a[0]) * (z - a[1]) / (b[1] - a[1]) + a[0]) d = !d; } return d; };
+  const pub = carta.pub.map(p => { let a = 1e9, b = 1e9, c = -1e9, d = -1e9; for (const [x, z] of p[0]) { a = Math.min(a, x); b = Math.min(b, z); c = Math.max(c, x); d = Math.max(d, z); } return { p, a, b, c, d }; });
+  for (const s of carta.sup) {
+    if (s.k !== 'c') continue; if (dentro(140, 115, s.r[0])) { s.k = 'a'; continue; } let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9; for (const [x, z] of s.r[0]) { x0 = Math.min(x0, x); z0 = Math.min(z0, z); x1 = Math.max(x1, x); z1 = Math.max(z1, z); }
+    if (!dentro((x0 + x1) / 2, (z0 + z1) / 2, carta.interno) && !s.r[0].some(p => dentro(p[0], p[1], carta.interno))) continue;
+    const P = pub.filter(q => q.a < x1 && q.c > x0 && q.b < z1 && q.d > z0); let n = 0, u = 0, m = 0; if (!P.length) continue; const passo = Math.max(1.5, Math.sqrt((x1 - x0) * (z1 - z0) / 900));
+    for (let x = x0 + passo / 2; x < x1; x += passo) for (let z = z0 + passo / 2; z < z1; z += passo) if (dentro(x, z, s.r[0]) && !s.r.slice(1).some(h => dentro(x, z, h))) { n++; if (dentro(x, z, carta.interno)) m++; if (P.some(q => dentro(x, z, q.p[0]) && !q.p.slice(1).some(h => dentro(x, z, h)))) u++; }
+    if (n && m / n > .6 && u / n > .5) s.k = 'b';
+  }
+}
 /** Pianta dell'area pubblica a 1 m: 0 privato o edificio, 1 pubblico, 2 marciapiede. */
 export function creaMaschera(carta) {
   const [x0, z0, x1, z1] = carta.area, L = 512, nx = Math.ceil((x1 - x0) / L), nz = Math.ceil((z1 - z0) / L), P = new Array(nx * nz).fill(null), cv = document.createElement('canvas'); cv.width = cv.height = L; const c = cv.getContext('2d', { willReadFrequently: true });      // a riquadri: un foglio unico supererebbe il limite dei telefoni, e la campagna vuota non occupa memoria

@@ -153,7 +153,7 @@ export function makePerson(gltf, { tinte, aspetto, ik = null, ombra = true } = {
     }
     clip();
     if (posa) return;
-    incl = damp(incl, cl(-turn * .045 * mv, -.16, .16), 7, dt); sguardo = damp(sguardo, cl(headYaw, -1.05, 1.05), 7, dt);
+    incl = damp(incl, cl(-turn * vis * .0055, -.09, .09), 5, dt); sguardo = damp(sguardo, cl(headYaw, -1.05, 1.05), 7, dt);
     G.updateMatrixWorld(true);
     n.set(0, 0, 1).applyQuaternion(G.quaternion); const av = n.clone();
     if (Math.abs(incl) > .002) { ruota(B.spine_01, av, incl); B.spine_01.updateMatrixWorld(true); }

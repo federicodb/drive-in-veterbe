@@ -68,3 +68,13 @@ Le tappe in breve sono nel [README](../README.md). Qui che cosa si è imparato. 
 - **Versione cotta nel gioco principale**: luce del cielo calcolata su Colab, dossi delle vie carrabili azzerati, ponte e scalinata del Duomo, piazza della Morte, interfaccia per telefono.
 - *Imparato*: ciò che funziona sul portatile può non vedersi altrove: contare le texture per materiale, provare su un secondo computer.
 - *Imparato*: se un pezzo precalcolato non arriva, il ripiego deve partire subito, non quando ci si sposta.
+
+## 31 dicembre 2026
+
+- **Gallerie** percorribili con ogni mezzo, a piedi e da gatto; **percorso** senza curve inutili; camminata che torna a guardare avanti; segnaletica e strisce riviste.
+- **Nuovi luoghi modellati**: liceo Buratti, liceo Ruffini, monumento di piazza della Repubblica, chiesa del Murialdo e fontana a sfera, questura (volumi e facciate; cancellata ancora da fare).
+- **Cento luoghi** da scoprire e **proverbi viterbesi**.
+- **Marciapiedi regolari** in via Cavour e via Garibaldi.
+- **Striscia di viale Capocci**: era la pendenza dello scavo della galleria letta dallo shader sul bordo. Corretta per tutti gli scavi.
+- *Imparato*: un difetto a terra può non stare nella carta né nel suolo cotto: prima si chiede al gioco quale maglia lo disegna.
+- *Imparato*: se in una foto di prova mancano gli edifici, spesso è solo il caricamento: si rifà dallo stesso punto.

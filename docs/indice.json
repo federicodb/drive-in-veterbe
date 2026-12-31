@@ -1,5 +1,5 @@
 {
- "data": "2026-12-30",
+ "data": "2026-12-31",
  "file": {
   ".obsidian/app.json": {
    "h": "bf21a9e8fbc5",
@@ -38,8 +38,8 @@
    "b": 134
   },
   "viterbo-2027/CREDITS.md": {
-   "h": "677fe7c4e55f",
-   "b": 19961
+   "h": "9d73a8bd8482",
+   "b": 20607
   },
   "viterbo-2027/docs/architettura.md": {
    "h": "b567d2e36286",
@@ -50,20 +50,20 @@
    "b": 5450
   },
   "viterbo-2027/docs/cronistoria.md": {
-   "h": "57fd90c5c08c",
-   "b": 7478
+   "h": "f7d5221204cb",
+   "b": 8363
   },
   "viterbo-2027/docs/dati.md": {
    "h": "5f4cfd84d05c",
    "b": 5051
   },
   "viterbo-2027/docs/decisioni.md": {
-   "h": "f335de944fb9",
-   "b": 9072
+   "h": "3e2a2e857e97",
+   "b": 10664
   },
   "viterbo-2027/docs/domande.md": {
-   "h": "9b814d3a0def",
-   "b": 2382
+   "h": "8fbbf6c97466",
+   "b": 2551
   },
   "viterbo-2027/docs/frazioni.md": {
    "h": "574d489ea391",
@@ -82,8 +82,8 @@
    "b": 3867
   },
   "viterbo-2027/docs/mappa.md": {
-   "h": "120d29cb0a17",
-   "b": 1771
+   "h": "0d94c8e162f7",
+   "b": 1861
   },
   "viterbo-2027/docs/piano-realismo.md": {
    "h": "53b295c0b1b4",
@@ -94,16 +94,160 @@
    "b": 3132
   },
   "viterbo-2027/docs/problemi.md": {
-   "h": "3f73027a54f2",
-   "b": 3804
+   "h": "30905cbf784a",
+   "b": 4311
   },
   "viterbo-2027/docs/prove.md": {
-   "h": "442822b003e3",
-   "b": 4357
+   "h": "056766250e5d",
+   "b": 4946
   },
   "viterbo-2027/docs/tabella-di-marcia.md": {
-   "h": "6c129b864476",
-   "b": 2807
+   "h": "414df595a597",
+   "b": 3321
+  },
+  "viterbo-2027/docs/viste-dall-alto.md": {
+   "h": "f3a99c122e66",
+   "b": 3966
+  },
+  "viterbo-2027/inbox/auto/OIP-1100229320.jpg": {
+   "h": "1bd00e05b896",
+   "b": 28167
+  },
+  "viterbo-2027/inbox/auto/OIP-1115085714.jpg": {
+   "h": "5b0c3d16d538",
+   "b": 26212
+  },
+  "viterbo-2027/inbox/auto/OIP-1146232072.jpg": {
+   "h": "67c29f481f03",
+   "b": 25213
+  },
+  "viterbo-2027/inbox/auto/OIP-1179014312.jpg": {
+   "h": "e0f35e613ff9",
+   "b": 23138
+  },
+  "viterbo-2027/inbox/auto/OIP-1260001692.jpg": {
+   "h": "6170848fd676",
+   "b": 29945
+  },
+  "viterbo-2027/inbox/auto/OIP-1333509588.jpg": {
+   "h": "e0e36fed11e3",
+   "b": 33610
+  },
+  "viterbo-2027/inbox/auto/OIP-133380948.jpg": {
+   "h": "64c16bd500ae",
+   "b": 17952
+  },
+  "viterbo-2027/inbox/auto/OIP-1335192380.jpg": {
+   "h": "0346863516a8",
+   "b": 27745
+  },
+  "viterbo-2027/inbox/auto/OIP-1412621788.jpg": {
+   "h": "25c1dd1bec70",
+   "b": 40683
+  },
+  "viterbo-2027/inbox/auto/OIP-144269908.jpg": {
+   "h": "d1e57c9e5dc5",
+   "b": 39901
+  },
+  "viterbo-2027/inbox/auto/OIP-145141356.jpg": {
+   "h": "9b917cdd4c5d",
+   "b": 19105
+  },
+  "viterbo-2027/inbox/auto/OIP-1454532524.jpg": {
+   "h": "10d4b14c83c2",
+   "b": 34996
+  },
+  "viterbo-2027/inbox/auto/OIP-1525417124.jpg": {
+   "h": "ae99a5efa3f3",
+   "b": 34233
+  },
+  "viterbo-2027/inbox/auto/OIP-1701276628.jpg": {
+   "h": "b1183a17dc22",
+   "b": 34376
+  },
+  "viterbo-2027/inbox/auto/OIP-24370718.jpg": {
+   "h": "411889245239",
+   "b": 26729
+  },
+  "viterbo-2027/inbox/auto/OIP-2452864940.jpg": {
+   "h": "4969b2c835a4",
+   "b": 17685
+  },
+  "viterbo-2027/inbox/auto/OIP-2541660054.jpg": {
+   "h": "49f724e0bab5",
+   "b": 17821
+  },
+  "viterbo-2027/inbox/auto/OIP-2753051320.jpg": {
+   "h": "b5af4d0a8912",
+   "b": 37503
+  },
+  "viterbo-2027/inbox/auto/OIP-2756205792.jpg": {
+   "h": "13fd51e3860a",
+   "b": 19243
+  },
+  "viterbo-2027/inbox/auto/OIP-2938996830.jpg": {
+   "h": "9474632e4617",
+   "b": 39379
+  },
+  "viterbo-2027/inbox/auto/OIP-3074368496.jpg": {
+   "h": "bf17d0f104f2",
+   "b": 20797
+  },
+  "viterbo-2027/inbox/auto/OIP-3083193474.jpg": {
+   "h": "f2bba17e9fb6",
+   "b": 11071
+  },
+  "viterbo-2027/inbox/auto/OIP-3174484296.jpg": {
+   "h": "c2284d9408e6",
+   "b": 28782
+  },
+  "viterbo-2027/inbox/auto/OIP-325709492.jpg": {
+   "h": "884addd26025",
+   "b": 28167
+  },
+  "viterbo-2027/inbox/auto/OIP-3474585850.jpg": {
+   "h": "11c205018220",
+   "b": 40081
+  },
+  "viterbo-2027/inbox/auto/OIP-4043574156.jpg": {
+   "h": "58f8a33cbb77",
+   "b": 30948
+  },
+  "viterbo-2027/inbox/auto/OIP-443908328.jpg": {
+   "h": "c43c719f4bd2",
+   "b": 20631
+  },
+  "viterbo-2027/inbox/auto/OIP-452621784.jpg": {
+   "h": "ed5b61cd1da5",
+   "b": 46616
+  },
+  "viterbo-2027/inbox/auto/OIP-745252908.jpg": {
+   "h": "984db03e9306",
+   "b": 43085
+  },
+  "viterbo-2027/inbox/auto/OIP-913010520.jpg": {
+   "h": "18bd8d5da5a6",
+   "b": 31277
+  },
+  "viterbo-2027/inbox/auto/OIP-920177556.jpg": {
+   "h": "302ab917699c",
+   "b": 29482
+  },
+  "viterbo-2027/inbox/auto/OIP-962147814.jpg": {
+   "h": "0e98942b5133",
+   "b": 18511
+  },
+  "viterbo-2027/inbox/auto/th-2173759029.jpg": {
+   "h": "5af023edfa59",
+   "b": 25348
+  },
+  "viterbo-2027/inbox/auto/th-2841349009.jpg": {
+   "h": "d47099d05664",
+   "b": 41960
+  },
+  "viterbo-2027/inbox/dizionario viterbese/gupea_2077_21808_1.pdf": {
+   "h": "149a34f023f5",
+   "b": 5308847
   },
   "viterbo-2027/inbox/panda_twinair_tencent.stl": {
    "h": "e87136f909fc",
@@ -482,8 +626,8 @@
    "b": 227475
   },
   "viterbo-2027/index.html": {
-   "h": "b2c64f135de0",
-   "b": 21036
+   "h": "3e3966d59e8e",
+   "b": 21064
   },
   "viterbo-2027/LICENSE": {
    "h": "f473958ef4cd",
@@ -1622,8 +1766,8 @@
    "b": 320560
   },
   "viterbo-2027/public/assets/models/landmark.glb": {
-   "h": "37f45e90a8c4",
-   "b": 6500980
+   "h": "b223bbc52322",
+   "b": 9039780
   },
   "viterbo-2027/public/assets/models/moto.glb": {
    "h": "24e1f84c5ff4",
@@ -1706,640 +1850,640 @@
    "b": 157675
   },
   "viterbo-2027/public/data/suolo/c-1_-1.webp": {
-   "h": "4c868ba4e78f",
-   "b": 10184
+   "h": "6c91bdfa674a",
+   "b": 10152
   },
   "viterbo-2027/public/data/suolo/c-1_-2.webp": {
-   "h": "32485cb16911",
-   "b": 9846
+   "h": "cbfe623043bc",
+   "b": 9874
   },
   "viterbo-2027/public/data/suolo/c-1_-3.webp": {
-   "h": "09d63f74f049",
-   "b": 10974
+   "h": "ac3cb16fbd96",
+   "b": 10982
   },
   "viterbo-2027/public/data/suolo/c-1_-4.webp": {
-   "h": "2c20fd605bca",
-   "b": 10414
+   "h": "e4d1b3b2b91d",
+   "b": 10282
   },
   "viterbo-2027/public/data/suolo/c-1_-5.webp": {
-   "h": "57bf2ad70e50",
-   "b": 8996
+   "h": "20b2b029ecd0",
+   "b": 9098
   },
   "viterbo-2027/public/data/suolo/c-1_-6.webp": {
-   "h": "898c08c11827",
-   "b": 7854
+   "h": "38486ee620a1",
+   "b": 7914
   },
   "viterbo-2027/public/data/suolo/c-1_-7.webp": {
-   "h": "ff3f777549a8",
-   "b": 3220
+   "h": "5d6f5cf3fcc5",
+   "b": 9886
   },
   "viterbo-2027/public/data/suolo/c-1_0.webp": {
-   "h": "786b5a4d6f52",
-   "b": 11938
+   "h": "6a4617c5e757",
+   "b": 11828
   },
   "viterbo-2027/public/data/suolo/c-1_1.webp": {
-   "h": "7a58046b6039",
-   "b": 14442
+   "h": "6bacbb67ebda",
+   "b": 14386
   },
   "viterbo-2027/public/data/suolo/c-1_2.webp": {
-   "h": "5f32494eed26",
-   "b": 11884
+   "h": "8ccd7e2b47dd",
+   "b": 11812
   },
   "viterbo-2027/public/data/suolo/c-1_3.webp": {
-   "h": "b93a29435a05",
-   "b": 8598
+   "h": "89aa0ebc8b7e",
+   "b": 8580
   },
   "viterbo-2027/public/data/suolo/c-1_4.webp": {
-   "h": "d86b11f4c8e5",
-   "b": 4212
+   "h": "1d9b1c85f642",
+   "b": 4210
   },
   "viterbo-2027/public/data/suolo/c-1_5.webp": {
-   "h": "09322420492a",
-   "b": 1818
+   "h": "d0c3490ce32c",
+   "b": 1806
   },
   "viterbo-2027/public/data/suolo/c-2_-1.webp": {
-   "h": "ad37f50928ce",
-   "b": 11340
+   "h": "57c7623272a3",
+   "b": 11472
   },
   "viterbo-2027/public/data/suolo/c-2_-2.webp": {
-   "h": "66b83a5e87c5",
-   "b": 7936
+   "h": "e3c9c5a98183",
+   "b": 7866
   },
   "viterbo-2027/public/data/suolo/c-2_-3.webp": {
-   "h": "c3dbc81fb8ff",
-   "b": 9818
+   "h": "e6dea4b975b6",
+   "b": 9828
   },
   "viterbo-2027/public/data/suolo/c-2_-4.webp": {
-   "h": "1ffc53d18763",
-   "b": 9510
+   "h": "d9c97c69bb9c",
+   "b": 9554
   },
   "viterbo-2027/public/data/suolo/c-2_-5.webp": {
-   "h": "bd764624fa34",
-   "b": 8564
+   "h": "982a19bd6a19",
+   "b": 8524
   },
   "viterbo-2027/public/data/suolo/c-2_-6.webp": {
-   "h": "3df417728ad5",
-   "b": 11974
+   "h": "e86f1d46b2a3",
+   "b": 11934
   },
   "viterbo-2027/public/data/suolo/c-2_-7.webp": {
-   "h": "cf7852abf133",
-   "b": 4082
+   "h": "d2af6fc7d418",
+   "b": 9004
   },
   "viterbo-2027/public/data/suolo/c-2_0.webp": {
-   "h": "4f4bffcfe893",
-   "b": 7966
+   "h": "3424366b874c",
+   "b": 7902
   },
   "viterbo-2027/public/data/suolo/c-2_1.webp": {
-   "h": "a21d11464fa6",
-   "b": 11554
+   "h": "197766eccfee",
+   "b": 11852
   },
   "viterbo-2027/public/data/suolo/c-2_2.webp": {
-   "h": "47852df06bf6",
-   "b": 8288
+   "h": "e92e29215123",
+   "b": 8240
   },
   "viterbo-2027/public/data/suolo/c-2_3.webp": {
-   "h": "8e176ed76ba4",
-   "b": 5250
+   "h": "84e39b23b9dc",
+   "b": 5234
   },
   "viterbo-2027/public/data/suolo/c-2_4.webp": {
-   "h": "c0088e0c4d88",
-   "b": 3718
+   "h": "a63541232a66",
+   "b": 3700
   },
   "viterbo-2027/public/data/suolo/c-2_5.webp": {
-   "h": "f7d4a9693f5f",
-   "b": 1466
+   "h": "d69e17459af5",
+   "b": 1452
   },
   "viterbo-2027/public/data/suolo/c-3_-1.webp": {
-   "h": "d3182e80da8e",
-   "b": 7852
+   "h": "14b79d077b87",
+   "b": 7900
   },
   "viterbo-2027/public/data/suolo/c-3_-2.webp": {
-   "h": "557539242585",
-   "b": 11332
+   "h": "0cdedc196fe2",
+   "b": 11412
   },
   "viterbo-2027/public/data/suolo/c-3_-3.webp": {
-   "h": "ab924e6d52d9",
-   "b": 9446
+   "h": "e20fc57971e3",
+   "b": 9408
   },
   "viterbo-2027/public/data/suolo/c-3_-4.webp": {
-   "h": "7da2372b02f9",
-   "b": 9066
+   "h": "401466f52e04",
+   "b": 9166
   },
   "viterbo-2027/public/data/suolo/c-3_-5.webp": {
-   "h": "76f3a2c4e372",
-   "b": 9146
+   "h": "e3ca740660e8",
+   "b": 9142
   },
   "viterbo-2027/public/data/suolo/c-3_-6.webp": {
-   "h": "915e00fa5e1e",
-   "b": 6374
+   "h": "658812495216",
+   "b": 6396
   },
   "viterbo-2027/public/data/suolo/c-3_-7.webp": {
-   "h": "7afd3538d851",
-   "b": 4294
+   "h": "5eeaf8591c96",
+   "b": 4816
   },
   "viterbo-2027/public/data/suolo/c-3_0.webp": {
-   "h": "fa3de0eaaba9",
-   "b": 6776
+   "h": "c7890be57b4d",
+   "b": 6822
   },
   "viterbo-2027/public/data/suolo/c-3_1.webp": {
-   "h": "4c1c88db724c",
-   "b": 8514
+   "h": "f2864dee4a2d",
+   "b": 8560
   },
   "viterbo-2027/public/data/suolo/c-3_2.webp": {
-   "h": "e16540cefa5f",
-   "b": 8346
+   "h": "c4cb03b18b8d",
+   "b": 8344
   },
   "viterbo-2027/public/data/suolo/c-3_3.webp": {
-   "h": "c829efc7fc1b",
-   "b": 5448
+   "h": "5d886083bac6",
+   "b": 5442
   },
   "viterbo-2027/public/data/suolo/c-3_4.webp": {
-   "h": "ef1db5c3c1b3",
-   "b": 2578
+   "h": "0cddff4075c7",
+   "b": 2586
   },
   "viterbo-2027/public/data/suolo/c-3_5.webp": {
-   "h": "0595eb5f521c",
-   "b": 996
+   "h": "f248a31a449e",
+   "b": 1022
   },
   "viterbo-2027/public/data/suolo/c-4_-1.webp": {
-   "h": "bea2cbbd31b6",
-   "b": 2186
+   "h": "75db36798e4b",
+   "b": 2196
   },
   "viterbo-2027/public/data/suolo/c-4_-2.webp": {
-   "h": "b74b08ecf373",
-   "b": 6196
+   "h": "bc5c1ce0f1f6",
+   "b": 6202
   },
   "viterbo-2027/public/data/suolo/c-4_-3.webp": {
-   "h": "a601289c56a4",
-   "b": 6772
+   "h": "36c06f9febac",
+   "b": 6840
   },
   "viterbo-2027/public/data/suolo/c-4_-4.webp": {
-   "h": "6ff4f6a0a258",
-   "b": 8230
+   "h": "dd0a9de10018",
+   "b": 8268
   },
   "viterbo-2027/public/data/suolo/c-4_-5.webp": {
-   "h": "d08cd00d9837",
-   "b": 11006
+   "h": "0a20d858f25b",
+   "b": 10956
   },
   "viterbo-2027/public/data/suolo/c-4_-6.webp": {
-   "h": "702b9d996bc3",
-   "b": 16094
+   "h": "d10070349dfe",
+   "b": 16244
   },
   "viterbo-2027/public/data/suolo/c-4_-7.webp": {
-   "h": "8114d1749198",
-   "b": 1108
+   "h": "22d186b7e038",
+   "b": 1114
   },
   "viterbo-2027/public/data/suolo/c-4_0.webp": {
-   "h": "e39acc21de2a",
-   "b": 3532
+   "h": "651bb54de134",
+   "b": 3580
   },
   "viterbo-2027/public/data/suolo/c-4_1.webp": {
-   "h": "687594270354",
-   "b": 4754
+   "h": "ecdd5f81556f",
+   "b": 4772
   },
   "viterbo-2027/public/data/suolo/c-4_2.webp": {
-   "h": "a40b72bef0c5",
-   "b": 4048
+   "h": "8d6cab5c109d",
+   "b": 4020
   },
   "viterbo-2027/public/data/suolo/c-4_3.webp": {
-   "h": "23ec559b7166",
-   "b": 3470
+   "h": "0e804ca1b4d5",
+   "b": 3422
   },
   "viterbo-2027/public/data/suolo/c-4_4.webp": {
-   "h": "0e468ef8064f",
-   "b": 3510
+   "h": "e594eb58f50f",
+   "b": 3528
   },
   "viterbo-2027/public/data/suolo/c-4_5.webp": {
-   "h": "cee4f5eea674",
-   "b": 1060
+   "h": "a5d413af9ad8",
+   "b": 1058
   },
   "viterbo-2027/public/data/suolo/c-5_-1.webp": {
-   "h": "c673c8fde3d6",
-   "b": 1104
+   "h": "fcc5691fd8e1",
+   "b": 1088
   },
   "viterbo-2027/public/data/suolo/c-5_-2.webp": {
    "h": "2cbd5b1b8694",
    "b": 1742
   },
   "viterbo-2027/public/data/suolo/c-5_-3.webp": {
-   "h": "ea2935bd209a",
-   "b": 2922
+   "h": "0a8c59999c40",
+   "b": 2946
   },
   "viterbo-2027/public/data/suolo/c-5_-4.webp": {
-   "h": "cafa86e3678c",
-   "b": 6450
+   "h": "c6ee4c671f1a",
+   "b": 6444
   },
   "viterbo-2027/public/data/suolo/c-5_-5.webp": {
-   "h": "324a10e915e4",
-   "b": 6090
+   "h": "86f4c92e2c18",
+   "b": 6112
   },
   "viterbo-2027/public/data/suolo/c-5_-6.webp": {
-   "h": "fcca8070cc4a",
-   "b": 5400
+   "h": "66421cb91c99",
+   "b": 5340
   },
   "viterbo-2027/public/data/suolo/c-5_-7.webp": {
    "h": "06c5151e8e1a",
    "b": 510
   },
   "viterbo-2027/public/data/suolo/c-5_0.webp": {
-   "h": "9b9f4da00e12",
-   "b": 3486
+   "h": "3bb18fb30988",
+   "b": 3444
   },
   "viterbo-2027/public/data/suolo/c-5_1.webp": {
-   "h": "74f3682c0c18",
-   "b": 1868
+   "h": "65cfe5f5c4e2",
+   "b": 1858
   },
   "viterbo-2027/public/data/suolo/c-5_2.webp": {
-   "h": "fd7c6554b8f0",
-   "b": 2456
+   "h": "5e98e664c86e",
+   "b": 2464
   },
   "viterbo-2027/public/data/suolo/c-5_3.webp": {
-   "h": "57c9fd40d90f",
-   "b": 3044
+   "h": "a5c7efdc59f1",
+   "b": 3042
   },
   "viterbo-2027/public/data/suolo/c-5_4.webp": {
-   "h": "4b7c9005ae8f",
-   "b": 3886
+   "h": "69e67e6cbef6",
+   "b": 3894
   },
   "viterbo-2027/public/data/suolo/c-5_5.webp": {
-   "h": "b8e1c92d477d",
+   "h": "7c630ace81b3",
    "b": 1318
   },
   "viterbo-2027/public/data/suolo/c-6_-1.webp": {
-   "h": "09e837025b47",
-   "b": 2592
+   "h": "cfddb6048bff",
+   "b": 2582
   },
   "viterbo-2027/public/data/suolo/c-6_-2.webp": {
-   "h": "4b7acd7f47d8",
-   "b": 2120
+   "h": "e69eebd9f8bb",
+   "b": 2136
   },
   "viterbo-2027/public/data/suolo/c-6_-3.webp": {
-   "h": "c077e98f753d",
-   "b": 2994
+   "h": "dd68aee956e4",
+   "b": 2992
   },
   "viterbo-2027/public/data/suolo/c-6_-4.webp": {
-   "h": "b5761082c20d",
-   "b": 4914
+   "h": "b9b14ee961c8",
+   "b": 4912
   },
   "viterbo-2027/public/data/suolo/c-6_-5.webp": {
-   "h": "dd214406d6fb",
-   "b": 2320
+   "h": "71a9865767ce",
+   "b": 2312
   },
   "viterbo-2027/public/data/suolo/c-6_-6.webp": {
-   "h": "6ad2e04ac63e",
-   "b": 2268
+   "h": "f7cf03ac87fa",
+   "b": 2270
   },
   "viterbo-2027/public/data/suolo/c-6_-7.webp": {
-   "h": "5a5d2e379949",
-   "b": 1300
+   "h": "637a86355c51",
+   "b": 1308
   },
   "viterbo-2027/public/data/suolo/c-6_0.webp": {
-   "h": "4e3c75ad06bb",
-   "b": 1716
+   "h": "894230c4b4ef",
+   "b": 1708
   },
   "viterbo-2027/public/data/suolo/c-6_1.webp": {
-   "h": "8f64f116991f",
-   "b": 580
+   "h": "0b61b75de2d7",
+   "b": 584
   },
   "viterbo-2027/public/data/suolo/c-6_2.webp": {
-   "h": "b9870b32931f",
-   "b": 1964
+   "h": "158c0f35e30b",
+   "b": 1970
   },
   "viterbo-2027/public/data/suolo/c-6_3.webp": {
-   "h": "d0e92f048ea8",
+   "h": "3bac1cc47453",
    "b": 3470
   },
   "viterbo-2027/public/data/suolo/c-6_4.webp": {
-   "h": "3dd1c9d977f5",
-   "b": 2902
+   "h": "0364ba36982d",
+   "b": 2910
   },
   "viterbo-2027/public/data/suolo/c-6_5.webp": {
    "h": "4e7e4ef48942",
    "b": 970
   },
   "viterbo-2027/public/data/suolo/c0_-1.webp": {
-   "h": "3f8400238651",
-   "b": 11298
+   "h": "7623e5d10739",
+   "b": 11226
   },
   "viterbo-2027/public/data/suolo/c0_-2.webp": {
-   "h": "9943c95a64d8",
-   "b": 11364
+   "h": "fed47af5c8b7",
+   "b": 11344
   },
   "viterbo-2027/public/data/suolo/c0_-3.webp": {
-   "h": "5f57f04cdb6e",
-   "b": 12984
+   "h": "c6991d8f2063",
+   "b": 12966
   },
   "viterbo-2027/public/data/suolo/c0_-4.webp": {
-   "h": "c37f69084cc6",
-   "b": 11204
+   "h": "618d1aeb2ecc",
+   "b": 11164
   },
   "viterbo-2027/public/data/suolo/c0_-5.webp": {
-   "h": "39bc08b834a3",
-   "b": 7530
+   "h": "72fc7bab9c7a",
+   "b": 7534
   },
   "viterbo-2027/public/data/suolo/c0_-6.webp": {
-   "h": "796141c8d009",
-   "b": 6086
+   "h": "709d052962f6",
+   "b": 6178
   },
   "viterbo-2027/public/data/suolo/c0_-7.webp": {
-   "h": "7d8281825d43",
-   "b": 1130
+   "h": "4cdde6350c67",
+   "b": 5442
   },
   "viterbo-2027/public/data/suolo/c0_0.webp": {
-   "h": "89770118d120",
-   "b": 11206
+   "h": "e40e02926308",
+   "b": 11236
   },
   "viterbo-2027/public/data/suolo/c0_1.webp": {
-   "h": "8e77b5c4e557",
-   "b": 11170
+   "h": "c7491f823a27",
+   "b": 11264
   },
   "viterbo-2027/public/data/suolo/c0_2.webp": {
-   "h": "4cee4626b50e",
-   "b": 10758
+   "h": "c7e92d994f31",
+   "b": 10852
   },
   "viterbo-2027/public/data/suolo/c0_3.webp": {
-   "h": "5c6a36b9ea81",
-   "b": 8180
+   "h": "cd2abfb6a783",
+   "b": 8200
   },
   "viterbo-2027/public/data/suolo/c0_4.webp": {
-   "h": "ccbeabe2e056",
-   "b": 4826
+   "h": "334110def118",
+   "b": 4780
   },
   "viterbo-2027/public/data/suolo/c0_5.webp": {
-   "h": "d8b3145dec7a",
-   "b": 2560
+   "h": "8c7d82c597e5",
+   "b": 2564
   },
   "viterbo-2027/public/data/suolo/c1_-1.webp": {
-   "h": "278b8eabceac",
-   "b": 14588
+   "h": "8881a886899b",
+   "b": 14534
   },
   "viterbo-2027/public/data/suolo/c1_-2.webp": {
-   "h": "ac6c8e235abc",
-   "b": 10632
+   "h": "62e9e5ae7914",
+   "b": 10594
   },
   "viterbo-2027/public/data/suolo/c1_-3.webp": {
-   "h": "1f850030c111",
-   "b": 14698
+   "h": "401b599923e7",
+   "b": 14812
   },
   "viterbo-2027/public/data/suolo/c1_-4.webp": {
-   "h": "f1f069652208",
-   "b": 11566
+   "h": "e5f850c74be3",
+   "b": 11502
   },
   "viterbo-2027/public/data/suolo/c1_-5.webp": {
-   "h": "965f1d3bc577",
-   "b": 10098
+   "h": "d9f823f88589",
+   "b": 10046
   },
   "viterbo-2027/public/data/suolo/c1_-6.webp": {
-   "h": "a6a1c411b338",
-   "b": 5588
+   "h": "6ebf84d1b35c",
+   "b": 5592
   },
   "viterbo-2027/public/data/suolo/c1_-7.webp": {
-   "h": "9c02cb5d16e1",
-   "b": 616
+   "h": "ed22ea524fcf",
+   "b": 7458
   },
   "viterbo-2027/public/data/suolo/c1_0.webp": {
-   "h": "c260fbbba6ec",
-   "b": 13418
+   "h": "58ce62e9f72c",
+   "b": 13486
   },
   "viterbo-2027/public/data/suolo/c1_1.webp": {
-   "h": "0a7c6c212d7f",
-   "b": 13018
+   "h": "fa7b896fba41",
+   "b": 12976
   },
   "viterbo-2027/public/data/suolo/c1_2.webp": {
-   "h": "3ee9d572d765",
-   "b": 11620
+   "h": "2130e3520214",
+   "b": 11774
   },
   "viterbo-2027/public/data/suolo/c1_3.webp": {
-   "h": "5e9371eed7eb",
-   "b": 10354
+   "h": "0a6459c98003",
+   "b": 10356
   },
   "viterbo-2027/public/data/suolo/c1_4.webp": {
-   "h": "f29f7104a3d4",
-   "b": 10250
+   "h": "3c039100fde0",
+   "b": 10232
   },
   "viterbo-2027/public/data/suolo/c1_5.webp": {
-   "h": "5e22e942f25a",
-   "b": 2504
+   "h": "87ee724289a4",
+   "b": 2560
   },
   "viterbo-2027/public/data/suolo/c2_-1.webp": {
-   "h": "d680af69e98e",
-   "b": 10290
+   "h": "49df5f231f4f",
+   "b": 10330
   },
   "viterbo-2027/public/data/suolo/c2_-2.webp": {
-   "h": "73259c6e9b51",
-   "b": 6604
+   "h": "d18a1cf7b0bd",
+   "b": 6612
   },
   "viterbo-2027/public/data/suolo/c2_-3.webp": {
-   "h": "c8744bf13b53",
-   "b": 12654
+   "h": "708a4df77a10",
+   "b": 12736
   },
   "viterbo-2027/public/data/suolo/c2_-4.webp": {
-   "h": "f73bba515e0c",
-   "b": 9044
+   "h": "8374e3824c2d",
+   "b": 8974
   },
   "viterbo-2027/public/data/suolo/c2_-5.webp": {
-   "h": "c5a0c453d608",
-   "b": 5426
+   "h": "229cfc9988bf",
+   "b": 5428
   },
   "viterbo-2027/public/data/suolo/c2_-6.webp": {
-   "h": "dca30dcb8c83",
-   "b": 5700
+   "h": "b392dbfd8af4",
+   "b": 5596
   },
   "viterbo-2027/public/data/suolo/c2_-7.webp": {
-   "h": "f0b666bc2ace",
-   "b": 1466
+   "h": "c4e7180121a7",
+   "b": 3800
   },
   "viterbo-2027/public/data/suolo/c2_0.webp": {
-   "h": "69c77cd29b54",
-   "b": 13378
+   "h": "a9f96692a337",
+   "b": 13312
   },
   "viterbo-2027/public/data/suolo/c2_1.webp": {
-   "h": "9d5fb0b263a0",
-   "b": 9964
+   "h": "1e0452b8f496",
+   "b": 10054
   },
   "viterbo-2027/public/data/suolo/c2_2.webp": {
-   "h": "e5b6883e5ef9",
+   "h": "12c413b7d7f4",
    "b": 9660
   },
   "viterbo-2027/public/data/suolo/c2_3.webp": {
-   "h": "224f2a663ee2",
-   "b": 10180
+   "h": "0596467be6c7",
+   "b": 10268
   },
   "viterbo-2027/public/data/suolo/c2_4.webp": {
-   "h": "6c801a8f159b",
-   "b": 6748
+   "h": "ed0223fc0a33",
+   "b": 6726
   },
   "viterbo-2027/public/data/suolo/c2_5.webp": {
    "h": "266759424aaa",
    "b": 1864
   },
   "viterbo-2027/public/data/suolo/c3_-1.webp": {
-   "h": "2ed0a790f31e",
-   "b": 8680
+   "h": "ebb1dd46cd1d",
+   "b": 8774
   },
   "viterbo-2027/public/data/suolo/c3_-2.webp": {
-   "h": "6cbd5e27bc86",
-   "b": 3932
+   "h": "ff03b59be815",
+   "b": 3958
   },
   "viterbo-2027/public/data/suolo/c3_-3.webp": {
-   "h": "d860d90c0e3e",
-   "b": 9342
+   "h": "b02d96fc9e41",
+   "b": 9306
   },
   "viterbo-2027/public/data/suolo/c3_-4.webp": {
-   "h": "591921bc2df0",
-   "b": 7578
+   "h": "440169823b08",
+   "b": 7600
   },
   "viterbo-2027/public/data/suolo/c3_-5.webp": {
-   "h": "e83ab85e19c8",
-   "b": 7416
+   "h": "327e571437b2",
+   "b": 7422
   },
   "viterbo-2027/public/data/suolo/c3_-6.webp": {
-   "h": "a38160189256",
+   "h": "ee2f04ad91e5",
    "b": 2270
   },
   "viterbo-2027/public/data/suolo/c3_-7.webp": {
-   "h": "ef4d0f30b88b",
-   "b": 1442
+   "h": "d5fdd1ee1e0b",
+   "b": 2216
   },
   "viterbo-2027/public/data/suolo/c3_0.webp": {
-   "h": "a1bc1ae748d5",
-   "b": 11064
+   "h": "8fb21e1c82b4",
+   "b": 11004
   },
   "viterbo-2027/public/data/suolo/c3_1.webp": {
-   "h": "e563df4df4ca",
-   "b": 9662
+   "h": "724430bc5ac1",
+   "b": 9684
   },
   "viterbo-2027/public/data/suolo/c3_2.webp": {
-   "h": "bfda7f82cd42",
-   "b": 8636
+   "h": "05f36c0bf65c",
+   "b": 8654
   },
   "viterbo-2027/public/data/suolo/c3_3.webp": {
-   "h": "395bb51318ac",
-   "b": 9832
+   "h": "18bd1a81e331",
+   "b": 9858
   },
   "viterbo-2027/public/data/suolo/c3_4.webp": {
-   "h": "25e38111a3ff",
-   "b": 8132
+   "h": "fc2f4108724b",
+   "b": 8190
   },
   "viterbo-2027/public/data/suolo/c3_5.webp": {
    "h": "326ecf66e858",
    "b": 1554
   },
   "viterbo-2027/public/data/suolo/c4_-1.webp": {
-   "h": "6798d776283e",
-   "b": 3700
+   "h": "65ecedced555",
+   "b": 3696
   },
   "viterbo-2027/public/data/suolo/c4_-2.webp": {
-   "h": "5d296552685d",
-   "b": 4098
+   "h": "8f82e46442fb",
+   "b": 4086
   },
   "viterbo-2027/public/data/suolo/c4_-3.webp": {
-   "h": "d0e8c4b7ee58",
-   "b": 4934
+   "h": "1ba308127c39",
+   "b": 4950
   },
   "viterbo-2027/public/data/suolo/c4_-4.webp": {
-   "h": "7848b176db6b",
-   "b": 8432
+   "h": "2accba174c64",
+   "b": 8404
   },
   "viterbo-2027/public/data/suolo/c4_-5.webp": {
-   "h": "bff055b29f04",
-   "b": 5988
+   "h": "107ed4ef5cdd",
+   "b": 6008
   },
   "viterbo-2027/public/data/suolo/c4_-6.webp": {
-   "h": "36931b0590b6",
-   "b": 3422
+   "h": "682e85f2aff6",
+   "b": 3398
   },
   "viterbo-2027/public/data/suolo/c4_-7.webp": {
-   "h": "d461f709a54c",
-   "b": 2110
+   "h": "744994426998",
+   "b": 2740
   },
   "viterbo-2027/public/data/suolo/c4_0.webp": {
-   "h": "4af50dc507f8",
-   "b": 7794
+   "h": "31eb8acc4993",
+   "b": 7860
   },
   "viterbo-2027/public/data/suolo/c4_1.webp": {
-   "h": "0600e5a81db0",
-   "b": 11072
+   "h": "c58fb2f1f55b",
+   "b": 11004
   },
   "viterbo-2027/public/data/suolo/c4_2.webp": {
-   "h": "e933afac0185",
+   "h": "862a8eee753c",
    "b": 8232
   },
   "viterbo-2027/public/data/suolo/c4_3.webp": {
-   "h": "059361a53c26",
-   "b": 6460
+   "h": "55036c7155ed",
+   "b": 6450
   },
   "viterbo-2027/public/data/suolo/c4_4.webp": {
-   "h": "5dc9707d5268",
-   "b": 3176
+   "h": "ab7cc88ceef9",
+   "b": 3172
   },
   "viterbo-2027/public/data/suolo/c4_5.webp": {
-   "h": "6a86d320e6a4",
-   "b": 1956
+   "h": "0272e278727b",
+   "b": 1960
   },
   "viterbo-2027/public/data/suolo/c5_-1.webp": {
-   "h": "573a24b8bd07",
-   "b": 1622
+   "h": "4f962fa200a5",
+   "b": 1670
   },
   "viterbo-2027/public/data/suolo/c5_-2.webp": {
-   "h": "f697ee1fdd32",
-   "b": 1584
+   "h": "ac184e94fde2",
+   "b": 4544
   },
   "viterbo-2027/public/data/suolo/c5_-3.webp": {
-   "h": "476c1336c299",
-   "b": 1762
+   "h": "a5ca3fece0f2",
+   "b": 4298
   },
   "viterbo-2027/public/data/suolo/c5_-4.webp": {
-   "h": "012c34323229",
-   "b": 1590
+   "h": "d35e2db0f559",
+   "b": 4970
   },
   "viterbo-2027/public/data/suolo/c5_-5.webp": {
-   "h": "fef0097e5c7a",
-   "b": 4428
+   "h": "9b3f6e2c81fc",
+   "b": 9516
   },
   "viterbo-2027/public/data/suolo/c5_-6.webp": {
-   "h": "83ba2e24b04c",
-   "b": 2882
+   "h": "094473575ace",
+   "b": 3990
   },
   "viterbo-2027/public/data/suolo/c5_-7.webp": {
-   "h": "5126a4a3b02b",
-   "b": 1198
+   "h": "8147270b68fa",
+   "b": 3252
   },
   "viterbo-2027/public/data/suolo/c5_0.webp": {
-   "h": "81cf1bc1b85a",
-   "b": 2452
+   "h": "f6f12828c094",
+   "b": 2422
   },
   "viterbo-2027/public/data/suolo/c5_1.webp": {
-   "h": "fa2d1d72f0eb",
-   "b": 3912
+   "h": "da937807169f",
+   "b": 3878
   },
   "viterbo-2027/public/data/suolo/c5_2.webp": {
-   "h": "96f0158a1034",
-   "b": 1668
+   "h": "3773c1d30fbb",
+   "b": 1670
   },
   "viterbo-2027/public/data/suolo/c5_3.webp": {
-   "h": "6619983f17c6",
-   "b": 2804
+   "h": "e4d4eeee0cdf",
+   "b": 2824
   },
   "viterbo-2027/public/data/suolo/c5_4.webp": {
-   "h": "62c09f2e1dc5",
-   "b": 1256
+   "h": "aa4d50764e89",
+   "b": 1268
   },
   "viterbo-2027/public/data/suolo/c5_5.webp": {
-   "h": "f1af01488eb0",
-   "b": 1470
+   "h": "98d43545e496",
+   "b": 1430
   },
   "viterbo-2027/public/data/suolo/indice.json": {
    "h": "dcc3528f8ac5",
    "b": 2533
   },
   "viterbo-2027/public/data/suolo/s-1_-1.webp": {
-   "h": "691947e24771",
-   "b": 51748
+   "h": "72596b4a3d08",
+   "b": 49966
   },
   "viterbo-2027/public/data/suolo/s-1_-2.webp": {
-   "h": "e7a9e299f6a1",
-   "b": 39694
+   "h": "a46013d8b45c",
+   "b": 39774
   },
   "viterbo-2027/public/data/suolo/s-1_-3.webp": {
    "h": "549de6150533",
@@ -2354,24 +2498,24 @@
    "b": 38184
   },
   "viterbo-2027/public/data/suolo/s-1_-6.webp": {
-   "h": "f306856a79a7",
-   "b": 36816
+   "h": "4ec701f71259",
+   "b": 36738
   },
   "viterbo-2027/public/data/suolo/s-1_-7.webp": {
-   "h": "01dcada6e6cf",
-   "b": 22006
+   "h": "cf0a225f515a",
+   "b": 43662
   },
   "viterbo-2027/public/data/suolo/s-1_0.webp": {
-   "h": "30b71970e26c",
-   "b": 49208
+   "h": "745f229dc291",
+   "b": 43374
   },
   "viterbo-2027/public/data/suolo/s-1_1.webp": {
-   "h": "7cd19503c1bf",
-   "b": 60392
+   "h": "5d5ecd8781cb",
+   "b": 52974
   },
   "viterbo-2027/public/data/suolo/s-1_2.webp": {
-   "h": "52313aae5b80",
-   "b": 51448
+   "h": "099ad700f60b",
+   "b": 50290
   },
   "viterbo-2027/public/data/suolo/s-1_3.webp": {
    "h": "8cbdbd6a43aa",
@@ -2386,8 +2530,8 @@
    "b": 14152
   },
   "viterbo-2027/public/data/suolo/s-2_-1.webp": {
-   "h": "47c6e5d5afc4",
-   "b": 66222
+   "h": "ca516e27e245",
+   "b": 65228
   },
   "viterbo-2027/public/data/suolo/s-2_-2.webp": {
    "h": "d4a123c17489",
@@ -2406,20 +2550,20 @@
    "b": 35402
   },
   "viterbo-2027/public/data/suolo/s-2_-6.webp": {
-   "h": "0ad9d7a97140",
-   "b": 39732
+   "h": "99551b85c1a8",
+   "b": 39446
   },
   "viterbo-2027/public/data/suolo/s-2_-7.webp": {
-   "h": "a7f77b42fb6a",
-   "b": 23314
+   "h": "297e6b10fc7a",
+   "b": 42454
   },
   "viterbo-2027/public/data/suolo/s-2_0.webp": {
-   "h": "31cfc9b5c078",
-   "b": 74182
+   "h": "00b03780fbe2",
+   "b": 64040
   },
   "viterbo-2027/public/data/suolo/s-2_1.webp": {
-   "h": "204c6684016a",
-   "b": 60628
+   "h": "66aeb7359d21",
+   "b": 57442
   },
   "viterbo-2027/public/data/suolo/s-2_2.webp": {
    "h": "b470f8d2b99d",
@@ -2462,12 +2606,12 @@
    "b": 33214
   },
   "viterbo-2027/public/data/suolo/s-3_-7.webp": {
-   "h": "283d6a8139dd",
-   "b": 21866
+   "h": "45c963cd8f35",
+   "b": 27800
   },
   "viterbo-2027/public/data/suolo/s-3_0.webp": {
-   "h": "3899bf5a707f",
-   "b": 50934
+   "h": "8a4648767547",
+   "b": 50554
   },
   "viterbo-2027/public/data/suolo/s-3_1.webp": {
    "h": "e348ff303402",
@@ -2646,12 +2790,12 @@
    "b": 1212
   },
   "viterbo-2027/public/data/suolo/s0_-1.webp": {
-   "h": "a699670b9ebf",
-   "b": 56808
+   "h": "052ee3b3f0dd",
+   "b": 52078
   },
   "viterbo-2027/public/data/suolo/s0_-2.webp": {
-   "h": "2da7a1ebf010",
-   "b": 47844
+   "h": "8526b1019b44",
+   "b": 45504
   },
   "viterbo-2027/public/data/suolo/s0_-3.webp": {
    "h": "981afb0a92b0",
@@ -2666,24 +2810,24 @@
    "b": 42928
   },
   "viterbo-2027/public/data/suolo/s0_-6.webp": {
-   "h": "25db55b4ac64",
-   "b": 31752
+   "h": "e847a4a3384a",
+   "b": 31638
   },
   "viterbo-2027/public/data/suolo/s0_-7.webp": {
-   "h": "74e4466819d4",
-   "b": 19808
+   "h": "46a1a3922570",
+   "b": 31108
   },
   "viterbo-2027/public/data/suolo/s0_0.webp": {
-   "h": "f61a16c7d123",
-   "b": 57216
+   "h": "6b2d90686cb6",
+   "b": 54948
   },
   "viterbo-2027/public/data/suolo/s0_1.webp": {
-   "h": "c4bab598527d",
-   "b": 52724
+   "h": "6225d4521f65",
+   "b": 50836
   },
   "viterbo-2027/public/data/suolo/s0_2.webp": {
-   "h": "cd9b09c4f9e1",
-   "b": 48718
+   "h": "55cabf1cd936",
+   "b": 48280
   },
   "viterbo-2027/public/data/suolo/s0_3.webp": {
    "h": "9f2b7ef4ac93",
@@ -2718,12 +2862,12 @@
    "b": 37334
   },
   "viterbo-2027/public/data/suolo/s1_-6.webp": {
-   "h": "e9a5eddeed6f",
-   "b": 30418
+   "h": "1325fe051851",
+   "b": 30094
   },
   "viterbo-2027/public/data/suolo/s1_-7.webp": {
-   "h": "0fc733e42fcc",
-   "b": 6386
+   "h": "114843ab878c",
+   "b": 36576
   },
   "viterbo-2027/public/data/suolo/s1_0.webp": {
    "h": "27f6e51d37f5",
@@ -2770,12 +2914,12 @@
    "b": 31750
   },
   "viterbo-2027/public/data/suolo/s2_-6.webp": {
-   "h": "65f1169ec371",
-   "b": 15222
+   "h": "095930775717",
+   "b": 15130
   },
   "viterbo-2027/public/data/suolo/s2_-7.webp": {
-   "h": "38d6564139e4",
-   "b": 14086
+   "h": "f13f75ee528f",
+   "b": 21686
   },
   "viterbo-2027/public/data/suolo/s2_0.webp": {
    "h": "a7e55bbbf3c5",
@@ -2818,16 +2962,16 @@
    "b": 35244
   },
   "viterbo-2027/public/data/suolo/s3_-5.webp": {
-   "h": "4a597f3b3b94",
-   "b": 36888
+   "h": "e33140d5639d",
+   "b": 36878
   },
   "viterbo-2027/public/data/suolo/s3_-6.webp": {
-   "h": "c666a174e68f",
-   "b": 14686
+   "h": "d97823df3565",
+   "b": 14106
   },
   "viterbo-2027/public/data/suolo/s3_-7.webp": {
-   "h": "d2efbd7325ef",
-   "b": 3422
+   "h": "10b483c96965",
+   "b": 5550
   },
   "viterbo-2027/public/data/suolo/s3_0.webp": {
    "h": "f7b155ebbd49",
@@ -2858,28 +3002,28 @@
    "b": 21712
   },
   "viterbo-2027/public/data/suolo/s4_-2.webp": {
-   "h": "7d8a0b5e9165",
-   "b": 22402
+   "h": "0afe3e304520",
+   "b": 21392
   },
   "viterbo-2027/public/data/suolo/s4_-3.webp": {
-   "h": "235022db3474",
-   "b": 19374
+   "h": "83dbb7f0c166",
+   "b": 19208
   },
   "viterbo-2027/public/data/suolo/s4_-4.webp": {
-   "h": "a8e577bfd133",
-   "b": 35014
+   "h": "11886f4e1681",
+   "b": 35010
   },
   "viterbo-2027/public/data/suolo/s4_-5.webp": {
    "h": "9079fd01303a",
    "b": 23522
   },
   "viterbo-2027/public/data/suolo/s4_-6.webp": {
-   "h": "50875f58a70d",
-   "b": 16512
+   "h": "932e32dd8d89",
+   "b": 16310
   },
   "viterbo-2027/public/data/suolo/s4_-7.webp": {
-   "h": "fb7367023c14",
-   "b": 11566
+   "h": "65fe292dd009",
+   "b": 14986
   },
   "viterbo-2027/public/data/suolo/s4_0.webp": {
    "h": "dab852c2f4ef",
@@ -2906,32 +3050,32 @@
    "b": 9044
   },
   "viterbo-2027/public/data/suolo/s5_-1.webp": {
-   "h": "76df7a198ebc",
-   "b": 8544
+   "h": "6aa941a87439",
+   "b": 7920
   },
   "viterbo-2027/public/data/suolo/s5_-2.webp": {
-   "h": "828eb88c1edc",
-   "b": 15792
+   "h": "4acd6c922cd4",
+   "b": 23832
   },
   "viterbo-2027/public/data/suolo/s5_-3.webp": {
-   "h": "275c80841e88",
-   "b": 12928
+   "h": "ef906af29b75",
+   "b": 27178
   },
   "viterbo-2027/public/data/suolo/s5_-4.webp": {
-   "h": "78e29f76414a",
-   "b": 8230
+   "h": "61cd292b1d9a",
+   "b": 22342
   },
   "viterbo-2027/public/data/suolo/s5_-5.webp": {
-   "h": "442b2778a371",
-   "b": 16566
+   "h": "8476842d8e78",
+   "b": 36552
   },
   "viterbo-2027/public/data/suolo/s5_-6.webp": {
-   "h": "28c45118d6bf",
-   "b": 11432
+   "h": "c0b9172b2c76",
+   "b": 10912
   },
   "viterbo-2027/public/data/suolo/s5_-7.webp": {
-   "h": "bdfe99a79d15",
-   "b": 7950
+   "h": "53b6afac4566",
+   "b": 15322
   },
   "viterbo-2027/public/data/suolo/s5_0.webp": {
    "h": "c5fd82a770b6",
@@ -3034,8 +3178,8 @@
    "b": 2009683
   },
   "viterbo-2027/public/data/viterbo-trasporti.json": {
-   "h": "9af06227a516",
-   "b": 39263
+   "h": "012463bc63c8",
+   "b": 39145
   },
   "viterbo-2027/public/data/viterbo-vernice.bin": {
    "h": "3e133fec63d7",
@@ -3134,8 +3278,8 @@
    "b": 644
   },
   "viterbo-2027/src/carta.js": {
-   "h": "488b397875f4",
-   "b": 40974
+   "h": "f2f12ddc49b9",
+   "b": 43064
   },
   "viterbo-2027/src/cartelli.js": {
    "h": "0a8f36a65412",
@@ -3158,8 +3302,8 @@
    "b": 11590
   },
   "viterbo-2027/src/city.js": {
-   "h": "19545a4a7b93",
-   "b": 32101
+   "h": "27b287d49f7f",
+   "b": 32312
   },
   "viterbo-2027/src/comandi.js": {
    "h": "61fa99545424",
@@ -3193,6 +3337,10 @@
    "h": "409fd3dd0fce",
    "b": 5488
   },
+  "viterbo-2027/src/detti.js": {
+   "h": "672ed283de8e",
+   "b": 1918
+  },
   "viterbo-2027/src/dopoguerra.js": {
    "h": "677ac0e5101b",
    "b": 5525
@@ -3218,8 +3366,8 @@
    "b": 2412
   },
   "viterbo-2027/src/ferrovia.js": {
-   "h": "e1f326b72d6c",
-   "b": 24268
+   "h": "e038e5acc136",
+   "b": 25234
   },
   "viterbo-2027/src/frasi.js": {
    "h": "34b67408e593",
@@ -3228,6 +3376,10 @@
   "viterbo-2027/src/frasi.lavoro.js": {
    "h": "f0bedfbde2fb",
    "b": 3837
+  },
+  "viterbo-2027/src/gallerie.dati.js": {
+   "h": "f160d8127f29",
+   "b": 2557
   },
   "viterbo-2027/src/giardini.js": {
    "h": "3348d6bd75b2",
@@ -3246,8 +3398,8 @@
    "b": 2657
   },
   "viterbo-2027/src/incroci.js": {
-   "h": "484ed95f5726",
-   "b": 11655
+   "h": "aaf5c89e1c05",
+   "b": 12524
   },
   "viterbo-2027/src/instcull.js": {
    "h": "c28b7c238288",
@@ -3258,8 +3410,8 @@
    "b": 1342
   },
   "viterbo-2027/src/landmark.js": {
-   "h": "918646e16d85",
-   "b": 6815
+   "h": "0f3d5e7de34b",
+   "b": 7193
   },
   "viterbo-2027/src/landmarks.js": {
    "h": "360a7a963703",
@@ -3274,20 +3426,24 @@
    "b": 4743
   },
   "viterbo-2027/src/life.js": {
-   "h": "2c1d97fe0a1a",
-   "b": 29957
+   "h": "81c5c781cb67",
+   "b": 30040
   },
   "viterbo-2027/src/luci.js": {
    "h": "741475d0815f",
    "b": 5611
+  },
+  "viterbo-2027/src/luoghi.js": {
+   "h": "303f9f7ef278",
+   "b": 3739
   },
   "viterbo-2027/src/main.js": {
    "h": "62928574cd05",
    "b": 11663
   },
   "viterbo-2027/src/marciapiedi.js": {
-   "h": "c0710c783f6c",
-   "b": 2412
+   "h": "5fea8b6b03e9",
+   "b": 6909
   },
   "viterbo-2027/src/memoria.js": {
    "h": "43515f7935f1",
@@ -3306,16 +3462,16 @@
    "b": 34300
   },
   "viterbo-2027/src/naviga.js": {
-   "h": "98d15d9825bb",
-   "b": 13214
+   "h": "b713fdd76ba2",
+   "b": 18047
   },
   "viterbo-2027/src/nebbia.js": {
    "h": "3c10ce4555c0",
    "b": 10820
   },
   "viterbo-2027/src/norma.js": {
-   "h": "02e5960c6f9f",
-   "b": 7669
+   "h": "999b53a0ab3c",
+   "b": 10247
   },
   "viterbo-2027/src/officina.js": {
    "h": "f9aa883fd0ae",
@@ -3358,8 +3514,8 @@
    "b": 30784
   },
   "viterbo-2027/src/people.js": {
-   "h": "04a3eac91ce9",
-   "b": 28415
+   "h": "9c207a67efd1",
+   "b": 28417
   },
   "viterbo-2027/src/physics/surfaces.js": {
    "h": "ad7c832ec637",
@@ -3390,12 +3546,12 @@
    "b": 12452
   },
   "viterbo-2027/src/plancia.js": {
-   "h": "b33338a82d45",
-   "b": 17060
+   "h": "476ccd90a2ed",
+   "b": 17189
   },
   "viterbo-2027/src/play.js": {
-   "h": "3b004ab31e67",
-   "b": 171197
+   "h": "44f35516257f",
+   "b": 172521
   },
   "viterbo-2027/src/pontedelduomo.js": {
    "h": "38faeec815fe",
@@ -3418,8 +3574,8 @@
    "b": 14404
   },
   "viterbo-2027/src/real.js": {
-   "h": "339398e59681",
-   "b": 51518
+   "h": "e05b5e096b62",
+   "b": 52054
   },
   "viterbo-2027/src/render/debug.js": {
    "h": "3363360a8d67",
@@ -3486,12 +3642,12 @@
    "b": 3326
   },
   "viterbo-2027/src/segnaletica.js": {
-   "h": "024600b97767",
-   "b": 21198
+   "h": "9e868de27ce8",
+   "b": 24024
   },
   "viterbo-2027/src/segnali.js": {
-   "h": "440e385b418e",
-   "b": 15394
+   "h": "9469d09cd6ef",
+   "b": 15268
   },
   "viterbo-2027/src/sfide.js": {
    "h": "e9a60b17c976",
@@ -3525,9 +3681,13 @@
    "h": "2af3da334c82",
    "b": 25824
   },
+  "viterbo-2027/src/strisce.dati.js": {
+   "h": "36ae790fb844",
+   "b": 8142
+  },
   "viterbo-2027/src/style.css": {
-   "h": "941553b7731e",
-   "b": 31299
+   "h": "7b41a0f98d39",
+   "b": 31394
   },
   "viterbo-2027/src/suolo.js": {
    "h": "ce5b73117cdc",
@@ -3568,6 +3728,10 @@
   "viterbo-2027/src/trasporti.js": {
    "h": "fdeaa99124f5",
    "b": 24608
+  },
+  "viterbo-2027/src/trincee.js": {
+   "h": "7a7d231bbaf7",
+   "b": 11975
   },
   "viterbo-2027/src/urban.js": {
    "h": "a7ead03b7ce2",
@@ -3685,6 +3849,10 @@
    "h": "64d5f1254319",
    "b": 2775
   },
+  "viterbo-2027/tools/banco.mjs": {
+   "h": "6264a1e51dc8",
+   "b": 1244
+  },
   "viterbo-2027/tools/blender/autoev.py": {
    "h": "a6ad995bb2db",
    "b": 12503
@@ -3713,6 +3881,10 @@
    "h": "08a5fbe21cb0",
    "b": 16499
   },
+  "viterbo-2027/tools/blender/landmark_buratti.py": {
+   "h": "5308bc16bd51",
+   "b": 8546
+  },
   "viterbo-2027/tools/blender/landmark_frazioni.py": {
    "h": "e685460e6581",
    "b": 23064
@@ -3721,13 +3893,17 @@
    "h": "0c2a7a4066af",
    "b": 61863
   },
+  "viterbo-2027/tools/blender/landmark_moderni.py": {
+   "h": "16b67da97aee",
+   "b": 14146
+  },
   "viterbo-2027/tools/blender/landmark_suolo.json": {
-   "h": "26ff8a4d8fd3",
-   "b": 346749
+   "h": "5f27962ba851",
+   "b": 472281
   },
   "viterbo-2027/tools/blender/landmark.py": {
-   "h": "0fdac370ab7e",
-   "b": 28947
+   "h": "2434a3bd55c2",
+   "b": 29172
   },
   "viterbo-2027/tools/blender/landmark.sh": {
    "h": "338a40180a72",
@@ -3812,6 +3988,10 @@
   "viterbo-2027/tools/cammina.mjs": {
    "h": "a48d8d294862",
    "b": 2027
+  },
+  "viterbo-2027/tools/carreggiata_pulita.mjs": {
+   "h": "abf55e328cf0",
+   "b": 2993
   },
   "viterbo-2027/tools/carreggiate_cuoci.mjs": {
    "h": "779cb0357e78",
@@ -3941,6 +4121,10 @@
    "h": "12322a281062",
    "b": 6881
   },
+  "viterbo-2027/tools/carta/strisce_viste.py": {
+   "h": "8b8664494381",
+   "b": 8289
+  },
   "viterbo-2027/tools/carta/terreno.py": {
    "h": "2a0352e3ec3a",
    "b": 19347
@@ -3970,8 +4154,8 @@
    "b": 950
   },
   "viterbo-2027/tools/cdp.mjs": {
-   "h": "945574d0e4fc",
-   "b": 4706
+   "h": "9da43a09de8f",
+   "b": 4704
   },
   "viterbo-2027/tools/cielo/aggiorna.sh": {
    "h": "b0ab28dca108",
@@ -4081,6 +4265,14 @@
    "h": "001018848e1c",
    "b": 766
   },
+  "viterbo-2027/tools/gallerie_dati.mjs": {
+   "h": "fb5ac45fa9ca",
+   "b": 2354
+  },
+  "viterbo-2027/tools/gallerie.mjs": {
+   "h": "4549c731fea9",
+   "b": 2457
+  },
   "viterbo-2027/tools/gattofoto.mjs": {
    "h": "af4f7824b950",
    "b": 1588
@@ -4169,6 +4361,10 @@
    "h": "d85892c30035",
    "b": 1673
   },
+  "viterbo-2027/tools/passeggia.mjs": {
+   "h": "ceac0fe94104",
+   "b": 1827
+  },
   "viterbo-2027/tools/passi.mjs": {
    "h": "76e4bb0c206b",
    "b": 2512
@@ -4184,6 +4380,10 @@
   "viterbo-2027/tools/pedoni.mjs": {
    "h": "dd2f4b06ef6b",
    "b": 2610
+  },
+  "viterbo-2027/tools/pendenze_finte.mjs": {
+   "h": "52a0379c2ee2",
+   "b": 2283
   },
   "viterbo-2027/tools/percorsi_cuoci.mjs": {
    "h": "244a8effacf6",
@@ -4273,6 +4473,10 @@
    "h": "ce3800a7c6b7",
    "b": 1029
   },
+  "viterbo-2027/tools/segnaletica_controllo.mjs": {
+   "h": "197ee9127023",
+   "b": 2655
+  },
   "viterbo-2027/tools/semafori.mjs": {
    "h": "fe246abbd3a1",
    "b": 3120
@@ -4333,6 +4537,10 @@
    "h": "68cd2947abe7",
    "b": 3140
   },
+  "viterbo-2027/tools/test/percorso.mjs": {
+   "h": "d9e3bd0a470b",
+   "b": 2762
+  },
   "viterbo-2027/tools/test/scia.mjs": {
    "h": "5431e6b64168",
    "b": 3071
@@ -4365,6 +4573,14 @@
    "h": "ef4dfe41aa76",
    "b": 2776
   },
+  "viterbo-2027/tools/veicoli/forme.py": {
+   "h": "b51253784ca2",
+   "b": 3942
+  },
+  "viterbo-2027/tools/veicoli/mostra.py": {
+   "h": "5d6e810398ea",
+   "b": 1501
+  },
   "viterbo-2027/tools/vernice_cuoci.mjs": {
    "h": "f9fd034c7983",
    "b": 1299
@@ -4378,8 +4594,8 @@
    "b": 2045
   },
   "viterbo-2027/tools/viste.mjs": {
-   "h": "8474993f1c89",
-   "b": 747
+   "h": "406fe928e45a",
+   "b": 1177
   },
   "viterbo-2027/tools/zombie.mjs": {
    "h": "0711214c3ea6",

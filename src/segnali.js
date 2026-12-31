@@ -1,10 +1,9 @@
 // Segnali di gioco ancorati al mondo: nastro del percorso sull'asfalto, traguardo, etichette dei luoghi e della meta che seguono lo sguardo.
 import * as THREE from 'three';
+import { LUOGHI } from './luoghi.js';
 const cl = (x, a, b) => Math.min(b, Math.max(a, x)), V = (x, y, z) => new THREE.Vector3(x, y, z);
 const LARGO = { auto: .85, moto: .7, bici: .5, piedi: .34, gatto: .12 }, LUNGO = { auto: 130, moto: 130, bici: 80, piedi: 48, gatto: 16 };
 export const fmt = m => m < 20 ? Math.max(1, Math.round(m)) + ' m' : m < 1000 ? Math.round(m / 10) * 10 + ' m' : (m / 1000).toFixed(1).replace('.', ',') + ' km';
-// i luoghi che un viterbese userebbe per orientarsi; y = altezza dell'etichetta sul terreno
-const LUOGHI = [['Palazzo dei Papi', 13], ['Cattedrale di San Lorenzo', 15], ['Palazzo dei Priori', 14], ['Torre dei Priori', 34], ['Fontana Grande', 5], ['Rocca Albornoz', 15], ['Basilica di San Francesco alla Rocca', 13], ['Chiesa e Casa di S. Rosa', 14], ["Teatro dell'Unione", 14], ['Museo Civico', 9], ['Piazza San Pellegrino', 6], ['Torre del Borgognone', 22], ['Torre della bella Galiana', 16], ['Torre di San Biele', 16], ['Chiesa di San Sisto', 12], ['Chiesa della Santissima Trinità', 13], ['Sacrario dei paracadutisti', 6]];
 
 // si tocca la pagina solo quando il valore cambia davvero: ogni scrittura, anche identica, costringe il browser a ricomporre
 const testo = (e, t) => { if (e._t !== t) e.textContent = e._t = t; }, posa = (e, x, y) => { const t = `translate3d(${Math.round(x * 2) / 2}px,${Math.round(y * 2) / 2}px,0) translate(-50%,-100%)`; if (e._p !== t) e.style.transform = e._p = t; };
@@ -25,7 +24,7 @@ export function creaSegnali({ scene, city, quota, H, world, RAPIER, overlay, mob
       float vis=smoothstep(uW*1.2,uW*4.,d)*smoothstep(uL,uL*.55,d);vec3 t=v.z<0.?vec3(1.,.50,.10):mix(tinta(v.z/22.),vec3(1.,.10,.05),smoothstep(1.02,1.25,uV/max(v.z,1.)));vec3 c=mix(t,t*.45+vec3(.55),f*.55);gl_FragColor=vec4(c*mix(1.5,.75,uB),bo*vis*uK*(.30+.55*f));}` });
   const nastro = new THREE.Mesh(g, mat); nastro.frustumCulled = false; nastro.visible = false; nastro.renderOrder = 60; scene.add(nastro);
   // La linea da seguire: il tracciato delle vie, levigato come la percorrerebbe chi guida bene, e per ogni punto la velocità che curva, fondo e frenata consentono. A blocchi, calcolati una volta sola.
-  const PASSO = 1.5, BLOCCO = 160, BORDO = 90, LATO = { auto: 4.2, moto: 5, bici: 3 }, FRENA = { auto: 4.5, moto: 5, bici: 2.6 }, GIOCO = { auto: 1.5, moto: 1.9, bici: 1.3, piedi: .7, gatto: .3 }, INGOMBRO = { auto: 1.15, moto: .6, bici: .5, piedi: .35, gatto: .15 };
+  const PASSO = 1.5, BLOCCO = 160, BORDO = 90, LATO = { auto: 4.2, moto: 5, bici: 3 }, FRENA = { auto: 4.5, moto: 5, bici: 2.6 }, GIOCO = { auto: .5, moto: .6, bici: .4, piedi: .2, gatto: .15 }, INGOMBRO = { auto: 1.15, moto: .6, bici: .5, piedi: .35, gatto: .15 };
   function blocco(nav, R, b, modo) {
     const N = BLOCCO + 2 * BORDO, da = b * BLOCCO - BORDO, Q = [], X = new Float64Array(N), Z = new Float64Array(N), gio = GIOCO[modo], ing = INGOMBRO[modo]; for (let i = 0; i < N; i++) { const q = nav.libero(R, cl((da + i) * PASSO, 0, R.L)); Q.push(q); X[i] = q[0]; Z[i] = q[1]; }
     const chiuso = (x, z) => city.solidAt(x + ing, z) || city.solidAt(x - ing, z) || city.solidAt(x, z + ing) || city.solidAt(x, z - ing);
@@ -52,7 +51,9 @@ export function creaSegnali({ scene, city, quota, H, world, RAPIER, overlay, mob
   // ---- etichette nella pagina, agganciate a punti del mondo
   const el = (c, h = '') => { const e = document.createElement('div'); e.className = c; e.innerHTML = h; overlay.appendChild(e); return e; };
   const pin = el('segno meta', '<i></i><b></b><span></span>'), pinB = pin.querySelector('b'), pinS = pin.querySelector('span'), pinI = pin.querySelector('i');
-  const luoghi = []; for (const [n, y] of LUOGHI) { const p = city.places?.find(q => q[0] === n); if (p) luoghi.push({ n, x: p[1], z: p[2], y }); } for (const p of city.porte || []) if (p.n && !luoghi.some(l => l.n === p.n)) luoghi.push({ n: p.n, x: p.x, z: p.z, y: 9 });
+  const luoghi = []; for (const [n, y, da = n] of LUOGHI) { const p = Array.isArray(da) ? ['', ...da] : city.places?.find(q => q[0] === da); if (p) luoghi.push({ n, x: p[1], z: p[2], y }); } for (const p of city.porte || []) if (p.n && !luoghi.some(l => l.n === p.n)) luoghi.push({ n: p.n, x: p.x, z: p.z, y: 9 });
+  // chi sta dietro un cancello o lontano dalla via si scopre anche passandogli davanti: conta il punto di strada più vicino
+  for (const l of luoghi) { const r = city.nearRoad?.(l.x, l.z, r => r.kind !== 'motorway' && (!city.pub || r.p.some(q => city.pub(q[0], q[1]) > 0))); l.vx = r && r.d > 12 ? r.x : l.x; l.vz = r && r.d > 12 ? r.z : l.z; }
   for (const l of luoghi) { l.p = V(l.x, H(l.x, l.z) + l.y, l.z); l.vede = 0; l.e = null; }
   let visti = new Set(); try { visti = new Set(JSON.parse(localStorage.getItem('viterbo-luoghi') || '[]')); } catch { /* memoria non disponibile */ }
   const v = V(0, 0, 0), ray = new RAPIER.Ray({ x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: 1 }); let giro = 0;
@@ -77,8 +78,8 @@ export function creaSegnali({ scene, city, quota, H, world, RAPIER, overlay, mob
         pin.classList.toggle('bordo', fuori); pinI.style.transform = fuori ? `rotate(${ang + Math.PI / 2}rad)` : ''; testo(pinB, fmt(stato ? Math.max(d, stato.resta) : d)); testo(pinS, b.n || ''); posa(pin, x, y); pin.hidden = d < raggio * 1.2; pin._x = x; pin._y = y;
       } else pin.hidden = true;
       // luoghi: al massimo quattro, solo se si vedono davvero (un raggio per fotogramma), senza sovrapporsi
-      const D = mobile ? 260 : 420, L = luoghi[giro++ % luoghi.length]; if (L) { const d = Math.hypot(L.x - p.x, L.z - p.z); L.vede = d < D && (d < 40 || !coperto(L.p, cam)) ? 1 : 0; if (d < 24 && modo !== null && !visti.has(L.n)) { visti.add(L.n); trovato = L.n; try { localStorage.setItem('viterbo-luoghi', JSON.stringify([...visti])); } catch { /* idem */ } } }
-      const messi = pin.hidden ? [] : [[pin._x, pin._y]]; let n = 0; for (const l of luoghi) { l.d = Math.hypot(l.x - p.x, l.z - p.z); }
+      const D = mobile ? 260 : 420, L = luoghi[giro++ % luoghi.length]; if (L) { const d = Math.hypot(L.x - p.x, L.z - p.z); L.vede = d < D && (d < 40 || !coperto(L.p, cam)) ? 1 : 0; }
+      const messi = pin.hidden ? [] : [[pin._x, pin._y]]; let n = 0; for (const l of luoghi) { l.d = Math.hypot(l.x - p.x, l.z - p.z); if ((l.d < 24 || Math.hypot(l.vx - p.x, l.vz - p.z) < 18) && !trovato && modo !== null && !visti.has(l.n)) { visti.add(l.n); trovato = l.n; try { localStorage.setItem('viterbo-luoghi', JSON.stringify([...visti])); } catch { /* memoria non disponibile */ } } }
       for (const l of [...luoghi].sort((a, b) => a.d - b.d)) { let ok = opz.luoghi && l.vede && n < 4 && l.d < D && (!b || Math.hypot(l.x - b.x, l.z - b.z) > 18), x, y, die; if (ok) { [x, y, die] = schermo(l.p, cam, W, HH); ok = !die && x > 90 && x < W - 90 && y > 100 && y < HH - 170 && !messi.some(m => Math.abs(m[0] - x) < 150 && Math.abs(m[1] - y) < 44); }
         if (ok) { n++; messi.push([x, y]); if (!l.e) { l.e = el('segno luogo', '<b></b><span></span>'); l.e.firstChild.textContent = l.n; } testo(l.e.lastChild, fmt(l.d)); l.e.classList.toggle('visto', visti.has(l.n)); posa(l.e, x, y); vela(l.e, cl(1.25 - l.d / D, .35, 1)); } else if (l.e) vela(l.e, 0); }
       return trovato;

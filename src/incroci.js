@@ -1,5 +1,6 @@
 // Incroci regolati e pali. Dove OpenStreetMap segna un semaforo ogni braccio dell'incrocio ha la sua linea d'arresto, il suo palo e la sua fase: chi ha il rosso è fermo quando un altro ha il verde.
 // Veri: quali incroci hanno il semaforo. Veri dove OSM segna il punto di arresto e il verso: la linea sta lì. STIMATI: posizione dei pali (sul bordo della strada, a destra della linea), durata delle fasi e sfasamento, perché il Comune non pubblica i piani semaforici.
+import { fuoriTrincea } from './trincee.js';
 const wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), GRANDE = { primary: 5, trunk: 5, secondary: 4, tertiary: 3, unclassified: 2, residential: 2, living_street: 1 };
 export const GIALLO = 4, SGOMBERO = 2, ONDA = 12.5;            // secondi, secondi, m/s (45 km/h) fra un incrocio e il successivo
 
@@ -8,15 +9,17 @@ export function creaInCorsia(city) {
   const C = 24, G = new Map(); for (const r of city.roads) if (r.car && r.kind !== 'proposed') for (let i = 0; i + 1 < r.p.length; i++) { const a = r.p[i], b = r.p[i + 1], m = r.w / 2 + Math.abs(r.o || 0) + 1, s = [r, a, b]; for (let u = Math.floor((Math.min(a[0], b[0]) - m) / C); u <= Math.floor((Math.max(a[0], b[0]) + m) / C); u++) for (let v = Math.floor((Math.min(a[1], b[1]) - m) / C); v <= Math.floor((Math.max(a[1], b[1]) + m) / C); v++) { const k = u + ',' + v; (G.get(k) || G.set(k, []).get(k)).push(s); } }
   city.inCorsia = (x, z, m = .1) => { for (const [r, a, b] of G.get(Math.floor(x / C) + ',' + Math.floor(z / C)) || []) { const dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz) || 1, t = ((x - a[0]) * dx + (z - a[1]) * dz) / L; if (t < 0 || t > L) continue; if (Math.abs(-(x - a[0]) * dz / L + (z - a[1]) * dx / L - (r.o || 0)) < r.w / 2 - m) return r; } return null; };
 }
+/** Asfalto aperto: lontano da ogni via tracciata, ma nemmeno accanto a un bordo (imbocchi larghi, piazzali). Un palo lì starebbe in mezzo al niente. Con vuole = 1 dice invece se la strada è a portata di mano. */
+function inMezzo(city, x, z, d = .55, vuole = 0) { if (!vuole && city.pub(x, z) !== 1) return false; for (let k = 0; k < 8; k++) { const X = x + Math.sin(k * .7854) * d, Z = z + Math.cos(k * .7854) * d, p = city.pub(X, Z); if (vuole ? p > 0 : p !== 1 || city.solidAt(X, Z)) return !!vuole; } return !vuole; }
 /** Il punto fuori strada più vicino, meglio se su un marciapiede; null se non c'è. */
-function fuori(city, x, z, max = 6) { let b = null, bd = 1e9; for (let d = 0; d <= max; d += .3) { if (d > bd) break; for (let k = 0; k < (d ? 24 : 1); k++) { const X = x + Math.sin(k * .2618) * d, Z = z + Math.cos(k * .2618) * d, p = city.pub(X, Z); if (!p || city.solidAt(X, Z) || city.inCorsia(X, Z, -.25)) continue; const c = d + (p === 2 ? 0 : 1.6); if (c < bd) { bd = c; b = [X, Z]; } } } return b; }
+function fuori(city, x, z, max = 6) { let b = null, bd = 1e9; for (let d = 0; d <= max; d += .3) { if (d > bd) break; for (let k = 0; k < (d ? 24 : 1); k++) { const X = x + Math.sin(k * .2618) * d, Z = z + Math.cos(k * .2618) * d, p = city.pub(X, Z); if (!p || city.solidAt(X, Z) || city.inCorsia(X, Z, -.25) || inMezzo(city, X, Z)) continue; const c = d + (p === 2 ? 0 : 1.6); if (c < bd) { bd = c; b = [X, Z]; } } } return b; }
 
 /** Niente pali sulla carreggiata: si spostano sul marciapiede vicino; se non ce n'è uno entro pochi metri il palo non si mette. */
 export function sistemaPali(city) {
   const A = city.carta.arredi, conta = { spostati: 0, tolti: 0 };
   // stop e precedenza: il palo sta accanto alla sua linea, a destra di chi arriva e rivolto verso di lui; se a destra non c'è posto resta la sola linea
-  { const P = { stop: [], give_way: [] }; for (const [x, z, a, , r, tipo] of A.arresto || []) { const dx = Math.sin(a), dz = Math.cos(a); let b = null, bd = 1e9; for (const av of [0, -.8, .8, -1.8, -3]) for (let k = r + .35; k < r + 4.5; k += .25) { const X = x - dz * k + dx * av, Z = z + dx * k + dz * av; if (city.solidAt(X, Z)) break; const p = city.pub(X, Z); if (!p || city.inCorsia(X, Z, -.2)) continue; const c = k - r + Math.abs(av) * .6 + (p === 2 ? 0 : 1.2); if (c < bd) { bd = c; b = [X, Z]; } } if (b) P[tipo ? 'stop' : 'give_way'].push([b[0], b[1], Math.atan2(-dx, -dz)]); else conta.senzaPalo = (conta.senzaPalo || 0) + 1; } Object.assign(A, P); }
-  for (const k of ['senso_vietato', 'senso_unico', 'attraversamento', 'bus_stop', 'street_lamp', 'waste_basket', 'bench']) A[k] = (A[k] || []).map(q => { if (!city.inCorsia(q[0], q[1])) return q; const f = fuori(city, q[0], q[1]); conta[f ? 'spostati' : 'tolti']++; return f && [f[0], f[1], ...q.slice(2)]; }).filter(Boolean);
+  { const P = { stop: [], give_way: [] }; for (const [x, z, a, , r, tipo] of A.arresto || []) { const dx = Math.sin(a), dz = Math.cos(a); let b = null, bd = 1e9; for (const av of [0, -.8, .8, -1.8, -3, -4.2, -5.5]) for (let k = r + .35; k < r + 7.5; k += .25) { const X = x - dz * k + dx * av, Z = z + dx * k + dz * av; if (city.solidAt(X, Z)) break; const p = city.pub(X, Z); if (city.inCorsia(X, Z, -.2)) continue; if (!p) { if (!inMezzo(city, X, Z, .7, 1)) break; } else if (inMezzo(city, X, Z)) continue; const c = k - r + Math.abs(av) * .6 + (p === 2 ? [0, 1, 2, 3].some(i => city.pub(X + [.45, -.45, 0, 0][i], Z + [0, 0, .45, -.45][i]) === 1) ? 1.5 : 0 : p ? 3.5 : 1.6); if (c < bd) { bd = c; b = [X, Z]; } } if (b) P[tipo ? 'stop' : 'give_way'].push([b[0], b[1], Math.atan2(-dx, -dz)]); else conta.senzaPalo = (conta.senzaPalo || 0) + 1; } Object.assign(A, P); }
+  for (const k of ['senso_vietato', 'senso_unico', 'attraversamento', 'bus_stop', 'street_lamp', 'waste_basket', 'bench']) A[k] = (A[k] || []).map(q => { if (!city.inCorsia(q[0], q[1]) && !inMezzo(city, q[0], q[1])) return q; const f = fuori(city, q[0], q[1]); conta[f ? 'spostati' : 'tolti']++; return f && [f[0], f[1], ...q.slice(2)]; }).filter(Boolean);
   A.bollard = (A.bollard || []).filter(q => !city.inCorsia(q[0], q[1], .3)); return conta;
 }
 
@@ -59,6 +62,7 @@ export function creaIncroci(city) {
     else for (const b of B) { if (b.fase >= 0) continue; const f = G.fasi.push({ verde: b.peso > 3 ? 28 : b.peso > 2 ? 22 : 16 }) - 1; for (const c of B) { const g = Math.abs(wrap(c.ang - b.ang)); if (c.fase < 0 && (g < .6 || g > 2.55)) c.fase = f; } }
     let t = 0; for (const f of G.fasi) { f.da = t; t += f.verde + GIALLO + SGOMBERO; } if (G.fasi.length === 1) G.pausa = 14; G.ciclo = t + (G.pausa || 0); G.sfasa = -Math.hypot(G.x, G.z) / ONDA;
     for (const b of G.bracci) { if (b.palo && Math.hypot(b.palo[0] - 252.9, b.palo[1] - 353.2) < .6) b.palo = [251.9, 352.35];   // Porta Romana: sul marciapiede, accanto all'arco dei pedoni (immagine di settembre 2025)
+      if (b.palo) fuoriTrincea(b.palo);
       if (b.palo) A.traffic_signals.push([b.palo[0], b.palo[1], Math.atan2(-b.e.ux, -b.e.uz), 0, b, G]); const o = (b.e.r.o || 0) * (b.e.d || 1), w = b.e.r.w / 2, i = b.e.r.oneway ? o - w : o; if (b.palo) A.arresto?.push([b.e.a[0] + b.e.ux * b.t, b.e.a[1] + b.e.uz * b.t, b.ang, i, o + w, 1, 1]); }
     return G;
   });

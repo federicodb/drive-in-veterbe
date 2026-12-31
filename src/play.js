@@ -1,6 +1,7 @@
 // Motore di gioco Viterbo 2027:
 // 1 mondo reale (OpenStreetMap + quartiere fallback), 5 andature:
 // A piedi, Moto, E-bike, Auto, Gatto (dashcam).
+import { detto } from './detti.js';
 import { creaScorci } from './scorci.js';
 import * as THREE from 'three';
 import RAPIER from '@dimforge/rapier3d-compat';
@@ -429,7 +430,7 @@ export async function start(data) {
     const s = W(0, 22);
     const p = V(s[0], H(...s), s[1]), o = p.clone();
     let yaw = Math.PI, oy = yaw, camYaw = Math.PI, camPit = 0.20;
-    let vx = 0, vz = 0, vy = 0, air = false, jp = 0, phase = 0, fst = 0, turnRate = 0, corpo = p.y;
+    let vx = 0, vz = 0, vy = 0, air = false, jp = 0, phase = 0, oPhase = 0, fst = 0, turnRate = 0, corpo = p.y, passo = 0, mira = 9;   // passo: velocità voluta, col segno; mira: secondi dall'ultima volta che si è girato lo sguardo a mano
     const S = { v: 0, surf: city.surface(...s), air: false };
 
     return {
@@ -437,13 +438,13 @@ export async function start(data) {
       get heading() { return camYaw; },
       show(k) { M.G.visible = k; },
       orbit(dx, dy) {
-        camYaw += dx;
+        camYaw += dx; mira = 0;
         camPit = cl(camPit + dy, -0.32, 0.92);
       },
       place(pos, heading) {
         p.copy(pos); p.y = corpo = Math.max(p.y, quota(p.x, p.z, p.y + .6)); o.copy(p);
         yaw = oy = camYaw = heading;
-        vx = vz = vy = turnRate = 0; camera.taglia();
+        vx = vz = vy = turnRate = passo = 0; mira = 9; camera.taglia();
         w.put(p);
       },
       reset() {
@@ -454,34 +455,17 @@ export async function start(data) {
       step(I) {
         o.copy(p); oy = yaw;
         S.surf = city.surface(p.x, p.z, p.y);
-        const fwd = V(Math.sin(camYaw), 0, Math.cos(camYaw));
-        const right = V(-fwd.z, 0, fwd.x);
-        const mx = fwd.x * I.y + right.x * I.x;
-        const mz = fwd.z * I.y + right.z * I.x;
-        const mag = Math.min(1, Math.hypot(mx, mz));
-        // Velocità realistiche: passo svelto 1.9 m/s, corsa 7.2 m/s (26 km/h)
-        const maxSp = I.run ? 7.2 * (1 + ((bottega?.gambe ?? 1) - 1) * .6) : 1.9;
-
-        if (mag > 0.05) {
-          const tx = (mx / mag) * maxSp * mag;
-          const tz = (mz / mag) * maxSp * mag;
-          // Accelerazione organica con peso corporeo
-          vx = damp(vx, tx, air ? 2.0 : 6.2, DT);
-          vz = damp(vz, tz, air ? 2.0 : 6.2, DT);
-          const targetYaw = Math.atan2(mx, mz);
-          const diff = wrap(targetYaw - yaw);
-          const dyaw = diff * (1 - Math.exp(-8.5 * DT));
-          yaw += dyaw;
-          turnRate = damp(turnRate, dyaw / DT, 10, DT);
-          // Morbido riallineamento camera solo se non in Pointer Lock e si va avanti/diagonale
-          if (!document.pointerLockElement && Math.abs(I.x) > 0.15 && I.y > 0.1) {
-            camYaw -= I.x * 0.72 * DT;
-          }
-        } else {
-          vx = damp(vx, 0, air ? 1.4 : 8.5, DT);
-          vz = damp(vz, 0, air ? 1.4 : 8.5, DT);
-          turnRate = damp(turnRate, 0, 10, DT);
-        }
+        oPhase = phase; mira += DT;
+        // Si va sempre dove guarda il corpo: i tasti dicono verso dove girarsi rispetto alla vista, e la vista torna da sola alle spalle. Indietro si arretra senza voltarsi.
+        const mag = Math.min(1, Math.hypot(I.x, I.y)), arretra = I.y < -.2, corre = I.run && !arretra;
+        const voluto = mag > .05 ? arretra ? camYaw - I.x * .6 : camYaw - Math.atan2(I.x, Math.max(0, I.y)) : yaw, scarto = wrap(voluto - yaw);
+        // il corpo gira come una molla smorzata, più lento di corsa: niente scatti e niente dondolio
+        const om = corre ? 7.5 : 9.5, tetto = corre ? 3.4 : 4.6; if (mag > .05) turnRate += (om * om * scarto - 2 * om * turnRate) * DT; else turnRate = damp(turnRate, 0, 12, DT); turnRate = cl(turnRate, -tetto, tetto); yaw = wrap(yaw + turnRate * DT);
+        // passo svelto 1,75 m/s, corsa 6,4; chi deve girarsi molto prima si volta e poi parte
+        const meta = mag < .05 ? 0 : arretra ? -1.05 * mag : (corre ? 6.4 * (1 + ((bottega?.gambe ?? 1) - 1) * .6) : 1.75) * mag * cl(1.15 - Math.abs(scarto) * .75, .12, 1);
+        passo = damp(passo, meta, air ? 1.4 : meta === 0 ? 9 : Math.abs(meta) > Math.abs(passo) ? 4.6 : 7, DT); if (!meta && Math.abs(passo) < .04) passo = 0; vx = Math.sin(yaw) * passo; vz = Math.cos(yaw) * passo;
+        // la vista si riallinea con dolcezza a chi cammina, dopo un secondo che non la si muove a mano
+        const segue = arretra ? 0 : mag < .05 ? cl((mira - 2.4) / .8, 0, 1) * .8 : cl((mira - .9) / .8, 0, 1) * Math.min(1, Math.abs(passo) / 1.2); camYaw = wrap(camYaw + cl(wrap(yaw - camYaw) * 1.9, -1.7, 1.7) * segue * DT + (arretra ? -I.x * .9 * DT : 0)); camPit += (.20 - camPit) * .9 * segue * DT;
 
         const g = down(p.x, p.y + .85, p.z, 6, w.b);
         const gy = g ? g.y : H(p.x, p.z);
@@ -506,15 +490,15 @@ export async function start(data) {
         }
 
         const moved = w.move(p, { x: vx * DT, y: dy, z: vz * DT });
-        const realSp = Math.hypot(moved.x, moved.z) / DT;
-        S.v = realSp;
+        const realSp = Math.min(Math.hypot(moved.x, moved.z) / DT, Math.abs(passo) + .3);
+        S.v = damp(S.v, realSp, 14, DT);
         S.air = air;
 
         // Cadenza passi legata alla distanza reale percorsa (zero effetto pattini)
         if (!air && realSp > 0.18) {
           const strideLen = M.falcata(realSp);
           const stepFreq = realSp / strideLen;
-          phase += DT * Math.PI * 2 * stepFreq;
+          phase += DT * Math.PI * 2 * stepFreq * (passo < 0 ? -1 : 1);
           fst += DT * stepFreq * 2;
           if (fst >= 1) {
             fst = 0;
@@ -532,7 +516,7 @@ export async function start(data) {
         M.G.position.set(q.x, corpo, q.z);
         M.G.rotation.set(0, y, 0);
         const headLook = wrap(camYaw - y);
-        M.animate(S.v, phase, S.air, dt, time.value, turnRate, headLook * 0.55);
+        M.animate(S.v, oPhase + (phase - oPhase) * al, S.air, dt, time.value, turnRate, headLook * 0.55);
         if (!on) return q;
 
         // Sopra la spalla, tutto affidato al gestore unico
@@ -1530,11 +1514,17 @@ export async function start(data) {
     e.innerHTML = stato === 'muro' ? S('Arrampicati fino al tetto') : stato === 'sale' ? '<span>Su per il muro</span>' : stato === 'tetto' ? S({ tetto: 'Salta sull’altro tetto', giu: 'Scendi in strada', muro: 'Arrampicati più su' }[salto] || 'Salta') + (giu && salto !== 'giu' ? T('C', 'Clacson', 'Scendi in strada', true) : '') + T('WASD', 'Leva', 'Cammina') + T('Shift', 'Leva a fondo', 'Corri') + (tocco ? '' : T('V', '', 'Visuale')) : '';
     e.hidden = !stato;
   }
-  function note(t) {
+  let oraDetto = -1e9, dopoDetto = 0;
+  /** Un proverbio dopo l'avviso del momento: mai più di uno al minuto, e mai sopra un altro avviso. */
+  function dilla(tema, attesa = 2900) {
+    if (performance.now() - oraDetto < 60000) return; oraDetto = performance.now();
+    const primo = $('note').textContent; clearTimeout(dopoDetto); dopoDetto = setTimeout(() => { if ($('note').textContent === primo) note(detto(tema), 5200); }, attesa);
+  }
+  function note(t, ms = 2800) {
     $('note').textContent = t;
     $('note').style.opacity = 1;
     clearTimeout(nt);
-    nt = setTimeout(() => $('note').style.opacity = 0, 2800);
+    nt = setTimeout(() => $('note').style.opacity = 0, ms);
   }
 
   let pr = Math.min(devicePixelRatio || 1, mobile ? 1.5 : 2, Math.max(1, Math.sqrt(2.4e6 / (innerWidth * innerHeight)))), prMax = pr, ridim = false;   // schermi densi: non oltre 2,4 milioni di punti
@@ -1853,7 +1843,7 @@ export async function start(data) {
     trascina(dt) { if (mode === 'auto') { const l = auto.A.b.linvel(), v = Math.hypot(l.x, l.z) || 1, k = -MASSA * 9.81 * .62 * dt / v; auto.A.b.applyImpulse({ x: l.x * k, y: 0, z: l.z * k }, true); } else P[mode].velocita *= Math.exp(-dt * 3); },
     investito(e, v) { // niente sangue: il passante cade e si rialza; chi guida sente il colpo
       snd.hit(150, Math.min(.8, .2 + v * .05), .16, .8, 'lowpass'); if (mode === 'auto') { auto.hit(v * 2600); const l = auto.A.b.linvel(), k = -MASSA * auto.sim.P.mass / (auto.sim.P.mass + MASSA) * .85; auto.A.b.applyImpulse({ x: l.x * k, y: 0, z: l.z * k }, true); } else P[mode].botta?.(scambio(v, GI.massa || 90).perso * .85); partita?.urto();
-      note('Hai urtato un passante: rallenta');
+      note('Hai urtato un passante: rallenta'); dilla('urto');
     }
   };
   function urto(e) {
@@ -2035,7 +2025,7 @@ export async function start(data) {
       guida = nav && mode !== 'drone' ? nav.aggiorna(dt, mode, pp.x, pp.z, P[mode].heading ?? 0, b, Math.abs(P[mode].S.v)) : null; if (guida?.ricalcolato && performance.now() - (nav.detto || -1e9) > 9000) { nav.detto = performance.now(); note('Percorso aggiornato'); }
       mostraGuida(guida, dt); const d = guida ? Math.max(d0, guida.resta) : d0; cam.updateMatrixWorld();
       const trovato = segnali.update({ dt, t: time.value, cam, p: pp, modo: mode, buio: day.dark, nav, stato: guida, b, vel: sp, raggio: raggio(b), W: innerWidth, HH: innerHeight, opz });
-      if (trovato) { note('Scoperto: ' + trovato + ' (' + segnali.scoperti + ' di ' + segnali.luoghi.length + ')'); snd.hit(1900, .18, .5, 10); }
+      if (trovato) { note('Scoperto: ' + trovato + ' (' + segnali.scoperti + ' di ' + segnali.luoghi.length + ')'); snd.hit(1900, .18, .5, 10); dilla(mode === 'gatto' ? 'gatto' : /^Porta /.test(trovato) ? 'porta' : /chies|^san|cattedr|basil|santuar/i.test(trovato) ? 'chiesa' : day.dark > .6 ? 'notte' : 'scoperta'); }
       const an = Math.atan2(t.x - p.x, t.z - p.z) - Math.atan2(f.x, f.z);
       $('arrow').style.transform = `rotate(${-an}rad)`;
       partita?.aggiorna(dt, { p: pp, v: sp, modo: mode, mezzo: P[mode].tipo, notte: day.dark > .6, pioggia: weather.raining, contromano, ztl: inZtl });

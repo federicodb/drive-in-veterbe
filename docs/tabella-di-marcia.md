@@ -8,6 +8,15 @@ Vedi anche: [Piano per il realismo](piano-realismo.md) · [Efficienza e librerie
 2. Scegliere il prossimo pacchetto del [piano per il realismo](piano-realismo.md) dopo Atmosfera.
 3. Rispondere alle [domande aperte](domande.md): correggono la città, non il codice.
 
+## In corso dal 31 dicembre
+
+1. Torre di San Biele: arco e muri della via.
+2. Auto e moto ricostruite dalle foto, con marchi inventati.
+3. Forze dell'ordine: segnalazione, multe, arresto, ripartenza dalla questura, tre missioni per corpo.
+4. Suoni d'ambiente più vari per zona e ora.
+5. **Villa Lante** modellata, con missione speciale nei giardini a piedi, in bici o da gatto.
+6. Paesaggio secondo le [viste dall'alto](viste-dall-alto.md); viale Trieste fino alla Quercia; rampicanti e terra al piede dei muri.
+
 ## Subito dopo
 
 - Foto dal vivo delle attività (serve una fonte con licenza aperta che copra le vie, oppure foto di chi gioca).
