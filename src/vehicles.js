@@ -581,17 +581,55 @@ export function buildFleet(mobile) {
 // Parco circolante di una città italiana di provincia, su forme nostre (tools/blender/parco.py e nuove.py): quante su 103, STIMATE sulle quote nazionali. Molte utilitarie, poi compatte e SUV, qualche furgone, poche elaborate
 // Quote riviste sulla lista delle auto e dei furgoni più probabili a Viterbo data da chi ci vive (30/12/2026): Panda e Punto davanti a tutte, poi 500, Ypsilon, Fiesta, Polo, Clio, Corsa, Yaris, C3, Sandero; SUV compatti; Ducato, Daily, Doblò, Transit, Fiorino.
 // Dal 31/12/2026 circolano solo carrozzerie dalle linee vere (parco.glb e nuove.glb: tools/blender/parco.py e nuove.py), senza stemmi né nomi
-const QUANTE = { pandanuova: 9, panda: 6, pandatre: 3, punto: 8, uno: 4, cinquecento: 7, p206: 5, golf: 5, micra: 4, k11: 3, smart: 4, renegade: 5, duster: 5, suv: 4, astra: 3, e90: 3, a4: 3, familiare: 2, furgone: 7, cin5e: 4, pandacross: 5, crossover: 4, multipla: 3, goccia: 2, furgoneev: 2, monovolume: 1, poligono: 1, granturismo: 1, coupe128: 1, bicilindrica: 1, a112: 2, alfa145: 2, barchetta: 1, defender: 2, giulia: 3, gtjunior: 1, iperviola: 1, lanciay: 4, microgialla: 2, mini: 3, multipla1: 2, niva: 2 }, PROPRIE = { goccia: [0xd6481a, 0xe9eaea, 0x5c7a8c], multipla: [0x1d5a35, 0xe9eaea, 0x74797e], crossover: [0x47457a, 0xb9bcbc, 0x8a5a24, 0x20242a], coupe128: [0x9c1410, 0xd8b65a], granturismo: [0xb0aebd], monovolume: [0x3a322d, 0x16181b], poligono: [0xa7b6c6], furgoneev: [0xb9bec2, 0xe9eaea, 0x3d4247], a112: [0xa41c18, 0x9b8e78, 0xe6e2d6], alfa145: [0xb8161a, 0x23272c, 0xc3c7ca], barchetta: [0xc2c8ce], defender: [0x5c6e50, 0x8b7659, 0x1d2024], giulia: [0x9c1218, 0x1a2638, 0xe9eaea], gtjunior: [0x9e1515, 0xd8b65a], iperviola: [0x6b48a8], lanciay: [0x1e4a32, 0xe9eaea, 0x324868], microgialla: [0xe6a818, 0x6ea8c2], mini: [0x9c161e, 0x234438, 0xe9eaea], multipla1: [0x1a5638, 0x5c7a8c, 0xc3c7ca], niva: [0x6c7c3e, 0xe6e2d6] };
+const QUANTE = { pandanuova: 9, panda: 6, pandatre: 3, punto: 8, uno: 4, cinquecento: 7, p206: 5, golf: 5, micra: 4, k11: 3, smart: 4, renegade: 5, duster: 5, suv: 4, astra: 3, e90: 3, a4: 3, familiare: 2, furgone: 7, cin5e: 4, pandacross: 5, crossover: 4, multipla: 3, goccia: 2, furgoneev: 2, monovolume: 1, poligono: 1, granturismo: 1, coupe128: 1, bicilindrica: 1, a112: 2, alfa145: 2, barchetta: 1, defender: 2, giulia: 3, gtjunior: 1, iperviola: 1, lanciay: 4, microgialla: 2, mini: 3, multipla1: 2, niva: 2 }, PROPRIE = {
+  goccia: [0xd6481a, 0xe9eaea, 0x5c7a8c, 0xd8a822, 0x3b6e5c, 0x8f2836],
+  multipla: [0x1d5a35, 0xe9eaea, 0x74797e, 0x26486e, 0x8c2224, 0xb89c6a, 0x3d4247],
+  crossover: [0x47457a, 0xb9bcbc, 0x8a5a24, 0x20242a, 0x1d5466, 0x9c2026, 0xe9eaea, 0x4c6248],
+  coupe128: [0x9c1410, 0xd8b65a, 0xe6e2d6, 0x1d3f7a, 0x2a543c, 0xc45a1e],
+  granturismo: [0xb0aebd, 0x16181b, 0x8c161e, 0x1c3a5e, 0xe9eaea, 0x4a5e56],
+  monovolume: [0x3a322d, 0x16181b, 0xc3c7ca, 0x1f3350, 0xe9eaea, 0x5c4a3e],
+  poligono: [0xa7b6c6, 0x23272c, 0xe4e5e3, 0x46687a, 0xc48a2a, 0x5e466e],
+  furgoneev: [0xb9bec2, 0xe9eaea, 0x3d4247, 0x2b4a6c, 0xd8c6a2],
+  a112: [0xa41c18, 0x9b8e78, 0xe6e2d6, 0x244c7a, 0xd4a632, 0x3c5e42, 0x7a3428],
+  alfa145: [0xb8161a, 0x23272c, 0xc3c7ca, 0x1e3858, 0x234c38, 0x6e1f2c, 0xdcdad2],
+  barchetta: [0xc2c8ce, 0xb8161a, 0x1c4484, 0xd8a61e, 0x16181b],
+  defender: [0x5c6e50, 0x8b7659, 0x1d2024, 0xe6e4dc, 0x283e54, 0x7c3624, 0x9a9c94],
+  giulia: [0x9c1218, 0x1a2638, 0xe9eaea, 0x20242a, 0x24528c, 0x74797e, 0x224c38],
+  gtjunior: [0x9e1515, 0xd8b65a, 0xe6e2d6, 0x1f3c68, 0x284e36],
+  iperviola: [0x6b48a8, 0x1b4c8c, 0xb81c24, 0xd8961c, 0x16181b, 0x286e5c],
+  lanciay: [0x1e4a32, 0xe9eaea, 0x324868, 0x7a2434, 0xb4a488, 0x5c4a6e, 0x9fb4c0, 0x23272c],
+  microgialla: [0xe6a818, 0x6ea8c2, 0xd45224, 0x5c8c64, 0xe9eaea, 0x9c3248],
+  mini: [0x9c161e, 0x234438, 0xe9eaea, 0x245694, 0xd8a41e, 0x545860, 0xc45824, 0x16181b],
+  multipla1: [0x1a5638, 0x5c7a8c, 0xc3c7ca, 0x8c2428, 0x264468, 0xd4b878, 0xe4e5e3],
+  niva: [0x6c7c3e, 0xe6e2d6, 0x8c221e, 0x2c4868, 0x9c8a6a, 0x3c4438]
+};
 export const FLEET_STYLES = Object.entries(QUANTE).flatMap(([s, n]) => Array(n).fill(s)), ELABORATE = /tun$|^bicilindrica$/;
 export const DUE_RUOTE = ['scooter', 'vespa', 'sportivaF', 'scooterino', 'ciclomotore', 'enduroF', 'vespa', 'scooterino', 'motoevF', 'scooter', 'crossF', 'vespa', 'sportivaF'];
-const TINTE_DUE = { vespa: [0xe6e2d6, 0x9db7b0, 0x8a1716, 0x2c4a3a, 0xd8b65a, 0x5c7a8c, 0x16181b], scooter: [0x23272c, 0xe9eaea, 0x74797e, 0x1f3350, 0x6e1f1c, 0xc3c7ca, 0x3d4247], scooterino: [0x7e1512, 0x1d3f7a, 0x7e1512, 0x2c4a3a, 0x24345c, 0x5c7a8c], ciclomotore: [0x1f3350, 0x8a1716, 0xe6e2d6, 0x3c4a3a], crossF: [0x1c56b5, 0xc4531a, 0x4f8f3a, 0xe6c21a], enduroF: [0xa3201a, 0xe9eaea, 0x2f5f9e], motoevF: [0xd9dcda, 0x23272c], sportivaF: [0xa80f12, 0x16181b, 0x1d5fb0, 0xe9eaea, 0x4f8f3a] };
-// tinte: più di metà fra bianco, grigi e nero, come sulle strade vere; 47 voci, numero primo, così ogni modello le incontra tutte
-export const FLEET_COLORS = [0xe9eaea, 0x74797e, 0xf0efe9, 0x16181b, 0xc3c7ca, 0xe4e5e3, 0x1f3350, 0xe9eaea, 0x8a1716, 0x3d4247, 0xa9adb0, 0xf0efe9, 0x20242a, 0x5c7a8c, 0xe4e5e3, 0xb9bcbc, 0x54504a, 0xe9eaea, 0x16181b, 0x2f5f9e, 0x74797e, 0xf0efe9, 0xc3c7ca, 0x2c4a3a, 0xe4e5e3, 0x20242a, 0x9fb4c0, 0xe9eaea, 0x3d4247, 0xa9adb0, 0x6e1f1c, 0xf0efe9, 0x16181b, 0xddd8cb, 0x74797e, 0xb5521f, 0xb9bcbc, 0x1f3350, 0x20242a, 0xc9b48a, 0x8a1716, 0xe9eaea, 0x54504a, 0xc3c7ca, 0x2f5f9e, 0x16181b, 0xa9adb0];
-const VIVE = [0xc9a21a, 0xa3141a, 0x1d5fb0, 0xf0efe9, 0xc4531a, 0x16181b, 0x4f8f3a], LAVORO = [0xeceded, 0xeceded, 0xf0efe9, 0xc3c7ca, 0xeceded, 0x5c7a8c];
+const TINTE_DUE = {
+  vespa: [0xe6e2d6, 0x8fb8a8, 0xb82424, 0x2c5a44, 0xe0b432, 0x5a88a8, 0x181a1e, 0xd65e2a, 0x7c2238, 0x223c68, 0xc8b48c, 0x9eb8c8],
+  scooter: [0x23272c, 0xe9eaea, 0x74797e, 0x1f3c64, 0x8a1c1e, 0xc3c7ca, 0x3d4247, 0x285442, 0xb86824, 0x4c5e74, 0x6e2438, 0xd4c6a8],
+  scooterino: [0x8c1c18, 0x1d4888, 0x2c5a42, 0xe6e2d6, 0x5c84a2, 0xd49a24, 0x242830, 0x9c3844, 0x788e74, 0xc46028],
+  ciclomotore: [0x1f3860, 0x9c1c1a, 0xe6e2d6, 0x345a40, 0xd8a224, 0x5c7a8c, 0x22262a, 0xb44820],
+  crossF: [0x1c56b5, 0xd45818, 0x489a34, 0xe8c418, 0xc41c1c, 0xe9eaea, 0x1e2228],
+  enduroF: [0xb4221c, 0xe9eaea, 0x24589c, 0xd48e1c, 0x386a3c, 0x22262c],
+  motoevF: [0xd9dcda, 0x23272c, 0x2a6c8e, 0xc4481c, 0x5c8c64, 0x8a2434],
+  sportivaF: [0xb81216, 0x16181b, 0x1d62c0, 0xe9eaea, 0x449830, 0xe6a816, 0xd44c18, 0x74797e, 0x6a1c38]
+};
+// tinte auto reali sulle strade italiane: ~42% neutri (bianchi, argenti, grigi, neri) e ~58% colori autentici di carrozzeria; 67 voci (numero primo)
+export const FLEET_COLORS = [
+  0xe9eaea, 0x8a1716, 0x74797e, 0x1f385c, 0xf0efe9, 0x2c5240, 0x16181b, 0xb85220, 0xc3c7ca, 0x2f62a4,
+  0xe4e5e3, 0x6e1f2c, 0x3d4247, 0xc9a868, 0x5c7e94, 0x20242a, 0xa81c22, 0xb9bcbc, 0x3e6248, 0xf0efe9,
+  0x243454, 0x8c6848, 0x74797e, 0xd49c24, 0xe9eaea, 0x4e5c44, 0x16181b, 0x7a2a3e, 0xa9adb0, 0x366c88,
+  0xddd8cb, 0xc44e1e, 0x54504a, 0x1e4c3a, 0xe4e5e3, 0x2b5088, 0x20242a, 0x983024, 0xc3c7ca, 0x6c826e,
+  0xf0efe9, 0x4a3c58, 0x3d4247, 0xb48a54, 0x1f3350, 0x8a1716, 0xe9eaea, 0x5c6e7c, 0x16181b, 0x2c5a6c,
+  0xb9bcbc, 0xc87428, 0x74797e, 0x344c34, 0xe4e5e3, 0x7e2028, 0x20242a, 0x8ca4b4, 0xa9adb0, 0x5a483c,
+  0xf0efe9, 0x264c7c, 0x54504a, 0xb89c44, 0xc3c7ca, 0x3c5c4c, 0x16181b
+];
+const VIVE = [0xd4a418, 0xb8161c, 0x1d62b8, 0xf0efe9, 0xd4561a, 0x16181b, 0x3c8a38, 0x6c3c94, 0x248494, 0x9c1c3c], LAVORO = [0xeceded, 0xeceded, 0xf0efe9, 0xc3c7ca, 0xeceded, 0x5c7a8c, 0x2b4868, 0xd8a828, 0x8c2420, 0x3d4247];
 export const fleetPick = i => { const n = FLEET_STYLES.length; let style = FLEET_STYLES[i * 29 % n]; if (!CARR[style + '_a']) { const C = FLEET_STYLES.filter(s => CARR[s + '_a']); style = C[i * 29 % C.length]; } const T = PROPRIE[style] || (ELABORATE.test(style) ? VIVE : /^(furg|fino)/.test(style) ? LAVORO : FLEET_COLORS); return { style, color: T[(i * 8 + (i / n | 0)) % T.length] }; };
 // In marcia: più furgoni la mattina non serve inventarli, ma un mezzo su cinque è un motorino con chi lo guida e ogni tanto passa un'apecar; gli autobus sono solo quelli di linea, con orari e percorsi veri (trasporti.js)
-const APE = [0x6f8f9a, 0x8fa39a, 0xdfe2df, 0x4d6b52], GUIDATI = ['scooterG', 'vespaG', 'scooterinoG', 'ciclomotoreG'];
-export const trafficoPick = i => { const c = (s, L, k = i) => ({ style: s, color: L[k % L.length] }); if (i % 38 === 7 && STYLES.apecar) return c('apecar', APE, i / 38 | 0); if (i % 5 === 2) { const s = GUIDATI[(i / 5 | 0) % 4]; if (STYLES[s]) return c(s, [0x7a2f2c, 0xe6e2d6, 0x2b3a55, 0x3c4a3a, 0x23272c, 0xc98a2e], i / 5 | 0); } return fleetPick(i * 5 + 3); };
+const APE = [0x6f8f9a, 0x8fa39a, 0xdfe2df, 0x4d6b52, 0xb83024, 0x2c4e74, 0xd4a228, 0x5c4a3c], GUIDATI = ['scooterG', 'vespaG', 'scooterinoG', 'ciclomotoreG'];
+export const trafficoPick = i => { const c = (s, L, k = i) => ({ style: s, color: L[k % L.length] }); if (i % 38 === 7 && STYLES.apecar) return c('apecar', APE, i / 38 | 0); if (i % 5 === 2) { const s = GUIDATI[(i / 5 | 0) % 4]; if (STYLES[s]) return c(s, [0x9c2424, 0xe6e2d6, 0x24426e, 0x2e5842, 0x23272c, 0xd89624, 0x6c8ea4, 0x7c2238, 0xc45824, 0x88a898, 0x4a5058, 0xc8b48c], i / 5 | 0); } return fleetPick(i * 5 + 3); };
 export const duePick = i => { let style = DUE_RUOTE[i % DUE_RUOTE.length]; if (!STYLES[style]) style = 'scooter'; const T = TINTE_DUE[style]; return { style, color: T[(i / DUE_RUOTE.length | 0) % T.length] }; };
 
 // ---- Due ruote dalla libreria: telaio, sterzo (asse inclinato), ruote, pedivella
