@@ -5,11 +5,10 @@ import { telaio, TR } from './archi.js';
 const V = (x, y, z) => new THREE.Vector3(x, y, z), B = 'stone', FERRO = [.05, .05, .055], TERRA = [.17, .125, .085], COTTO = [.48, .24, .14];
 export const FONTANA = { x: -260.7, z: 213.2 };
 export const PRUGNI = [[-266.5, 197.5], [-260.5, 199.8], [-250.5, 203.5], [-243.5, 207], [-240, 217], [-243.5, 228.5]].map(p => [...p, 'prugno']);
-/** Vasi in terracotta davanti ai locali reali di Piazza del Gesù (TrediciGradi slow bar, Il Bar delle Meraviglie) e accanto ai prugni. */
+/** Vasi in terracotta aderenti ai muri/locali sul lato pedonale dietro i prugni (mai su sede stradale). */
 const VASI_GESU = [
-  [-261.2, 196.2], [-255.8, 197.2], [-252.8, 198.4], [-263.5, 198.6],  // TrediciGradi slow bar
-  [-238.2, 232.2], [-234.8, 231.0], [-236.5, 228.6],                    // Il Bar delle Meraviglie
-  [-275.5, 201.5], [-274.8, 219.8]                                      // lato chiesa di San Silvestro
+  [-261.2, 196.2], [-255.8, 197.2], [-252.8, 198.4], [-263.5, 198.6],  // TrediciGradi slow bar (lato pedonale nord)
+  [-274.8, 219.8]                                                       // lato chiesa di San Silvestro (fuori carreggiata)
 ];
 export const VERDE_GESU = VASI_GESU.map(([x, z], i) => [x, z, .46, .28 + (i % 3) * .05]);
 /** Contorno del lastricato a grandi lastre di peperino. */
@@ -68,6 +67,4 @@ export function fontanaGesu(K, H, col, RAPIER) { const { x, z } = FONTANA, g = H
   const lavagna = (a, b, an) => { const y = H(a, b), w = V(Math.sin(an), 0, Math.cos(an)), s = V(w.z, 0, -w.x); K.box('wood', V(a, y + .56, b), s, w, .28, .42, .03, [.18, .12, .08]); K.box('plaster', V(a + w.x * .02, y + .58, b + w.z * .02), s, w, .22, .32, .008, [.10, .11, .12]); };
   for (const [a, b, r] of [[-260.0, 197.8, .35], [-257.6, 198.6, .35], [-255.2, 199.4, .35], [-258.5, 200.6, .35]]) tav(a, b, r, [.20, .24, .22]);
   ombr(-258.8, 198.4, [.82, .78, .68]); ombr(-255.6, 199.6, [.82, .78, .68]); lavagna(-262.0, 197.2, .35);
-  for (const [a, b, r] of [[-237.2, 230.6, -.6], [-235.6, 229.0, -.6], [-238.4, 228.5, -.6]]) tav(a, b, r, [.38, .16, .14]);
-  ombr(-236.8, 229.6, [.78, .73, .62]); lavagna(-234.4, 232.2, -.6);
 }

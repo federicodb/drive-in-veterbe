@@ -10,7 +10,7 @@ export const SELCIATO = [[-345, 308], [-336, 299], [-327, 301], [-296, 291], [-2
 /** Cassoni bianchi lungo via San Lorenzo e ciotole nere sul lato opposto, dalle foto Street View dell'utente: pezzi veri, posizioni STIMATE. [x, z] */
 const CIGLIO = [[-290.2, 292.0], [-321.2, 307.0]], LATO = [[-324.6, 310.9], [-312, 316.6]], lungo = ([a, b], t, d = 0) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]), u = [(b[0] - a[0]) / l, (b[1] - a[1]) / l]; return [a[0] + u[0] * l * t - u[1] * d, a[1] + u[1] * l * t + u[0] * d]; };
 const CASSONI = [.27, .315, .36, .53, .575, .62].map(t => lungo(CIGLIO, t, -.55)), CIOTOLE = [.7, .84].map(t => lungo(LATO, t, -.5));
-const VASI_MORTE = [[-315.4, 317.8], [-318.2, 318.4], [-312.6, 316.8], [-322.0, 312.2], [-302.5, 313.5]];  // solo in area pedonale, mai in carreggiata su Via San Lorenzo
+const VASI_MORTE = [[-315.4, 317.8], [-318.2, 318.4], [-312.6, 316.8], [-302.5, 313.5]];  // solo in area pedonale, mai in carreggiata su Via San Lorenzo
 /** Arbusti da mettere nei vasi: x, z, quota sopra il suolo, misura. */
 export const VERDE_MORTE = [...CASSONI.flatMap(([x, z], i) => [-.32, .3].map((e, j) => [x + e * .9, z - e * .435, .4, .32 + (i * 3 + j) % 4 * .05])), ...CIOTOLE.map(([x, z]) => [x, z, .42, .24]), ...VASI_MORTE.map(([x, z], i) => [x, z, .46, .29 + (i % 3) * .04])];
 /** Larghezze vere delle due vie che costeggiano la piazza: i raggi della carta arrivavano fino alle case di fronte (8 e 14 m) e si prendevano i tigli. Dall'ortofoto 2023: via San Lorenzo corre lungo il palazzo, l'altra a levante del filare. */
@@ -49,8 +49,8 @@ export function piazzaMorte(K, H, col, RAPIER) {
     T.tornio(0, 0, .43, [[.26, 0], [0, .02]], TERRA, { n: 10, m: 'plaster' });
     col(RAPIER.ColliderDesc.cylinder(.24, .30).setTranslation(vx, y + .24, vz));
   }
-  // Botti in rovere con cerchi di ferro davanti a Il Gargolo e ai tavolini in area pedonale
-  for (const [bx, bz] of [[-316.8, 318.6], [-321.2, 312.8]]) {
+  // Botte in rovere con cerchi di ferro davanti a Il Gargolo (rigorosamente in area pedonale)
+  for (const [bx, bz] of [[-316.8, 318.6]]) {
     const y = H(bx, bz), T = telaio(K, { x: bx, z: bz }, V(1, 0, 0), V(0, 0, 1), y);
     T.tornio(0, 0, 0, [[.24, 0], [.30, .24], [.32, .46], [.30, .68], [.24, .88], [0, .89]], [.42, .27, .15], { n: 14, m: 'wood' });
     for (const h_ of [.18, .70]) T.tornio(0, 0, h_, [[.315, 0], [.315, .045]], FERRO, { n: 14, m: 'metal' });

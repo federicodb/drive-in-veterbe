@@ -5,12 +5,12 @@ import { quotaSu } from './impalcati.js';
 import { telaio, TR } from './archi.js';
 
 const V_ = (x, y, z) => new THREE.Vector3(x, y, z), FERRO_P = [.05, .05, .055], TERRA_P = [.17, .125, .085];
-/** Fioriere in peperino aderenti ai margini dell'Ex Ospedale Grande degli Infermi (lato sud) e agli imbocchi del Ponte del Duomo (fuori carreggiata). */
-const FIORIERE_PONTE = [[-345.2, 308.8], [-341.8, 309.6], [-346.4, 302.2], [-386.4, 298.3], [-379.0, 294.7]];
+/** Nessuna fioriera o paracarro in carreggiata sul Ponte del Duomo o sugli imbocchi di Via del Ginnasio / Via San Lorenzo. */
+const FIORIERE_PONTE = [[-379.0, 294.7]];
 export const VERDE_PONTE = FIORIERE_PONTE.map(([x, z], i) => [x, z, .48, .34 + (i % 3) * .05]);
 
 export function arrediPonteDuomo(K, H, col, RAPIER) {
-  // 1) Fioriere in peperino scolpito davanti all'Ospedale Vecchio e agli imbocchi del ponte (aderenti ai bordi)
+  // 1) Fioriera in peperino aderente al muro nord oltre l'imbocco ovest del ponte (fuori carreggiata)
   for (const [fx, fz] of FIORIERE_PONTE) {
     const y = H(fx, fz), T = telaio(K, { x: fx, z: fz }, V_(1, 0, 0), V_(0, 0, 1), y);
     T.box('stone', -.46, .46, -.04, .44, -.24, .24, TR(.78));
@@ -18,7 +18,7 @@ export function arrediPonteDuomo(K, H, col, RAPIER) {
     T.box('plaster', -.40, .40, .44, .47, -.18, .18, TERRA_P);
     col(RAPIER.ColliderDesc.cuboid(.48, .26, .26).setTranslation(fx, y + .26, fz));
   }
-  // 2) Lanterne storiche in ferro battuto montate SULLA copertina dei due parapetti (SUD e NORD) e sui pilastri di testa
+  // 2) Lanterne storiche in ferro battuto montate SULLA copertina dei due parapetti (SUD e NORD) e sui pilastri di testa (zero ingombro stradale)
   const LANTERNE = [
     [-374.9, 301.72, .95], [-361.9, 304.92, .95], // parapetto SUD
     [-370.6, 296.28, .95], [-362.5, 298.48, .95], // parapetto NORD
@@ -29,12 +29,6 @@ export function arrediPonteDuomo(K, H, col, RAPIER) {
     T.tornio(0, 0, baseH, [[.10, 0], [.065, .14], [.042, .35], [.035, 1.55], [.085, 1.64]], FERRO_P, { n: 8, m: 'metal' });
     T.tornio(0, 0, baseH + 1.64, [[.13, 0], [.18, .22], [.20, .34], [.14, .44], [.028, .54]], FERRO_P, { n: 6, m: 'metal' });
     T.tornio(0, 0, baseH + 1.70, [[.11, 0], [.14, .25], [.11, .31]], [.95, .86, .62], { n: 6, m: 'glass' });
-  }
-  // 3) Paracarri in peperino aderenti al margine dell'Ospedale Vecchio
-  for (const [px, pz] of [[-347.2, 308.6], [-343.5, 309.2], [-340.0, 310.0]]) {
-    const y = H(px, pz), T = telaio(K, { x: px, z: pz }, V_(1, 0, 0), V_(0, 0, 1), y);
-    T.tornio(0, 0, -.04, [[.14, 0], [.13, .56], [.10, .64], [0, .70]], TR(.76), { n: 10 });
-    col(RAPIER.ColliderDesc.cylinder(.34, .15).setTranslation(px, y + .34, pz));
   }
 }
 
