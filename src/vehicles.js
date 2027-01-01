@@ -161,7 +161,7 @@ export function useCarLibrary(gltf, parco = false) {
   gltf.scene.traverse(o => {
     if (o.userData?.stili) for (const [k, v] of Object.entries(JSON.parse(o.userData.stili))) STYLES[k] = { ...v, glb: true, parco, ...TETTO[k] };
     if (!o.isMesh) return;
-    if (parco) { atlanteDi.parco ||= o.material.map; atlanteDi.parco.anisotropy = 4; } else if (atlante === BIANCO) { atlante = o.material.map; atlante.anisotropy = 4; }
+    if (parco) { atlanteDi.parco ||= o.material.map; atlanteDi.parco.anisotropy = 16; } else if (atlante === BIANCO) { atlante = o.material.map; atlante.anisotropy = 16; }
     const G = o.geometry, g = new THREE.BufferGeometry(), n = G.attributes.position.count, f = (a, k) => { const q = new Float32Array(n * k); for (let i = 0; i < n; i++) for (let j = 0; j < k; j++) q[i * k + j] = a.getComponent(i, j); return new THREE.BufferAttribute(q, k); };
     g.setAttribute('position', f(G.attributes.position, 3)); g.setAttribute('normal', f(G.attributes.normal, 3)); g.setAttribute('uv', f(G.attributes.uv, 2));
     // COLOR_0 = (vernice, ruvidità, luce/2: .5 anteriore, 1 posteriore)
@@ -214,7 +214,7 @@ export function vehicleMaterial(color = 0xffffff, rich = false, map = atlante) {
       .replace('#include <metalnessmap_fragment>', 'float metalnessFactor=vK.x>.5?max(vK.z,uFin.y)*vern:vK.z;')
       .replace('#include <emissivemap_fragment>', `
         totalEmissiveRadiance+=(1.-vSpe)*((1.-smoothstep(.05,.3,abs(vK.w-1.)))*vec3(1.,.95,.86)*uHead*min(1.,lucA*1.6)
-          +smoothstep(1.7,1.95,vK.w)*vec3(1.,.045,.02)*(uTail+vFre*1.5)*min(1.,.25+lucA*2.));
+          +smoothstep(1.7,1.95,vK.w)*vec3(1.,.045,.02)*(uTail+vFre*2.5)*min(1.,.32+lucA*2.));
         totalEmissiveRadiance+=vFrc*max(1.-smoothstep(.05,.3,abs(vK.w-1.)),smoothstep(1.7,1.95,vK.w))*vec3(1.6,.62,.03);`)
       // il sole sulla vernice è un riflesso, non una lampada: oltre poco più della luce che batte sulla lamiera si comprime, così un cofano bianco non abbaglia
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
@@ -544,7 +544,7 @@ export function buildFleet(mobile) {
     centro(visibile) { spente = !visibile; gx = 1e9; },
     vede: null, danni: null, update(px, pz, dark, cam) {
       this.danni?.prima(px, pz);
-      mat.userData.u.uHead.value = .35 + dark * 2.6; mat.userData.u.uTail.value = .05 + dark * .55;
+      mat.userData.u.uHead.value = .35 + dark * 2.6; mat.userData.u.uTail.value = .08 + dark * 1.15;
       for (const o of tutte) o.count = 0; LO.n = LP.n = 0; let nh = 0;
       if (Math.hypot(px - gx, pz - gz) > 6) {
         gx = px; gz = pz; vicine.length = 0; const r = far + 6;
@@ -563,7 +563,7 @@ export function buildFleet(mobile) {
       for (const [d, c] of vis) {
         const S = STYLES[c.style], L = S.parco ? LP : LO;
         E.set(-(c.pitch || 0), c.yaw, c.roll || 0); Q.setFromEuler(E); M.compose(P.set(c.x, c.y, c.z), Q, ONE);
-        const hi = d < (this.alta ? nearD : 8) && nh < (mobile || !this.alta ? 2 : 5), liv = hi ? 'a' : d < medio * (S.parco ? 2.4 : 1.5) * Math.max(.85, VISTA.q) || !L.id[c.style + 'c'] ? 'b' : 'c'; if (c.danno) this.danni.metti(c.danno, M, c.sosta, c.freno); else if (!L.metti(c.style + liv, M, c.color, c.sosta, c.freno, lampo ? c.freccia : 0)) continue; if (hi) nh++;
+        const hi = d < (this.alta ? nearD * 1.35 : 10) && nh < (mobile || !this.alta ? 4 : 16), liv = hi ? 'a' : d < medio * (S.parco ? 2.4 : 1.5) * Math.max(.85, VISTA.q) || !L.id[c.style + 'c'] ? 'b' : 'c'; if (c.danno) this.danni.metti(c.danno, M, c.sosta, c.freno); else if (!L.metti(c.style + liv, M, c.color, c.sosta, c.freno, lampo ? c.freccia : 0)) continue; if (hi) nh++;
         if (!S.fermo && d < medio * 3) { SC.setScalar(S.R / R0); for (let i = S.uno ? 1 : 0; i < 4; i++) {
           const right = i % 2, fr = i < 2;
           WQ.copy(right ? QX.setFromAxisAngle(X, c.rot || 0) : QX.setFromAxisAngle(X, -(c.rot || 0))); if (!right) WQ.premultiply(HALF);

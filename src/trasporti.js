@@ -55,7 +55,22 @@ export async function creaTrasporti({ city, world, RAPIER, fix, mobile, traffico
   { const g = []; const pezzo = (w, h, d, x, y, z, c) => { const q = new THREE.BoxGeometry(w, h, d).translate(x, y, z), n = q.attributes.position.count, k = new THREE.Color(c), a = new Float32Array(n * 3); for (let i = 0; i < n; i++) a.set([k.r, k.g, k.b], i * 3); q.setAttribute('color', new THREE.BufferAttribute(a, 3)); g.push(q); };
     pezzo(.055, 2.75, .055, 0, 1.375, 0, '#6d7275'); pezzo(.46, .5, .03, .26, 2.45, 0, '#1f4f8c'); for (const z of [.017, -.017]) { pezzo(.3, .2, .006, .26, 2.48, z, '#f3f2ec'); pezzo(.24, .075, .009, .26, 2.52, z, '#1f4f8c'); for (const x of [.17, .35]) pezzo(.05, .05, .01, x, 2.375, z, '#f3f2ec'); } pezzo(.34, .5, .03, .2, 1.5, 0, '#8d9294'); for (const z of [.017, -.017]) pezzo(.29, .44, .006, .2, 1.5, z, '#efede4');
     const m = new THREE.InstancedMesh(mergeGeometries(g), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .55, metalness: .15 }), fermate.length), o = new THREE.Object3D();
-    fermate.forEach((f, i) => { const r = city.nearRoad(f.x, f.z, r => r.car); let b = [f.x, f.z], t = false; for (let d = 0; d < 6 && !t; d += .4) for (let a = 0; a < 6.28 && !t; a += .4) { const x = f.x + Math.cos(a) * d, z = f.z + Math.sin(a) * d; if (city.pub(x, z) === 2 && !city.solidAt(x, z) && city.pub(x + Math.cos(a) * .3, z + Math.sin(a) * .3) === 2) { b = [x, z]; t = true; } }
+    fermate.forEach((f, i) => { const r = city.nearRoad(f.x, f.z, r => r.car); let b = [f.x, f.z], t = false;
+      for (let d = 0; d < 10 && !t; d += .4) for (let a = 0; a < 6.28 && !t; a += .4) { const x = f.x + Math.cos(a) * d, z = f.z + Math.sin(a) * d; if (city.pub(x, z) === 2 && !city.solidAt(x, z) && city.pub(x + Math.cos(a) * .3, z + Math.sin(a) * .3) === 2) { b = [x, z]; t = true; } }
+      // Se non c'è marciapiede mappato e il punto cade in carreggiata (es. Via Francesco Baracca), sposta la palina fuori corsia sul ciglio
+      if (!t && r && city.pub(b[0], b[1]) === 1) {
+        const ax = r.r.p[r.i], bx = r.r.p[r.i + 1] || ax, dx = bx[0] - ax[0], dz = bx[1] - ax[1], L = Math.hypot(dx, dz) || 1;
+        const nx = -dz / L, nz = dx / L, sg = (b[0] - r.x) * nx + (b[1] - r.z) * nz >= 0 ? 1 : -1;
+        for (const side of [sg, -sg]) {
+          let ok = null;
+          for (let s = (r.r.w || 6) * .5 + .35; s < 9.5; s += .35) {
+            const x = r.x + nx * side * s, z = r.z + nz * side * s;
+            if (city.solidAt(x, z)) break;
+            if (city.pub(x, z) !== 1) { ok = [x, z]; break; }
+          }
+          if (ok) { b = ok; t = true; break; }
+        }
+      }
       if (!t && r) { const w = r.r.w / 2 + .25, nx = -Math.cos(r.a), nz = Math.sin(r.a), s = (f.x - r.x) * nx + (f.z - r.z) * nz >= 0 ? 1 : -1; for (const k of [w, w + .5]) { const x = r.x + nx * s * k, z = r.z + nz * s * k; if (!city.solidAt(x, z)) { b = [x, z]; break; } } }
       f.px = b[0]; f.pz = b[1]; o.position.set(b[0], (city.quota || H)(b[0], b[1]), b[1]); o.rotation.y = r ? r.a : 0; o.updateMatrix(); m.setMatrixAt(i, o.matrix); }); m.castShadow = !mobile; m.computeBoundingSphere(); scene.add(m); }
   const via = b => b.T === undefined ? b.T = traffico.tragitto(b.p) : b.T;

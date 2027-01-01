@@ -851,7 +851,7 @@ export async function start(data) {
 
         wrD += (v * (1 - Math.min(1, blocca * 1.5)) + Math.max(pattina, di) * 9) / M.ruote.RA * DT;
         wr += v / M.ruote.RA * DT;
-        M.tail.emissiveIntensity = (I.brk && v > -.2 ? 1.6 : .15) + day.dark * .4;
+        M.tail.emissiveIntensity = (I.brk && v > -.2 ? 2.5 : .14) + day.dark * 1.05;
         if (T.elettrica) energia.passo(DT, tipo, v, { m: T.massa || 255, cx: T.cx * (T.massa || 255), kW: T.elettrica.kW || 82, pend: slope, aria: air, tira: !!I.gas });
         S.v = v; S.rpm = rpm; S.gas = I.gas; S.slip = slip; S.air = air; S.gear = v < -.2 ? 'R' : T.elettrica ? 'D' : gear + 1;
       },
@@ -1036,7 +1036,7 @@ export async function start(data) {
         const rw = C.w[2]; S.surf = city.surface(rw.point.x, rw.point.z, rw.on ? rw.point.y : undefined);
         if (on && el_) energia.passo(DT, tipo, v, { m: C.P.mass, cx: .5 * C.P.rho * C.P.Cd * C.P.A, kW: el_.kW, pend: S.pend, aria: C.air > 3, tira: gas > .02 });
         S.v = v; S.rpm = C.rpm; S.gas = gas; S.slip = C.air < 4 ? on ? strisce : C.slip : 0; S.air = C.air > 3; S.gear = C.gear < 0 ? 'R' : C.P.gears.length < 2 ? 'D' : C.gear;
-        A.m.tail.emissiveIntensity = (on && brake > .1 ? 1.6 : .05) + day.dark * .4;
+        A.m.tail.emissiveIntensity = (on && brake > .1 ? 2.5 : .08) + day.dark * 1.05;
       },
       after: read,
       /** Dopo ogni sotto-passo: uno scarto di velocità che gomme e freni non possono dare è un urto. Si somma per un decimo di secondo e poi la lamiera cede, nel punto del contatto. */

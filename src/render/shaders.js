@@ -152,7 +152,7 @@ export const finishMaterial = () => mk({ ...base(), tIn: { value: null }, uPx: {
     float lo8=min(lo,min(min(nw,ne),min(sw,se))),hi8=max(hi,max(max(nw,ne),max(sw,se))),k=L(B);
     vec3 outC=(k<lo8||k>hi8)?A:B;
     vec3 blurC=.25*(texture2D(tIn,u+vec2(0.,-1.)*uPx).rgb+texture2D(tIn,u+vec2(0.,1.)*uPx).rgb+texture2D(tIn,u+vec2(-1.,0.)*uPx).rgb+texture2D(tIn,u+vec2(1.,0.)*uPx).rgb);
-    return mix(outC,blurC,sub*.45);
+    return mix(outC,blurC,sub*.14);
   }
   void main(){
     vec2 u=vUv;
