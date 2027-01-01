@@ -3,11 +3,19 @@
 import * as THREE from 'three';
 import { telaio, TR } from './archi.js';
 const V = (x, y, z) => new THREE.Vector3(x, y, z), lin = h => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; };
-const ASSE = [[103.5, -375.6], [44.7, -301.9], [-151.5, -138.1], [-203.4, -118], [-262, -105]];
+// Assi a grande percorrenza (Via Marconi/Sacrario + grandi viali fuori le mura: Viale Trieste, Capocci, Trento, Garbini, S. Maria in Gradi, Diaz, Baracca, Villanova)
+const ASSI = [
+  [[103.5, -375.6], [44.7, -301.9], [-151.5, -138.1], [-203.4, -118], [-262, -105]],          // Via Marconi / Sacrario
+  [[217.2, -393.8], [266.6, 143.2], [254.2, 369.4]],                                          // Viale Raniero Capocci
+  [[250, -520], [520, -680], [920, -820]],                                                     // Viale Trieste
+  [[-180, -540], [-420, -760], [-720, -980]],                                                  // Via Garbini / Cassia Nord
+  [[280, 120], [580, 260], [920, 420]],                                                        // Via Santa Maria in Gradi / Viale Diaz
+  [[30, 460], [180, 740], [340, 1080]],                                                        // Viale Trento / Cassia Sud
+];
 const TINTE = ['#d9a25e', '#dcaa70', '#e2b88a', '#dcc3a0', '#d8a488', '#e3cfa6'].map(lin), LEGNI = ['#6b4a33', '#8d8577', '#5a4030', '#b9b2a2', '#7a6a52'].map(lin), FERRO = [.05, .052, .056], CLS = [.60, .57, .51], MATTONE = lin('#a8785c');
-const dist = (x, z) => { let m = 1e9; for (let i = 1; i < ASSE.length; i++) { const [a, b] = ASSE[i - 1], [c, d] = ASSE[i], u = c - a, w = d - b, t = Math.max(0, Math.min(1, ((x - a) * u + (z - b) * w) / (u * u + w * w))); m = Math.min(m, Math.hypot(x - a - u * t, z - b - w * t)); } return m; };
-/** Palazzo alto e largo sul tracciato aperto e ricostruito nel Novecento. */
-export const dopoguerra = b => !b.noto && !b.arco && !b.leggero && !b.t['tower:type'] && b.t.building !== 'church' && b.top > 13.5 && b.A > 150 && dist(b.cx, b.cz) < (b.top > 18 ? 75 : 45);
+const dist = (x, z) => { let m = 1e9; for (const ASSE of ASSI) for (let i = 1; i < ASSE.length; i++) { const [a, b] = ASSE[i - 1], [c, d] = ASSE[i], u = c - a, w = d - b, t = Math.max(0, Math.min(1, ((x - a) * u + (z - b) * w) / (u * u + w * w))); m = Math.min(m, Math.hypot(x - a - u * t, z - b - w * t)); } return m; };
+/** Palazzo alto e largo su Via Marconi o lungo le grandi arterie fuori le mura: negozi al piano terra, balconi 3D, tapparelle e cornicioni. */
+export const dopoguerra = b => !b.noto && !b.arco && !b.leggero && !b.t['tower:type'] && b.t.building !== 'church' && b.top > 12.2 && b.A > 140 && dist(b.cx, b.cz) < (b.top > 16 ? 90 : 58);
 export const tintaDopoguerra = b => TINTE[b.seed % TINTE.length];
 
 /** Lato A→Q con normale n. H quota del suolo. */

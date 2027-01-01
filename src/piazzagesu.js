@@ -53,18 +53,48 @@ export function fontanaGesu(K, H, col, RAPIER) { const { x, z } = FONTANA, g = H
     for (const e of [-.62, .62]) K.box(B, V(px + w.x * e, y + .19, pz + w.z * e), w, n_, .13, .20, .20, TR(.68));
     col(RAPIER.ColliderDesc.cuboid(.92, .25, .25).setTranslation(px, y + .25, pz).setRotation(new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), -an)));
   }
-  // 3) Vasi in terracotta torniti aderenti ai muri/locali (mai su sede stradale; le piante 3D arrivano da VERDE_GESU in giardini.js)
-  for (const [vx, vz] of VASI_GESU) {
-    const y = H(vx, vz), T = telaio(K, { x: vx, z: vz }, V(1, 0, 0), V(0, 0, 1), y);
-    T.tornio(0, 0, -.02, [[.18, 0], [.22, .12], [.29, .34], [.32, .45], [.28, .48], [.25, .44]], COTTO, { n: 14, m: 'plaster' });
-    T.tornio(0, 0, .43, [[.26, 0], [0, .02]], TERRA, { n: 10, m: 'plaster' });
+  // 3) Vasi in terracotta torniti con leggere variazioni organiche (mai su sede stradale; piante 3D in VERDE_GESU)
+  VASI_GESU.forEach(([vx, vz], idx) => {
+    const y = H(vx, vz), T = telaio(K, { x: vx, z: vz }, V(1, 0, 0), V(0, 0, 1), y), sc = .90 + ((idx * 37) % 10) * .028;
+    T.tornio(0, 0, -.02, [[.18 * sc, 0], [.22 * sc, .12 * sc], [.29 * sc, .34 * sc], [.32 * sc, .45 * sc], [.28 * sc, .48 * sc], [.25 * sc, .44 * sc]], COTTO, { n: 14, m: 'plaster' });
+    T.tornio(0, 0, .43 * sc, [[.26 * sc, 0], [0, .02]], TERRA, { n: 10, m: 'plaster' });
     col(RAPIER.ColliderDesc.cylinder(.24, .30).setTranslation(vx, y + .24, vz));
-  }
-  // 5) Dehors dei locali reali: TrediciGradi slow bar e Il Bar delle Meraviglie (tavolini, sedie, ombrelloni, lavagne-menu)
+  });
+  // 4) Gelsomino rampicante organico (Trachelospermum jasminoides) sul muro in peperino a sinistra e sull'arco/facciata nord di TrediciGradi
+  const gelsomino = (x0, z0, x1, z1, hMin, hMax, nCiuffi, seme) => {
+    let s = seme; const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+    const dx = x1 - x0, dz = z1 - z0, L = Math.hypot(dx, dz) || 1, nx = -dz / L, nz = dx / L;
+    const VERDI = [[.11, .26, .10], [.14, .31, .12], [.08, .21, .08], [.17, .34, .14]];
+    const BIANCO_F = [.95, .94, .88], TRALCIO = [.26, .19, .13];
+    for (let i = 0; i < nCiuffi; i++) {
+      const t = i / Math.max(1, nCiuffi - 1) + (rnd() - .5) * .08;
+      const px = x0 + dx * t + nx * (.08 + rnd() * .18), pz = z0 + dz * t + nz * (.08 + rnd() * .18);
+      const yBase = H(px, pz);
+      // Altezza organica ondulata (tralci che salgono e ricadono in modo irregolare)
+      const h = hMin + (hMax - hMin) * (.35 + .65 * Math.sin(t * 9.5 + seme) * .5 + .32 * rnd());
+      const r = .24 + rnd() * .24, w = V(Math.cos(rnd() * 6.28), 0, Math.sin(rnd() * 6.28)), n_ = V(-w.z, 0, w.x);
+      // Fogliame denso irregolare (2-3 volumi sfalsati per rompere ogni regolarità geometrica)
+      for (let k = 0; k < 3; k++) {
+        const ox = (rnd() - .5) * .36, oy = (rnd() - .5) * .42, oz = (rnd() - .5) * .32;
+        const rk = r * (.68 + rnd() * .52);
+        K.box('plaster', V(px + ox, yBase + h + oy, pz + oz), w, n_, rk, rk * (.7 + rnd() * .55), rk * .65, VERDI[Math.floor(rnd() * VERDI.length)]);
+      }
+      // Tralcio legnoso di risalita dal piede del muro
+      if (i % 3 === 0) K.box('wood', V(px - nx * .06, yBase + h * .5, pz - nz * .06), V(1, 0, 0), V(0, 0, 1), .035, h * .5, .035, TRALCIO);
+      // Piccoli fiorellini bianchi sparsi del gelsomino
+      for (let f = 0; f < 3; f++) {
+        if (rnd() < .68) K.box('plaster', V(px + (rnd() - .5) * .44 + nx * .14, yBase + h + (rnd() - .5) * .46, pz + (rnd() - .5) * .44 + nz * .14), w, n_, .042, .036, .042, BIANCO_F);
+      }
+    }
+  };
+  // Muro in peperino a sinistra della piazza (verso la terrazza) + facciata/arco TrediciGradi a destra
+  gelsomino(-272.2, 196.4, -264.6, 197.8, .6, 2.55, 22, 101);
+  gelsomino(-261.8, 195.2, -252.2, 197.6, .8, 3.45, 26, 207);
+  // 5) Dehors dei locali reali: TrediciGradi slow bar e Il Bar delle Meraviglie (disposizione organica, non a griglia rigida)
   const sedia = (a, b, w, c) => { const y = H(a, b), s = V(-w.z, 0, w.x); K.box('metal', V(a, y + .45, b), s, w, .19, .016, .19, c); K.box('metal', V(a + w.x * .19, y + .68, b + w.z * .19), s, w, .19, .12, .015, c); for (const i of [-1, 1]) for (const j of [-1, 1]) K.box('metal', V(a + s.x * i * .17 + w.x * j * .17, y + .22, b + s.z * i * .17 + w.z * j * .17), s, w, .012, .23, .012, FERRO); };
   const tav = (a, b, an, cSedia) => { const y = H(a, b), w = V(Math.sin(an), 0, Math.cos(an)), s = V(w.z, 0, -w.x); K.box('wood', V(a, y + .73, b), s, w, .36, .022, .36, [.46, .31, .19]); K.box('metal', V(a, y + .36, b), s, w, .024, .36, .024, FERRO); K.box('metal', V(a, y + .02, b), s, w, .22, .016, .22, FERRO); for (const j of [-1, 1]) sedia(a + w.x * j * .62, b + w.z * j * .62, w.clone().multiplyScalar(j), cSedia); col(RAPIER.ColliderDesc.cuboid(.36, .38, .36).setTranslation(a, y + .38, b)); };
   const ombr = (a, b, tinta) => { const y = H(a, b), T = telaio(K, { x: a, z: b }, V(1, 0, 0), V(0, 0, 1), y); T.tornio(0, 0, 0, [[.24, 0], [.24, .08], [.03, .10], [.026, 2.35]], FERRO, { n: 8, m: 'metal' }); T.tornio(0, 0, 2.02, [[1.45, 0], [1.35, .14], [.75, .34], [.02, .48]], tinta, { n: 8, m: 'plaster' }); };
   const lavagna = (a, b, an) => { const y = H(a, b), w = V(Math.sin(an), 0, Math.cos(an)), s = V(w.z, 0, -w.x); K.box('wood', V(a, y + .56, b), s, w, .28, .42, .03, [.18, .12, .08]); K.box('plaster', V(a + w.x * .02, y + .58, b + w.z * .02), s, w, .22, .32, .008, [.10, .11, .12]); };
-  for (const [a, b, r] of [[-260.0, 197.8, .35], [-257.6, 198.6, .35], [-255.2, 199.4, .35], [-258.5, 200.6, .35]]) tav(a, b, r, [.20, .24, .22]);
-  ombr(-258.8, 198.4, [.82, .78, .68]); ombr(-255.6, 199.6, [.82, .78, .68]); lavagna(-262.0, 197.2, .35);
+  for (const [a, b, r] of [[-260.2, 197.7, .24], [-257.5, 198.8, .48], [-255.0, 199.3, .29], [-258.4, 200.7, .55]]) tav(a, b, r, [.20, .24, .22]);
+  ombr(-258.9, 198.3, [.82, .78, .68]); ombr(-255.5, 199.7, [.82, .78, .68]); lavagna(-262.1, 197.1, .28);
 }
