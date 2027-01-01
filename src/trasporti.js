@@ -58,8 +58,10 @@ export async function creaTrasporti({ city, world, RAPIER, fix, mobile, traffico
     fermate.forEach((f, i) => { const r = city.nearRoad(f.x, f.z, r => r.car); let b = [f.x, f.z], t = false;
       for (let d = 0; d < 10 && !t; d += .4) for (let a = 0; a < 6.28 && !t; a += .4) { const x = f.x + Math.cos(a) * d, z = f.z + Math.sin(a) * d; if (city.pub(x, z) === 2 && !city.solidAt(x, z) && city.pub(x + Math.cos(a) * .3, z + Math.sin(a) * .3) === 2) { b = [x, z]; t = true; } }
       // Se non c'è marciapiede mappato e il punto cade in carreggiata (es. Via Francesco Baracca), sposta la palina fuori corsia sul ciglio
-      if (!t && r && city.pub(b[0], b[1]) === 1) {
-        const ax = r.r.p[r.i], bx = r.r.p[r.i + 1] || ax, dx = bx[0] - ax[0], dz = bx[1] - ax[1], L = Math.hypot(dx, dz) || 1;
+      if (!t && r && r.r?.p?.length >= 2 && city.pub(b[0], b[1]) === 1) {
+        let bi = 0, bd = 1e9;
+        for (let k = 0; k + 1 < r.r.p.length; k++) { const a = r.r.p[k], c = r.r.p[k + 1], d = Math.hypot((a[0] + c[0]) * .5 - r.x, (a[1] + c[1]) * .5 - r.z); if (d < bd) { bd = d; bi = k; } }
+        const ax = r.r.p[bi], bx = r.r.p[bi + 1] || ax, dx = bx[0] - ax[0], dz = bx[1] - ax[1], L = Math.hypot(dx, dz) || 1;
         const nx = -dz / L, nz = dx / L, sg = (b[0] - r.x) * nx + (b[1] - r.z) * nz >= 0 ? 1 : -1;
         for (const side of [sg, -sg]) {
           let ok = null;

@@ -1,0 +1,618 @@
+[
+  {
+    "n": "Palazzo dei Papi",
+    "y": 13,
+    "x": -498.1,
+    "z": 234.9,
+    "cat": "palazzo"
+  },
+  {
+    "n": "Cattedrale di San Lorenzo",
+    "y": 15,
+    "x": -505.2,
+    "z": 277,
+    "cat": "chiesa"
+  },
+  {
+    "n": "Palazzo dei Priori",
+    "y": 14,
+    "x": -195.6,
+    "z": 69.8,
+    "cat": "palazzo"
+  },
+  {
+    "n": "Torre dei Priori",
+    "y": 34,
+    "x": -139,
+    "z": 58,
+    "cat": "torre"
+  },
+  {
+    "n": "Fontana Grande",
+    "y": 5,
+    "x": 33,
+    "z": 315.7,
+    "cat": "monumento"
+  },
+  {
+    "n": "Rocca Albornoz",
+    "y": 15,
+    "x": -185.6,
+    "z": -483,
+    "cat": "palazzo"
+  },
+  {
+    "n": "Basilica di San Francesco alla Rocca",
+    "y": 13,
+    "x": -4.8,
+    "z": -465.1,
+    "cat": "chiesa"
+  },
+  {
+    "n": "Chiesa e Casa di S. Rosa",
+    "y": 14,
+    "x": 190.6,
+    "z": -280.3,
+    "cat": "chiesa"
+  },
+  {
+    "n": "Teatro dell'Unione",
+    "y": 14,
+    "x": 149.8,
+    "z": -374.5,
+    "cat": "palazzo"
+  },
+  {
+    "n": "Museo Civico",
+    "y": 9,
+    "x": 326.2,
+    "z": 39.6,
+    "cat": "palazzo"
+  },
+  {
+    "n": "Piazza San Pellegrino",
+    "y": 6,
+    "x": -112,
+    "z": 436.2,
+    "cat": "chiesa"
+  },
+  {
+    "n": "Torre del Borgognone",
+    "y": 22,
+    "x": -236.7,
+    "z": 224.4,
+    "cat": "torre"
+  },
+  {
+    "n": "Torre della bella Galiana",
+    "y": 16,
+    "x": -706.6,
+    "z": 229.1,
+    "cat": "torre"
+  },
+  {
+    "n": "Torre di San Biele",
+    "y": 16,
+    "x": 375.1,
+    "z": 756.5,
+    "cat": "chiesa"
+  },
+  {
+    "n": "Chiesa di San Sisto",
+    "y": 12,
+    "x": 217.7,
+    "z": 329.2,
+    "cat": "chiesa"
+  },
+  {
+    "n": "Chiesa della Santissima Trinità",
+    "y": 13,
+    "x": -489.1,
+    "z": -122.4,
+    "cat": "chiesa"
+  },
+  {
+    "n": "Sacrario dei paracadutisti",
+    "y": 6,
+    "x": -236.1,
+    "z": -92.1,
+    "cat": "monumento"
+  },
+  {
+    "n": "Chiesa di Sant'Orsola",
+    "y": 9,
+    "x": 1.9,
+    "z": 430.6,
+    "cat": "chiesa"
+  },
+  {
+    "n": "Santa Maria Nuova",
+    "y": 11,
+    "x": -186,
+    "z": 250.3,
+    "cat": "chiesa"
+  },
+  {
+    "n": "San Giovanni in Zoccoli",
+    "y": 11,
+    "x": 172.5,
+    "z": -14.5,
+    "cat": "chiesa"
+  },
+  {
+    "n": "Santa Maria in Gradi",
+    "y": 12,
+    "x": 436.1,
+    "z": 429.6,
+    "cat": "chiesa"
+  },
+  {
+    "n": "Santa Maria della Verità",
+    "y": 12,
+    "x": 351.1,
+    "z": 69.8,
+    "cat": "chiesa"
+  },
+  {
+    "n": "San Faustino e Giovita",
+    "y": 10,
+    "x": -308.3,
+    "z": -338.7,
+    "cat": "chiesa"
+  },
+  {
+    "n": "San Giovanni Battista",
+    "y": 11,
+    "x": -183.5,
+    "z": 327,
+    "cat": "chiesa"
+  },
+  {
+    "n": "San Giovanni Decollato",
+    "y": 8,
+    "x": -608.2,
+    "z": 68.1,
+    "cat": "chiesa"
+  },
+  {
+    "n": "Sant'Andrea",
+    "y": 10,
+    "x": -169.5,
+    "z": 594.1,
+    "cat": "chiesa"
+  },
+  {
+    "n": "Santa Croce dei Mercanti",
+    "y": 9,
+    "x": -67.1,
+    "z": 83.4,
+    "cat": "chiesa"
+  },
+  {
+    "n": "Santa Giacinta Marescotti",
+    "y": 10,
+    "x": -305.5,
+    "z": 368.1,
+    "cat": "chiesa"
+  },
+  {
+    "n": "Santa Maria del Paradiso",
+    "y": 10,
+    "x": 403,
+    "z": -564.1,
+    "cat": "chiesa"
+  },
+  {
+    "n": "Santa Maria del Suffragio",
+    "y": 11,
+    "x": -18.5,
+    "z": -96.7,
+    "cat": "chiesa"
+  },
+  {
+    "n": "Santa Maria della Carbonara",
+    "y": 9,
+    "x": -399.5,
+    "z": 359.2,
+    "cat": "chiesa"
+  },
+  {
+    "n": "Santa Maria della Salute",
+    "y": 8,
+    "x": -201.7,
+    "z": 31.6,
+    "cat": "chiesa"
+  },
+  {
+    "n": "Santa Maria della Pace",
+    "y": 9,
+    "x": 154.9,
+    "z": 142.2,
+    "cat": "chiesa"
+  },
+  {
+    "n": "Santa Maria delle Fortezze",
+    "y": 9,
+    "x": 179.1,
+    "z": 523.5,
+    "cat": "chiesa"
+  },
+  {
+    "n": "Santa Maria in Poggio",
+    "y": 10,
+    "x": 133.7,
+    "z": -175.1,
+    "cat": "chiesa"
+  },
+  {
+    "n": "Santa Maria della Grotticella",
+    "y": 9,
+    "x": 797.1,
+    "z": 1007,
+    "cat": "chiesa"
+  },
+  {
+    "n": "San Pietro",
+    "y": 10,
+    "x": 62.3,
+    "z": 776.7,
+    "cat": "chiesa"
+  },
+  {
+    "n": "San Carlo",
+    "y": 9,
+    "x": -414.5,
+    "z": 546.4,
+    "cat": "chiesa"
+  },
+  {
+    "n": "San Salvatore",
+    "y": 8,
+    "x": -202.9,
+    "z": 349.9,
+    "cat": "chiesa"
+  },
+  {
+    "n": "Sant'Egidio",
+    "y": 8,
+    "x": -14.3,
+    "z": -221.4,
+    "cat": "chiesa"
+  },
+  {
+    "n": "Santa Croce",
+    "y": 8,
+    "x": -370.9,
+    "z": 61.8,
+    "cat": "chiesa"
+  },
+  {
+    "n": "Chiesa dei Cappuccini",
+    "y": 10,
+    "x": 782.1,
+    "z": -155.6,
+    "cat": "chiesa"
+  },
+  {
+    "n": "Sacro Cuore di Gesù",
+    "y": 12,
+    "x": -567.5,
+    "z": -402.3,
+    "cat": "chiesa"
+  },
+  {
+    "n": "Sacra Famiglia",
+    "y": 11,
+    "x": -761.2,
+    "z": 782.7,
+    "cat": "chiesa"
+  },
+  {
+    "n": "Santa Maria dell'Edera",
+    "y": 11,
+    "x": 269.7,
+    "z": -751.3,
+    "cat": "chiesa"
+  },
+  {
+    "n": "San Leonardo Murialdo",
+    "y": 14,
+    "x": 1118.4,
+    "z": 441.3,
+    "cat": "chiesa"
+  },
+  {
+    "n": "Monastero della Visitazione",
+    "y": 9,
+    "x": 25.2,
+    "z": 487.6,
+    "cat": "chiesa"
+  },
+  {
+    "n": "Palazzo degli Alessandri",
+    "y": 11,
+    "x": -116.2,
+    "z": 426.4,
+    "cat": "palazzo"
+  },
+  {
+    "n": "Palazzo Chigi",
+    "y": 14,
+    "x": -230.2,
+    "z": 143.1,
+    "cat": "palazzo"
+  },
+  {
+    "n": "Palazzo del Podestà",
+    "y": 13,
+    "x": -151.5,
+    "z": 53.8,
+    "cat": "palazzo"
+  },
+  {
+    "n": "Palazzo Farnese",
+    "y": 11,
+    "x": -385.5,
+    "z": 272.5,
+    "cat": "palazzo"
+  },
+  {
+    "n": "Palazzo Gatti",
+    "y": 10,
+    "x": -11.9,
+    "z": 375.8,
+    "cat": "palazzo"
+  },
+  {
+    "n": "Palazzo Mazzatosta",
+    "y": 11,
+    "x": 28.7,
+    "z": 42.1,
+    "cat": "palazzo"
+  },
+  {
+    "n": "Palazzo Brugiotti",
+    "y": 12,
+    "x": -61.2,
+    "z": 242.1,
+    "cat": "palazzo"
+  },
+  {
+    "n": "Palazzo San Fortunato",
+    "y": 10,
+    "x": 150.6,
+    "z": 527.2,
+    "cat": "chiesa"
+  },
+  {
+    "n": "Torre di messer Braimando",
+    "y": 17,
+    "x": -399.4,
+    "z": 336.9,
+    "cat": "torre"
+  },
+  {
+    "n": "Torre di Vico",
+    "y": 16,
+    "x": -263.7,
+    "z": 255,
+    "cat": "torre"
+  },
+  {
+    "n": "Torre Bove",
+    "y": 14,
+    "x": -717.2,
+    "z": 349.9,
+    "cat": "torre"
+  },
+  {
+    "n": "Casa Poscia",
+    "y": 8,
+    "x": -35,
+    "z": 193.3,
+    "cat": "palazzo"
+  },
+  {
+    "n": "Casa di Valentino della Pagnotta",
+    "y": 8,
+    "x": -452,
+    "z": 285.4,
+    "cat": "palazzo"
+  },
+  {
+    "n": "Carceri vecchie",
+    "y": 9,
+    "x": -145.3,
+    "z": 135.3,
+    "cat": "palazzo"
+  },
+  {
+    "n": "Museo dei Facchini di Santa Rosa",
+    "y": 7,
+    "x": -93.8,
+    "z": 434.4,
+    "cat": "chiesa"
+  },
+  {
+    "n": "Viterbo Sotterranea",
+    "y": 6,
+    "x": -279.9,
+    "z": 299.6,
+    "cat": "palazzo"
+  },
+  {
+    "n": "Piazza del Gesù",
+    "y": 6,
+    "x": -258.3,
+    "z": 219.1,
+    "cat": "piazza"
+  },
+  {
+    "n": "Piazza della Morte",
+    "y": 6,
+    "x": -292.8,
+    "z": 298.4,
+    "cat": "piazza"
+  },
+  {
+    "n": "Piazza delle Erbe",
+    "y": 6,
+    "x": -75.7,
+    "z": -5.9,
+    "cat": "piazza"
+  },
+  {
+    "n": "Piazza della Rocca",
+    "y": 6,
+    "x": -167.5,
+    "z": -432.3,
+    "cat": "palazzo"
+  },
+  {
+    "n": "Piazza Giuseppe Verdi",
+    "y": 6,
+    "x": 77.2,
+    "z": -328.8,
+    "cat": "piazza"
+  },
+  {
+    "n": "Piazza Dante Alighieri",
+    "y": 6,
+    "x": 174.9,
+    "z": 7.4,
+    "cat": "piazza"
+  },
+  {
+    "n": "Piazza San Carluccio",
+    "y": 6,
+    "x": -221.5,
+    "z": 363.8,
+    "cat": "chiesa"
+  },
+  {
+    "n": "Piazza Scotolatori",
+    "y": 6,
+    "x": -294.7,
+    "z": 534.3,
+    "cat": "piazza"
+  },
+  {
+    "n": "Piazza Campoboio",
+    "y": 6,
+    "x": 45.1,
+    "z": -369.3,
+    "cat": "piazza"
+  },
+  {
+    "n": "Piazza della Crocetta",
+    "y": 6,
+    "x": 107.4,
+    "z": -181.5,
+    "cat": "piazza"
+  },
+  {
+    "n": "Leone di Viterbo",
+    "y": 5,
+    "x": -140.4,
+    "z": 63.7,
+    "cat": "monumento"
+  },
+  {
+    "n": "Ponte di Paradosso",
+    "y": 5,
+    "x": null,
+    "z": null,
+    "cat": "piazza"
+  },
+  {
+    "n": "Monumento ai caduti",
+    "y": 6,
+    "x": -215.7,
+    "z": -137.9,
+    "cat": "monumento"
+  },
+  {
+    "n": "Monumento ai Granatieri di Sardegna",
+    "y": 5,
+    "x": -63.9,
+    "z": -471.1,
+    "cat": "monumento"
+  },
+  {
+    "n": "Monumento di piazza della Repubblica",
+    "y": 9,
+    "x": -96.8,
+    "z": -152.6,
+    "cat": "monumento"
+  },
+  {
+    "n": "Liceo Buratti",
+    "y": 12,
+    "x": 110,
+    "z": 387.4,
+    "cat": "palazzo"
+  },
+  {
+    "n": "Liceo scientifico Ruffini",
+    "y": 13,
+    "x": 148.7,
+    "z": 99.1,
+    "cat": "palazzo"
+  },
+  {
+    "n": "Fontana a sfera del Murialdo",
+    "y": 5,
+    "x": 1050.5,
+    "z": 462.2,
+    "cat": "monumento"
+  },
+  {
+    "n": "Stazione di Porta Fiorentina",
+    "y": 9,
+    "x": -80.3,
+    "z": -831.3,
+    "cat": "stazione"
+  },
+  {
+    "n": "Stazione di Porta Romana",
+    "y": 7,
+    "x": 269.3,
+    "z": 629.5,
+    "cat": "stazione"
+  },
+  {
+    "n": "Santuario della Madonna della Quercia",
+    "y": 15,
+    "x": 1875.6,
+    "z": -1320.6,
+    "cat": "chiesa"
+  },
+  {
+    "n": "Villa Lante",
+    "y": 10,
+    "x": 3862.5,
+    "z": -863,
+    "cat": "palazzo"
+  },
+  {
+    "n": "Palazzo Ducale di Bagnaia",
+    "y": 13,
+    "x": 3924,
+    "z": -1197,
+    "cat": "palazzo"
+  },
+  {
+    "n": "Sant'Antonio Abate a Bagnaia",
+    "y": 11,
+    "x": 3960.4,
+    "z": -1104.9,
+    "cat": "chiesa"
+  },
+  {
+    "n": "Chiesa di Santa Barbara",
+    "y": 10,
+    "x": 309.5,
+    "z": -1786.2,
+    "cat": "chiesa"
+  }
+]
