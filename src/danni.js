@@ -5,8 +5,8 @@ import { CARR, STYLES, atlanteDi, vehicleMaterial } from './vehicles.js';
 const cl = (v, a, b) => Math.max(a, Math.min(b, v)), V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const caso = (x, y, z) => { const n = Math.sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453; return n - Math.floor(n); };
 /** rumore morbido fra -1 e 1, lungo circa 12 cm: le pieghe della lamiera */
-const pieghe = (x, y, z) => (Math.sin(x * 23 + Math.sin(z * 17) * 1.7) + Math.sin(y * 29 + x * 11) + Math.sin(z * 26 + Math.sin(y * 19) * 1.5)) / 3;
-export const profondo = dv => cl((dv - 1.4) * .027, 0, .34), quota = dv => dv < 1.6 ? 0 : cl(Math.pow(dv / 27, 1.55), .004, 1);
+const pieghe = (x, y, z) => (Math.sin(x * 11 + Math.sin(z * 8) * .8) + Math.sin(y * 13 + x * 6) + Math.sin(z * 12 + Math.sin(y * 9) * .7)) / 3;
+export const profondo = dv => cl((dv - 3.2) * .014, 0, .18), quota = dv => dv < 2.2 ? 0 : cl(Math.pow(dv / 28, 1.55), .004, 1);
 
 /** Il colpo entra sempre dalla faccia toccata: si risale contro il verso dell'urto fino al bordo della carrozzeria. Un frontale non può segnare la coda, neanche se il punto di contatto arriva sbagliato dalla fisica. */
 export function faccia(a, d, hx, hz) { a.x = cl(a.x, -hx, hx); a.z = cl(a.z, -hz, hz); let t = 1e9; if (Math.abs(d.x) > .05) t = Math.min(t, (Math.sign(-d.x) * hx - a.x) / -d.x); if (Math.abs(d.z) > .05) t = Math.min(t, (Math.sign(-d.z) * hz - a.z) / -d.z); if (t < 1e8 && t > 0) { a.x -= d.x * t; a.z -= d.z * t; } return a; }
@@ -51,16 +51,19 @@ function lamiera(g) {
     prepara() { if (!sald) legami(); preparaPelle(); }, incolla,
     /** p: punto colpito sulla superficie; d: verso in cui entra il colpo (unitario); dv: velocità persa, m/s; largo: mezza larghezza del contatto (palo .1, muro .9). La fiancata cede più del muso, che ha i longheroni */
     colpo(p, d, dv, largo = .35) {
-      if (!sald) legami(); const fianco = Math.abs(d.x), giu = profondo(dv) * (1 + .35 * fianco) * cl(1.3 - largo * .45, .85, 1.3), R = cl(largo + .16 + dv * .022, .26, 1.25), portata = .16 + giu * 2.6, a = P.array, tocca = new Uint8Array(n); let presi = 0;
+      if (!sald) legami(); const fianco = Math.abs(d.x), giu = profondo(dv) * (1 + .25 * fianco) * cl(1.15 - largo * .35, .8, 1.15); if (giu < .003) return 0;
+      const R = cl(largo * .65 + .12 + dv * .012, .22, .72), portata = .12 + giu * 1.45, a = P.array, tocca = new Uint8Array(n); let presi = 0;
       for (let i = 0; i < n; i++) {
-        const x = p0[i * 3], y = p0[i * 3 + 1], z = p0[i * 3 + 2], X = x - p.x, Y = (y - p.y) * .8, Z = z - p.z, entra = X * d.x + Y * d.y + Z * d.z, fondo = Math.max(0, entra); if (fondo >= portata) continue; const r = Math.sqrt(Math.max(0, X * X + Y * Y + Z * Z - entra * entra)); if (r >= R) continue;
-        const f = (1 - (r / R) ** (largo > .6 ? 4 : 2)) ** 2 * (1 - (fondo / portata) ** 1.5), w = pieghe(x, y, z), h = giu * f * (.82 + .42 * w), qx = a[i * 3] - x + d.x * h, qy = a[i * 3 + 1] - y + d.y * h + giu * .30 * f * Math.sin(r * 19 + w * 2) * (n0[i * 3 + 1] > .5 ? 1 : .35), qz = a[i * 3 + 2] - z + d.z * h, l = Math.hypot(qx, qy, qz), s = l > .36 ? .36 / l : 1;   // oltre i 36 cm c'è il motore, o il sedile
+        const x = p0[i * 3], y = p0[i * 3 + 1], z = p0[i * 3 + 2];
+        if (y > .65 && p.y < .45) continue; // un urto su paraurti/fiancata non deforma mai il tetto
+        const X = x - p.x, Y = (y - p.y) * 1.15, Z = z - p.z, entra = X * d.x + Y * d.y + Z * d.z, fondo = Math.max(0, entra); if (fondo >= portata) continue; const r = Math.sqrt(Math.max(0, X * X + Y * Y + Z * Z - entra * entra)); if (r >= R) continue;
+        const f = (1 - (r / R) ** (largo > .6 ? 3 : 2)) ** 2 * (1 - (fondo / portata) ** 1.5), w = pieghe(x, y, z), h = giu * f * (.90 + .16 * w), qx = a[i * 3] - x + d.x * h, qy = a[i * 3 + 1] - y + d.y * h + giu * .06 * f * w, qz = a[i * 3 + 2] - z + d.z * h, l = Math.hypot(qx, qy, qz), s = l > .20 ? .20 / l : 1;
         a[i * 3] = x + qx * s; a[i * 3 + 1] = y + qy * s; a[i * 3 + 2] = z + qz * s; tocca[i] = 1; presi++;
-        const g_ = f * cl(dv / 9, .15, 1), vern = K.array[i * 4] > .5; if (vern) { const gr = caso(Math.round(x * 14), Math.round(y * 60), Math.round(z * 14)) < g_ * .8 ? 1 : 0; K.array[i * 4 + 1] = Math.min(.85, K.array[i * 4 + 1] + g_ * .35); for (let c = 0; c < 3; c++) C.array[i * 3 + c] *= 1 - g_ * (.18 + .42 * gr); }
+        const g_ = f * cl(dv / 11, .12, 1), vern = K.array[i * 4] > .5; if (vern) { const gr = caso(Math.round(x * 14), Math.round(y * 60), Math.round(z * 14)) < g_ * .6 ? 1 : 0; K.array[i * 4 + 1] = Math.min(.75, K.array[i * 4 + 1] + g_ * .25); for (let c = 0; c < 3; c++) C.array[i * 3 + c] *= 1 - g_ * (.12 + .28 * gr); }
         else if (k0[i * 4 + 3] > .2) { if (l * s > .035) { K.array[i * 4 + 3] = 0; for (let c = 0; c < 3; c++) C.array[i * 3 + c] = c0[i * 3 + c] * .35; } }
-        else if (k0[i * 4 + 1] < .08 && l * s > .012) { K.array[i * 4 + 1] = .62; const b = .20 + .22 * caso(Math.round(x * 30), Math.round(y * 30), Math.round(z * 30)); C.array[i * 3] = b * .95; C.array[i * 3 + 1] = b; C.array[i * 3 + 2] = b * 1.02; }
+        else if (k0[i * 4 + 1] < .08 && l * s > .018) { K.array[i * 4 + 1] = .62; const b = .20 + .22 * caso(Math.round(x * 30), Math.round(y * 30), Math.round(z * 30)); C.array[i * 3] = b * .95; C.array[i * 3 + 1] = b; C.array[i * 3 + 2] = b * 1.02; }
       }
-      if (!presi) return 0; const S0 = medie(p0, tocca), S1 = medie(a, tocca); for (let i = 0; i < n; i++) if (tocca[i]) { const s = sald[i] * 3, x = n0[i * 3] + (S1[s] - S0[s]) * 1.15, y = n0[i * 3 + 1] + (S1[s + 1] - S0[s + 1]) * 1.15, z = n0[i * 3 + 2] + (S1[s + 2] - S0[s + 2]) * 1.15, l = Math.hypot(x, y, z) || 1; N.array[i * 3] = x / l; N.array[i * 3 + 1] = y / l; N.array[i * 3 + 2] = z / l; }
+      if (!presi) return 0; const S0 = medie(p0, tocca), S1 = medie(a, tocca); for (let i = 0; i < n; i++) if (tocca[i]) { const s = sald[i] * 3, x = n0[i * 3] + (S1[s] - S0[s]) * .65, y = n0[i * 3 + 1] + (S1[s + 1] - S0[s + 1]) * .65, z = n0[i * 3 + 2] + (S1[s + 2] - S0[s + 2]) * .65, l = Math.hypot(x, y, z) || 1; N.array[i * 3] = x / l; N.array[i * 3 + 1] = y / l; N.array[i * 3 + 2] = z / l; }
       for (const q of [P, N, C, K]) q.needsUpdate = true; stendi(); return presi;
     },
     nuovo() { P.array.set(p0); N.array.set(n0); C.array.set(c0); K.array.set(k0); for (const q of [P, N, C, K]) q.needsUpdate = true; stendi(); }

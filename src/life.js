@@ -289,25 +289,30 @@ export function buildLife(city, mobile, fleet, fisica = null) {
 
   // ---- incontri ravvicinati. g: chi guida il giocatore { x, z, yaw, vx, vz, hw, hl, mezzo }
   let eventi = { investito() {} };
-  const scansa = (e, dx, dz, dt, forza = 3.8) => {
-    const X = e.m.G.position.x + dx * 1.15, Z = e.m.G.position.z + dz * 1.15;
+  /** Spostamento laterale calmo sul marciapiede (senza spavento né corsa): usato quando due pedoni si incrociano. */
+  const scosta = (e, dx, dz, dt, forza = 1.1) => {
+    const X = e.m.G.position.x + dx * .8, Z = e.m.G.position.z + dz * .8;
     if (city.solidAt(X, Z)) return false;
-    e.sx += dx * dt * forza; e.sz += dz * dt * forza; e.salta = Math.max(e.salta || 0, .35); return true;
+    e.sx += dx * dt * forza; e.sz += dz * dt * forza; return true;
   };
-  /** Istinto naturale di evitare qualsiasi auto/mezzo in corsa (sia del giocatore che del traffico) prima di essere investiti. */
+  /** Passo deciso per schivare un'auto in corsa reale (senza farli correre via a caso). */
+  const scansa = (e, dx, dz, dt, forza = 3.2) => {
+    const X = e.m.G.position.x + dx * 1.0, Z = e.m.G.position.z + dz * 1.0;
+    if (city.solidAt(X, Z)) return false;
+    e.sx += dx * dt * forza; e.sz += dz * dt * forza; e.fretta = Math.max(e.fretta || 0, .55); return true;
+  };
+  /** Evita le auto davvero in corsa (> 16 km/h) solo se puntano dritto sul pedone: passo laterale calmo, nessuna fuga isterica. */
   const schivaMezzo = (e, ox_, oz_, vx_, vz_, hw_, dt) => {
     const p = e.m.G.position, v = Math.hypot(vx_, vz_);
-    if (v < 1.6) return false;
+    if (v < 4.5) return false;
     const a = p.x - ox_, b = p.z - oz_, t = (a * vx_ + b * vz_) / (v * v);
-    if (t < -.05 || t > 2.6) return false;
-    const mx = a - vx_ * Math.max(0, t), mz = b - vz_ * Math.max(0, t), m = Math.hypot(mx, mz);
-    const marg = hw_ + 1.45;
-    if (m >= marg) return false;
-    // sceglie la direzione laterale perpendicolare alla traiettoria dell'auto che allontana di più (preferendo il marciapiede)
+    if (t < 0 || t > 1.35) return false;
+    const mx = a - vx_ * t, mz = b - vz_ * t, m = Math.hypot(mx, mz);
+    if (m >= hw_ + .92) return false;
     const lx = -vz_ / v, lz = vx_ / v;
     const lat = a * lx + b * lz, s0 = Math.abs(lat) > .08 ? Math.sign(lat) : (e.side || 1);
-    const forza = t < .85 ? 8.2 : 5.6;
-    e.sosta = 0; e.occhio = Math.max(e.occhio || 0, 1.4); e.fretta = Math.max(e.fretta || 0, 1.6);
+    const forza = t < .6 ? 4.8 : 2.8;
+    e.sosta = 0; e.occhio = Math.max(e.occhio || 0, .9);
     if (!scansa(e, lx * s0, lz * s0, dt, forza)) scansa(e, -lx * s0, -lz * s0, dt, forza);
     return true;
   };
@@ -447,34 +452,32 @@ export function buildLife(city, mobile, fleet, fisica = null) {
       });
 
       siediti(px, pz, dt, ora, pioggia);
-      // ---- Evitamento preventivo e separazione laterale NPC ↔ NPC: mai scontri a loop faccia a faccia
+      // ---- Evitamento calmo e laterale NPC ↔ NPC: si tengono la destra e si superano senza mai incastrarsi né correre
       const attivi = peds.filter(e => e.road && !e.cade && e.yaw != null);
       for (let i = 0; i < attivi.length; i++) {
         const a = attivi[i], pa = a.m.G.position, vicA = Math.hypot(pa.x - px, pa.z - pz) < 75;
         for (let j = i + 1; j < attivi.length; j++) {
           const b = attivi[j], pb = b.m.G.position;
-          if (Math.abs(pa.y - pb.y) > 1.8) continue;
+          if (a.con === b || b.con === a || Math.abs(pa.y - pb.y) > 1.8) continue;
           const dx = pb.x - pa.x, dz = pb.z - pa.z, d2 = dx * dx + dz * dz;
-          if (d2 > 6.76) continue; // controllo fino a 2.6 m di anticipo
+          if (d2 > 4.0) continue; // entro 2.0 m si scostano dolcemente verso la propria destra
           const d = Math.sqrt(d2);
           const sA = Math.sin(a.yaw), cA = Math.cos(a.yaw), sB = Math.sin(b.yaw), cB = Math.cos(b.yaw);
-          if (d < .82) {
-            // spinta prevalentemente laterale (regola della destra) così si superano al primo passo invece di incastrarsi in loop
-            const ux = d > .01 ? dx / d : cA, uz = d > .01 ? dz / d : -sA;
-            const lx = -uz, lz = ux; // perpendicolare per scartare di lato
-            const push = (.82 - d) * .45, lat = .34, vicB = Math.hypot(pb.x - px, pb.z - pz) < 75;
-            const ax = pa.x - ux * push + lx * lat, az = pa.z - uz * push + lz * lat;
-            const bx = pb.x + ux * push - lx * lat, bz = pb.z + uz * push - lz * lat;
-            if (!bloccatoPed(ax, pa.y, az, vicA)) { a.sx += (-ux * push + lx * lat) * .6; a.sz += (-uz * push + lz * lat) * .6; pa.x = ax; pa.z = az; }
-            if (!bloccatoPed(bx, pb.y, bz, vicB)) { b.sx += (ux * push - lx * lat) * .6; b.sz += (uz * push - lz * lat) * .6; pb.x = bx; pb.z = bz; }
-          } else if (a.con !== b && b.con !== a) {
-            // evitamento preventivo fluido: chi viene incontro si sposta leggermente a destra con largo anticipo
+          if (d < .64) {
+            // separazione puramente laterale (mai indietro!) così continuano dritti e si sorpassano in 1 fotogramma
+            const ux = d > .01 ? dx / d : sA, uz = d > .01 ? dz / d : cA;
+            const lx = -uz, lz = ux;
+            const lat = (.64 - d) * .55, vicB = Math.hypot(pb.x - px, pb.z - pz) < 75;
+            const ax = pa.x + lx * lat, az = pa.z + lz * lat;
+            const bx = pb.x - lx * lat, bz = pb.z - lz * lat;
+            if (!bloccatoPed(ax, pa.y, az, vicA)) { a.sx += lx * lat * .5; a.sz += lz * lat * .5; pa.x = ax; pa.z = az; }
+            if (!bloccatoPed(bx, pb.y, bz, vicB)) { b.sx -= lx * lat * .5; b.sz -= lz * lat * .5; pb.x = bx; pb.z = bz; }
+          } else {
             const fronte = sA * sB + cA * cB < -.15 && dx * sA + dz * cA > 0;
-            const corsia = Math.abs(dx * cA - dz * sA) < .95;
+            const corsia = Math.abs(dx * cA - dz * sA) < .80;
             if (fronte && corsia) {
-              const f = d < 1.5 ? 2.6 : 1.5;
-              if (!scansa(a, cA, -sA, dt, f)) scansa(a, -cA, sA, dt, f);
-              if (!scansa(b, cB, -sB, dt, f)) scansa(b, -cB, sB, dt, f);
+              scosta(a, cA, -sA, dt, 1.15);
+              scosta(b, cB, -sB, dt, 1.15);
             }
           }
         }
