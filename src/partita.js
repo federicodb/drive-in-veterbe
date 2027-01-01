@@ -21,7 +21,7 @@ export const DISTINTIVI = [
 export function creaPartita(g) { // g: ciò che offre il gioco (vedi play.js)
   const { memoria, nebbia, city, nav, H, segnali } = g, sfide = creaSfide({ city, nav, H, luoghi: segnali.luoghi, visto: nebbia.visto, memoria }), libero = new URLSearchParams(location.search).has('tutto');
   const missioni = creaMissioni({ city, H, nav, luoghi: segnali.luoghi, sfide, memoria }); let corso = null, giro = 0, vicinoF = -1, daMostrare = [];
-  const d = () => memoria.d, ha = id => libero || id === 'ebike' || id === 'quadri' || id === 'quotidiano' || id === 'uomo1' || d().sbloccati.includes(id), miei = () => Object.keys(MEZZI).filter(ha), chiusi = () => PREMI.filter(p => !ha(p.id));
+  const d = () => memoria.d, ha = id => libero || id === 'ebike' || id === 'quadri' || id === 'quotidiano' || id === 'uomo1' || id === 'franchino' || d().sbloccati.includes(id), miei = () => Object.keys(MEZZI).filter(ha), chiusi = () => PREMI.filter(p => !ha(p.id));
   const x = () => ({ scoperta: nebbia.frazione, luoghi: segnali.scoperti, luoghiTot: segnali.luoghi.length, porte: segnali.luoghi.filter(l => /^Porta /.test(l.n) && segnali.visto(l.n)).length, porteTot: segnali.luoghi.filter(l => /^Porta /.test(l.n)).length });
   function distintivi() { const e = x(); for (const b of DISTINTIVI) { if (d().distintivi[b.id]) continue; const [a, m] = b.q(d(), e); if (m > 0 && a >= m) { d().distintivi[b.id] = Date.now(); daMostrare.push(b); memoria.tocca(); } } if (daMostrare.length && g.avviso(daMostrare[0])) daMostrare.shift(); }
 

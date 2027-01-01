@@ -204,12 +204,11 @@ function scegliMigliore(pt, cand, project, usati) {
   for (const c of cand) {
     const [cx, cz] = project(c.lat, c.lon);
     const d = Math.hypot(cx - pt.x, cz - pt.z);
-    if (d > 26) continue;
+    if (d > 38) continue;
     const da = c.azimuthFoto != null ? angDiff(c.azimuthFoto, pt.azimuth) : 90;
-    if (!c.is360 && c.azimuthFoto != null && da > 55) continue;
-    const penUsato = usati.has(c.id) ? 30 : 0;
-    const pen360 = c.is360 ? 6 : 0;
-    const penAz = c.is360 ? 0 : da * 0.35;
+    const penUsato = usati.has(c.id) ? 60 : 0;
+    const pen360 = c.is360 ? 4 : 0;
+    const penAz = c.is360 ? 0 : da * 0.12;
     const score = d + penAz + pen360 + penUsato;
     if (score < bestScore) {
       bestScore = score;
@@ -230,7 +229,12 @@ async function scarica(url, dest) {
 }
 
 // ---- Main
-const carta = JSON.parse(zlib.gunzipSync(fs.readFileSync(CARTA_BIN)).toString());
+const CARTE_BIN = ['viterbo-carta.bin', 'viterbo-est-carta.bin', 'viterbo-nord-carta.bin']
+  .map(f => path.join(ROOT, 'public/data', f))
+  .filter(f => fs.existsSync(f));
+const carte = CARTE_BIN.map(f => JSON.parse(zlib.gunzipSync(fs.readFileSync(f)).toString()));
+const carta = carte[0];
+const tutteStrade = carte.flatMap(c => c.strade.map(st => ({ st, s: c.s })));
 const la = carta.la, lo = carta.lo, dx = carta.dx || 0, dz = carta.dz || 0, s = carta.s;
 const kx = 111320 * Math.cos(la * Math.PI / 180);
 const project = (lat, lon) => [(lon - lo) * kx + dx, -(lat - la) * 111132 + dz];
@@ -255,11 +259,11 @@ for (let vi = 0; vi < vieList.length; vi++) {
   const nomeVia = vieList[vi];
   const viaSlug = slug(nomeVia);
   const priorita = vi + 1;
-  const segs = carta.strade
-    .filter(st => (st[0] || '').toLowerCase() === nomeVia.toLowerCase())
-    .map(st => anello(st[12], s));
+  const segs = tutteStrade
+    .filter(({ st }) => (st[0] || '').toLowerCase() === nomeVia.toLowerCase())
+    .map(({ st, s: sc }) => anello(st[12], sc));
   if (!segs.length) {
-    console.warn(`[P${priorita}] ${nomeVia}: nessuna geometria trovata in viterbo-carta.bin`);
+    console.warn(`[P${priorita}] ${nomeVia}: nessuna geometria trovata nelle carte`);
     continue;
   }
   const catene = concatena(segs);

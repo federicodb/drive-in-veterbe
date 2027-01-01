@@ -27,7 +27,8 @@ const TIPI = {
   foto: { nome: 'Cartoline', peso: 1, per: m => /piedi|bike|vespa|muscolare/.test(m) },
   salti: { nome: 'Acrobazie', peso: 1.6, per: m => /bmx|skate|pattini|muscolare|ebike/.test(m) },
   pulita: { nome: 'Patente alla mano', peso: 1.1, per: m => classeDi(m) === 'auto' || /vespa|scooter|naked/.test(m) },
-  traversata: { nome: 'Traversata', peso: 1, per: m => m !== 'gatto' && m !== 'piedi' },
+  traversata: { nome: 'Traversata', peso: 1.1, per: m => m !== 'gatto' && m !== 'piedi' },
+  frazioni: { nome: 'Frazioni', peso: 2.1, per: m => m !== 'gatto' && m !== 'piedi' },
   tesoro: { nome: 'Acqua e fuoco', peso: 1, per: m => /piedi|gatto|bike|bmx/.test(m) },
   sorvolo: { nome: 'Sorvolo', peso: 1, per: m => m === 'quadri' },
   taxi: { nome: 'Tassista', peso: 2.4, per: m => TAXI.has(m) },
@@ -38,7 +39,15 @@ const MERCI = ['il pane appena sfornato', 'una torta che non deve arrivare stort
 
 export function creaSfide({ city, nav, H, luoghi, visto, memoria, caso = Math.random }) {
   const R = caso, tra = (a, b) => a + (b - a) * R(), int = (a, b) => Math.floor(tra(a, b + 1)), pesca = l => l[Math.floor(R() * l.length)], mescola = l => { l = [...l]; for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1));[l[i], l[j]] = [l[j], l[i]]; } return l; };
-  const dentro = p => p.x > -1620 && p.x < 1520 && p.z > -1820 && p.z < 1520;
+  const dentro = p => p.x > -1750 && p.x < 4350 && p.z > -2700 && p.z < 1650;
+  const METE_FRAZIONI = [
+    { x: 2135, z: -1015, n: 'La Quercia (Basilica)' },
+    { x: 3945, z: -1039, n: 'Bagnaia (Piazza XX Settembre)' },
+    { x: 3945, z: -905, n: 'Villa Lante (Bagnaia)' },
+    { x: 430, z: -2060, n: 'Santa Barbara' },
+    { x: -380, z: -1280, n: 'Pilastro · Murialdo' },
+    { x: -1245, z: -1785, n: 'San Lazzaro · Cassia Nord' }
+  ];
   const porte = (city.porte || []).filter(p => p.n).map(p => ({ x: p.x, z: p.z, n: p.n })), fermate = (city.carta?.arredi?.bus_stop || []).map(q => ({ x: q[0], z: q[1] }));
   const viaPresso = (x, z) => city.nearRoad(x, z, r => r.n)?.r.n || '', fontane = (city.fountains || []).map(f => ({ x: f[0], z: f[1], n: f[2] || 'Fontana di ' + viaPresso(f[0], f[1]) }));
   const chiese = city.places.filter(p => /^(ex )?chiesa|basilica|cattedrale|santuario/i.test(p[0]) && !/piazza|museo|mura/i.test(p[0])).map(p => ({ n: p[0], x: p[1], z: p[2] }));
@@ -85,6 +94,7 @@ export function creaSfide({ city, nav, H, luoghi, visto, memoria, caso = Math.ra
     salti(s, m) { const b = attorno(s, 220, 520, m); if (!b) return null; const n = int(5, 12); return { tappe: [{ ...b, fa: 'Arrivo' }], salti: n, titolo: n + ' salti', testo: 'Stacca ' + n + ' salti (Spazio) prima di arrivare in ' + b.n + '. Il cronometro conta tutto.' }; },
     pulita(s, m) { const k = passo(m), a = attorno(s, 260 * k, 420 * k, m), b = a && attorno(a, 200 * k, 380 * k, m); return b ? { tappe: [a, { ...b, fa: 'Arrivo' }], vincoli: { urti: 0, limite: m === 'autobus' ? 50 : 55, ztl: true, contromano: true }, titolo: 'Senza un graffio', testo: 'Fino a ' + b.n + ' senza urti, senza contromano, senza entrare in ZTL accesa e senza passare i 50.' } : null; },
     traversata(s, m) { const k = classeDi(m) === 'bici' ? .62 : 1; for (let i = 0; i < 10; i++) { const g = tra(0, 6.283), b = aggancio(s.x + Math.sin(g) * tra(1500, 2600) * k, s.z + Math.cos(g) * tra(1500, 2600) * k, m, 90); if (!b || !b.n || dist(b, s) < 1300 * k) continue; const mezzo = pesca(vicini(luoghi, { x: (s.x + b.x) / 2, z: (s.z + b.z) / 2 }, 600)), c = mezzo && aggancio(mezzo.x, mezzo.z, m, 40, mezzo.n); return { tappe: c && dist(c, s) > 150 && dist(c, b) > 150 ? [c, { ...b, fa: 'Arrivo' }] : [{ ...b, fa: 'Arrivo' }], titolo: 'Da ' + s.n + ' a ' + b.n, testo: 'Da una parte all’altra di Viterbo' + (c ? ', passando da ' + c.n : '') + '.' }; } return null; },
+    frazioni(s, m) { const cand = mescola(METE_FRAZIONI).filter(f => dist(f, s) > 950 && dist(f, s) < 5200); for (const f of cand) { const b = aggancio(f.x, f.z, m, 110, f.n); if (!b) continue; const ritorno = R() < .35 ? [b, { x: s.x, z: s.z, n: s.n, fa: 'Ritorno' }] : [{ ...b, fa: 'Arrivo' }]; return { tappe: ritorno, titolo: 'Frazioni: ' + f.n, testo: (ritorno.length > 1 ? 'Andata e ritorno verso ' : 'Collegamento fino a ') + f.n + '. Percorso lungo e premio alto.' }; } return null; },
     tesoro(s, m) { const b = attorno(s, m === 'gatto' ? 70 : 160, m === 'gatto' ? 160 : 380 * Math.min(1.4, passo(m)), m); return b ? { tappe: [{ ...b, n: 'Tesoro nascosto', fa: 'Cerca' }], nascosta: true, titolo: 'Tesoro nascosto', testo: 'Nessuna freccia e nessuna linea a terra: solo acqua, fuochino e fuoco.' } : null; },
     mura(s, m) { const cx = porte.reduce((a, p) => a + p.x, 0) / porte.length, cz = porte.reduce((a, p) => a + p.z, 0) / porte.length, verso = R() < .5 ? 1 : -1, a0 = Math.atan2(s.x - cx, s.z - cz), l = porte.map(p => ({ p, a: ((Math.atan2(p.x - cx, p.z - cz) - a0) * verso + 12.566) % 6.283 })).sort((a, b) => a.a - b.a), k = int(3, 6), sel = l.filter((_, i) => i % Math.max(1, Math.round(l.length / k)) === 0).map(q => { const d = Math.hypot(q.p.x - cx, q.p.z - cz); return aggancio(q.p.x + (q.p.x - cx) / d * 26, q.p.z + (q.p.z - cz) / d * 26, m, 45, q.p.n); }).filter(Boolean); return sel.length < 3 ? null : { tappe: [...sel, { x: s.x, z: s.z, n: s.n, fa: 'Arrivo' }], titolo: 'Giro delle mura', testo: (verso > 0 ? 'In senso antiorario' : 'In senso orario') + ' da ' + dalle(sel.map(q => q.n)) + ', e ritorno.' }; }
   };
@@ -114,7 +124,7 @@ export function creaSfide({ city, nav, H, luoghi, visto, memoria, caso = Math.ra
       let x = R() * possibili.reduce((a, p) => a + p[1], 0), tipo = possibili[0][0]; for (const [k, w] of possibili) if ((x -= w) <= 0) { tipo = k; break; }
       const buone = [];
       for (let i = 0; i < 8 && buone.length < 3; i++) {
-        const s = attorno(pos, 20, raggio * (giro > 2 ? 2 : 1), m); if (!s) continue; const f = FAI[tipo](s, m); if (!f) continue; const parte = f.parte || s, q = misura(m, [parte, ...f.tappe]); if (!q || q.L > (c === 'auto' || c === 'moto' ? 6500 : c === 'bici' ? 3200 : m === 'gatto' ? 700 : 1900) || q.L < (m === 'gatto' ? 60 : 150)) continue;
+        const s = attorno(pos, 20, raggio * (giro > 2 ? 2 : 1), m); if (!s) continue; const f = FAI[tipo](s, m); if (!f) continue; const parte = f.parte || s, q = misura(m, [parte, ...f.tappe]); const maxL = tipo === 'frazioni' ? 11500 : c === 'auto' || c === 'moto' ? 6500 : c === 'bici' ? 3200 : m === 'gatto' ? 700 : 1900; if (!q || q.L > maxL || q.L < (m === 'gatto' ? 60 : 150)) continue;
         const v = voto(m, tipo, q); if (v < 0) continue; buone.push({ v, f, q, parte });
       }
       buone.sort((a, b) => b.v - a.v);

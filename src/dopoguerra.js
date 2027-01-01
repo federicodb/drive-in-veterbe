@@ -2,28 +2,35 @@
 // Impronte e altezze: carta regionale. Tipo di facciata STIMATO dall'altezza e dalla posizione; il ritmo delle aperture non è rilevato.
 import * as THREE from 'three';
 import { telaio, TR } from './archi.js';
+import { cotto } from './epoche.js';
 const V = (x, y, z) => new THREE.Vector3(x, y, z), lin = h => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; };
-// Assi a grande percorrenza (Via Marconi/Sacrario + grandi viali fuori le mura: Viale Trieste, Capocci, Trento, Garbini, S. Maria in Gradi, Diaz, Baracca, Villanova)
+// Assi a grande percorrenza (Via Marconi/Sacrario + grandi viali di periferia e collegamento verso frazioni)
 const ASSI = [
   [[103.5, -375.6], [44.7, -301.9], [-151.5, -138.1], [-203.4, -118], [-262, -105]],          // Via Marconi / Sacrario
   [[217.2, -393.8], [266.6, 143.2], [254.2, 369.4]],                                          // Viale Raniero Capocci
-  [[250, -520], [520, -680], [920, -820]],                                                     // Viale Trieste
-  [[-180, -540], [-420, -760], [-720, -980]],                                                  // Via Garbini / Cassia Nord
-  [[280, 120], [580, 260], [920, 420]],                                                        // Via Santa Maria in Gradi / Viale Diaz
-  [[30, 460], [180, 740], [340, 1080]],                                                        // Viale Trento / Cassia Sud
+  [[250, -520], [650, -720], [1350, -960], [2100, -1030], [3100, -1040], [3800, -1050]],      // Viale Trieste → Viale Fiume (La Quercia → Bagnaia)
+  [[-180, -540], [-480, -860], [-780, -1250], [-1080, -1720]],                                // Via Garbini / Via Cassia Nord
+  [[-180, -780], [-360, -1060], [-520, -1420], [-220, -1680]],                                // Via del Pilastro / Murialdo / Villanova
+  [[40, -740], [220, -1240], [420, -1820], [520, -2380]],                                     // Via Francesco Baracca / Santa Barbara / Teverina
+  [[-540, -420], [-740, -180], [-820, 180], [-660, 580]],                                     // Circonvallazione Almirante / Strada San Lazzaro
+  [[280, 120], [580, 260], [920, 420]],                                                       // Via Santa Maria in Gradi / Viale Diaz
+  [[30, 460], [180, 740], [340, 1080]],                                                       // Viale Trento / Cassia Sud
 ];
-const TINTE = ['#d9a25e', '#dcaa70', '#e2b88a', '#dcc3a0', '#d8a488', '#e3cfa6'].map(lin), LEGNI = ['#6b4a33', '#8d8577', '#5a4030', '#b9b2a2', '#7a6a52'].map(lin), FERRO = [.05, .052, .056], CLS = [.60, .57, .51], MATTONE = lin('#a8785c');
+const TINTE = ['#d9a25e', '#dcaa70', '#e2b88a', '#dcc3a0', '#d8a488', '#e3cfa6', '#edeae2', '#e6e2d8'].map(lin);
+const CORTINA_D = ['#936752', '#a1735c', '#855c4a', '#a87d63'].map(lin);
+const LEGNI = ['#6b4a33', '#8d8577', '#5a4030', '#b9b2a2', '#7a6a52'].map(lin), FERRO = [.05, .052, .056], CLS = [.60, .57, .51], MATTONE = lin('#a8785c');
 const dist = (x, z) => { let m = 1e9; for (const ASSE of ASSI) for (let i = 1; i < ASSE.length; i++) { const [a, b] = ASSE[i - 1], [c, d] = ASSE[i], u = c - a, w = d - b, t = Math.max(0, Math.min(1, ((x - a) * u + (z - b) * w) / (u * u + w * w))); m = Math.min(m, Math.hypot(x - a - u * t, z - b - w * t)); } return m; };
-/** Palazzo alto e largo su Via Marconi o lungo le grandi arterie fuori le mura: negozi al piano terra, balconi 3D, tapparelle e cornicioni. */
-export const dopoguerra = b => !b.noto && !b.arco && !b.leggero && !b.t['tower:type'] && b.t.building !== 'church' && b.top > 12.2 && b.A > 140 && dist(b.cx, b.cz) < (b.top > 16 ? 90 : 58);
-export const tintaDopoguerra = b => TINTE[b.seed % TINTE.length];
+const fuoriCentro = b => Math.hypot(b.cx, b.cz) > 540;
+/** Palazzo alto e largo su Via Marconi o lungo le grandi arterie fuori le mura: negozi al piano terra, balconi 3D, tapparelle, cortina o intonaco moderno. */
+export const dopoguerra = b => !b.noto && !b.arco && !b.leggero && !b.t['tower:type'] && b.t.building !== 'church' && b.top > 11.2 && b.A > 130 && dist(b.cx, b.cz) < (b.top > 15 ? 105 : 68);
+export const tintaDopoguerra = b => fuoriCentro(b) && (b.seed % 5 === 0 || b.seed % 5 === 1) ? cotto(CORTINA_D[b.seed % CORTINA_D.length]) : TINTE[b.seed % TINTE.length];
 
 /** Lato A→Q con normale n. H quota del suolo. */
 export function facciataDopoguerra(K, b, A, Q, n, y0, H, tint) {
   const l = A.distanceTo(Q), c = A.clone().add(Q).multiplyScalar(.5), g = Math.max(H(A.x, A.z), H(Q.x, Q.z), H(c.x, c.z)), F = telaio(K, c, V(n.z, 0, -n.x), n, g), L = l / 2, T = b.topY - g, giu = y0 - g;
   if (T < 7) return false;
   let s = (b.seed ^ Math.round(l * 97)) >>> 0; const R = () => ((s = Math.imul(s ^ s >>> 15, 2246822519) + 1 >>> 0) / 4294967296);
-  const PT = Math.min(4.2, T * .3), nf = Math.max(1, Math.round((T - PT - .5) / 3.15)), fh = (T - PT - .5) / nf, nc = Math.max(1, Math.round(l / 3.3)), w = l / nc, sb = b.seed, lastra = TR(.80 + sb % 3 * .08), chiaro = tint.map(x => Math.min(1, x * 1.12)), leg = LEGNI[sb % LEGNI.length], u = V(n.z, 0, -n.x);
+  const PT = Math.min(4.2, T * .3), nf = Math.max(1, Math.round((T - PT - .5) / 3.15)), fh = (T - PT - .5) / nf, nc = Math.max(1, Math.round(l / 3.3)), w = l / nc, sb = b.seed, lastra = TR(.80 + sb % 3 * .08), inCortina = tint[0] > 15, chiaro = inCortina ? CLS : tint.map(x => Math.min(1, x * 1.12)), leg = LEGNI[sb % LEGNI.length], u = V(n.z, 0, -n.x);
   const suolo = x => H(c.x + u.x * x, c.z + u.z * x) - g, porta = Math.floor(nc / 2);
   // piano terra: vetrine, serrande e il portone del palazzo
   const terra = [...Array(nc)].map((_, i) => { const x = -L + w * (i + .5), y = suolo(x), v = R(); if (w < 1.9 || y + 3.1 > PT) return null; return i === porta ? { c: x, a: .75, b: y - .05, h: y + 2.55, r: 0, fill: { m: 'door', t: [.16, .11, .07], dep: .55 } }

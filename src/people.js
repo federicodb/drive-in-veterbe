@@ -80,7 +80,62 @@ function vesti(o) {
   const giri = n > 6000 ? 2 : 1; for (let r = 0; r < giri; r++) { const t = sotto.slice(); for (let i = 0; i < I.count; i += 3) { const a = id[I.getX(i)], b = id[I.getX(i + 1)], c = id[I.getX(i + 2)]; if (!(sotto[a] && sotto[b] && sotto[c])) t[a] = t[b] = t[c] = 0; } sotto = t; }
   const t = []; for (let i = 0; i < I.count; i += 3) { const a = I.getX(i), b = I.getX(i + 1), c = I.getX(i + 2); if (!(sotto[id[a]] && sotto[id[b]] && sotto[id[c]])) t.push(a, b, c); } g.userData.tolti = (I.count - t.length) / 3; if (g.userData.tolti) g.setIndex(t);
 }
-export function makePerson(gltf, { tinte, aspetto, ik = null, ombra = true } = {}) {
+/** Applica tratti distintivi 3D al personaggio (es. Franchino: corpulento, capelli bianchi lunghi, barba bianca, occhiali sottili dorati). */
+function applicaTratti(G, B, tratti) {
+  if (tratti !== 'franchino') return;
+  // 1) Corporatura robusta / corpulenta preservando la testa naturale
+  const sc = (nome, x, y, z) => { if (B[nome]) B[nome].scale.multiply(new THREE.Vector3(x, y, z)); };
+  sc('pelvis', 1.22, 1.0, 1.30);
+  sc('spine_01', 1.11, 1.0, 1.16);
+  sc('spine_02', 1.06, 1.0, 1.08);
+  sc('neck_01', 1 / 1.34, 1.0, 1 / 1.48); // compensa la scala del busto così collo e testa restano proporzionati
+  sc('upperarm_l', 1.06, 1.0, 1.12); sc('upperarm_r', 1.06, 1.0, 1.12);
+  // 2) Capelli bianchi/argento lunghi pettinati indietro + barba bianca aderente + occhiali sottili dorati
+  const head = B.head;
+  if (!head) return;
+  G.updateMatrixWorld(true);
+  const hp = head.getWorldPosition(new THREE.Vector3());
+  const acc = new THREE.Group(); acc.name = 'tratti_franchino';
+  acc.position.set(hp.x, hp.y, hp.z);
+  const capMat = new THREE.MeshStandardMaterial({ color: 0xd4d6db, roughness: 0.86, metalness: 0.02 });
+  const barMat = new THREE.MeshStandardMaterial({ color: 0xcfd1d6, roughness: 0.90, metalness: 0.01 });
+  const oroMat = new THREE.MeshStandardMaterial({ color: 0xc6aa68, roughness: 0.24, metalness: 0.85 });
+  const lenteMat = new THREE.MeshStandardMaterial({ color: 0xdce8f4, roughness: 0.08, metalness: 0.15, transparent: true, opacity: 0.24 });
+
+  // Capelli bianchi pettinati indietro (fronte scoperta!) e fluenti dietro le orecchie fino al colletto
+  const calotta = new THREE.Mesh(new THREE.SphereGeometry(0.098, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.56), capMat);
+  calotta.position.set(0, 0.068, -0.036); calotta.scale.set(1.02, 0.88, 1.14); acc.add(calotta);
+  const nuca = new THREE.Mesh(new THREE.CapsuleGeometry(0.072, 0.125, 8, 14), capMat);
+  nuca.position.set(0, -0.012, -0.078); nuca.scale.set(1.22, 1.0, 0.64); nuca.rotation.x = 0.18; acc.add(nuca);
+  // Ciuffi lunghi laterali dietro le orecchie (come nella foto reale)
+  for (const s of [-1, 1]) {
+    const ciuffo = new THREE.Mesh(new THREE.CapsuleGeometry(0.026, 0.115, 6, 10), capMat);
+    ciuffo.position.set(s * 0.088, -0.004, -0.034); ciuffo.rotation.set(0.24, 0, s * -0.14); acc.add(ciuffo);
+    const onda = new THREE.Mesh(new THREE.SphereGeometry(0.030, 10, 8), capMat);
+    onda.position.set(s * 0.086, -0.056, -0.052); onda.scale.set(0.90, 1.15, 1.12); acc.add(onda);
+  }
+  // Barba bianca corta e curata, aderente al mento e alla mascella + baffi
+  const barba = new THREE.Mesh(new THREE.SphereGeometry(0.063, 14, 10), barMat);
+  barba.position.set(0, -0.042, 0.026); barba.scale.set(1.06, 0.86, 0.86); acc.add(barba);
+  const baffi = new THREE.Mesh(new THREE.CapsuleGeometry(0.011, 0.046, 6, 8), barMat);
+  baffi.position.set(0, -0.010, 0.086); baffi.rotation.z = Math.PI / 2; acc.add(baffi);
+  // Occhiali sottili dorati con lenti rotondeggianti ben visibili
+  const yOc = 0.032, zOc = 0.110;
+  for (const s of [-1, 1]) {
+    const cerchio = new THREE.Mesh(new THREE.TorusGeometry(0.021, 0.0026, 8, 20), oroMat);
+    cerchio.position.set(s * 0.031, yOc, zOc); cerchio.scale.set(1.08, 0.92, 1); acc.add(cerchio);
+    const lente = new THREE.Mesh(new THREE.CircleGeometry(0.020, 18), lenteMat);
+    lente.position.set(s * 0.031, yOc, zOc); lente.scale.set(1.08, 0.92, 1); acc.add(lente);
+    const asta = new THREE.Mesh(new THREE.BoxGeometry(0.003, 0.003, 0.12), oroMat);
+    asta.position.set(s * 0.054, yOc + 0.002, zOc - 0.060); acc.add(asta);
+  }
+  const ponte = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.003, 0.003), oroMat);
+  ponte.position.set(0, yOc + 0.004, zOc + 0.002); acc.add(ponte);
+  acc.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+  G.add(acc); head.attach(acc);
+}
+
+export function makePerson(gltf, { tinte, aspetto, ik = null, ombra = true, tratti = null } = {}) {
   const G = new THREE.Group(), R = clone(gltf.scene); G.add(R);
   const L = [], B = {}, mats_ = [];
   let mat = null, dati = null;
@@ -94,6 +149,7 @@ export function makePerson(gltf, { tinte, aspetto, ik = null, ombra = true } = {
     }
   });
   G.updateMatrixWorld(true); mats_.forEach(vesti); if (aspetto) mats_.forEach(parti);
+  if (tratti) applicaTratti(G, B, tratti);
   let lod = -1;
   const setLod = n => { if (n !== lod) { lod = n; L.forEach((o, i) => o.visible = i === n); } };
   setLod(0);

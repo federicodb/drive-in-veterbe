@@ -203,10 +203,14 @@ export async function start(data) {
   { let agg = false; for (const id in MEZZI) if (!memoria.d.sbloccati.includes(id)) { memoria.d.sbloccati.push(id); agg = true; } if (agg) memoria.tocca(); }
   const legge = creaLegge(memoria); let partita = null, plancia = null, bottega = null;
   if (!PERSONE[scelte.persona]) scelte.persona = 'uomo1';
-  const [gNuove, gScooter, gElettrici, gCaschi, gParco, gMoto, gBici, gente] = await Promise.all([loadModel('nuove'), loadModel('scooter'), loadModel('elettrici'), loadModel('caschi').catch(() => null), loadModel('parco'), loadModel('moto'), loadModel('bici'), loadPeople(['uomo1', scelte.persona])]);
+  const modPersona = id => PERSONE[id]?.modello || id;
+  const caricaPersona = async id => { const m = modPersona(id); const q = await loadPeople([m]); gente[id] = q[m]; return q[m]; };
+  const [gNuove, gScooter, gElettrici, gCaschi, gParco, gMoto, gBici, gente] = await Promise.all([loadModel('nuove'), loadModel('scooter'), loadModel('elettrici'), loadModel('caschi').catch(() => null), loadModel('parco'), loadModel('moto'), loadModel('bici'), loadPeople([...new Set(['uomo1', modPersona(scelte.persona)])])]);
+  if (PERSONE[scelte.persona]?.modello) gente[scelte.persona] = gente[modPersona(scelte.persona)];
   // chi si interpreta: personaggio e abito scelti nel guardaroba, uguali a piedi e su ogni mezzo
   const veste = () => (ABITI[scelte.abito] || ABITI.quotidiano), fascia = (M, a = veste()) => { if (a.facchino) return vestiFacchino(M); const c = a.fascia; if (!c) return M; const B = new Builder(), n = 22, giro = (y, r) => Array.from({ length: n + 1 }, (_, i) => { const a = i / n * 6.2832; return V(Math.sin(a) * .172 * r, y, Math.cos(a) * .128 * r + .008); }); B.tube(giro(1.035, 1), .021, 'paint', 7, 1, 1.5).tube(giro(1.075, .985), .021, 'paint', 7, 1, 1.5).tube([V(.165, 1.04, .03), V(.185, .90, .05), V(.18, .74, .045)], [.020, .026, .030], 'paint', 7, .5, 1.4); const o = new THREE.Mesh(B.geometry(), vehicleMaterial(c)); o.castShadow = true; M.G.updateMatrixWorld(true); M.G.add(o); M.bones.pelvis.attach(o); return M; };
-  const io = (o = {}) => fascia(makePerson(gente[scelte.persona] || gente.uomo1, { ...o, tinte: { ...o.tinte, ...veste().tinte }, aspetto: { ...o.aspetto, ...veste().aspetto } }));
+  const tintePersona = (id, ab) => ({ ...(PERSONE[id]?.tinte || {}), ...(ab?.tinte || {}) });
+  const io = (o = {}) => fascia(makePerson(gente[scelte.persona] || gente.uomo1, { ...o, tinte: { ...tintePersona(scelte.persona, veste()), ...o.tinte }, aspetto: { ...o.aspetto, ...veste().aspetto }, tratti: PERSONE[scelte.persona]?.tratti || null }));
   // le auto nuove arrivano leggere (traffico e soste); il modello da guidare si carica in sottofondo, uno alla volta, dopo l'avvio
   const leggere = new Set(), arrivi = {}, dettaglia = c => leggere.has(c) ? arrivi[c] ||= loadModel('auto/' + c).then(g => { usaElettrici(g); leggere.delete(c); }, e => { delete arrivi[c]; console.warn('modello', c, e); throw e; }) : Promise.resolve();
   if (gCaschi) usaCaschi(daBlender(gCaschi)); useCarLibrary(gParco, true); usaElettrici(gElettrici); usaElettrici(gScooter); usaElettrici(gNuove); { const mia = MEZZI[scelte.auto]?.corpo; for (const k in CARR) if (k.endsWith('_b') && !CARR[k.slice(0, -1) + 'a']) { CARR[k.slice(0, -1) + 'a'] = CARR[k]; leggere.add(k.slice(0, -2)); } if (leggere.has(mia)) await dettaglia(mia).catch(() => {}); } usaScooter(); mettiMotoInSosta(); mezziDiStrada(gente);
@@ -1953,7 +1957,7 @@ export async function start(data) {
   /** Dal garage o come premio: si usa subito. */
   async function scegli(id, sali = false) {
     if (MEZZI[id]) { const m = MEZZI[id].classe; P[m].monta(id); memoria.d.scelte[m] = id; if (sali || mode === m) { if (mode !== m) switchMode(m); else enter(m); } }
-    else { if (PERSONE[id]) { gente[id] ||= (await loadPeople([id]))[id]; memoria.d.scelte.persona = id; } else memoria.d.scelte.abito = id; for (const k of ['piedi', 'moto', 'bici']) P[k].vesti(); if (mode) P[mode].show?.(true); }
+    else { if (PERSONE[id]) { gente[id] ||= await caricaPersona(id); memoria.d.scelte.persona = id; } else memoria.d.scelte.abito = id; for (const k of ['piedi', 'moto', 'bici']) P[k].vesti(); if (mode) P[mode].show?.(true); }
     memoria.tocca(300); chiavi();
   }
   /** Porta il giocatore al punto di partenza di una sfida, rivolto verso la prima tappa. */
@@ -1988,14 +1992,14 @@ export async function start(data) {
       /** Ritratto in miniatura del mezzo o del personaggio, disegnato con lo stesso motore mentre il gioco è in pausa. */
       modo: () => mode,
       /** Miniatura già pronta: indirizzo e, se il mezzo è riverniciato, il segno che va ridisegnato. */
-      foto: id => MEZZI[id] ? { url: `${import.meta.env?.BASE_URL ?? '/'}assets/miniature/${id}.webp`, tinta: !!vernici[id] } : id === 'piedi' ? { url: `${import.meta.env?.BASE_URL ?? '/'}assets/miniature/${scelte.persona}.webp` } : (PERSONE[id] ? scelte.abito === 'quotidiano' || !ABITI[scelte.abito] : ABITI[id] && scelte.persona === 'uomo1') ? { url: `${import.meta.env?.BASE_URL ?? '/'}assets/miniature/${id}.webp` } : null,
+      foto: id => MEZZI[id] ? { url: `${import.meta.env?.BASE_URL ?? '/'}assets/miniature/${id}.webp`, tinta: !!vernici[id] } : id === 'piedi' ? (PERSONE[scelte.persona]?.tratti ? null : { url: `${import.meta.env?.BASE_URL ?? '/'}assets/miniature/${scelte.persona}.webp` }) : (PERSONE[id] ? !PERSONE[id].tratti && (scelte.abito === 'quotidiano' || !ABITI[scelte.abito]) : ABITI[id] && scelte.persona === 'uomo1') ? { url: `${import.meta.env?.BASE_URL ?? '/'}assets/miniature/${id}.webp` } : null,
       ritratto(id, cv) {
-        const cotta = MEZZI[id] ? !vernici[id] : PERSONE[id] ? scelte.abito === 'quotidiano' || !ABITI[scelte.abito] : ABITI[id] && scelte.persona === 'uomo1';
+        const cotta = MEZZI[id] ? !vernici[id] : PERSONE[id] ? !PERSONE[id].tratti && (scelte.abito === 'quotidiano' || !ABITI[scelte.abito]) : ABITI[id] && scelte.persona === 'uomo1';
         if (cotta && !ritratti.has('foto ' + id)) { const im = new Image(); im.src = `${import.meta.env?.BASE_URL ?? '/'}assets/miniature/${id}.webp`; return im.decode().then(() => { ritratti.set('foto ' + id, im); return this.ritratto(id, cv); }, () => { ritratti.set('foto ' + id, null); return this.ritratto(id, cv); }); }      // le immagini pronte arrivano subito; se una manca si disegna sul momento
         const pronta = cotta && ritratti.get('foto ' + id); if (pronta) { cv.width = pronta.naturalWidth; cv.height = pronta.naturalHeight; cv.getContext('2d').drawImage(pronta, 0, 0); return true; }
         const chiave = id + (MEZZI[id] ? '' : scelte.persona + scelte.abito); let img = ritratti.get(chiave);
         if (!img && id === 'gatto') { const G = micio.G, pa = G.parent, ps = G.position.clone(), qs = G.quaternion.clone(), vs = G.visible, g = new THREE.Group(); G.position.set(0, 0, 0); G.quaternion.identity(); G.visible = true; g.add(G); img = fotografa({ g, h: .4, l: .62 }); pa ? pa.add(G) : g.remove(G); G.position.copy(ps); G.quaternion.copy(qs); G.visible = vs; ritratti.set(chiave, img); }
-        if (!img && PERSONE[id] && !gente[id]) return loadPeople([id]).then(q => { gente[id] ||= q[id]; return this.ritratto(id, cv); });
+        if (!img && PERSONE[id] && !gente[id]) return caricaPersona(id).then(() => this.ritratto(id, cv));
         if (!img && leggere.has(MEZZI[id]?.corpo)) return dettaglia(MEZZI[id].corpo).then(() => this.ritratto(id, cv), () => false);
         if (!img) { const o = modellino(id); if (!o) return false; img = fotografa(o); ritratti.set(chiave, img); }
         cv.width = img.width; cv.height = img.height; cv.getContext('2d').drawImage(img, 0, 0); return true;
@@ -2010,7 +2014,7 @@ export async function start(data) {
   const modellino = id => { const o = modellinoGrezzo(id); if (o && MEZZI[id]) vernicia(o.g, vernici[id]); return o; };
   function modellinoGrezzo(id) {
     const m = MEZZI[id]; if (id === 'quadri') { const o = droneModel(); o.gira(0, 0); return { g: o.G, h: 2.1, l: 4.6 }; } if (m?.classe === 'auto') { const o = corpoAuto(id, m), S = misure(m.corpo); o.wheels.forEach((w, i) => { const a = i < 2; w.position.set(S.uno && a ? 0 : (i % 2 ? 1 : -1) * S.track, S.R - .57, a ? S.wf : S.wr); o.G.add(w); }); o.G.position.y = .57; const g = new THREE.Group(); g.add(o.G); return { g, h: S.H, l: S.L }; }
-    if (PERSONE[id] && !gente[id]) return null; const p = MEZZI[id] ? io() : fascia(makePerson(gente[PERSONE[id] ? id : scelte.persona], { tinte: ABITI[id]?.tinte || veste().tinte, aspetto: (ABITI[id] || veste()).aspetto || {} }), ABITI[id] || veste());
+    if (PERSONE[id] && !gente[id]) return null; const pId = PERSONE[id] ? id : scelte.persona, ab = ABITI[id] || veste(), p = MEZZI[id] ? io() : fascia(makePerson(gente[pId], { tinte: tintePersona(pId, ab), aspetto: ab.aspetto || {}, tratti: PERSONE[pId]?.tratti || null }), ab);
     if (m) { const o = m.classe === 'moto' ? motoDi(id, p) : telaioBici(id, p); if (id === 'skate' || id === 'pattini') o.G.traverse(q => { if (q.geometry?.type === 'SphereGeometry') q.visible = false; }); if (id === 'pattini') return { g: o.G, h: 1.9, l: .9 }; p.G.visible = !!self.__pilota; /* in vetrina si guarda il mezzo, non chi lo guida */ return { g: o.G, h: 1.75, l: 1.9 }; } const g = new THREE.Group(); g.add(p.G); for (let i = 0; i < 12; i++) p.animate(0, 0, false, .05, 1 + i * .05); return { g, h: 1.85, l: .8 };
   }
   /** Sala di posa: pannelli luminosi che scorrono sulla lamiera, fondo sfumato e ombra a terra. Le miniature già pronte in assets/miniature nascono da qui (tools/miniature.mjs). */

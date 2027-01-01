@@ -49,8 +49,8 @@ export function buildLife(city, mobile, fleet, fisica = null) {
       const k = d > 0 ? e.i : e.i - 1, l = Math.hypot(vx, vz) || 1;
       for (const lato of [1, -1]) {
         const ql = qualita(e.r, k, lato); if (!ql && !ent.ribelle) continue; const m = Math.min(.45, 1.5 / l), t = d > 0 ? m : 1 - m, [X, Z] = dove(e.r, k, t, lato), D = Math.hypot(X - x, Z - z); if (D > 26 || !sgombro(x, z, X, Z)) continue;
-        const strada = libero(r) && libero(e.r) ? 0 : carreggiata(x, z, X, Z); let peso = [.05, .5, 2][ql] * (1.2 + c), via = [[X, Z]];
-        if (strada > 1.6) { const w = zebraPresso(x, z, 9); if (w && Math.hypot(w[2][0] - X, w[2][1] - Z) < 9) via = [w[1], w[2], [X, Z]]; else if (ent.ribelle) peso *= .6; else if (strada < 7.5 && !(GROSSA.test(r.kind) && GROSSA.test(e.r.kind))) peso *= .12; else continue; }   // si attraversa sulle strisce; dove non ci sono, solo le vie strette
+        const strada = libero(r) && libero(e.r) ? 0 : carreggiata(x, z, X, Z); let peso = [.02, .22, 2.6][ql] * (1.2 + c), via = [[X, Z]];
+        if (strada > 1.6) { const w = zebraPresso(x, z, 14); if (w && Math.hypot(w[2][0] - X, w[2][1] - Z) < 14) via = [w[1], w[2], [X, Z]]; else if (strada < 4.2 && city.inCentro?.(x, z) && !GROSSA.test(r.kind) && !GROSSA.test(e.r.kind)) peso *= .04; else continue; }   // si attraversa quasi esclusivamente sulle strisce pedonali; niente tagli in mezzo alla carreggiata
         o.push({ r: e.r, dir: d, idx: k, t, lato, via, peso: peso / (1 + D * .12) * (ent.viste?.includes(e.r) ? .02 : 1) });   // non si gira in tondo: le vie già percorse non vengono ripetute
       }
     }
@@ -77,7 +77,7 @@ export function buildLife(city, mobile, fleet, fisica = null) {
       const { r, i: idx } = list[Math.random() * list.length | 0], t = Math.random(), a = r.p[idx], b = r.p[idx + 1];
       const x = a[0] + (b[0] - a[0]) * t, z = a[1] + (b[1] - a[1]) * t, d = Math.hypot(x - px, z - pz);
       if (d < minR || d > maxR || inVista(x, z)) continue;
-      const qa = qualita(r, idx, 1), qb = qualita(r, idx, -1), q = Math.max(qa, qb); if (!q || q === 1 && Math.random() < .6) continue;      // si nasce sui marciapiedi
+      const qa = qualita(r, idx, 1), qb = qualita(r, idx, -1), q = Math.max(qa, qb); if (!q || q === 1 && Math.random() < .92) continue;      // si nasce quasi esclusivamente sui marciapiedi e aree pedonali
       return { r, idx, t, dir: Math.random() < .5 ? 1 : -1, lato: qa === qb ? Math.random() < .5 ? 1 : -1 : qa > qb ? 1 : -1 };
     }
     return null;
@@ -104,6 +104,12 @@ export function buildLife(city, mobile, fleet, fisica = null) {
     { x: -201.5, z: -522.0, a: .6, tipo: 'dehors', coperto: false },
   ];
   const inZonaMulti = (x, z) => x > -265 && x < 10 && z > -565 && z < -145; // San Faustino, Piazza della Rocca, Sacrario, Porta Fiorentina, Chalet
+  // Zone reali di jogging a Viterbo: Capretta, Mazzetta, Murialdo e Viale Trieste
+  const inZonaCorsa = (x, z) =>
+    (x > -140 && x < 680 && z > -2450 && z < -1450) || // Capretta / Santa Barbara sud
+    (x > 520 && x < 1550 && z > -560 && z < 260) ||    // Mazzetta (Via Monte Amiata / Cervino)
+    (x > -520 && x < 320 && z > -1580 && z < -760) ||  // Murialdo / Ellera
+    (x > 180 && x < 1750 && z > -1320 && z < -520);    // Viale Trieste verso La Quercia
   // medie del mese a Viterbo (STIMATE, climatologia 1991-2020 arrotondata): decidono solo come si veste la gente
   const gradi = () => [6, 7, 10, 13, 17, 22, 25, 25, 20, 16, 10, 7][new Date(calendario.giorno).getUTCMonth()];
   /** Chi ricompare è un'altra persona: abiti, statura e portamento nuovi sullo stesso corpo (con demografia reale del quartiere). */
@@ -114,7 +120,11 @@ export function buildLife(city, mobile, fleet, fisica = null) {
     const z_ = forzaZona || (inZonaMulti(x, z) ? 'multi' : null);
     const C = comparsa(e.nome, nuovi++, e.altezza, gradi(), z_);
     e.m.tinge(C.tinte); e.m.vesti(C.aspetto); e.m.G.scale.setScalar(C.scala);
-    if (!e.C.corre && !C.corre && e.C.cammina !== 'bastone') e.v = C.v;
+    // Jogging concentrato in zona Capretta, Mazzetta, Murialdo e Viale Trieste; rarissimo altrove
+    const jog = !e.amico && !e.con && e.C.cammina !== 'bastone' && (inZonaCorsa(x, z) ? Math.random() < .34 : Math.random() < .025);
+    e.correOra = jog;
+    if (jog) { e.v = 2.75 + Math.random() * .65; e.sosta = 0; }
+    else if (e.C.cammina !== 'bastone') e.v = Math.min(C.v, 1.55);
     e.I = indole(Math.random, e.C.curvo > 0); e.gn = null; e.etnia = C.etnia;
     // Se cammina in gruppo/coppia in zona San Faustino / Rocca / Sacrario, il compagno appartiene spesso alla stessa cerchia
     if (e.amico && C.etnia) rinasce(e.amico, x, z, C.etnia);
@@ -270,17 +280,37 @@ export function buildLife(city, mobile, fleet, fisica = null) {
     if (ent.tx !== undefined) { const jx = ent.tx - x, jz = ent.tz - z; if (Math.hypot(jx, jz) > .12 + ent.speed * dt * 2) { ent.ex += jx; ent.ez += jz; } }
     ent.tx = x; ent.tz = z; { const l = Math.hypot(ent.ex, ent.ez), k = l > 1e-4 ? Math.max(0, 1 - Math.min(l * (1 - Math.exp(-dt * 2.6)), 1.1 * dt) / l) : 0; ent.ex *= k; ent.ez *= k; x += ent.ex; z += ent.ez; }
 
-    // strisce lungo la via: ogni tanto si passa dall'altra parte. Chi è fuori dagli schemi taglia dove capita.
-    if (!libero(r) && !ent.con) { const w = zebraPresso(x, z, 1.9); ent.estro -= dt; let l = null;
-      if (w && ent.zeb !== w[0].k) { ent.zeb = w[0].k; if (Math.random() < .4) l = [w[1], w[2]]; } else if (!w) ent.zeb = -1;
-      if (!l && ent.ribelle && ent.estro < 0) { ent.estro = 25 + Math.random() * 40; l = []; }
-      if (l) { const [X, Z] = dove(r, ent.idx, ent.t, -ent.side), q = l.length ? l[1] : [x, z]; if (Math.hypot(X - q[0], Z - q[1]) < (l.length ? 5 : 13) && (qualita(r, ent.idx, -ent.side) || ent.ribelle) && sgombro(x, z, X, Z)) { ent.side = -ent.side; ent.ex = ent.ez = 0; ent.tra = { x, z, l: [...l.map(q => [...q]), [X, Z]], yaw: ent.yaw }; } } }
+    // strisce lungo la via: si attraversa esclusivamente sulle strisce pedonali
+    if (!libero(r) && !ent.con) { const w = zebraPresso(x, z, 2.2); let l = null;
+      if (w && ent.zeb !== w[0].k) { ent.zeb = w[0].k; if (Math.random() < .42) l = [w[1], w[2]]; } else if (!w) ent.zeb = -1;
+      if (l) { const [X, Z] = dove(r, ent.idx, ent.t, -ent.side), q = l[1]; if (Math.hypot(X - q[0], Z - q[1]) < 6 && qualita(r, ent.idx, -ent.side) > 0 && sgombro(x, z, X, Z)) { ent.side = -ent.side; ent.ex = ent.ez = 0; ent.tra = { x, z, l: [...l.map(q => [...q]), [X, Z]], yaw: ent.yaw }; } } }
     return chiudi(x, z, Math.atan2(ddx * ent.dir, ddz * ent.dir), r);
   }
 
   // ---- incontri ravvicinati. g: chi guida il giocatore { x, z, yaw, vx, vz, hw, hl, mezzo }
   let eventi = { investito() {} };
-  const scansa = (e, dx, dz, dt) => { const X = e.m.G.position.x + dx * 1.2, Z = e.m.G.position.z + dz * 1.2; if (city.solidAt(X, Z)) return false; e.sx += dx * dt * 3.4; e.sz += dz * dt * 3.4; e.salta = .25; return true; };
+  const scansa = (e, dx, dz, dt, forza = 3.8) => {
+    const X = e.m.G.position.x + dx * 1.15, Z = e.m.G.position.z + dz * 1.15;
+    if (city.solidAt(X, Z)) return false;
+    e.sx += dx * dt * forza; e.sz += dz * dt * forza; e.salta = Math.max(e.salta || 0, .35); return true;
+  };
+  /** Istinto naturale di evitare qualsiasi auto/mezzo in corsa (sia del giocatore che del traffico) prima di essere investiti. */
+  const schivaMezzo = (e, ox_, oz_, vx_, vz_, hw_, dt) => {
+    const p = e.m.G.position, v = Math.hypot(vx_, vz_);
+    if (v < 1.6) return false;
+    const a = p.x - ox_, b = p.z - oz_, t = (a * vx_ + b * vz_) / (v * v);
+    if (t < -.05 || t > 2.6) return false;
+    const mx = a - vx_ * Math.max(0, t), mz = b - vz_ * Math.max(0, t), m = Math.hypot(mx, mz);
+    const marg = hw_ + 1.45;
+    if (m >= marg) return false;
+    // sceglie la direzione laterale perpendicolare alla traiettoria dell'auto che allontana di più (preferendo il marciapiede)
+    const lx = -vz_ / v, lz = vx_ / v;
+    const lat = a * lx + b * lz, s0 = Math.abs(lat) > .08 ? Math.sign(lat) : (e.side || 1);
+    const forza = t < .85 ? 8.2 : 5.6;
+    e.sosta = 0; e.occhio = Math.max(e.occhio || 0, 1.4); e.fretta = Math.max(e.fretta || 0, 1.6);
+    if (!scansa(e, lx * s0, lz * s0, dt, forza)) scansa(e, -lx * s0, -lz * s0, dt, forza);
+    return true;
+  };
   function reagisci(e, g, dt) {
     const p = e.m.G.position; if (Math.abs(p.y - g.y) > 2.2) return;   // chi è sulla via sopra la galleria
     let a = p.x - g.x, b = p.z - g.z; const v = Math.hypot(g.vx, g.vz);
@@ -292,8 +322,9 @@ export function buildLife(city, mobile, fleet, fisica = null) {
           const auto_ = g.hw > .6, dx = g.vx / v, dz = g.vz / v, vy = auto_ ? Math.min(3.4, r * .16) : .3, alto = auto_ ? .68 : 1.02, R = eventi.lancia?.(e.m, { vel: { x: dx * r + c * sb, y: vy, z: dz * r - s * sb }, om: Math.max(-5, Math.min(5, (alto - .95) * r / .23)), dv: r, resta: Math.min(12, 1 + .7 * r), yaw: e.yaw }, { x: dx, z: dz });
           e.cade = R ? { R, x: p.x, z: p.z, dv: r } : corpo({ x: p.x, z: p.z, y: p.y, vx: dx * r + c * sb, vz: dz * r - s * sb, vy, alto, yaw: e.yaw, dv: r }); eventi.investito(e, v); return; }
         const d = Math.sign(la) || 1; e.sx += c * d * dt * 2; e.sz -= s * d * dt * 2;
-      } else if (v > 2.2) { const t = (a * g.vx + b * g.vz) / (v * v), mx = a - g.vx * t, mz = b - g.vz * t, m = Math.hypot(mx, mz); // passerà vicino entro poco più di un secondo: ci si butta di lato
-        if (t > 0 && t < 1.25 && m < g.hw + .75) { const k = m > .05 ? [mx / m, mz / m] : [g.vz / v, -g.vx / v]; if (!scansa(e, k[0], k[1], dt)) scansa(e, -k[0], -k[1], dt); } }
+      } else if (v > 1.6) {
+        schivaMezzo(e, g.x, g.z, g.vx, g.vz, g.hw, dt);
+      }
     } else { const d = Math.hypot(a, b); if (d < .62 && d > .01) { const k = (.62 - d) / d; e.sx += a * k * Math.min(1, dt * 14); e.sz += b * k * Math.min(1, dt * 14); } }
   }
   /** Chi è a terra: scivola, resta giù qualche secondo, si rialza e riprende la sua strada. */
@@ -336,11 +367,11 @@ export function buildLife(city, mobile, fleet, fisica = null) {
 
       tempo += dt; giro++;
       peds.forEach((e, i) => {
-        // ogni tanto ci si ferma (chiacchiere, vetrina, telefono); in coppia può nascere un litigio o un abbraccio spontaneo
+        // ogni tanto ci si ferma (chiacchiere, vetrina, telefono); chi fa jogging non si ferma a caso
         if (e.sosta > 0) {
           e.sosta -= dt;
           if (e.scenaT > 0) { e.scenaT -= dt; if (e.scenaT <= 0) { e.scena = null; if (e.amico) e.amico.scena = null; } }
-        } else if ((e.prossima -= dt) < 0) {
+        } else if (!e.correOra && (e.prossima -= dt) < 0) {
           e.sosta = (4 + Math.random() * 8) * e.C.pausa * (e.amico ? 1.8 : 1);
           e.prossima = 25 + Math.random() * 55;
           if (e.amico && !e.amico.cade) {
@@ -353,8 +384,18 @@ export function buildLife(city, mobile, fleet, fisica = null) {
         if (e.lascia) { if (!e.cade && e.road && Math.hypot(e.sx || 0, e.sz || 0) < 1.5) scansa(e, e.lascia.x, e.lascia.z, dt * .5); e.sosta = Math.min(e.sosta, .3); e.lascia = null; }
         if (e.via_) { if (!e.cade && e.road) scansa(e, e.via_.x, e.via_.z, dt); if ((e.via_.t -= dt) < 0) e.via_ = null; }
         if (e.cade) { e.tra = null; caduto(e, dt, g); const M = e.m, d = Math.hypot(M.G.position.x - px, M.G.position.z - pz); M.G.visible = d < 175; if (e.cade?.R) return; M.animate(0, e.phase, false, dt, tempo + i, 0, 0); if (e.cade && d < 60) abbandona(M, e.cade); return; }
-        // non si mette piede in strada davanti a un'auto che arriva
-        let cede = false; if (e.road && e.yaw != null) { const p = e.m.G.position, s = Math.sin(e.yaw) * 1.1, c = Math.cos(e.yaw) * 1.1; for (const o of traffico.ost) { const v = Math.hypot(o.vx, o.vz); if (!o.c || v < 1.2) continue; const a = p.x + s - o.x, b = p.z + c - o.z, t = (a * o.vx + b * o.vz) / v; if (t < 0 || t > 3 + v * 1.3) continue; const l = (a * o.vz - b * o.vx) / v, l0 = ((p.x - o.x) * o.vz - (p.z - o.z) * o.vx) / v; if (Math.abs(l) < 1.7 && Math.abs(l0) >= Math.abs(l) && Math.abs(l0) > 1.25) { cede = !(e.ribelle && e.tra); break; } } }
+        // non si mette piede in strada davanti a un'auto che arriva, e si schivano istintivamente le auto in corsa del traffico
+        let cede = false;
+        if (e.road && e.yaw != null) {
+          const p = e.m.G.position, s = Math.sin(e.yaw) * 1.1, c = Math.cos(e.yaw) * 1.1;
+          for (const o of traffico.ost) {
+            const v = Math.hypot(o.vx, o.vz); if (!o.c || v < 1.2) continue;
+            if (Math.hypot(p.x - o.x, p.z - o.z) < 28 && v > 2.2) schivaMezzo(e, o.x, o.z, o.vx, o.vz, o.hw || .95, dt);
+            const a = p.x + s - o.x, b = p.z + c - o.z, t = (a * o.vx + b * o.vz) / v; if (t < 0 || t > 3.5 + v * 1.4) continue;
+            const l = (a * o.vz - b * o.vx) / v, l0 = ((p.x - o.x) * o.vz - (p.z - o.z) * o.vx) / v;
+            if (Math.abs(l) < 1.9 && Math.abs(l0) >= Math.abs(l) && Math.abs(l0) > 1.2) { cede = true; break; }
+          }
+        }
         e.occhio = Math.max(0, e.occhio - dt); e.fretta = Math.max(0, e.fretta - dt);
         e.salta = Math.max(0, (e.salta || 0) - dt); const vuole = e.salta > 0 ? 3.4 : (e.sosta > 0 && !e.tra) || cede ? 0 : e.fretta > 0 ? Math.max(e.v * 1.7, 2.2) : e.v * (1 + .10 * Math.sin(tempo * .21 + i * 2.3) + .06 * Math.sin(tempo * .57 + i)); if (!e.con) e.speed += (vuole - e.speed) * (1 - Math.exp(-dt * 4));
         const res = e.con ? accanto(e, dt) : stepEntity(e, dt, px, pz, 115); if (e.con && !res) togli(e);
@@ -386,7 +427,7 @@ export function buildLife(city, mobile, fleet, fisica = null) {
           }
         } else e.bloccoT = 0;
         e.appenaNato = false;
-        M.G.position.set(nx, (city.quota || H)(nx, nz, e.road), nz); M.G.rotation.set(0, e.yaw, 0); if (g && Math.hypot(nx - g.x, nz - g.z) < 32) { reagisci(e, g, dt); if (e.cade) return; }
+        M.G.position.set(nx, (city.quota || H)(nx, nz, e.road), nz); M.G.rotation.set(0, e.yaw, 0); if (g && Math.hypot(nx - g.x, nz - g.z) < 42) { reagisci(e, g, dt); if (e.cade) return; }
         const vista = d < 14 || (d < 175 * Math.max(.7, VISTA.q) && (!VISTA.v || VISTA.v.basso(res.x, res.z))); M.G.visible = vista;   // dietro le case si cammina, ma non si disegna né si anima
         M.setLod(d < 5 && !mobile ? 0 : d < (mobile ? 16 : 26) ? 1 : 2);
         M.L[M.lod].castShadow = d < (mobile ? 18 : 40);

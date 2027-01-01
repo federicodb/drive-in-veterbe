@@ -82,7 +82,9 @@ export const ABITI = {
   estate: { nome: 'Lino chiaro', nota: 'Lino chiaro, per le sere d’estate sedute in piazza', premio: true, tinte: { sopra: 0xe8dcc2, sotto: 0xa99472 } }
 };
 export const PERSONE = {
-  uomo1: { nome: 'Marco', nota: 'Il tuo primo personaggio: conosce ogni scorciatoia' }, donna1: { nome: 'Giulia', nota: 'Passo svelto: a piedi arriva prima di chi guida', premio: true }, uomo2: { nome: 'Dario', nota: 'Mai di fretta, eppure è sempre il primo al bar', premio: true },
+  uomo1: { nome: 'Marco', nota: 'Il tuo primo personaggio: conosce ogni scorciatoia' },
+  franchino: { nome: 'Franchino', nota: 'Corpulento, capelli bianchi lunghi, barba bianca e occhiali: un’istituzione a Viterbo', modello: 'uomo5', tinte: { sopra: 0x101114, sotto: 0x131417, capelli: 0xe6e7ea }, tratti: 'franchino' },
+  donna1: { nome: 'Giulia', nota: 'Passo svelto: a piedi arriva prima di chi guida', premio: true }, uomo2: { nome: 'Dario', nota: 'Mai di fretta, eppure è sempre il primo al bar', premio: true },
   donna2: { nome: 'Rosa', nota: 'Saluta tutti per nome e non sbaglia un vicolo', premio: true }, uomo3: { nome: 'Elio', nota: 'Cammina tanto e parla poco: guarda tutto, però', premio: true }, uomo4: { nome: 'Sante', nota: 'Racconta la città a chiunque gli stia accanto', premio: true }
 };
 /** Ogni voce sbloccabile con la sua famiglia: { id, fam, nome, nota, classe? } */

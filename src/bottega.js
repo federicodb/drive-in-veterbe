@@ -4,9 +4,16 @@ import { MEZZI, ABITI } from './catalogo.js';
 import { CON_ADAS, ELABORABILI, componenti, elaborato, numeri } from './officina.js';
 const $ = i => document.getElementById(i), el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
 export const euro = n => (Number.isInteger(n) ? String(n) : n.toFixed(2).replace('.', ',')) + ' €';
-export const PAGA = { oro: 120, argento: 80, bronzo: 50 };
-/** Quanto rende una sfida vinta: la medaglia più la strada fatta. */
-export const compenso = (s, m) => Math.round((PAGA[m] + (s.L || 0) / 1000 * 25) / 5) * 5;
+export const PAGA = { oro: 1000, argento: 500, bronzo: 200 };
+/** Quanto rende una sfida/missione vinta: fasce chiare da 100, 200, 500, 1000 e 2000 € in base a impegno, distanza e frazioni. */
+export const compenso = (s, m) => {
+  const L = s?.L || 0, t = s?.tipo || '';
+  const grande = t === 'frazioni' || t === 'servizio' || t === 'traversata' || t === 'sorvolo' || L >= 2200 || (s?.grado || 0) >= 3;
+  const media = !grande && (t === 'consegna' || t === 'taxi' || t === 'pulita' || t === 'mura' || t === 'porte' || t === 'linea' || L >= 900);
+  if (grande) return m === 'oro' ? 2000 : m === 'argento' ? 1000 : 500;
+  if (media) return m === 'oro' ? 1000 : m === 'argento' ? 500 : 200;
+  return m === 'oro' ? 500 : m === 'argento' ? 200 : 100;
+};
 
 const cibo = (nome, prezzo, k, minuti) => ({ nome, prezzo, k, minuti, che: `Gambe più forti del ${Math.round((k - 1) * 100)}% per ${minuti} minuti` }), ricordo = (nome, prezzo) => ({ nome, prezzo, che: 'Un ricordo: non cambia la guida' });
 const panino = cibo('Panino e acqua', 5, 1.12, 5), carta = { nome: 'Carta della zona', prezzo: 4, fa: 'carta', che: 'Scopre la mappa per 250 metri attorno a te' }, guida = { nome: 'Guida dei luoghi', prezzo: 16, fa: 'guida', che: 'Segna sulla mappa il luogo ancora ignoto più vicino' };
