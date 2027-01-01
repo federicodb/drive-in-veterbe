@@ -42,6 +42,9 @@ export function creaGiardini(gltf, city, H, time, mobile) {
     s > 2.4 && q > .55 && q < .8 ? metti(x, z, 2, s, s > 3.5 ? 3.5 / s * .85 + .18 : 1) : s < 1.5 && q > .8 ? metti(x, z, 1, .8 + s * .7) : metti(x, z, 0, s, s > 3.0 ? 3.0 / s * .82 + .20 : s < 1.4 ? 1.05 : .96); }
   for (const [x, z, r, t] of city.carta?.chiome || []) {
     if (city.solidAt(x, z) || rilevato(x, z)) continue; const q = caso(x, z, 1);
+    const inRocca = x > -195 && x < -118 && z > -485 && z < -405;
+    if (inRocca && t === 3) continue; // Piazza della Rocca: rimossi cespugli fantasma sui marciapiedi (verificato da foto Panoramax)
+    if (inRocca && r >= 1.8) { metti(x, z, SEMPRE, Math.min(3.6, r), r > 3.0 ? 3.0 / r * .85 + .18 : 1.02); continue; } // grandi lecci sempreverdi secolari di Piazza della Rocca
     if (t === 9) metti(x, z, 1, r, 1.2); else if (t === 3) metti(x, z, 4, r, Math.min(1.25, 1.05 / Math.max(.75, r)) + q * .18); else if (t === 2) metti(x, z, 3, r * 1.0); else if (r < 1.5 && q < .16) metti(x, z, 1, .8 + r * .65); else if (r > 2.5 && q < .16) metti(x, z, 2, r, r > 3.5 ? 3.5 / r * .82 + .18 : .95); else metti(x, z, 0, r, r > 3.0 ? 3.0 / r * .80 + .22 : r < 1.6 ? 1.05 : .92 + q * .14);
   }
   for (const [x, z, y, k = .62] of city.vasi || []) { metti(x, z, 4, k * .58, 1.08); const c = celle.get(Math.floor(x / C) + ',' + Math.floor(z / C)); c.a[c.a.length - 1].y = y; }   // arbusti proporzionati dentro i vasi e fioriere
