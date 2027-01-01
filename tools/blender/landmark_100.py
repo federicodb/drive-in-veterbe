@@ -69,8 +69,8 @@ for _li, _item in enumerate(_LUOGHI_100):
     # Fuori dalla griglia principale viterbo-terreno (-1760..1660, -1960..1660): salta (frazioni già in landmark_frazioni.py)
     if not (-1700 <= _x <= 1600 and -1900 <= _z <= 1600): continue
     if _ha_gia_pezzo(_x, _z, 13.0): continue
-    # Escludi piazze già arredate in JS (Piazza del Gesù, Piazza della Morte, Piazza San Pellegrino, Sacrario)
-    if any(k in _nm.lower() for k in ('piazza del ges', 'piazza della morte', 'san pellegrino', 'sacrario', 'fontana grande')):
+    # Escludi piazze/monumenti già arredati in JS (Piazza del Gesù, Piazza della Morte, Piazza San Pellegrino, Sacrario / Monumento ai Caduti, Fontana Grande)
+    if any(k in _nm.lower() for k in ('piazza del ges', 'piazza della morte', 'san pellegrino', 'sacrario', 'monumento ai caduti', 'fontana grande')):
         continue
 
     _R1 = random.Random(50000 + _li * 31)

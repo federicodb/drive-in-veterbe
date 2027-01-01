@@ -92,18 +92,24 @@ x, z = -230.3, 347.3; m, d, t = x + 226.7, z - 344.5, suolo(x, z)
 p.tornio(m, d, t - .04, [(.62, 0), (.78, .05), (.94, .12), (1.06, .22), (1.12, .34), (1.10, .46), (1.02, .56), (.88, .64), (.74, .66), (.64, .61), (.60, .50)], CI, 36)
 p.tornio(m, d, t + .44, [(.62, 0), (.001, .03)], lin('#4a3a2a'), 24, 'cemento'); p.solido(m - .95, m + .95, t - .2, t + .64, d - .95, d + .95)
 pianta(p, m, t + .42, d, 1.25, 3)
-# ================= TORRE DI SAN BIELE: due fronti di pietra, arcone fuori e volta più bassa dentro, spalle piene
-SB, SBS = lin('#8f8779'), lin('#756e62'); SOF = 28.75      # il passaggio del gioco si apre a 3,4 m sopra la via: l'arco sta appena sotto
+# ================= TORRE DI SAN BIELE: due fronti di pietra perfettamente coassiali, volta continua senza fessure e spalle piene
+SB, SBS = lin('#8f8779'), lin('#756e62'); SOF = 28.95
 def biele(nome, a, b, c, top, prof, D=.06):
-    p = Pezzo(nome, a, b, '#8f8779'); g = giu(p); o = ap(c, 5.4, g, SOF - 1.55, r=1.5); p.parete(0, p.L, g, top, 'conci', SB, [o], d=D); G = ap(c, 5.4, g, SOF - 1.55, r=1.5)
-    p.ghiera(G, .55, D, .10, lin('#a39a88'), n=17)
-    for x0, x1 in ((0, c - 2.7), (c + 2.7, p.L)): p.box(x0, x1, g, SOF, -prof, D, 'conci', SBS, facce='sd'); p.solido(x0, x1, g, SOF, -prof, D)
-    N = 12; P = [(c - 2.7 * math.cos(math.pi * i / N), SOF - 1.55 + 1.5 * math.sin(math.pi * i / N)) for i in range(N + 1)]
-    for i, ((xa, ya), (xb, yb)) in enumerate(zip(P, P[1:])): am = math.pi * (i + .5) / N; w = math.hypot(xb - xa, yb - ya); p.quad([(xa, ya, D), (xb, yb, D), (xb, yb, -prof), (xa, ya, -prof)], (math.cos(am), -math.sin(am), 0), 'mattone' if .15 < i / N < .85 else 'conci', lin('#8a6a55') if .15 < i / N < .85 else SBS, (w, prof), [(i * w, 0), ((i + 1) * w, 0), ((i + 1) * w, prof), (i * w, prof)])
-    zoccolo(p, .5, D + .1, SBS, 0, c - 2.75); zoccolo(p, .5, D + .1, SBS, c + 2.75, p.L); return p
-p = biele('BieO', (375.3, 750.6), (370.6, 759.3), 5.35, 49.2, 3.7); p.box(4.9, 5.35, 36.2, 37.6, .02, .07, 'metallo', (.02, .02, .02), facce='f'); p.box(5.0, 5.3, 42.5, 43.6, .02, .07, 'metallo', (.02, .02, .02), facce='f')
-p = biele('BieE', (376.9, 762.5), (381.4, 754.1), 4.03, 39.7, 3.7, .36); p.box(0, p.L, 39.5, 39.75, -3, .4, 'conci', SBS, facce='fsda'); p.box(4.6, 5.0, 34.6, 35.9, .32, .37, 'metallo', (.02, .02, .02), facce='f')
-for nome, a, b in (('BieS', (370.6, 759.3), (376.9, 762.5)), ('BieN', (381.4, 754.1), (375.3, 750.6))): p = Pezzo(nome, a, b, '#8f8779'); p.parete(0, p.L, giu(p), 49.2, 'conci', SB, d=.06)
+    p = Pezzo(nome, a, b, '#8f8779'); g = giu(p) - .6; o = ap(c, 5.5, g, SOF - 1.55, r=1.55); p.parete(0, p.L, g, top, 'conci', SB, [o], d=D); G = ap(c, 5.5, g, SOF - 1.55, r=1.55)
+    p.ghiera(G, .52, D, .10, lin('#a39a88'), n=17)
+    # spalle interne piene chiuse fino a metà volta (nessun buco laterale)
+    for x0, x1 in ((0, c - 2.75), (c + 2.75, p.L)):
+        p.box(x0, x1, g, SOF + .2, -prof, D, 'conci', SBS, facce='frsd')
+        p.solido(x0, x1, g, SOF, -prof, D)
+    N = 14; P = [(c - 2.75 * math.cos(math.pi * i / N), SOF - 1.55 + 1.55 * math.sin(math.pi * i / N)) for i in range(N + 1)]
+    for i, ((xa, ya), (xb, yb)) in enumerate(zip(P, P[1:])):
+        am = math.pi * (i + .5) / N; w = math.hypot(xb - xa, yb - ya)
+        p.quad([(xa, ya, D), (xb, yb, D), (xb, yb, -prof), (xa, ya, -prof)], (math.cos(am), -math.sin(am), 0), 'mattone' if .15 < i / N < .85 else 'conci', lin('#8a6a55') if .15 < i / N < .85 else SBS, (w, prof), [(i * w, 0), ((i + 1) * w, 0), ((i + 1) * w, prof), (i * w, prof)])
+    zoccolo(p, .5, D + .08, SBS, 0, c - 2.78); zoccolo(p, .5, D + .08, SBS, c + 2.78, p.L); return p
+# Centri coassiali rispetto all'asse stradale: pO.L=9.89 (c=5.25), pE.L=9.53 (c=9.53-5.15=4.38), prof=3.65 (3.65+3.65=7.30 chiude l'intera profondità senza fessure)
+p = biele('BieO', (375.3, 750.6), (370.6, 759.3), 5.25, 49.2, 3.65, .06); p.box(4.9, 5.35, 36.2, 37.6, .02, .07, 'metallo', (.02, .02, .02), facce='f'); p.box(5.0, 5.3, 42.5, 43.6, .02, .07, 'metallo', (.02, .02, .02), facce='f')
+p = biele('BieE', (376.9, 762.5), (381.4, 754.1), 4.38, 39.7, 3.65, .06); p.box(0, p.L, 39.5, 39.75, -3.5, .12, 'conci', SBS, facce='fsda'); p.box(4.6, 5.0, 34.6, 35.9, .02, .07, 'metallo', (.02, .02, .02), facce='f')
+for nome, a, b in (('BieS', (370.6, 759.3), (376.9, 762.5)), ('BieN', (381.4, 754.1), (375.3, 750.6))): p = Pezzo(nome, a, b, '#8f8779'); p.parete(0, p.L, giu(p) - .6, 49.2, 'conci', SB, d=.06)
 # ================= PIAZZA DELLE ERBE: palazzo d'angolo di via Roma (vetrine incorniciate di pietra; piani alti STIMATI) e tavolini al posto della ringhiera
 p = Pezzo('ErbR', (-103.0, 10.8), (-90.2, -5.2), '#d79a63'); g = giu(p); R = random.Random(8); m = p.muro; VT = lin('#b5a88f'); ops = [ap(x, 3.0, g, .15, 'v', cor='semplice', l=.26, dav=0, tc=VT, inc=.2) for x in (2.6, 7.4, 17.4)] + [ap(12.5, 1.7, g, -.2, 'p', r=.6, cor='semplice', l=.26, dav=0, tc=VT)]; up = [ap(x, 1.15, y, y + h, cor='pia' if y < 3 else 'semplice', scuri='#8c8f86', l=.13, tc=VT) for x in (2.6, 7.4, 12.5, 17.4) for y, h in ((2.2, 2.2), (6.2, 1.8))]
 p.parete(0, p.L, g, 10.2, 'intonaco', m, ops + up); [p.apri(o, R, m) for o in ops + up]; p.cornice(0, p.L, 1.15, .24, .13, VT, giro=False); p.gronda(10.35, .8, '#7a5238'); p.pluviale(p.L - .25, 10.1); p.box(p.L - .5, p.L, g, 1.15, 0, .07, 'pietra', VT, facce='fsd'); zoccolo(p, .4, .05, VT)

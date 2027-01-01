@@ -7,7 +7,7 @@ import { playerCar, contactShadow } from './vehicles.js';
 
 // Punti caldi notturni (tutti verificati fuori carreggiata su slarghi/banchine)
 const LUOGHI_RISSA = [
-  { nome: 'Terminal Bus del Sacrario', x: -242.5, z: -120.5, vx: -234.0, vz: -112.0 },
+  { nome: 'Terminal Bus del Sacrario', x: -318.0, z: -64.5, vx: -312.0, vz: -58.5 },
   { nome: 'Piazza San Carluccio', x: -130.5, z: 392.0, vx: -124.0, vz: 386.0 },
   { nome: 'Piazza della Morte', x: -308.0, z: 307.5, vx: -300.0, vz: 304.0 },
   { nome: 'Piazza del Gesù', x: -256.5, z: 199.0, vx: -249.0, vz: 195.0 },

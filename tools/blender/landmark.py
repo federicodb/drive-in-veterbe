@@ -15,22 +15,30 @@ PEP, PEPS, PEPC = lin('#8f8a80'), lin('#6f6b64'), lin('#a5a095')        # peperi
 FERRO = (.03, .03, .032)
 import gzip as _gz0, struct as _st0
 _TER_FB = {}
-def _terreno_fb(x, z):
-    k = 'est' if x > 1580 else 'vt'
+_TER_BASE = [None]
+def _load_ter_fb(k):
     if k not in _TER_FB:
+        if k != 'vt' and 'vt' not in _TER_FB: _load_ter_fb('vt')
         fn = 'viterbo-est-terreno.bin' if k == 'est' else 'viterbo-terreno.bin'
         _tb = _gz0.decompress(open(os.path.abspath(os.path.join(Q, '../../public/data/' + fn)), 'rb').read())
         _hl = _st0.unpack_from('<I', _tb, 0)[0]
         _hd = json.loads(_tb[4:4 + _hl].decode('utf-8'))
+        if k == 'vt': _TER_BASE[0] = _hd['base']
+        _su = 0.0 if k == 'vt' else (_hd['base'] - _TER_BASE[0])
         _g0 = _hd['griglie'][0]
-        _gr = np.frombuffer(_tb, dtype=np.int16, offset=4 + _hl, count=_g0['nx'] * _g0['nz']).reshape(_g0['nz'], _g0['nx'])
-        _TER_FB[k] = (_g0, _hd['q'], _gr)
-    _g0, _q, _gr = _TER_FB[k]
-    _u = (x - _g0['x']) / _g0['p']; _v = (z - _g0['z']) / _g0['p']
-    _i = max(0, min(_g0['nx'] - 2, int(_u))); _j = max(0, min(_g0['nz'] - 2, int(_v)))
-    _fx = max(0.0, min(1.0, _u - _i)); _fz = max(0.0, min(1.0, _v - _j))
-    _h = ((_gr[_j, _i] * (1 - _fx) + _gr[_j, _i + 1] * _fx) * (1 - _fz) + (_gr[_j + 1, _i] * (1 - _fx) + _gr[_j + 1, _i + 1] * _fx) * _fz)
-    return float(_h) * _q
+        _d = np.frombuffer(_tb, dtype=np.int16, offset=4 + _hl, count=_g0['nx'] * _g0['nz']).reshape(_g0['nz'], _g0['nx']).astype(np.int64)
+        _d[:, 0] = np.cumsum(_d[:, 0])
+        _gr = np.cumsum(_d, axis=1).astype(np.float32) * _hd['q'] + _su
+        _TER_FB[k] = (_g0, _gr)
+    return _TER_FB[k]
+def _terreno_fb(x, z):
+    _g0, _gr = _load_ter_fb('est' if x > 1580 else 'vt')
+    _u = max(0.0, min(_g0['nx'] - 1.0001, (x - _g0['x']) / _g0['p']))
+    _v = max(0.0, min(_g0['nz'] - 1.0001, (z - _g0['z']) / _g0['p']))
+    _i, _j = int(_u), int(_v); _a, _b = _u - _i, _v - _j
+    if _a + _b <= 1.0:
+        return float(_gr[_j, _i] + (_gr[_j, _i + 1] - _gr[_j, _i]) * _a + (_gr[_j + 1, _i] - _gr[_j, _i]) * _b)
+    return float(_gr[_j + 1, _i + 1] + (_gr[_j + 1, _i] - _gr[_j + 1, _i + 1]) * (1.0 - _a) + (_gr[_j, _i + 1] - _gr[_j + 1, _i + 1]) * (1.0 - _b))
 def suolo(x, z):
     for k, d in SU.items():
         x0, z0, x1, z1 = d['z']
@@ -38,6 +46,7 @@ def suolo(x, z):
             i, j = min(int(x - x0), x1 - x0 - 1), min(int(z - z0), z1 - z0 - 1); u, v = x - x0 - i, z - z0 - j; h = d['h']
             return (h[j][i] * (1 - u) + h[j][i + 1] * u) * (1 - v) + (h[j + 1][i] * (1 - u) + h[j + 1][i + 1] * u) * v
     return _terreno_fb(x, z)
+assert abs(_terreno_fb(-96.8, -152.6) - suolo(-96.8, -152.6)) < 0.25, f'Decodifica terreno fuori quota: {_terreno_fb(-96.8, -152.6)} vs {suolo(-96.8, -152.6)}'
 PEZZI = []
 class Pezzo:                                       # un nodo del modello: telaio s lungo il muro (da sinistra a destra guardandolo), y quota, d verso fuori
     def __init__(s, nome, a, b, muro=None, y=None, fronte=True):
@@ -231,6 +240,7 @@ exec(compile(open(Q + '/landmark_corso.py').read(), 'landmark_corso.py', 'exec')
 exec(compile(open(Q + '/landmark_100.py').read(), 'landmark_100.py', 'exec'))
 exec(compile(open(Q + '/landmark_ospedale.py').read(), 'landmark_ospedale.py', 'exec'))
 exec(compile(open(Q + '/landmark_frazioni_extra.py').read(), 'landmark_frazioni_extra.py', 'exec'))
+exec(compile(open(Q + '/landmark_cimini.py').read(), 'landmark_cimini.py', 'exec'))
 # ================= ombra ambiente: raggi sui pezzi di dettaglio pieno, più il suolo
 ov, of = [], []
 for p in PEZZI:
@@ -270,6 +280,17 @@ for p in PEZZI:
             me.normals_split_custom_set_from_vertices(N); nt = sum(len(f) - 2 for f in F); tot += nt * (liv == 0); print(o.name, 'triangoli', nt, flush=True)
             if nome == 'p' and liv == 0: c = V(p.at(p.L / 2, 0)); o['lm'] = json.dumps(dict(a=p.a, b=p.b, fronte=p.fronte, muro=p.muro, sol=p.sol, neg=p.neg, **(dict(arco=p.arco) if hasattr(p, 'arco') else {}), **(dict(verde=p.verde) if hasattr(p, 'verde') else {})))
 print('totale livello pieno', tot, 'pezzi', len(PEZZI))
+# Guardia anti-oggetti-volanti: verifica che nessun pezzo a terra (monumenti/edifici L100/Cim60) abbia la base sospesa oltre 1.5 m dal suolo
+_sospesi = []
+for p in PEZZI:
+    if not p.q[0]: continue
+    if p.nome.startswith(('L100', 'Cim60')):
+        ys = [v[1] for q in p.q[0] for v in q['P']]
+        mx, mz = (p.a[0] + p.b[0]) * .5, (p.a[1] + p.b[1]) * .5
+        hs = suolo(mx, mz)
+        if min(ys) - hs > 1.5:
+            _sospesi.append((p.nome, round(min(ys), 2), round(hs, 2), round(mx, 1), round(mz, 1)))
+assert not _sospesi, f'BLOCCO ESPORTAZIONE: pezzi sospesi sopra il suolo! {_sospesi}'
 for o in list(bpy.data.objects):
     if o.name[0] == 's' and '_' not in o.name: bpy.data.objects.remove(o)
 bpy.ops.export_scene.gltf(filepath=OUT, export_format='GLB', export_yup=True, export_materials='NONE', export_normals=True, export_texcoords=True, export_attributes=True, export_extras=True)

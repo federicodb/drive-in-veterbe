@@ -50,64 +50,62 @@ function fioriere(K, H, city, col, RAPIER) { // vasi squadrati di ferro scuro co
   return fuori; }
 
 function terminalSacrario(K, H, col, RAPIER) {
-  // Terminal Autobus al Sacrario (da foto Street View): lunga pensilina a sbalzo in cemento su 9 pilastri, corpo Eden Caffè / biglietteria, panchine, paline gialle e oleandri sul muro retrostante.
-  // Banchina lungo il lato nord del piazzale (tra i palazzi alti e la carreggiata di Piazza dei Caduti, 100% fuori corsia)
-  const A = [-256.5, -124.2], B = [-218.0, -110.2];
+  // Terminal Autobus del Sacrario nella posizione REALE su Piazza Martiri d'Ungheria:
+  // lunga pensilina a sbalzo in cemento armato lungo il fronte Sud-Est di ED 2088 (-350.35,-57.15 -> -293.7,-82.85, L=62 m)
+  // + insegna e vetrine Eden Caffè sul fronte di ED 528 (-287.1,-85.7 -> -274.45,-91.85), 100% aderenti agli edifici della carta e fuori corsia.
+  const A = [-350.35, -57.15], B = [-293.7, -82.85];
   const dx = B[0] - A[0], dz = B[1] - A[1], L = Math.hypot(dx, dz), ux = dx / L, uz = dz / L;
-  const nx = -uz, nz = ux; // normale verso sud-est (verso il piazzale)
+  const nx = -uz, nz = ux; // normale verso Sud-Est (verso Piazza Martiri d'Ungheria: +0.413, +0.911)
   const u = V(ux, 0, uz), n = V(nx, 0, nz);
-  const cx = (A[0] + B[0]) * .5, cz = (A[1] + B[1]) * .5;
-  const y0 = Math.min(H(A[0], A[1]), H(B[0], B[1]), H(cx, cz));
-  const CLS = [.72, .70, .65], CLS_SC = [.52, .50, .46], TRAV = [.62, .54, .44], INF = [.16, .18, .20], VETRO = [.14, .20, .24], GIALLO = [.88, .72, .14], ROSSO = [.72, .20, .14];
+  const CLS = [.72, .70, .65], CLS_SC = [.52, .50, .46], INF = [.16, .18, .20], VETRO = [.14, .20, .24], GIALLO = [.88, .72, .14], ROSSO = [.72, .20, .14];
   const at = (s, d, y) => V(A[0] + ux * s + nx * d, y, A[1] + uz * s + nz * d);
+  const y0 = Math.min(H(A[0], A[1]), H(B[0], B[1]), H((A[0] + B[0]) * .5, (A[1] + B[1]) * .5));
 
-  // 1) Banchina rialzata pavimentata + lunga pensilina a sbalzo in cemento armato (L=41 m, prof. 5.2 m, fascia frontale spessa 0.58 m)
-  K.box('stone', at(L * .5, -2.4, y0 + .08), u, n, L * .5, .10, 2.7, [.56, .52, .47]);
-  K.box('plaster', at(L * .5, -2.2, y0 + 4.18), u, n, L * .5 + .6, .28, 2.8, CLS);
-  // Fascia frontale sporgente della pensilina (firma razionalista del terminal)
-  K.box('plaster', at(L * .5, .52, y0 + 4.24), u, n, L * .5 + .6, .34, .14, CLS_SC);
+  // 1) Banchina rialzata (d = 0..3.4 m davanti a ED 2088) + pensilina a sbalzo in cemento (d = -0.2..3.8 m)
+  K.box('stone', at(L * .5, 1.7, y0 + .08), u, n, L * .5, .10, 1.7, [.56, .52, .47]);
+  K.box('plaster', at(L * .5, 1.8, y0 + 4.35), u, n, L * .5 + .4, .26, 2.05, CLS);
+  // Fascia frontale sporgente della pensilina (firma razionalista del terminal Cotral/Francigena)
+  K.box('plaster', at(L * .5, 3.88, y0 + 4.40), u, n, L * .5 + .4, .34, .14, CLS_SC);
 
-  // 2) 9 pilastri quadrati sottili in cemento lungo la pensilina
-  for (let i = 0; i < 9; i++) {
-    const s = 1.6 + i * ((L - 3.2) / 8);
-    const yp = H(A[0] + ux * s, A[1] + uz * s);
-    K.box('plaster', at(s, -.35, yp + 2.05), u, n, .14, 2.05, .14, CLS_SC);
-    col(RAPIER.ColliderDesc.cuboid(.16, 2.0, .16).setTranslation(A[0] + ux * s - nx * .35, yp + 2.0, A[1] + uz * s - nz * .35));
+  // 2) 11 pilastri quadrati sottili in cemento lungo il bordo della pensilina (d = 3.25 m)
+  for (let i = 0; i < 11; i++) {
+    const s = 1.8 + i * ((L - 3.6) / 10);
+    const px = A[0] + ux * s + nx * 3.25, pz = A[1] + uz * s + nz * 3.25;
+    const yp = H(px, pz);
+    K.box('plaster', at(s, 3.25, yp + 2.15), u, n, .14, 2.15, .14, CLS_SC);
+    col(RAPIER.ColliderDesc.cuboid(.16, 2.1, .16).setTranslation(px, yp + 2.1, pz));
   }
 
-  // 3) Corpo servizi / Eden Caffè + Biglietteria (metà destra sotto la pensilina, s = 23..39 m)
-  const sB0 = 23.0, sB1 = 38.8, sBm = (sB0 + sB1) * .5, bL = (sB1 - sB0) * .5;
-  const yb = H(A[0] + ux * sBm, A[1] + uz * sBm);
-  K.box('stone', at(sBm, -2.6, yb + 1.85), u, n, bL, 1.85, 1.9, TRAV);
-  // Insegna scura Eden Caffè sopra la vetrina sinistra + vetrine con infissi grigio-antracite e bacheche orari
-  K.box('metal', at(sB0 + 3.4, -.65, yb + 3.15), u, n, 2.1, .42, .08, [.09, .10, .12]);
-  K.box('plaster', at(sB0 + 3.4, -.56, yb + 3.15), u, n, 1.15, .14, .03, [.82, .18, .44]); // scritta magenta Eden
-  for (const [sv, wv] of [[sB0 + 3.4, 1.85], [sB0 + 7.2, .95], [sB0 + 11.4, 2.2]]) {
-    K.box('metal', at(sv, -.66, yb + 1.35), u, n, wv + .10, 1.25, .08, INF);
-    K.box('metal', at(sv, -.62, yb + 1.35), u, n, wv, 1.15, .04, VETRO);
-  }
-  col(RAPIER.ColliderDesc.cuboid(bL, 1.85, 1.9).setTranslation(A[0] + ux * sBm - nx * 2.6, yb + 1.85, A[1] + uz * sBm - nz * 2.6).setRotation(new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), Math.atan2(-uz, ux))));
-
-  // 4) Panchine d'attesa, paline gialle bus e cestini rossi sotto la pensilina (tratto aperto s = 2..22 m)
-  for (const s of [4.8, 10.5, 16.2, 20.4]) {
-    const yp = H(A[0] + ux * s, A[1] + uz * s);
-    // Panchina
-    K.box('metal', at(s, -2.2, yp + .46), u, n, .85, .05, .24, [.24, .26, .28]);
-    K.box('metal', at(s, -2.42, yp + .76), u, n, .85, .22, .04, [.24, .26, .28]);
-    // Palina gialla orari bus
-    K.box('metal', at(s + 1.8, -.85, yp + 1.25), u, n, .035, 1.25, .035, GIALLO);
-    K.box('plaster', at(s + 1.8, -.85, yp + 2.15), u, n, .26, .34, .03, [.92, .90, .84]);
-    // Cestino rosso/arancio
-    K.box('metal', at(s - 1.3, -1.1, yp + .42), u, n, .18, .36, .18, ROSSO);
+  // 3) Vetrine biglietteria e bacheche orari aderenti al fronte di ED 2088 (d = 0.08 m)
+  for (const [sv, wv] of [[12.0, 2.0], [18.5, 1.6], [38.0, 2.2], [46.5, 1.8]]) {
+    const yp = H(A[0] + ux * sv, A[1] + uz * sv);
+    K.box('metal', at(sv, .08, yp + 1.45), u, n, wv + .10, 1.25, .08, INF);
+    K.box('metal', at(sv, .12, yp + 1.45), u, n, wv, 1.15, .04, VETRO);
   }
 
-  // 5) Muro di sostegno retrostante + oleandri fioriti rosa/bianchi lungo la scarpata (come nelle foto Street View)
-  K.box('plaster', at(L * .5, -4.65, y0 + 1.65), u, n, L * .5, 1.65, .22, [.68, .66, .60]);
-  for (let i = 0; i < 14; i++) {
-    const s = 1.5 + i * 1.55, yp = H(A[0] + ux * s, A[1] + uz * s);
-    K.box('plaster', at(s, -4.35, yp + 3.05 + (i % 3) * .22), u, n, .62, .52, .45, [.14, .29, .13]);
-    if (i % 2 === 0) K.box('plaster', at(s + .15, -4.05, yp + 3.35), u, n, .18, .14, .14, i % 4 === 0 ? [.88, .44, .58] : [.94, .92, .88]);
+  // 4) Panchine d'attesa, paline gialle bus e cestini rossi sotto la pensilina (d = 1.0..2.7 m)
+  for (const s of [6.5, 15.5, 25.0, 34.5, 44.0, 54.0]) {
+    const yp = H(A[0] + ux * s + nx * 1.4, A[1] + uz * s + nz * 1.4);
+    K.box('metal', at(s, 1.15, yp + .46), u, n, .85, .05, .24, [.24, .26, .28]);
+    K.box('metal', at(s, .92, yp + .76), u, n, .85, .22, .04, [.24, .26, .28]);
+    K.box('metal', at(s + 2.1, 2.65, yp + 1.25), u, n, .035, 1.25, .035, GIALLO);
+    K.box('plaster', at(s + 2.1, 2.65, yp + 2.15), u, n, .26, .34, .03, [.92, .90, .84]);
+    K.box('metal', at(s - 1.5, 2.35, yp + .42), u, n, .18, .36, .18, ROSSO);
+  }
+
+  // 5) Corpo Eden Caffè aderente al fronte di ED 528 (-287.1,-85.7 -> -274.45,-91.85)
+  const EA = [-287.1, -85.7], EB = [-274.45, -91.85];
+  const edx = EB[0] - EA[0], edz = EB[1] - EA[1], eL = Math.hypot(edx, edz), eux = edx / eL, euz = edz / eL;
+  const enx = -euz, enz = eux, eu = V(eux, 0, euz), en = V(enx, 0, enz);
+  const eat = (s, d, y) => V(EA[0] + eux * s + enx * d, y, EA[1] + euz * s + enz * d);
+  const ye = H((EA[0] + EB[0]) * .5, (EA[1] + EB[1]) * .5);
+  K.box('plaster', eat(eL * .5, 1.6, ye + 4.30), eu, en, eL * .5 + .3, .24, 1.85, CLS);
+  K.box('metal', eat(eL * .5, .10, ye + 3.25), eu, en, 2.4, .42, .08, [.09, .10, .12]);
+  K.box('plaster', eat(eL * .5, .18, ye + 3.25), eu, en, 1.35, .14, .03, [.82, .18, .44]); // insegna magenta Eden
+  for (const [sv, wv] of [[3.2, 1.8], [7.2, 1.4], [11.0, 1.8]]) {
+    K.box('metal', eat(sv, .08, ye + 1.40), eu, en, wv + .10, 1.25, .08, INF);
+    K.box('metal', eat(sv, .12, ye + 1.40), eu, en, wv, 1.15, .04, VETRO);
   }
 }
 
-export function costruisciSacrario(kitCella, H, city, col, RAPIER) { tempietto(kitCella(TEMPIO.x, TEMPIO.z), H, col, RAPIER); ala(kitCella(ALA.x, ALA.z), H, col, RAPIER); terminalSacrario(kitCella(-235, -118), H, col, RAPIER); city.vasi = [...(city.vasi || []), ...fioriere(kitCella(-70, -200), H, city, col, RAPIER)]; }
+export function costruisciSacrario(kitCella, H, city, col, RAPIER) { tempietto(kitCella(TEMPIO.x, TEMPIO.z), H, col, RAPIER); ala(kitCella(ALA.x, ALA.z), H, col, RAPIER); terminalSacrario(kitCella(-315, -72), H, col, RAPIER); city.vasi = [...(city.vasi || []), ...fioriere(kitCella(-70, -200), H, city, col, RAPIER)]; }
