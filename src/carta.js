@@ -181,7 +181,24 @@ export function creaRilievi(carta, { H, T, RAPIER, world, fix, mobile, muro, suo
   const cen = r => { let x = 0, z = 0; for (const p of r) { x += p[0]; z += p[1]; } return [x / r.length, z / r.length]; };
   for (const p of carta.marc) cella(...cen(p[0])).m.push(p);
   carta.gradini.forEach((r, i) => cella(...cen(r)).g.push([r, carta.quoteGradini?.[i]]));
-  for (const m of carta.muri) { const tipo = m.k === 'C' || m.k === 'R' ? qualeRinghiera(m.p[0], m.p.at(-1), centro) : 0; for (let i = 0; i + 1 < m.p.length; i++) { const a = m.p[i], b = m.p[i + 1]; if (Math.hypot(b[0] - a[0], b[1] - a[1]) > .05) cella((a[0] + b[0]) / 2, (a[1] + b[1]) / 2).w.push([m.k, m.v, a, b, m.z[i], m.z[i + 1], tipo]); } }
+  // Raddrizza micro-zig-zag planimetrici su recinzioni e muretti (Ramer-Douglas-Peucker eps=0.22 m)
+  const rdp = (pts, zs, eps) => {
+    if (pts.length <= 2) return [pts, zs];
+    const [a, b] = [pts[0], pts[pts.length - 1]], dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz) || 1;
+    let md = 0, mi = 0;
+    for (let i = 1; i < pts.length - 1; i++) {
+      const d = Math.abs((pts[i][0] - a[0]) * dz - (pts[i][1] - a[1]) * dx) / L;
+      if (d > md) { md = d; mi = i; }
+    }
+    if (md <= eps) return [[a, b], [zs[0], zs[zs.length - 1]]];
+    const [p1, z1] = rdp(pts.slice(0, mi + 1), zs.slice(0, mi + 1), eps), [p2, z2] = rdp(pts.slice(mi), zs.slice(mi), eps);
+    return [[...p1.slice(0, -1), ...p2], [...z1.slice(0, -1), ...z2]];
+  };
+  for (const m of carta.muri) {
+    const tipo = m.k === 'C' || m.k === 'R' ? qualeRinghiera(m.p[0], m.p.at(-1), centro) : 0;
+    const [mp, mz] = (m.k === 'C' || m.k === 'R' || m.k === 'B') && m.p.length > 2 ? rdp(m.p, m.z, .22) : [m.p, m.z];
+    for (let i = 0; i + 1 < mp.length; i++) { const a = mp[i], b = mp[i + 1]; if (Math.hypot(b[0] - a[0], b[1] - a[1]) > .08) cella((a[0] + b[0]) / 2, (a[1] + b[1]) / 2).w.push([m.k, m.v, a, b, mz[i], mz[i + 1], tipo]); }
+  }
   // Chi si tocca con chi: a ogni vertice i tratti di muro che vi arrivano (versore uscente e tipo). Serve a chiudere gli spigoli e a dare a due tratti contigui la stessa altezza.
   const nodiM = new Map(), kv = p => Math.round(p[0] * 10) + ',' + Math.round(p[1] * 10); for (const c of celle.values()) for (const [k, , a, b] of c.w) { const L = Math.hypot(b[0] - a[0], b[1] - a[1]), u = [(b[0] - a[0]) / L, (b[1] - a[1]) / L]; for (const [p, s] of [[a, 1], [b, -1]]) { const q = kv(p); let l = nodiM.get(q); if (!l) nodiM.set(q, l = []); l.push([u[0] * s, u[1] * s, k]); } }
   /** vertice p del tratto che ne esce lungo (ux,uz): normale media con l'unico vicino e allungamento per chiudere lo spigolo di un muro grosso 2s */
@@ -190,7 +207,7 @@ export function creaRilievi(carta, { H, T, RAPIER, world, fix, mobile, muro, suo
   const std = o => new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .86, ...o }), M = {
     pietra: pep, suolo, marcia, muro,   // cordoli e gradini in peperino; i marciapiedi hanno il loro materiale
     rete: std({ map: rete(c => { c.strokeStyle = '#8f9a8c'; c.lineWidth = 3; for (let i = -128; i < 256; i += 16) { c.beginPath(); c.moveTo(i, 0); c.lineTo(i + 128, 128); c.moveTo(i + 128, 0); c.lineTo(i, 128); c.stroke(); } c.fillStyle = '#6d776a'; c.fillRect(0, 0, 5, 128); c.fillRect(0, 0, 128, 4); }, 1), alphaTest: .4, side: THREE.DoubleSide, metalness: .3, roughness: .6 }),
-    siepe: materialeSiepe() }; ringhiere(rete).forEach((t, i) => { M['ferro' + i] = std({ map: t, alphaTest: .4, side: THREE.DoubleSide, metalness: .45, roughness: .55 }); }); const ombraSiepe = ombraVerde();
+    siepe: materialeSiepe() }; ringhiere(rete).forEach((t, i) => { M['ferro' + i] = std({ map: t, alphaTest: .4, side: THREE.DoubleSide, metalness: .35, roughness: .65 }); }); const ombraSiepe = ombraVerde();
   // un triangolo nullo per materiale: così gli shader di siepi, muri e ringhiere sono pronti prima di partire, anche se all'avvio non ce n'è nessuno vicino
   const provini = new THREE.Group(); provini.visible = false; for (const k in M) { const g = new THREE.BufferGeometry(); for (const [n, s] of [['position', 3], ['normal', 3], [k === 'siepe' ? 'dati' : 'color', 3], ['uv', 2], ['g', 1]]) g.setAttribute(n, new THREE.Float32BufferAttribute(new Float32Array(3 * s), s)); const m = new THREE.Mesh(g, M[k]); m.receiveShadow = true; m.castShadow = k === 'muro' || k === 'siepe'; if (k === 'siepe') m.customDepthMaterial = ombraSiepe; provini.add(m); } root.add(provini);
   const PIETRA = [1, .98, .94], BORDO = [1.22, 1.2, 1.14], GRADINO = [1.12, 1.09, 1.02], MURO = [.86, .83, .76], N = [1, 1, 1], ora = () => performance.now();
@@ -250,9 +267,11 @@ export function creaRilievi(carta, { H, T, RAPIER, world, fix, mobile, muro, suo
     for (let [k, v, a, b, za, zb, tipo] of c.w) { if (++qm % 4 === 0) yield;
       const L0 = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / L0, uz = (b[1] - a[1]) / L0, ga = giunto(a, ux, uz, k), gb = giunto(b, -ux, -uz, k), gn = new Map([[a, ga.n], [b, gb.n]]);
       const L = L0, nx = -(b[1] - a[1]) / L, nz = (b[0] - a[0]) / L, lato = (p, s) => { const n = gn.get(p); return H(p[0] + n[0] * s, p[1] + n[1] * s); }, g = p => { const l = lato(p, 1.6), r = lato(p, -1.6), m = H(...p); return [Math.min(l, r, m), Math.max(l, r, m), m]; }, A = g(a), D = g(b);
-      // ai piedi dei muri il terreno resta alla quota della via per due metri (terreno.py): l'altezza di ciò che il muro regge si legge più indietro, ma mai oltre la sommità rilevata
-      if (k !== 'B' && k !== 'H') for (const [e, p, z] of [[A, a, za], [D, b, zb]]) { const su = Math.min(Math.max(lato(p, 3.6), lato(p, -3.6)), e[2] + z - (k === 'S' ? .04 : 1.2)); if (su > e[1] + .3) e[1] = su; }
-      const cima = (e, z) => k === 'S' ? Math.min(e[1] + 1.2, Math.max(e[1] + .04, e[2] + z)) : k === 'M' ? Math.min(e[1] + 3.4, Math.max(e[1] + .7, e[2] + z)) : e[1] + Math.max(k === 'H' ? 1.1 : 1.2, Math.min(2.2, e[2] + z - e[1])); const ta = cima(A, za), tb = cima(D, zb);
+      // ai piedi dei muri il terreno resta alla quota della via per due metri (terreno.py): l'altezza di ciò che il muro regge si legge più indietro, ma mai oltre la sommità rilevata.
+      // Per cancellate (C) e ringhiere (R) evitiamo il campionamento largo ±3.6 m sulle scarpate che faceva saltare su e giù la ringhiera a zig-zag!
+      if (k === 'S' || k === 'M') for (const [e, p, z] of [[A, a, za], [D, b, zb]]) { const su = Math.min(Math.max(lato(p, 3.6), lato(p, -3.6)), e[2] + z - (k === 'S' ? .04 : 1.2)); if (su > e[1] + .3) e[1] = su; }
+      if (k === 'C' || k === 'R') { A[1] = A[2]; D[1] = D[2]; }
+      const cima = (e, z) => k === 'S' ? Math.min(e[1] + 1.2, Math.max(e[1] + .04, e[2] + z)) : k === 'M' ? Math.min(e[1] + 3.4, Math.max(e[1] + .7, e[2] + z)) : (k === 'C' || k === 'R') ? e[1] + (v ? 1.55 : 1.45) : e[1] + Math.max(1.1, Math.min(2.2, e[2] + z - e[1])); const ta = cima(A, za), tb = cima(D, zb);
       if (k === 'S' && ta - A[0] < .22 && tb - D[0] < .22) continue;
       // il terreno scende in un passo di griglia e può spuntare davanti alla faccia: il muro si porta avanti, verso valle, di quanto basta (al massimo mezzo metro)
       if (k === 'S') { const avanti = p => { const n = gn.get(p), g = lato(p, 1.6) < lato(p, -1.6) ? 1 : -1, b = Math.min(lato(p, 1.6), lato(p, -1.6)); let d = 0; while (d < .5 && lato(p, (d + .18) * g) > b + .12) d += .1; return [p[0] + n[0] * d * g, p[1] + n[1] * d * g]; }; const a1 = avanti(a), b1 = avanti(b); a = a1; b = b1; } { const s = k === 'S' ? .16 : k === 'M' ? .13 : k === 'B' ? .12 : 0; if (s) { a = [a[0] - ux * s * ga.t, a[1] - uz * s * ga.t]; b = [b[0] + ux * s * gb.t, b[1] + uz * s * gb.t]; } } const u0 = (a[0] * nz - a[1] * nx) / 1, u1 = u0 + L;
