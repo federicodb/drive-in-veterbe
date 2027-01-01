@@ -15,8 +15,9 @@ const MOD = { notte: 'di notte', alba: 'all’alba', pioggia: 'sotto la pioggia'
 export function creaPlancia(g) {
   const { memoria, nebbia, partita, segnali, nav, city } = g, radice = $('plancia'), cv = $('pl-mappa'), cx = cv.getContext('2d'); let aperta = false, scheda = 'mappa', scelto = null, cerca = false, chiuse = null; const v = { x: 0, z: 0, s: .6 };
   const tela = (c, x) => { const d = Math.min(2, devicePixelRatio || 1), w = c.clientWidth, h = c.clientHeight; if (!w) return null; if (c.width !== Math.round(w * d) || c.height !== Math.round(h * d)) { c.width = Math.round(w * d); c.height = Math.round(h * d); } x.setTransform(d, 0, 0, d, 0, 0); return [w, h]; };
-  let prenota = 0; const disegna = () => { if (prenota) return; prenota = requestAnimationFrame(() => { prenota = 0; if (!aperta || scheda !== 'mappa') return; const q = tela(cv, cx); if (!q) return; const s = g.stato(), c = partita.corso; nebbia.disegna(cx, q[0], q[1], v, { luoghi: g.elabora?.() ? segnali.luoghi.concat(g.elabora()) : segnali.luoghi, io: s.io, linea: s.linea, tappe: c && !c.esito && !c.s.nascosta ? c.s.tappe : null, fatte: s.fatte, scelto: scelto && [scelto.x, scelto.z] }); }); };
-  const zoom = trascina(cv, v, disegna, (x, z) => { const l = segnali.luoghi.filter(q => nebbia.visto(q.x, q.z)).map(q => [Math.hypot(q.x - x, q.z - z), q]).sort((a, b) => a[0] - b[0])[0]; if (l && l[0] < 16 / v.s) scelto = { x: l[1].x, z: l[1].z, n: l[1].n }; else { const r = city.nearRoad(x, z, q => q.n), noto = nebbia.visto(x, z); scelto = { x, z, n: noto ? r && r.d < 50 && r.r.n || 'Punto sulla mappa' : 'Zona ancora da scoprire' }; } puntina(); disegna(); }, .13, 5);
+  const officineMap = () => [g.elabora?.() && { ...g.elabora(), icona: 'B' }, g.tuning?.() && { ...g.tuning(), icona: 'M' }].filter(Boolean);
+  let prenota = 0; const disegna = () => { if (prenota) return; prenota = requestAnimationFrame(() => { prenota = 0; if (!aperta || scheda !== 'mappa') return; const q = tela(cv, cx); if (!q) return; const s = g.stato(), c = partita.corso; nebbia.disegna(cx, q[0], q[1], v, { luoghi: segnali.luoghi.concat(officineMap()), io: s.io, linea: s.linea, tappe: c && !c.esito && !c.s.nascosta ? c.s.tappe : null, fatte: s.fatte, scelto: scelto && [scelto.x, scelto.z] }); }); };
+  const zoom = trascina(cv, v, disegna, (x, z) => { const cand = officineMap().concat(segnali.luoghi.filter(q => nebbia.visto(q.x, q.z))); const l = cand.map(q => [Math.hypot(q.x - x, q.z - z), q]).sort((a, b) => a[0] - b[0])[0]; if (l && l[0] < 18 / v.s) scelto = { x: l[1].x, z: l[1].z, n: l[1].n }; else { const r = city.nearRoad(x, z, q => q.n), noto = nebbia.visto(x, z); scelto = { x, z, n: noto ? r && r.d < 50 && r.r.n || 'Punto sulla mappa' : 'Zona ancora da scoprire' }; } puntina(); disegna(); }, .13, 5);
   $('pl-piu').onclick = () => zoom(1.5); $('pl-meno').onclick = () => zoom(1 / 1.5); $('pl-io').onclick = () => { const s = g.stato(); v.x = s.io.x; v.z = s.io.z; v.s = 1; disegna(); }; new ResizeObserver(disegna).observe(cv);
   function puntina() { const b = $('pl-scelta'); b.hidden = !scelto; if (!scelto) return; $('pl-nome').textContent = scelto.n; $('pl-vai').disabled = !!(partita.corso && !partita.corso.esito); $('pl-vai').textContent = partita.corso && !partita.corso.esito ? 'Sfida in corso' : 'Vai qui'; }
   $('pl-vai').onclick = () => { if (g.meta(scelto)) chiudi(); else g.nota('Non ci si arriva con questo mezzo'); };
@@ -90,17 +91,24 @@ export function creaPlancia(g) {
       t.append(tinte, fin); w.append(c, t); e.append(w); ritratto(e, uso); return e;
     })() : null;
     const eb = (g.elabora?.() || g.tuning?.()) && (() => {
-      const e = el('section', 'gruppo', '<h3>Elaborazioni & Detailing</h3>');
-      if (g.elabora?.()) {
-        const b = el('button', 'voce riga', '<strong>Officina Bannella</strong><small>Via San Biele: motore, freni e assetto per moto, scooter, bici e monopattini. Tocca per farti guidare lì</small>');
-        b.onclick = () => { if (g.meta(g.elabora())) chiudi(); else g.nota('Non ci si arriva con questo mezzo'); };
-        e.append(b);
-      }
-      if (g.tuning?.()) {
-        const b2 = el('button', 'voce riga', '<strong>Mac O’ Torso — Tuning & Detailing</strong><small>Via Igino Garbini: centralina ECU, turbo, freni, assetto, gomme e lucidatura per tutte le auto. Tocca per farti guidare lì</small>');
-        b2.onclick = () => { if (g.meta(g.tuning())) chiudi(); else g.nota('Non ci si arriva con questo mezzo'); };
-        e.append(b2);
-      }
+      const e = el('section', 'gruppo', '<h3>Officine · Collegamenti rapidi</h3>');
+      const rigaOff = (icona, col, titolo, sub, dest) => {
+        const w = el('div', 'voce riga'); w.style.cssText = 'display:flex;align-items:center;gap:10px;justify-content:space-between';
+        const sx = el('div'); sx.style.cssText = 'display:flex;align-items:center;gap:10px;cursor:pointer;flex:1';
+        const badge = el('span', '', icona); badge.style.cssText = `flex:0 0 28px;height:28px;border-radius:50%;background:${col};color:#fff;font:800 14px/28px Barlow,sans-serif;text-align:center;border:1.5px solid #fff`;
+        const txt = el('div', '', `<strong>${titolo}</strong><small>${sub}</small>`);
+        sx.append(badge, txt);
+        sx.onclick = () => { if (g.meta(dest)) chiudi(); else g.nota('Non ci si arriva con questo mezzo'); };
+        const dx = el('div'); dx.style.cssText = 'display:flex;gap:6px';
+        const bNav = el('button', 'fin', 'Naviga'); bNav.onclick = ev => { ev.stopPropagation(); if (g.meta(dest)) chiudi(); else g.nota('Non ci si arriva con questo mezzo'); };
+        const bVai = el('button', 'fin', 'Vai subito'); bVai.style.cssText = 'background:#f0561d;color:#fff;border-color:transparent';
+        bVai.onclick = ev => { ev.stopPropagation(); g.vaiSubito?.(dest); chiudi(); };
+        dx.append(bNav, bVai);
+        w.append(sx, dx);
+        return w;
+      };
+      if (g.elabora?.()) e.append(rigaOff('B', '#f0561d', 'Officina Bannella', 'Via San Biele · elaborazioni moto, scooter, bici e monopattini', g.elabora()));
+      if (g.tuning?.()) e.append(rigaOff('M', '#1b5fc9', 'Mac O’ Torso — Tuning & Detailing', 'Via Igino Garbini · ECU, turbo, freni, assetto, gomme e detailing auto', g.tuning()));
       return e;
     })(); $('pl-garage').replaceChildren(...[rip, eb, officina, bloc('I tuoi mezzi', miei.map(mezzo)), bloc('Bannella Racing, da conquistare', manca(m => m.scuderia)), bloc('Mezzi da vincere nelle sfide', manca(m => !m.scuderia && !m.servizio)), bloc('Mezzi di servizio', manca(m => m.servizio)), bloc('Abiti', veste(ABITI, 'abito')), bloc('Personaggi', veste(PERSONE, 'persona'))].filter(Boolean)); $('pl-gar-n').textContent = PREMI.filter(p => memoria.d.sbloccati.includes(p.id)).length + ' di ' + PREMI.length + ' sbloccati';
   }

@@ -1684,6 +1684,20 @@ export async function start(data) {
     mmCx.fillStyle = '#e8ecf2'; for (const l of segnali.luoghi) if (Math.hypot(l.x - pl.x, l.z - pl.z) < r / scale + 10) mmCx.fillRect((l.x - pl.x) * scale - 2.5, (l.z - pl.z) * scale - 2.5, 5, 5);
 
     if (legge.st.livello && attori && performance.now() % 700 < 460) for (const a of attori.volanti) { let x = (a.p.x - pl.x) * scale, y = (a.p.z - pl.z) * scale; const d = Math.hypot(x, y), m = r - 9; if (d > m) { x *= m / d; y *= m / d; } mmCx.fillStyle = '#5b9bff'; mmCx.beginPath(); mmCx.arc(x, y, 5, 0, 6.2832); mmCx.fill(); }      // pattuglie: puntini blu, anche fuori dal bordo
+    // Icone officine sulla minimappa: B (Officina Bannella) e M (Mac O' Torso — Tuning & Detailing)
+    for (const [o, ico, col] of [[bottega?.officina, 'B', '#f0561d'], [bottega?.tuning, 'M', '#1b5fc9']]) {
+      if (!o?.posto) continue;
+      let ox = (o.posto.x - pl.x) * scale, oy = (o.posto.z - pl.z) * scale;
+      const d = Math.hypot(ox, oy), maxR = r - 11;
+      if (d > 650 * scale) continue;
+      if (d > maxR) { ox = ox / d * maxR; oy = oy / d * maxR; }
+      mmCx.save(); mmCx.translate(ox, oy); mmCx.rotate(-rot);
+      mmCx.fillStyle = col; mmCx.strokeStyle = '#ffffff'; mmCx.lineWidth = 1.6;
+      mmCx.beginPath(); mmCx.arc(0, 0, 7.5, 0, Math.PI * 2); mmCx.fill(); mmCx.stroke();
+      mmCx.fillStyle = '#ffffff'; mmCx.font = '800 9.5px Barlow, sans-serif'; mmCx.textAlign = 'center'; mmCx.textBaseline = 'middle';
+      mmCx.fillText(ico, 0, .5);
+      mmCx.restore();
+    }
     // Tappa attiva
     const tgt = partita?.nascosta ? null : route[mode]?.[prog[mode]];
     if (tgt) {
@@ -2005,7 +2019,7 @@ export async function start(data) {
     });
     bottega = creaBottega({ memoria, partita: () => partita, plancia: () => plancia, city, nota: note, danno: () => auto.danno, ripara: () => auto.danno.ripara(), ricarica: () => bici.ricarica(), scopri: (x, z, r) => nebbia.scopri(x, z, r), scegli, rimonta(id) { const m = MEZZI[id].classe; if (m === 'auto') P.auto.rifai?.(id); else if (P[m].tipo === id) P[m].monta(id); }, inUso: () => mode ? P[mode].tipo || null : null,
       ignoto() { const p = mode ? P[mode].pos : homeP; return segnali.luoghi.filter(l => !nebbia.visto(l.x, l.z)).sort((a, b) => Math.hypot(a.x - p.x, a.z - p.z) - Math.hypot(b.x - p.x, b.z - p.z))[0]; } });
-    plancia = creaPlancia({ legge, elabora: () => { const o = bottega.officina; return o && { n: o.n, x: o.posto.x, z: o.posto.z }; }, tuning: () => { const o = bottega.tuning; return o && { n: o.n, x: o.posto.x, z: o.posto.z }; }, danno: () => auto.danno, ripara() { auto.danno.ripara(); note('Auto come nuova'); },
+    plancia = creaPlancia({ legge, elabora: () => { const o = bottega.officina; return o && { n: o.n, x: o.posto.x, z: o.posto.z }; }, tuning: () => { const o = bottega.tuning; return o && { n: o.n, x: o.posto.x, z: o.posto.z }; }, vaiSubito(p) { if (!p) return; const m = mode || 'auto', r = city.nearRoad(p.x, p.z, q => q.car && q.kind !== 'steps') || city.nearRoad(p.x, p.z); const x = r ? r.x : p.x, z = r ? r.z : p.z, h = r ? r.a : 0; city.stream(x, z, 0, 'rapido'); const y = quota(x, z, (city.quota || H)(x, z, r?.r) + .5); P[m].place(V(x, y, z), h); homeP.set(x, y, z); nebbia.scopri(x, z, 110); note('Arrivato a ' + p.n); }, danno: () => auto.danno, ripara() { auto.danno.ripara(); note('Auto come nuova'); },
       memoria, nebbia, partita, segnali, nav, city, stato, nota: note, scegli, vernici, telaio: () => telaioDi(),
       vernicia(id, s) { if (s) vernici[id] = s; else delete vernici[id]; for (const k of [...ritratti.keys()]) if (k === id) ritratti.delete(k); const G = telaioDi(); if (G) vernicia(G, vernici[id]); memoria.tocca(300); }, inUso: () => mode ? P[mode].tipo || null : null,
       pausa(si) { pausa = si; for (const k in key) key[k] = 0; for (const k in btn) btn[k] = 0; pad.x = pad.y = 0; if (si) document.exitPointerLock?.(); zitto(); },

@@ -41,7 +41,18 @@ export function creaNebbia(city, memoria) {
       cx.restore(); cx.textAlign = 'center'; const messi = [], scrivi = (t, a, b, f, col, sotto = 0) => { cx.font = f; const m = cx.measureText(t).width / 2 + 4; if (messi.some(q => Math.abs(q[0] - a) < q[2] + m && Math.abs(q[1] - b) < 14)) return; messi.push([a, b, m]); cx.lineWidth = 3.5; cx.strokeStyle = 'rgba(15,18,23,.92)'; cx.lineJoin = 'round'; cx.strokeText(t, a, b + sotto); cx.fillStyle = col; cx.fillText(t, a, b + sotto); };
       const punto = (x, z, r, c, orlo = '#14171c') => { cx.beginPath(); cx.arc(x, z, r, 0, 6.3); cx.fillStyle = c; cx.fill(); cx.lineWidth = 2; cx.strokeStyle = orlo; cx.stroke(); };
       if (o.tappe) o.tappe.forEach((t, i) => { const a = X(t.x), b = Z(t.z); if (!dentro(a, b)) return; punto(a, b, 9, i < (o.fatte || 0) ? '#6f7785' : '#ffb84d'); cx.fillStyle = '#14161a'; cx.font = '700 12px "Barlow Condensed", sans-serif'; cx.fillText(i + 1, a, b + 4); messi.push([a, b, 12]); });
-      if (o.luoghi) for (const l of o.luoghi) { const a = X(l.x), b = Z(l.z); if (!dentro(a, b)) continue; const no = o.nebbia !== false && !api.visto(l.x, l.z); if (no) continue; cx.save(); cx.translate(a, b); cx.rotate(.785); cx.fillStyle = '#f5f1ea'; cx.strokeStyle = '#14171c'; cx.lineWidth = 2; const q = v.s > .35 ? 4.5 : 3; cx.strokeRect(-q, -q, 2 * q, 2 * q); cx.fillRect(-q, -q, 2 * q, 2 * q); cx.restore(); if (v.s > .34) scrivi(l.n, a, b - 11, '600 12.5px Barlow, sans-serif', '#ffe3bd'); }
+      if (o.luoghi) for (const l of o.luoghi) {
+        const a = X(l.x), b = Z(l.z); if (!dentro(a, b)) continue;
+        if (l.icona) {
+          cx.save(); cx.fillStyle = l.icona === 'B' ? '#f0561d' : '#1b5fc9'; cx.strokeStyle = '#fff'; cx.lineWidth = 2.2;
+          cx.beginPath(); cx.arc(a, b, 11, 0, 6.2832); cx.fill(); cx.stroke();
+          cx.fillStyle = '#fff'; cx.font = '800 13px Barlow, sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+          cx.fillText(l.icona, a, b + .5); cx.restore();
+          if (v.s > .22) scrivi(l.n, a, b - 16, '700 12.5px Barlow, sans-serif', l.icona === 'B' ? '#ffc49a' : '#a8d1ff');
+          continue;
+        }
+        const no = o.nebbia !== false && !api.visto(l.x, l.z); if (no) continue; cx.save(); cx.translate(a, b); cx.rotate(.785); cx.fillStyle = '#f5f1ea'; cx.strokeStyle = '#14171c'; cx.lineWidth = 2; const q = v.s > .35 ? 4.5 : 3; cx.strokeRect(-q, -q, 2 * q, 2 * q); cx.fillRect(-q, -q, 2 * q, 2 * q); cx.restore(); if (v.s > .34) scrivi(l.n, a, b - 11, '600 12.5px Barlow, sans-serif', '#ffe3bd');
+      }
       if (o.nomi !== false && v.s > .85) { let n = 0; for (const r of elenco) { if (n > 46) break; const a = X(r.m[0]), b = Z(r.m[1]); if (!dentro(a, b, -30) || r.l * v.s < 46 || o.nebbia !== false && !api.visto(r.m[0], r.m[1])) continue; n++; scrivi(r.n, a, b + 4, '500 11.5px Barlow, sans-serif', '#e8ecf2'); } }
       if (o.scelto) { const a = X(o.scelto[0]), b = Z(o.scelto[1]); cx.fillStyle = '#e07a38'; cx.beginPath(); cx.arc(a, b - 13, 8, Math.PI * .85, Math.PI * 2.15); cx.lineTo(a, b); cx.closePath(); cx.fill(); cx.fillStyle = '#fff'; cx.beginPath(); cx.arc(a, b - 13, 3, 0, 7); cx.fill(); }
       if (o.io) { const a = X(o.io.x), b = Z(o.io.z); cx.save(); cx.translate(a, b); cx.rotate(Math.PI - o.io.a); cx.fillStyle = '#fff'; cx.strokeStyle = '#e07a38'; cx.lineWidth = 3; cx.beginPath(); cx.moveTo(0, -11); cx.lineTo(8, 9); cx.lineTo(0, 4.5); cx.lineTo(-8, 9); cx.closePath(); cx.stroke(); cx.fill(); cx.restore(); }
