@@ -52,7 +52,7 @@ export function creaTaxi({ scene, city, nav, segnali, P, note, camera, switchMod
     m.body.position.y = .57;
     const WPOS = [[-.76, .30, 1.24], [.76, .30, 1.24], [-.76, .30, -1.20], [.76, .30, -1.20]];
     m.wheels.forEach((w, i) => { w.position.set(...WPOS[i]); m.G.add(w); });
-    const sh = contactShadow(1.75, 4.1, .9); sh.position.y = .02; m.G.add(sh);
+    const sh = contactShadow(1.75, 4.1, .9), shM = new THREE.Mesh(sh.geo, sh.mat); shM.position.y = .02; m.G.add(shM);
     const ins = creaInsegna();
     ins.position.set(0, .96, -.12);
     m.body.add(ins);
