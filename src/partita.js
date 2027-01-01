@@ -27,11 +27,11 @@ export function creaPartita(g) { // g: ciò che offre il gioco (vedi play.js)
 
   /** Entra nella sfida: si parte dal suo punto di partenza, con il suo mezzo. */
   function comincia(s) {
-    if (corso) lascia(true); corso = { s, t: 0, via: false, fermo: 0, mira: 0, urti: 0, salti: 0, oltre: 0, esito: null, x0: s.parte.x, z0: s.parte.z, pausa: false };
+    if (corso) lascia(true, s.classe); corso = { s, t: 0, via: false, fermo: 0, mira: 0, urti: 0, salti: 0, oltre: 0, esito: null, x0: s.parte.x, z0: s.parte.z, pausa: false };
     if (s.classe !== 'piedi' && s.classe !== 'gatto') g.monta(s.classe, s.mezzo, !ha(s.mezzo)); if (s.mod === 'notte') g.ora(22.4); else if (s.mod === 'alba') g.ora(6.9); g.pioggia(s.mod === 'pioggia');
     g.porta(s.classe, s.parte, s.tappe[0]); g.tappe(s.classe, s.tappe); g.scena(s); d().proposte = d().proposte.filter(q => q.id !== s.id); memoria.tocca(); g.nota(s.titolo + (s.nascosta ? ': cerca, il tempo parte quando ti muovi' : ': il tempo parte quando ti muovi'));
   }
-  function lascia(zitto) { if (!corso) return; const c = corso; corso = null; g.scena(null); g.tappe(c.s.classe, []); g.restituisci(); if (!zitto) g.nota('Sfida abbandonata'); }
+  function lascia(zitto, salta) { if (!corso) return; const c = corso; corso = null; g.scena(null); g.tappe(c.s.classe, []); g.restituisci(salta); if (!zitto) g.nota('Sfida abbandonata'); }
   function fallisci(perche) { const c = corso; c.esito = { ok: false, perche, t: c.t }; g.tappe(c.s.classe, []); g.suono('no'); g.fine(c.s, c.esito); }
   function vinci() {
     const c = corso, s = c.s, T = s.tempi, m = c.t <= T.oro ? 'oro' : c.t <= T.argento ? 'argento' : 'bronzo'; d().medaglie[m]++; d().tipi[s.tipo] = (d().tipi[s.tipo] || 0) + 1; if (s.tipo === 'pulita') d().st.puliti++;

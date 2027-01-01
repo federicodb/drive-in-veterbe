@@ -44,7 +44,7 @@ const via = (g, P) => { g.beginPath(); P.forEach(([x, y], i) => g[i ? 'lineTo' :
 
 /** Colore, rilievo e luce di un retro. */
 function fogli(R, id) {
-  const T = [0, 1, 2].map(() => { const c = document.createElement('canvas'); c.width = W; c.height = H; return c.getContext('2d'); }), [g, h, l] = T; h.fillStyle = '#808080'; h.fillRect(0, 0, W, H); l.fillStyle = '#000'; l.fillRect(0, 0, W, H);
+  const T = [0, 1, 2].map((_, i) => { const c = document.createElement('canvas'); c.width = W; c.height = H; return c.getContext('2d', i === 1 ? { willReadFrequently: true } : undefined); }), [g, h, l] = T; h.fillStyle = '#808080'; h.fillRect(0, 0, W, H); l.fillStyle = '#000'; l.fillRect(0, 0, W, H);
   const due = f => { for (const s of [1, -1]) f(s); }, sp = (P, s) => P.map(([x, y]) => [x * s, y]);
   // fessure: buio al centro, un filo di luce sul bordo basso, solco nel rilievo
   for (const Q of R.giunti || []) { const P = [...Q, ...Q.slice(0, Q.at(-1)[0] === 0 ? -1 : 0).reverse().map(([x, y]) => [-x, y])]; for (const [c, col, w, dy] of [[g, 'rgba(255,255,255,.20)', .003, -.0035], [g, 'rgba(6,7,8,.92)', .0052, 0], [h, '#6c6c6c', .012, 0], [h, '#202020', .0055, 0]]) { c.strokeStyle = col; c.lineWidth = w * K; c.lineJoin = 'round'; via(c, P.map(([x, y]) => [x, y + dy])); c.stroke(); } }
@@ -78,8 +78,12 @@ function fogli(R, id) {
 }
 /** Dal rilievo (grigio) alla mappa delle normali. */
 function normali(c) {
-  const g = c.getContext('2d'), I = g.getImageData(0, 0, W, H), D = I.data, A = new Uint8Array(W * H); for (let i = 0; i < A.length; i++) A[i] = D[i * 4]; const p = (x, y) => A[Math.min(H - 1, Math.max(0, y)) * W + Math.min(W - 1, Math.max(0, x))];
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const a = (p(x - 1, y) - p(x + 1, y)) / 95, b = (p(x, y + 1) - p(x, y - 1)) / 95, n = 1 / Math.hypot(a, b, 1), i = (y * W + x) * 4; D[i] = 127.5 + 127.5 * a * n; D[i + 1] = 127.5 + 127.5 * b * n; D[i + 2] = 127.5 + 127.5 * n; D[i + 3] = 255; } g.putImageData(I, 0, 0); return c;
+  const g = c.getContext('2d'), I = g.getImageData(0, 0, W, H), D = I.data, A = new Uint8Array(W * H); for (let i = 0, j = 0; i < A.length; i++, j += 4) A[i] = D[j];
+  for (let y = 0; y < H; y++) { const r = y * W, ru = (y > 0 ? y - 1 : 0) * W, rd = (y + 1 < H ? y + 1 : H - 1) * W;
+    for (let x = 0; x < W; x++) { const i = (r + x) * 4, dl = A[r + (x > 0 ? x - 1 : 0)] - A[r + (x + 1 < W ? x + 1 : W - 1)], du = A[rd + x] - A[ru + x];
+      if (!dl && !du) { D[i] = 128; D[i + 1] = 128; D[i + 2] = 255; D[i + 3] = 255; continue; }
+      const a = dl / 95, b = du / 95, n = 127.5 / Math.hypot(a, b, 1); D[i] = 127.5 + a * n; D[i + 1] = 127.5 + b * n; D[i + 2] = 127.5 + n; D[i + 3] = 255; } }
+  g.putImageData(I, 0, 0); return c;
 }
 /** Il foglio steso sulla coda. scocca: maglia della carrozzeria (terra a quota giu); luce: quella dei fanali della scocca, così frenate e notte vanno insieme. */
 const pronti = new Map();

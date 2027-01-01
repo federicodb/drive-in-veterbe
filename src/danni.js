@@ -16,24 +16,33 @@ function lamiera(g) {
   // vertici nello stesso punto e, per ognuno, i triangoli attorno: serve a ricalcolare la luce sulle pieghe senza aprire le giunte
   function legami() { const m = new Map(), id = sald = new Int32Array(n); let q = 0; for (let i = 0; i < n; i++) { const k = Math.round(p0[i * 3] * 900) + ',' + Math.round(p0[i * 3 + 1] * 900) + ',' + Math.round(p0[i * 3 + 2] * 900); let j = m.get(k); if (j === undefined) m.set(k, j = q++); id[i] = j; } facce = q; }
   const medie = (a, tocca) => { const S = new Float32Array(facce * 3); for (let t = 0; t < ix.length; t += 3) { const A = ix[t], B = ix[t + 1], D = ix[t + 2]; if (!(tocca[A] || tocca[B] || tocca[D])) continue; const ax = a[A * 3], ay = a[A * 3 + 1], az = a[A * 3 + 2], bx = a[B * 3] - ax, by = a[B * 3 + 1] - ay, bz = a[B * 3 + 2] - az, dx = a[D * 3] - ax, dy = a[D * 3 + 1] - ay, dz = a[D * 3 + 2] - az, x = by * dz - bz * dy, y = bz * dx - bx * dz, z = bx * dy - by * dx; for (const v of [A, B, D]) { const s = sald[v] * 3; S[s] += x; S[s + 1] += y; S[s + 2] += z; } } for (let i = 0; i < S.length; i += 3) { const l = Math.hypot(S[i], S[i + 1], S[i + 2]) || 1; S[i] /= l; S[i + 1] /= l; S[i + 2] /= l; } return S; };
-  // Pellicole incollate (scritte): ogni loro punto è legato al triangolo di lamiera che ha sotto, e ne segue pieghe, inclinazione e graffi
-  const pelle = [];
-  function incolla(o) {
-    const g = o.geometry, A = g.attributes.position, m = A.count, lega = new Int32Array(m * 3), peso = new Float32Array(m * 3), T = new THREE.Triangle(), q = V(), c = V(), b = V(); g.computeBoundingBox(); const box = g.boundingBox.clone().expandByScalar(.05), tb = new THREE.Box3(), vicini = [];
-    for (let t = 0; t < ix.length; t += 3) { T.a.fromArray(p0, ix[t] * 3); T.b.fromArray(p0, ix[t + 1] * 3); T.c.fromArray(p0, ix[t + 2] * 3); tb.makeEmpty().expandByPoint(T.a).expandByPoint(T.b).expandByPoint(T.c); if (tb.intersectsBox(box) && T.getArea() > 1e-9) vicini.push(t); }
+  // Pellicole incollate (scritte e retro): ogni loro punto è legato al triangolo di lamiera che ha sotto, e ne segue pieghe, inclinazione e graffi. Si lega solo quando serve (prepara o primo colpo), con griglia spaziale.
+  const pelle = [], attesa = [];
+  function lega(o) {
+    const g = o.geometry, A = g.attributes.position, m = A.count, lega = new Int32Array(m * 3), peso = new Float32Array(m * 3), T = new THREE.Triangle(), q = V(), c = V(), b = V(); g.computeBoundingBox(); const box = g.boundingBox.clone().expandByScalar(.05), tb = new THREE.Box3(), vicini = [], S = .12, cel = new Map(), K_ = (x, y, z) => (x + 512) * 1048576 + (y + 512) * 1024 + (z + 512);
+    for (let t = 0; t < ix.length; t += 3) { T.a.fromArray(p0, ix[t] * 3); T.b.fromArray(p0, ix[t + 1] * 3); T.c.fromArray(p0, ix[t + 2] * 3); tb.makeEmpty().expandByPoint(T.a).expandByPoint(T.b).expandByPoint(T.c); if (!tb.intersectsBox(box) || T.getArea() <= 1e-9) continue; vicini.push(t);
+      const x0 = Math.floor(tb.min.x / S), x1 = Math.floor(tb.max.x / S), y0 = Math.floor(tb.min.y / S), y1 = Math.floor(tb.max.y / S), z0 = Math.floor(tb.min.z / S), z1 = Math.floor(tb.max.z / S);
+      for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) for (let z = z0; z <= z1; z++) { const k = K_(x, y, z); let l = cel.get(k); if (!l) cel.set(k, l = []); l.push(t); } }
     if (!vicini.length) return;
-    for (let i = 0; i < m; i++) { q.fromBufferAttribute(A, i); let best = 1e9, bt = -1; for (const t of vicini) { T.a.fromArray(p0, ix[t] * 3); T.b.fromArray(p0, ix[t + 1] * 3); T.c.fromArray(p0, ix[t + 2] * 3); T.closestPointToPoint(q, c); const d = c.distanceToSquared(q); if (d < best) { best = d; bt = t; b.copy(c); } }
+    for (let i = 0; i < m; i++) {
+      q.fromBufferAttribute(A, i); let best = 1e9, bt = -1; const gx = Math.floor(q.x / S), gy = Math.floor(q.y / S), gz = Math.floor(q.z / S);
+      const prova = t => { T.a.fromArray(p0, ix[t] * 3); T.b.fromArray(p0, ix[t + 1] * 3); T.c.fromArray(p0, ix[t + 2] * 3); T.closestPointToPoint(q, c); const d = c.distanceToSquared(q); if (d < best) { best = d; bt = t; b.copy(c); } };
+      for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) for (let dz = -1; dz <= 1; dz++) { const l = cel.get(K_(gx + dx, gy + dy, gz + dz)); if (l) for (let u = 0; u < l.length; u++) prova(l[u]); }
+      if (bt < 0) for (const t of vicini) prova(t);
       T.a.fromArray(p0, ix[bt] * 3); T.b.fromArray(p0, ix[bt + 1] * 3); T.c.fromArray(p0, ix[bt + 2] * 3); if (!T.getBarycoord(b, c)) c.set(1, 0, 0); for (let k = 0; k < 3; k++) { lega[i * 3 + k] = ix[bt + k]; peso[i * 3 + k] = c.getComponent(k); } }
     if (!g.attributes.color) { g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(m * 4).fill(1), 4)); o.material.vertexColors = true; o.material.needsUpdate = true; } o.frustumCulled = false; pelle.push({ g, m, lega, peso, a0: A.array.slice(), n0: g.attributes.normal.array.slice() });
   }
+  function incolla(o) { attesa.push(o); }
+  function preparaPelle() { while (attesa.length) lega(attesa.pop()); }
   function stendi() {
+    preparaPelle();
     for (const o of pelle) { const A = o.g.attributes.position.array, M = o.g.attributes.normal.array, D = o.g.attributes.color.array;
       for (let i = 0; i < o.m; i++) { let x = 0, y = 0, z = 0, nx = 0, ny = 0, nz = 0, u = 0; for (let k = 0; k < 3; k++) { const v = o.lega[i * 3 + k], w = o.peso[i * 3 + k], j = v * 3; x += (P.array[j] - p0[j]) * w; y += (P.array[j + 1] - p0[j + 1]) * w; z += (P.array[j + 2] - p0[j + 2]) * w; nx += (N.array[j] - n0[j]) * w; ny += (N.array[j + 1] - n0[j + 1]) * w; nz += (N.array[j + 2] - n0[j + 2]) * w; u += (1 - (C.array[j] + .001) / (c0[j] + .001)) * w; }
         const j = i * 3, sp = Math.min(.004, Math.hypot(x, y, z) * .15); nx += o.n0[j]; ny += o.n0[j + 1]; nz += o.n0[j + 2]; const l = Math.hypot(nx, ny, nz) || 1; M[j] = nx / l; M[j + 1] = ny / l; M[j + 2] = nz / l; A[j] = o.a0[j] + x + nx / l * sp; A[j + 1] = o.a0[j + 1] + y + ny / l * sp; A[j + 2] = o.a0[j + 2] + z + nz / l * sp; D[i * 4 + 3] = cl(1 - Math.max(0, u - .12) * 1.5, .08, 1); }
       for (const k of ['position', 'normal', 'color']) o.g.attributes[k].needsUpdate = true; }
   }
   return {
-    prepara() { if (!sald) legami(); }, incolla,
+    prepara() { if (!sald) legami(); preparaPelle(); }, incolla,
     /** p: punto colpito sulla superficie; d: verso in cui entra il colpo (unitario); dv: velocità persa, m/s; largo: mezza larghezza del contatto (palo .1, muro .9). La fiancata cede più del muso, che ha i longheroni */
     colpo(p, d, dv, largo = .35) {
       if (!sald) legami(); const fianco = Math.abs(d.x), giu = profondo(dv) * (1 + .35 * fianco) * cl(1.3 - largo * .45, .85, 1.3), R = cl(largo + .16 + dv * .022, .26, 1.25), portata = .16 + giu * 2.6, a = P.array, tocca = new Uint8Array(n); let presi = 0;

@@ -21,9 +21,21 @@ export function intonaScritte(G, hex) { G.traverse(o => { if (o.userData.adesivo
 /** Adesivo steso sulla lamiera: una griglia di punti proiettata sulla scocca lungo dir, così segue la curva senza affondare né galleggiare.
  *  c = centro davanti alla lamiera, u = verso di lettura, w e h in metri */
 function adesivo(scocca, tipo, c, dir, u, w, h, dorso = .004) {
-  const su = V().crossVectors(u, dir).normalize(), rc = new THREE.Raycaster(); if (su.y < -1e-6) su.negate(); const n = 24, m = 9, P = [], U = [], ix = []; let riga = null; scocca.updateMatrixWorld(true);
-  for (let j = 0; j <= m; j++) { let prima = riga; for (let i = 0; i <= n; i++) { const o = c.clone().addScaledVector(u, (i / n - .5) * w).addScaledVector(su, (j / m - .5) * h); rc.set(o, dir); rc.near = 0; rc.far = .7; const q = rc.intersectObject(scocca, false)[0]; let d = q ? q.distance : prima ?? .1; if (prima !== null && Math.abs(d - prima) > .04) d = prima; prima = d; if (!i) riga = d; o.addScaledVector(dir, d - dorso); P.push(o.x, o.y, o.z); U.push(i / n, j / m); } }
-  for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) { const a = j * (n + 1) + i; ix.push(a, a + 1, a + n + 2, a, a + n + 2, a + n + 1); }
+  const su = V().crossVectors(u, dir).normalize(); if (su.y < -1e-6) su.negate(); const n = 24, m = 9, P = [], U = [], ix = []; let riga = null; scocca.updateMatrixWorld(true);
+  // filtra una volta sola i triangoli nel prisma dell'adesivo (coordinate locali u, su, dir), evitando 250 raycast su tutta la scocca
+  const G = scocca.geometry, pos = G.attributes.position, ind = G.index, nt = ind ? ind.count : pos.count, at = k => ind ? ind.getX(k) : k, mw = scocca.matrixWorld, hw = w * .5 + 1e-4, hh = h * .5 + 1e-4, a = V(), b = V(), e = V(), tri = [];
+  for (let t = 0; t < nt; t += 3) {
+    a.fromBufferAttribute(pos, at(t)).applyMatrix4(mw).sub(c); b.fromBufferAttribute(pos, at(t + 1)).applyMatrix4(mw).sub(c); e.fromBufferAttribute(pos, at(t + 2)).applyMatrix4(mw).sub(c);
+    const au = a.dot(u), bu = b.dot(u), cu = e.dot(u); if (Math.max(au, bu, cu) < -hw || Math.min(au, bu, cu) > hw) continue;
+    const av = a.dot(su), bv = b.dot(su), cv = e.dot(su); if (Math.max(av, bv, cv) < -hh || Math.min(av, bv, cv) > hh) continue;
+    const ad = a.dot(dir), bd = b.dot(dir), cd = e.dot(dir); if (Math.max(ad, bd, cd) < 0 || Math.min(ad, bd, cd) > .7) continue;
+    const e1u = bu - au, e1v = bv - av, e2u = cu - au, e2v = cv - av, det = e1u * e2v - e1v * e2u; if (Math.abs(det) < 1e-10) continue;
+    tri.push(au, av, ad, e1u, e1v, bd - ad, e2u, e2v, cd - ad, 1 / det);
+  }
+  for (let j = 0; j <= m; j++) { let prima = riga; for (let i = 0; i <= n; i++) { const pu = (i / n - .5) * w, pv = (j / m - .5) * h; let best = 1e9;
+    for (let k = 0; k < tri.length; k += 10) { const du = pu - tri[k], dv = pv - tri[k + 1], id = tri[k + 9], s = (du * tri[k + 7] - dv * tri[k + 6]) * id; if (s < -1e-6 || s > 1 + 1e-6) continue; const q = (tri[k + 3] * dv - tri[k + 4] * du) * id; if (q < -1e-6 || s + q > 1 + 1e-6) continue; const dd = tri[k + 2] + s * tri[k + 5] + q * tri[k + 8]; if (dd >= 0 && dd <= .7 && dd < best) best = dd; }
+    let d = best < 1e8 ? best : prima ?? .1; if (prima !== null && Math.abs(d - prima) > .04) d = prima; prima = d; if (!i) riga = d; const o = c.clone().addScaledVector(u, pu).addScaledVector(su, pv).addScaledVector(dir, d - dorso); P.push(o.x, o.y, o.z); U.push(i / n, j / m); } }
+  for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) { const k = j * (n + 1) + i; ix.push(k, k + 1, k + n + 2, k, k + n + 2, k + n + 1); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(ix); g.computeVertexNormals();
   const o = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: foglio(tipo), color: tipo === 'fascia' ? 0xffffff : contrasto(GIALLO), transparent: true, opacity: tipo === 'fascia' ? 1 : .78, alphaTest: .12, roughness: .5, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, side: THREE.DoubleSide })); o.userData.adesivo = tipo !== 'fascia'; return o;
 }
