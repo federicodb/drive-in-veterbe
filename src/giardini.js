@@ -14,6 +14,7 @@ import { VERDE_GESU } from './piazzagesu.js';
 import { VERDE_PONTE, CIPRESSI_PONTE } from './pontedelduomo.js';
 import { VERDE_DUOMO } from './piazzaduomo.js';
 import { VERDE_PERIFERIA } from './periferia.js';
+import { VERDE_CARLETTI } from './verdeCentro.js';
 
 const SPECIE = ['latifoglia', 'cipresso', 'pino', 'olivo', 'cespuglio', 'leccio'], SEMPRE = 5;   // il leccio usa il modello della latifoglia ma non perde le foglie
 // colori d'autunno: tigli e noci gialli, platani e querce bruni, rossi rari
@@ -54,11 +55,13 @@ export function creaGiardini(gltf, city, H, time, mobile) {
   for (const [x, z, y, k = .62] of city.vasi || []) { metti(x, z, 4, k * .58, 1.08); const c = celle.get(Math.floor(x / C) + ',' + Math.floor(z / C)); c.a[c.a.length - 1].y = y; }   // arbusti proporzionati dentro i vasi e fioriere
   if (city.carta) for (const [x, z, y, k] of [...VERDE_MORTE, ...VERDE_GESU, ...VERDE_PONTE]) { metti(x, z, 4, k * .82, 1.02); const c = celle.get(Math.floor(x / C) + ',' + Math.floor(z / C)); c.a[c.a.length - 1].y = H(x, z) + y; }   // fioriere di piazza della Morte, piazza del Gesù e ponte del Duomo
   if (city.carta) for (const [x, z, k, r, h] of [...VERDE_DUOMO, ...CIPRESSI_PONTE, ...VERDE_PERIFERIA]) metti(x, z, k, r, h);   // cipresso della Loggia dei Papi + cipressi Ponte del Duomo + cipressi/pini San Lazzaro, Cassia Nord e Viale Trieste
+  if (city.carta) for (const [x, z, k, r, h] of VERDE_CARLETTI) if (!city.solidAt?.(x, z)) metti(x, z, k, r, h);   // verde reale lungo Via Tommaso Carletti (muretto curva sud e giardini retrostanti)
+  if (city.carta) for (const [x, y, z, r, k, h, tinta] of city.verdeCentro || []) { metti(x, z, k, r, h); const c = celle.get(Math.floor(x / C) + ',' + Math.floor(z / C)), t = c.a[c.a.length - 1]; t.y = y; if (tinta) t.tinta = tinta; }   // vasi in terracotta e rampicanti (edera/gelsomino) di Via Carletti e del centro storico
   if (city.carta) for (const [x, z, y, k, s, h] of piante(H)) { metti(x, z, k, s, h); const c = celle.get(Math.floor(x / C) + ',' + Math.floor(z / C)); c.a[c.a.length - 1].y = y; }   // palazzo Gatti: le piante nate sulla sommità e i vasi del rientro
   if (city.carta) for (const [x, y, z, r, k, h, tinta] of verdeLandmark()) { metti(x, z, k, r, h); const c = celle.get(Math.floor(x / C) + ',' + Math.floor(z / C)), t = c.a[c.a.length - 1]; t.y = y; t.tinta = tinta; }   // edera, olivi e fioriere viste nelle foto
   // dehors del centro: cespugli nelle fioriere del bordo (il cassone lo disegna leggeri.js)
   for (const b of city.B || []) if (b.leggero === 'dehors' && city.inCentro?.(b.cx, b.cz)) b.o.forEach((p, i) => { const q = b.o[(i + 1) % b.o.length], l = Math.hypot(q[0] - p[0], q[1] - p[1]), m = Math.round(l / 1.5); if (l > 1.2) for (let j = 0; j < m; j++) if (caso(p[0] + j, p[1], 4) < .6) { const t = (j + .5) / m, x = p[0] + (q[0] - p[0]) * t, z = p[1] + (q[1] - p[1]) * t; metti(x, z, 4, .34, 1.1); const c = celle.get(Math.floor(x / C) + ',' + Math.floor(z / C)); c.a[c.a.length - 1].y = H(x, z) + .42; } });
-  const lista = [...celle.values()], MA = mobile ? 90 : 260, MB = mobile ? 420 : 1500, I = {}, omb = ombraVerde();
+  const lista = [...celle.values()], MA = mobile ? 130 : 440, MB = mobile ? 560 : 2400, I = {}, omb = ombraVerde();
   for (const n of SPECIE) for (const [l, M] of [['a', MA], ['b', MB]]) {
     const [al, gr] = FOGLIA[SPECIE.indexOf(n)], mt = materialeChioma(time, { l: al, g: gr, cade: n === 'latifoglia' }), g = conGuscio(geo[n + '_' + l], l === 'a' ? mobile ? [.05] : [.032, .072] : [.06]);
     const o = new THREE.InstancedMesh(g, mt, M); o.customDepthMaterial = omb; o.count = 0; o.visible = false; o.frustumCulled = false; o.instanceMatrix.setUsage(THREE.DynamicDrawUsage); o.setColorAt(0, col); o.instanceColor.setUsage(THREE.DynamicDrawUsage);

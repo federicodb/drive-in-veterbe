@@ -3,6 +3,7 @@ import{SELCIATO,inMorte,suMorte,piazzaMorte}from'./piazzamorte.js';
 import{LASTRE,suFontanaGesu,fontanaGesu}from'./piazzagesu.js';
 import{creaDante}from'./dante.js';
 import{fontaneVere}from'./fontane.js';import{alberiVeri,suSacrario,costruisciSacrario}from'./sacrario.js';
+import{costruisciVerdeCentro}from'./verdeCentro.js';
 import{aspettoFuori,conBalcone}from'./epoche.js';
 import{dopoguerra,tintaDopoguerra,facciataDopoguerra}from'./dopoguerra.js';
 import { quotaSu } from './impalcati.js';
@@ -257,7 +258,7 @@ export function buildReal(data,T,RAPIER,world,mobile){
    const gates=carta?carta.porte.map(([n,x,z])=>({n,x,z})):data.nodes.filter(w=>w.tags.historic==='city_gate').map(w=>{const[x,z]=pj(w.p);return{n:w.tags.name||'',x,z}});
    city.porte=buildPorte({city,mura:wallsW,gates,ingressi:carta?.ingressi||[],core,H,solidAt,kitCella,col:d=>world.createCollider(d.setFriction(.8),fix),RAPIER});
    {const a=B.find(b=>b.proprio&&!b.pellegrino);if(a)arcoAscenzi(kitCella(a.cx,a.cz),H,a.topY,d=>world.createCollider(d.setFriction(.8),fix),RAPIER)}
-   if(B.some(b=>b.t.name==='Cattedrale di San Lorenzo')){const[x,z]=pj([42.41513,12.101226]);campanile(kitCella(x,z),x,z,H(x,z));if(carta){piazzaMorte(kitCella(-307,313),H,d=>world.createCollider(d.setFriction(.8),fix),RAPIER);if(B.some(b=>b.t.name==='Palazzo Gatti')){lineaVia([[-16.2,374.9],[-31.5,364.6],[-42.5,357.6],[-62.8,348.4],[-102.3,331.4],[-129.2,320.9],[-148.4,313.9]]);arrediGatti(kitCella(-12,374),H,d=>world.createCollider(d.setFriction(.8),fix),RAPIER,solidAt)}costruisciPellegrino(kitCella(-115,436),H,city,d=>world.createCollider(d.setFriction(.8),fix),RAPIER);fontanaGesu(kitCella(-260,213),H,d=>world.createCollider(d.setFriction(.8),fix),RAPIER);arrediPonteDuomo(kitCella(-365,299),H,d=>world.createCollider(d.setFriction(.8),fix),RAPIER);costruisciSacrario(kitCella,H,city,d=>world.createCollider(d.setFriction(.8),fix),RAPIER);scalePiazza(kitCella,H,d=>world.createCollider(d.setFriction(.8),fix),RAPIER);const q0=city.quota;city.quota=(x,z,r)=>altezzaScala(x,z)??q0(x,z,r)}}
+   if(B.some(b=>b.t.name==='Cattedrale di San Lorenzo')){const[x,z]=pj([42.41513,12.101226]);campanile(kitCella(x,z),x,z,H(x,z));if(carta){piazzaMorte(kitCella(-307,313),H,d=>world.createCollider(d.setFriction(.8),fix),RAPIER);if(B.some(b=>b.t.name==='Palazzo Gatti')){lineaVia([[-16.2,374.9],[-31.5,364.6],[-42.5,357.6],[-62.8,348.4],[-102.3,331.4],[-129.2,320.9],[-148.4,313.9]]);arrediGatti(kitCella(-12,374),H,d=>world.createCollider(d.setFriction(.8),fix),RAPIER,solidAt)}costruisciPellegrino(kitCella(-115,436),H,city,d=>world.createCollider(d.setFriction(.8),fix),RAPIER);fontanaGesu(kitCella(-260,213),H,d=>world.createCollider(d.setFriction(.8),fix),RAPIER);arrediPonteDuomo(kitCella(-365,299),H,d=>world.createCollider(d.setFriction(.8),fix),RAPIER);costruisciSacrario(kitCella,H,city,d=>world.createCollider(d.setFriction(.8),fix),RAPIER);costruisciVerdeCentro(kitCella,H,city);scalePiazza(kitCella,H,d=>world.createCollider(d.setFriction(.8),fix),RAPIER);const q0=city.quota;city.quota=(x,z,r)=>altezzaScala(x,z)??q0(x,z,r)}}
    for(const g of G.values())if(Object.keys(g.bins).length)sett.push({G:toGroup(g.bins),x:g.x,z:g.z})}
 
   // ---- flusso attorno al giocatore: si costruisce e si disegna per vicinanza E visibilità (vista.js)
