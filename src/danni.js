@@ -19,17 +19,23 @@ function lamiera(g) {
   // Pellicole incollate (scritte e retro): ogni loro punto è legato al triangolo di lamiera che ha sotto, e ne segue pieghe, inclinazione e graffi. Si lega solo quando serve (prepara o primo colpo), con griglia spaziale.
   const pelle = [], attesa = [];
   function lega(o) {
-    const g = o.geometry, A = g.attributes.position, m = A.count, lega = new Int32Array(m * 3), peso = new Float32Array(m * 3), T = new THREE.Triangle(), q = V(), c = V(), b = V(); g.computeBoundingBox(); const box = g.boundingBox.clone().expandByScalar(.05), tb = new THREE.Box3(), vicini = [], S = .12, cel = new Map(), K_ = (x, y, z) => (x + 512) * 1048576 + (y + 512) * 1024 + (z + 512);
-    for (let t = 0; t < ix.length; t += 3) { T.a.fromArray(p0, ix[t] * 3); T.b.fromArray(p0, ix[t + 1] * 3); T.c.fromArray(p0, ix[t + 2] * 3); tb.makeEmpty().expandByPoint(T.a).expandByPoint(T.b).expandByPoint(T.c); if (!tb.intersectsBox(box) || T.getArea() <= 1e-9) continue; vicini.push(t);
-      const x0 = Math.floor(tb.min.x / S), x1 = Math.floor(tb.max.x / S), y0 = Math.floor(tb.min.y / S), y1 = Math.floor(tb.max.y / S), z0 = Math.floor(tb.min.z / S), z1 = Math.floor(tb.max.z / S);
-      for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) for (let z = z0; z <= z1; z++) { const k = K_(x, y, z); let l = cel.get(k); if (!l) cel.set(k, l = []); l.push(t); } }
-    if (!vicini.length) return;
-    for (let i = 0; i < m; i++) {
-      q.fromBufferAttribute(A, i); let best = 1e9, bt = -1; const gx = Math.floor(q.x / S), gy = Math.floor(q.y / S), gz = Math.floor(q.z / S);
-      const prova = t => { T.a.fromArray(p0, ix[t] * 3); T.b.fromArray(p0, ix[t + 1] * 3); T.c.fromArray(p0, ix[t + 2] * 3); T.closestPointToPoint(q, c); const d = c.distanceToSquared(q); if (d < best) { best = d; bt = t; b.copy(c); } };
-      for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) for (let dz = -1; dz <= 1; dz++) { const l = cel.get(K_(gx + dx, gy + dy, gz + dz)); if (l) for (let u = 0; u < l.length; u++) prova(l[u]); }
-      if (bt < 0) for (const t of vicini) prova(t);
-      T.a.fromArray(p0, ix[bt] * 3); T.b.fromArray(p0, ix[bt + 1] * 3); T.c.fromArray(p0, ix[bt + 2] * 3); if (!T.getBarycoord(b, c)) c.set(1, 0, 0); for (let k = 0; k < 3; k++) { lega[i * 3 + k] = ix[bt + k]; peso[i * 3 + k] = c.getComponent(k); } }
+    const g = o.geometry, A = g.attributes.position, m = A.count, lega = new Int32Array(m * 3), peso = new Float32Array(m * 3);
+    // il foglio del retro nasce dai vertici stessi della scocca: legame diretto O(m) senza nessuna ricerca geometrica
+    if (o.userData.sorgente?.length === m) {
+      const src = o.userData.sorgente; for (let i = 0; i < m; i++) { lega[i * 3] = src[i]; peso[i * 3] = 1; }
+    } else {
+      const T = new THREE.Triangle(), q = V(), c = V(), b = V(); g.computeBoundingBox(); const box = g.boundingBox.clone().expandByScalar(.05), tb = new THREE.Box3(), vicini = [], S = .05, cel = new Map(), K_ = (x, y, z) => (x + 512) * 1048576 + (y + 512) * 1024 + (z + 512);
+      for (let t = 0; t < ix.length; t += 3) { T.a.fromArray(p0, ix[t] * 3); T.b.fromArray(p0, ix[t + 1] * 3); T.c.fromArray(p0, ix[t + 2] * 3); tb.makeEmpty().expandByPoint(T.a).expandByPoint(T.b).expandByPoint(T.c); if (!tb.intersectsBox(box) || T.getArea() <= 1e-9) continue; vicini.push(t);
+        const x0 = Math.floor(tb.min.x / S), x1 = Math.floor(tb.max.x / S), y0 = Math.floor(tb.min.y / S), y1 = Math.floor(tb.max.y / S), z0 = Math.floor(tb.min.z / S), z1 = Math.floor(tb.max.z / S);
+        for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) for (let z = z0; z <= z1; z++) { const k = K_(x, y, z); let l = cel.get(k); if (!l) cel.set(k, l = []); l.push(t); } }
+      if (!vicini.length) return;
+      for (let i = 0; i < m; i++) {
+        q.fromBufferAttribute(A, i); let best = 1e9, bt = -1; const gx = Math.floor(q.x / S), gy = Math.floor(q.y / S), gz = Math.floor(q.z / S);
+        const prova = t => { T.a.fromArray(p0, ix[t] * 3); T.b.fromArray(p0, ix[t + 1] * 3); T.c.fromArray(p0, ix[t + 2] * 3); T.closestPointToPoint(q, c); const d = c.distanceToSquared(q); if (d < best) { best = d; bt = t; b.copy(c); } };
+        for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) for (let dz = -1; dz <= 1; dz++) { const l = cel.get(K_(gx + dx, gy + dy, gz + dz)); if (l) for (let u = 0; u < l.length; u++) prova(l[u]); }
+        if (bt < 0) for (const t of vicini) prova(t);
+        T.a.fromArray(p0, ix[bt] * 3); T.b.fromArray(p0, ix[bt + 1] * 3); T.c.fromArray(p0, ix[bt + 2] * 3); if (!T.getBarycoord(b, c)) c.set(1, 0, 0); for (let k = 0; k < 3; k++) { lega[i * 3 + k] = ix[bt + k]; peso[i * 3 + k] = c.getComponent(k); } }
+    }
     if (!g.attributes.color) { g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(m * 4).fill(1), 4)); o.material.vertexColors = true; o.material.needsUpdate = true; } o.frustumCulled = false; pelle.push({ g, m, lega, peso, a0: A.array.slice(), n0: g.attributes.normal.array.slice() });
   }
   function incolla(o) { attesa.push(o); }

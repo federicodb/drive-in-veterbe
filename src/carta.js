@@ -111,12 +111,12 @@ export function creaSuolo(carta, H, mat, mobile, campagna = null) {
     g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); g.setAttribute('g', new THREE.BufferAttribute(gg, 1)); g.setIndex(I);
     const o = new THREE.Mesh(g, mat); o.frustumCulled = false; o.receiveShadow = true; root.add(o); return { p, m, n, g, pos, nor, gg, giro, est: tutti[l + 1]?.[0] / p || 0, pos2: pos.slice(), nor2: nor.slice(), gg2: gg.slice(), Q: new Float32Array((n + 2) * (n + 2)) };
   });
-  let cx = 1e9, cz = 1e9, lavoro = null;
-  // si prepara a pezzi in una copia e si scambia tutto insieme: in velocità la maglia segue senza fermare il fotogramma
-  function* riempi() { for (const { p, m, n, pos2: pos, nor2: nor, gg2: gg, giro, est, Q } of LV) { const w = n + 2, H = p > 2 ? larga : vicino;
-    for (let j = 0, k = 0; j < w; j++) { for (let i = 0; i < w; i++, k++) Q[k] = H(cx + (i - m - 1) * p, cz + (j - m - 1) * p); if (j % 16 === 15) yield; }
+  let cx = 1e9, cz = 1e9, lavoro = null, prox = null;
+  // si prepara a pezzi in una copia e si scambia tutto insieme: in velocità non si interrompe mai a metà, così la maglia fine si aggiorna davvero anche su smartphone
+  function* riempi(tx, tz) { for (const { p, m, n, pos2: pos, nor2: nor, gg2: gg, giro, est, Q } of LV) { const w = n + 2, H = p > 2 ? larga : vicino;
+    for (let j = 0, k = 0; j < w; j++) { for (let i = 0; i < w; i++, k++) Q[k] = H(tx + (i - m - 1) * p, tz + (j - m - 1) * p); if (j % 16 === 15) yield; }
     for (let j = 0, k = 0; j < n; j++) for (let i = 0; i < n; i++, k++) {
-      let x = cx + (i - m) * p, z = cz + (j - m) * p; const q = (j + 1) * w + i + 1; let h = Q[q];
+      let x = tx + (i - m) * p, z = tz + (j - m) * p; const q = (j + 1) * w + i + 1; let h = Q[q];
       if (est) { // sul bordo la quota è quella della maglia più larga, interpolata
         const f = (a, b, r) => a + (b - a) * r / est; if ((j === 0 || j === n - 1) && i % est) { const r = i % est; h = f(H(x - r * p, z), H(x + (est - r) * p, z), r); } else if ((i === 0 || i === n - 1) && j % est) { const r = j % est; h = f(H(x, z - r * p), H(x, z + (est - r) * p), r); } }
       if (campagna) { const d = oltre(x, z); if (d > FINE) { x = W[1] + (x - W[1]) * FINE / d; z = W[2] + (z - W[2]) * FINE / d; } }
@@ -127,8 +127,15 @@ export function creaSuolo(carta, H, mat, mobile, campagna = null) {
     }
     giro.forEach((k, q) => { const j = n * n + q; for (let c = 0; c < 3; c++) { pos[j * 3 + c] = pos[k * 3 + c]; nor[j * 3 + c] = nor[k * 3 + c]; } pos[j * 3 + 1] -= .5; gg[j] = gg[k]; }); yield; }
     for (const l of LV) { l.pos.set(l.pos2); l.nor.set(l.nor2); l.gg.set(l.gg2); for (const a of ['position', 'normal', 'g']) l.g.attributes[a].needsUpdate = true; } }
-  return { root, update(x, z) { const a = Math.round(x / 32) * 32, b = Math.round(z / 32) * 32; if (a !== cx || b !== cz) { const salto = Math.hypot(a - cx, b - cz) > 50; cx = a; cz = b; lavoro = riempi(); if (salto) { while (!lavoro.next().done); lavoro = null; } }
-    if (lavoro) { const t0 = performance.now(); do if (lavoro.next().done) { lavoro = null; break; } while (performance.now() - t0 < .8); } } };
+  const cl = (v, m) => Math.max(-m, Math.min(m, v));
+  return { root, lavora: () => !!lavoro, update(x, z, vx = 0, vz = 0) {
+    const a = Math.round((x + cl(vx * 1.4, 24)) / 32) * 32, b = Math.round((z + cl(vz * 1.4, 24)) / 32) * 32;
+    if (a !== cx || b !== cz) {
+      if (Math.hypot(a - cx, b - cz) > 80) { cx = a; cz = b; prox = null; lavoro = riempi(cx, cz); while (!lavoro.next().done); lavoro = null; return; }
+      if (!lavoro) { cx = a; cz = b; lavoro = riempi(cx, cz); } else prox = [a, b];
+    }
+    if (lavoro) { const t0 = performance.now(), lim = mobile ? 2.4 : 1.6; do if (lavoro.next().done) { lavoro = null; if (prox) { [cx, cz] = prox; prox = null; lavoro = riempi(cx, cz); } break; } while (performance.now() - t0 < lim); }
+  } };
 }
 
 export function colliderSuolo(carta, RAPIER, world, fix) { for (const g of carta.griglie || [carta.griglia]) {
@@ -281,7 +288,7 @@ export function creaRilievi(carta, { H, T, RAPIER, world, fix, mobile, muro, suo
     const g = new THREE.BufferGeometry(); for (const [m, a, s] of [['position', pos, 3], ['normal', nor, 3], ['color', col, 3], ['uv', uv, 2], ['g', gg, 1]]) g.setAttribute(m, new THREE.Float32BufferAttribute(a, s)); g.setIndex(I); g.addGroup(0, piano, 0); g.addGroup(piano, I.length - piano, 1); const m = new THREE.Mesh(g, [suolo, pep]); m.castShadow = m.receiveShadow = true; ponti.add(m);
     world.createCollider(RAPIER.ColliderDesc.trimesh(new Float32Array(pos), new Uint32Array(I)).setFriction(.85), fix); }
 
-  const near = mobile ? 75 : 120, lista = [...celle.values()]; let job = null;
+  const near = mobile ? 95 : 120, lista = [...celle.values()]; let job = null;
   let pronte = 0; return { root, velo, celle, get pronte() { return pronte; }, mostra(v) { if (v) for (const c of lista) if (c.G) { c.G.visible = c.d < 24 || v.alto(c.x, c.z); if (!c.S && c.G.children.length) { c.S = gemello(c.G, root); pronte++; } c.S?.nascosto(!c.G.visible); } }, update(x, z, ms = 2, tutto = false) {
     const t0 = ora(); for (const c of lista) { c.d = Math.max(Math.abs(c.x - x), Math.abs(c.z - z)) - C / 2; if (c.G && c.d > near + 60) { c.S?.via(); c.S = null; root.remove(c.G); c.G.traverse(o => o.geometry?.dispose()); for (const k of c.col) { velo.delete(k.handle); world.removeCollider(k, false); } c.G = null; } }
     do { if (!job) { let b = null; for (const c of lista) if (!c.G && c.d < near && (!b || c.d < b.d)) b = c; if (!b) break; job = costruisci(b); job.c = b; } if (tutto || job.c.d < 24) { while (!job.next().done); job = null; } else if (job.next().done) job = null; } while (tutto ? lista.some(c => !c.G && c.d < 40) : ora() - t0 < ms); } };

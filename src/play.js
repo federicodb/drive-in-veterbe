@@ -21,6 +21,7 @@ import { buildStorefronts } from './storefronts.js';
 import { buildLandmarks } from './landmarks.js';
 import { buildWeather } from './weather.js';
 import { creaErbacce } from './erbacce.js';
+import { inGalleria } from './trincee.js';
 import { creaVarchi } from './varchi.js';
 import { creaAdas, quadroAdas } from './adas.js';
 import { frase } from './avvio.js';
@@ -90,7 +91,22 @@ const mobile = touch && Math.min(screen.width, screen.height) < 900;
 if (touch) document.body.classList.add('touch');
 
 export let live = null;
-let run = 0;
+let run = 0, pre = null;
+
+/** Avvia subito in parallelo i download di Rapier, modelli 3D e dati pesanti mentre si carica la carta. */
+export function precarica() {
+  if (pre) return pre;
+  const senzaPalazzi = new URLSearchParams(location.search).has('senzapalazzi');
+  pre = {
+    rapier: RAPIER.init(),
+    palazzi: senzaPalazzi ? Promise.resolve(null) : caricaPalazzi(),
+    landmark: senzaPalazzi ? Promise.resolve(null) : caricaLandmark(),
+    orizzonte: caricaOrizzonte(),
+    attivita: fetch(import.meta.env.BASE_URL + 'data/viterbo-attivita.json').then(r => r.ok ? r.json() : []).catch(() => [])
+  };
+  for (const m of ['nuove', 'scooter', 'elettrici', 'caschi', 'parco', 'moto', 'bici', 'verde']) loadModel(m).catch(() => null);
+  return pre;
+}
 
 const step = async (t, p) => {
   const ld = $('load');
@@ -110,7 +126,8 @@ export async function start(data) {
   const me = ++run;
 
   await step(frase('porte'), 10);
-  await RAPIER.init();
+  const P0 = precarica();
+  await P0.rapier;
   patchPBR();
   const world = new RAPIER.World({ x: 0, y: -9.81, z: 0 });
   world.timestep = DT;
@@ -119,6 +136,8 @@ export async function start(data) {
   const events = new RAPIER.EventQueue(true);
 
   const renderer = new THREE.WebGLRenderer({ canvas: $('c'), antialias: false, powerPreference: 'high-performance' }); renderer.debug.checkShaderErrors = !!navigator.webdriver || /debug/.test(location.search);      // chi gioca non aspetta il resoconto di ogni shader; le prove sì
+  $('c').addEventListener('webglcontextlost', e => { e.preventDefault(); pausa = true; $('sospeso').textContent = 'Grafica interrotta: tocca per ricaricare'; $('sospeso').hidden = false; $('sospeso').onclick = () => location.reload(); }, on);
+  $('c').addEventListener('webglcontextrestored', () => { pausa = false; $('sospeso').hidden = true; $('sospeso').textContent = 'In pausa: tocca per riprendere'; }, on);
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;   // PCFSoftShadowMap non esiste più in three 0.188: stesso filtro, ampiezza da shadow.radius
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -152,8 +171,8 @@ export async function start(data) {
   }
 
   await step(frase('mura'), 58);
-  if (data?.carta && !new URLSearchParams(location.search).has('senzapalazzi')) [data.palazzi, data.landmark] = await Promise.all([caricaPalazzi(), caricaLandmark()]);   // ?senzapalazzi: confronto con le case generate
-  if (data?.carta) data.orizzonte = await caricaOrizzonte();
+  if (data?.carta && !new URLSearchParams(location.search).has('senzapalazzi')) [data.palazzi, data.landmark] = await Promise.all([P0.palazzi, P0.landmark]);   // ?senzapalazzi: confronto con le case generate
+  if (data?.carta) data.orizzonte = await P0.orizzonte;
   const city = data ? buildReal(data, T, RAPIER, world, mobile) : buildCity(T, RAPIER, world);
   city.dem = demInfo;
   if (!data) {
@@ -175,9 +194,12 @@ export async function start(data) {
 
   await step(frase('acqua'), 80);
   const sky = K.makeSky();
-  let hl = null; if (data?.orizzonte) { const m = creaOrizzonte(data.orizzonte, mobile, data.carta?.heightAt); hl = m.root; hl.monti = m; if (city.shared?.uInvB) m.un.uInv = city.shared.uInvB; } else hl = K.hills();   // monti veri; il profilo di fantasia resta al solo quartiere di prova
+  let hl = null; if (data?.orizzonte) { const fogli = data.carta?.griglie || (data.carta?.griglia ? [data.carta.griglia] : null), m = creaOrizzonte(data.orizzonte, mobile, data.carta?.heightAt, fogli); hl = m.root; hl.monti = m; if (city.shared?.uInvB) m.un.uInv = city.shared.uInvB; } else hl = K.hills();   // monti veri; il profilo di fantasia resta al solo quartiere di prova
   sky.scale.setScalar(10);
-  const memoria = creaMemoria(), scelte = memoria.d.scelte, vernici = memoria.d.vernici; if (import.meta.env?.DEV && !memoria.d.sbloccati.includes('saetta')) { memoria.d.sbloccati.push('saetta'); memoria.tocca(); }      /* sul server di casa la Saetta è già tua; nella versione pubblicata si compra da Bannella */ const legge = creaLegge(memoria); let partita = null, plancia = null, bottega = null;
+  const memoria = creaMemoria(), scelte = memoria.d.scelte, vernici = memoria.d.vernici;
+  // Beta test: tutti i mezzi del catalogo sono subito sbloccati all'inizio
+  { let agg = false; for (const id in MEZZI) if (!memoria.d.sbloccati.includes(id)) { memoria.d.sbloccati.push(id); agg = true; } if (agg) memoria.tocca(); }
+  const legge = creaLegge(memoria); let partita = null, plancia = null, bottega = null;
   if (!PERSONE[scelte.persona]) scelte.persona = 'uomo1';
   const [gNuove, gScooter, gElettrici, gCaschi, gParco, gMoto, gBici, gente] = await Promise.all([loadModel('nuove'), loadModel('scooter'), loadModel('elettrici'), loadModel('caschi').catch(() => null), loadModel('parco'), loadModel('moto'), loadModel('bici'), loadPeople(['uomo1', scelte.persona])]);
   // chi si interpreta: personaggio e abito scelti nel guardaroba, uguali a piedi e su ogni mezzo
@@ -212,12 +234,22 @@ export async function start(data) {
 
   const prop = K.props(RAPIER, world, city);
   scene.add(prop.root); if (city.carta) { prop.root.visible = false; for (const o of prop.all) o.b.setEnabled(false); prop.all.length = 0; }   // sedie, vasi e coni del quartiere di prova: qui non servono e tenevano sveglia la fisica
-  const shops = buildStorefronts(city, mobile, city.carta ? await fetch(import.meta.env.BASE_URL + 'data/viterbo-attivita.json').then(r => r.ok ? r.json() : []).catch(() => []) : [], (x, y, z, a, b, c, yaw) => world.createCollider(RAPIER.ColliderDesc.cuboid(a, b, c).setTranslation(x, y, z).setRotation({ x: 0, y: Math.sin(yaw / 2), z: 0, w: Math.cos(yaw / 2) })));
+  const shops = buildStorefronts(city, mobile, city.carta ? await P0.attivita : [], (x, y, z, a, b, c, yaw) => world.createCollider(RAPIER.ColliderDesc.cuboid(a, b, c).setTranslation(x, y, z).setRotation({ x: 0, y: Math.sin(yaw / 2), z: 0, w: Math.cos(yaw / 2) })));
   scene.add(shops.group);
   const landmarks = buildLandmarks(city, T, mobile);
   scene.add(landmarks.group);
   if (city.vista) { fleet.vede = city.vista.basso; VISTA.v = city.vista; }
-  let tra = null; const life = buildLife(city, mobile, fleet);
+  const _capPed = new RAPIER.Capsule(.30, .27), _idQ = { x: 0, y: 0, z: 0, w: 1 }, _cubiAuto = new Map();
+  const _filtroFissi = c => !city.velo?.has(c.handle) && !c.isSensor();
+  const fisica = {
+    pedone(x, y, z) { return !!world.intersectionWithShape({ x, y: y + .92, z }, _idQ, _capPed, RAPIER.QueryFilterFlags.ONLY_FIXED, undefined, undefined, undefined, _filtroFissi); },
+    auto(x, y, z, yaw, style, hw, hl) {
+      let sh = _cubiAuto.get(style);
+      if (!sh) _cubiAuto.set(style, sh = new RAPIER.Cuboid(Math.max(.24, hw - .07), .32, Math.max(.38, hl - .12)));
+      return !!world.intersectionWithShape({ x, y: y + .92, z }, { x: 0, y: Math.sin(yaw / 2), z: 0, w: Math.cos(yaw / 2) }, sh, RAPIER.QueryFilterFlags.ONLY_FIXED, undefined, undefined, undefined, _filtroFissi);
+    }
+  };
+  let tra = null; const life = buildLife(city, mobile, fleet, fisica);
   scene.add(life.root); city.accendiSemafori?.();
   const danni = creaDanni({ scene, mobile }); danni.fari = fleet.mat.userData.u; fleet.danni = danni;
   const urti = creaUrti({ world, RAPIER, fleet, traffico: life.traffico, city, mobile, danni });
@@ -249,6 +281,40 @@ export async function start(data) {
   if (fxBox) {
     postfx.setEnabled(fxBox.checked);
     fxBox.onchange = e => postfx.setEnabled(e.target.checked);
+  }
+  const qualEl = $('qualita'), pelEl = $('pellicola');
+  const PELLICOLE = { naturale: 0, minecraft: 1, '8bit': 1, cinematic: 2, bn50: 3, contrastato: 4, rotoscopia: 5 };
+  let qualitaScelta = 'high';
+  function applicaQualita(q) {
+    if (!['low', 'high', 'xtra'].includes(q)) q = 'high';
+    qualitaScelta = q;
+    const lp = q === 'low';
+    city.lowPoly = lp;
+    if (city.shared?.uLowPoly) city.shared.uLowPoly.value = lp ? 1 : 0;
+    postfx.setQualita(q);
+    if (q === 'xtra') { gradino = 0; if (Math.abs(pr - prMax) > .001) { pr = prMax; size(); } }
+    if (erbacce) erbacce.mesh.visible = !lp;
+    city.mostra?.();
+    if (qualEl) qualEl.value = q;
+    try { localStorage.setItem('viterbo-qualita', q); } catch { /* idem */ }
+  }
+  function applicaPellicola(p) {
+    if (!(p in PELLICOLE)) p = 'naturale';
+    postfx.setFiltro(PELLICOLE[p]);
+    if (pelEl) pelEl.value = p;
+    try { localStorage.setItem('viterbo-pellicola', p); } catch { /* idem */ }
+  }
+  if (qualEl) {
+    let q0 = 'high'; try { q0 = localStorage.getItem('viterbo-qualita') || 'high'; } catch { /* idem */ }
+    if (!['low', 'high', 'xtra'].includes(q0)) q0 = 'high';
+    qualitaScelta = q0; qualEl.value = q0;
+    qualEl.onchange = e => applicaQualita(e.target.value);
+  }
+  if (pelEl) {
+    let p0 = 'naturale'; try { p0 = localStorage.getItem('viterbo-pellicola') || 'naturale'; } catch { /* idem */ }
+    if (!(p0 in PELLICOLE)) p0 = 'naturale';
+    pelEl.value = p0; if (p0 !== 'naturale') applicaPellicola(p0);
+    pelEl.onchange = e => applicaPellicola(e.target.value);
   }
 
   const snd = sound(), luogo = {}; let suonano = null; fetch(import.meta.env.BASE_URL + 'data/viterbo-luoghisuono.json').then(r => r.json()).then(j => { suonano = j; }).catch(() => {});   // chiese, parchi giochi, scuole (OpenStreetMap)
@@ -474,6 +540,8 @@ export async function start(data) {
   };
   const cambiaAdas = () => { adas.st.acceso = !adas.st.acceso; try { localStorage.setItem('viterbo-adas', adas.st.acceso ? '1' : '0'); } catch { /* idem */ } note(adas.st.acceso ? 'Assistente acceso: legge la strada, tu comandi sempre' : 'Assistente spento: guidi senza aiuti'); };
   $('adas-scheda').onclick = () => mode === 'drone' ? drone.pilota.cambia() : cambiaAdas();
+  $('btn-adas').onclick = () => cambiaAdas();
+  $('btn-zoro').onclick = () => cambiaZoro();
   let bPrima = -1e9, bAspetta = 0; function ripara() { const d = auto.danno; if (mode !== 'auto') return; if ((d?.totale || 0) < .002) { note('L’auto è già a posto'); return; } d.ripara(); snd.hit(420, .5, .18, .8, 'bandpass'); note('Auto come nuova'); }
   const energia = creaEnergia();
   /** Insegna luminosa sul tetto, solo durante una corsa da tassista. */
@@ -865,21 +933,31 @@ export async function start(data) {
         chassis: rapierChassis(a.b), surface: surf, relief, params: P,
         raycast: (o, d, L) => { const h = ray(o, d, L, a.b); return h && { distance: h.timeOfImpact, normal: h.normal }; }
       });
-      a.danno = dannoMio(a.m.geometrie(), a.mis, a.m.body.children.filter(o => o.userData.adesivo || o.userData.retro)); setTimeout(() => a.danno.prepara(), 1500); a.P = P; a.len = c.w.map(w => w.len); return { A: a, C: c, corpo: { body: a.bb, wheels: a.ws.map(w => w.g) }, veicolo: { omega: [0, 0, 0, 0] } };
+      a.danno = dannoMio(a.m.geometrie(), a.mis, a.m.body.children.filter(o => o.userData.adesivo || o.userData.retro)); a.P = P; a.len = c.w.map(w => w.len); return { A: a, C: c, corpo: { body: a.bb, wheels: a.ws.map(w => w.g) }, veicolo: { omega: [0, 0, 0, 0] } };
     }
     /** Arrivato il modello dettagliato, prende il posto di quello leggero: stesso punto, stessa corsa. */
     function rifai(id) {
       const v = pronti[id]; if (!v) return; const o = v.A.b, t = o.translation(), r = o.rotation(), l = o.linvel(), w = o.angvel(); scene.remove(v.A.G); delete pronti[id]; if (id !== tipo) { world.removeRigidBody(o); return; }
       const c = v.A.G.visible; prendi(id); world.removeRigidBody(o); A.b.setTranslation(t, true); A.b.setRotation(r, true); A.b.setLinvel(l, true); A.b.setAngvel(w, true); A.G.position.copy(v.A.G.position); A.G.quaternion.copy(v.A.G.quaternion); A.G.visible = c;
     }
-    function prendi(id) { const cz = MEZZI[id].corpo; if (leggere.has(cz)) dettaglia(cz).then(() => rifai(id), () => {}); for (const k in pronti) if (k !== id) { pronti[k].A.G.visible = false; pronti[k].A.b.setEnabled(false); } const p = pronti[id] ||= costruisci(id); ({ A, C, corpo, veicolo } = p); tipo = id; A.G.visible = true; A.b.setEnabled(true); }
+    function prendi(id) { const cz = MEZZI[id].corpo; if (leggere.has(cz)) dettaglia(cz).then(() => rifai(id), () => {}); for (const k in pronti) if (k !== id) { pronti[k].A.G.visible = false; pronti[k].A.b.setEnabled(false); }
+      if (mobile) { const vecchi = Object.keys(pronti).filter(k => k !== id); while (vecchi.length > 1) { const k = vecchi.shift(), v = pronti[k]; scene.remove(v.A.G); world.removeRigidBody(v.A.b); v.A.G.traverse(o => { if (o.isMesh) { o.geometry?.dispose?.(); [o.material].flat().forEach(m => m?.dispose?.()); } }); delete pronti[k]; } }
+      const p = pronti[id] ||= costruisci(id); ({ A, C, corpo, veicolo } = p); tipo = id; A.G.visible = true; A.b.setEnabled(true); }
     prendi(MEZZI[scelte.auto]?.classe === 'auto' ? scelte.auto : 'utilitaria');
     const tocchi = [], qInv = new THREE.Quaternion(); let zoroE = null, filtro = 1, spinge = 0, scatto = null, scattato = false; const RETRO = 14;      // m/s: retromarcia svelta ma governabile (50 km/h)
     let mira = 0, frena = 0, steer = 0, gas = 0, brake = 0, still = 0, len0 = [...A.len];
     let p0 = V(), q0 = new THREE.Quaternion(), p1 = V(), q1 = new THREE.Quaternion();
     let yaw = Math.PI, kick = 0, flip = 0; const lv = { x: 0, z: 0 }, colpo = { x: 0, z: 0, t: 0 };
     const S = { v: 0, rpm: 900, gas: 0, slip: 0, surf: city.surface(...s0), air: false, gear: 1 };
-    const read = () => { const t = A.b.translation(), r = A.b.rotation(); p1.set(t.x, t.y, t.z); q1.set(r.x, r.y, r.z, r.w); };
+    const read = () => {
+      const t = A.b.translation(), r = A.b.rotation(); p1.set(t.x, t.y, t.z); q1.set(r.x, r.y, r.z, r.w);
+      // rete anti-sprofondamento: ad alte velocità (es. giuntura Bagnaia) l'auto non può mai passare sotto il terreno
+      const gh = H(t.x, t.z);
+      if (t.y < gh - .15 && !city.carta?.scavo?.dentro(t.x, t.z) && !inGalleria(t.x, t.z, t.y)) {
+        const ny = gh + .58; p1.y = ny; A.b.setTranslation({ x: t.x, y: ny, z: t.z }, true);
+        const lv0 = A.b.linvel(); if (lv0.y < 0) A.b.setLinvel({ x: lv0.x, y: 0, z: lv0.z }, true);
+      }
+    };
     read(); p0.copy(p1); q0.copy(q1);
     return {
       get A() { return A; }, S, get sim() { return C; }, pos: p1, fov: 56, get veicolo() { return veicolo; }, get corpo() { return corpo; }, get danno() { return A.danno; }, get tipo() { return tipo; }, get mis() { return A.mis; },
@@ -1693,6 +1771,7 @@ export async function start(data) {
   };
   // si riparte dalla qualità trovata la volta scorsa, senza i primi secondi a scatti (le prove automatiche partono sempre piene)
   if (!navigator.webdriver) { let q = null; try { q = localStorage.getItem('viterbo-q'); } catch { /* idem */ } gradino = cl(q === null ? (mobile ? 2 : 1) : +q || 0, 0, SCALA.length - 1); if (gradino) applica(gradino, true); }
+  if (qualitaScelta !== 'high') applicaQualita(qualitaScelta);
   let mode = null, expo = 1.0, acc = 0, last = 0, slow = 0, fast = 0, sunK = 1;
   // ---------- vibrazione e contachilometri
   const aptico = creaAptico(), colpo_ = snd.hit; snd.hit = (f, g, ...r) => { if (f <= 450 && g >= .22) aptico.colpo(g); return colpo_(f, g, ...r); };
@@ -1776,7 +1855,7 @@ export async function start(data) {
     sistemaAuto(m, mode === 'auto'); live.onenter?.(); if (memoria?.d && !navigator.webdriver) memoria.d.modo = m;
     snd.start();
     mode = m; zitto();
-    if (!$('menu').hidden && scorci) { const q = P[m].pos; city.stream(q.x, q.z, 0, true); }   // si arriva da un altro angolo della città: la zona di partenza dev'essere già in piedi
+    if (!$('menu').hidden && scorci) { const q = P[m].pos; city.stream(q.x, q.z, 0, 'rapido'); }   // si arriva da un altro angolo della città: collisioni e sagome vicine subito, il resto nei frame seguenti senza bloccare il clic
     $('menu').hidden = true;
     $('hud').hidden = false;
     for (const k of KINEMATICS) {
@@ -1832,7 +1911,7 @@ export async function start(data) {
     if (document.pointerLockElement) document.exitPointerLock?.();
     tra?.lascia(); if (partita?.corso) partita.lascia(true); ricorda(); memoria.scrivi();
     if ($('real-photo')) $('real-photo').hidden = true;
-    mode = null; segnali.nascondi(); apriDove(false);
+    mode = null; segnali.nascondi(); apriDove(false); if (menuSu) apriMenu(false);
     live.onmenu?.();
     $('menu').hidden = false;
     $('hud').hidden = true;
@@ -1844,8 +1923,8 @@ export async function start(data) {
   for (const b of document.querySelectorAll('button[data-m]')) b.onclick = () => { cambia(b.dataset.m); b.blur(); };
   $('back').onclick = menu;
   // telefono: menu a tutto schermo (il gioco aspetta), e solo in orizzontale
-  const apriMenu = si => { menuSu = si; $('hud').classList.toggle('menu-su', si); $('btn-menu').setAttribute('aria-expanded', si); $('btn-menu').setAttribute('aria-label', si ? 'Chiudi il menu' : 'Menu di gioco'); if (si) { apriDove(false); for (const k in btn) btn[k] = 0; } zitto(); };
-  const orizzontale = async () => { try { if (!document.fullscreenElement) await document.documentElement.requestFullscreen?.({ navigationUI: 'hide' }); await screen.orientation?.lock?.('landscape'); } catch { /* iPhone: decide chi lo tiene in mano */ } };
+  const apriMenu = si => { menuSu = si; $('hud').classList.toggle('menu-su', si); $('btn-menu').setAttribute('aria-expanded', si); $('btn-menu').setAttribute('aria-label', si ? 'Chiudi il menu' : 'Menu di gioco'); if (si) { apriDove(false); for (const k in btn) btn[k] = 0; pad.x = pad.y = 0; const st = $('tabs-stato'); if (st) st.textContent = clk() + ' · ' + Math.floor(memoria.d.soldi || 0) + ' €'; } zitto(); };
+  const orizzontale = async () => { if (!inPiedi.matches && document.fullscreenElement) return; try { if (!document.fullscreenElement) await document.documentElement.requestFullscreen?.({ navigationUI: 'hide' }); await screen.orientation?.lock?.('landscape'); } catch { /* iPhone: decide chi lo tiene in mano */ } };
   if (touch) {
     $('btn-menu').onclick = () => apriMenu(!menuSu);
     $('tabs').addEventListener('click', e => { if (!e.target.closest('#btn-audio')) apriMenu(false); }, on);      // ogni scelta chiude, anche un tocco fuori dai tasti
@@ -1873,7 +1952,7 @@ export async function start(data) {
   }
   /** Porta il giocatore al punto di partenza di una sfida, rivolto verso la prima tappa. */
   function porta(m, a, t) {
-    let x = a.x, z = a.z, h = Math.atan2(t.x - x, t.z - z); const R = m === 'drone' ? null : nav.calcola(m, a.x, a.z, t.x, t.z); city.stream(x, z, 0, true); world.step(events);
+    let x = a.x, z = a.z, h = Math.atan2(t.x - x, t.z - z); const R = m === 'drone' ? null : nav.calcola(m, a.x, a.z, t.x, t.z); city.stream(x, z, 0, 'rapido'); world.step(events);
     if (R) for (let d = 0; d < Math.min(60, R.L * .5); d += 4) { const p = nav.libero(R, d + .5), q = nav.punto(R, d + 5), k = nav.punto(R, d + .5), yaw = Math.atan2(q[0] - k[0], q[1] - k[1]); if (m === 'auto' ? ingombro(p[0], p[1], yaw) || inSosta(p[0], p[1], 1.2) : inSosta(p[0], p[1], .5) || city.solidAt(p[0], p[1])) continue; x = p[0]; z = p[1]; h = yaw; break; }
     const r = city.nearRoad(x, z), y = quota(x, z, (city.quota || H)(x, z, r?.r) + .5); if (mode !== m) enter(m); spawnP[m] = Object.assign(V(x, y, z), { a: h }); riposta = m !== 'auto' && riposta; P[m].place(V(x, y, z), h); homeP.set(x, y, z); enter(m); nebbia.scopri(x, z);
   }
@@ -1903,7 +1982,7 @@ export async function start(data) {
       /** Ritratto in miniatura del mezzo o del personaggio, disegnato con lo stesso motore mentre il gioco è in pausa. */
       modo: () => mode,
       /** Miniatura già pronta: indirizzo e, se il mezzo è riverniciato, il segno che va ridisegnato. */
-      foto: id => MEZZI[id] ? { url: `${import.meta.env?.BASE_URL ?? '/'}assets/miniature/${id}.webp`, tinta: !!vernici[id] } : (PERSONE[id] ? scelte.abito === 'quotidiano' || !ABITI[scelte.abito] : ABITI[id] && scelte.persona === 'uomo1') ? { url: `${import.meta.env?.BASE_URL ?? '/'}assets/miniature/${id}.webp` } : null,
+      foto: id => MEZZI[id] ? { url: `${import.meta.env?.BASE_URL ?? '/'}assets/miniature/${id}.webp`, tinta: !!vernici[id] } : id === 'piedi' ? { url: `${import.meta.env?.BASE_URL ?? '/'}assets/miniature/${scelte.persona}.webp` } : (PERSONE[id] ? scelte.abito === 'quotidiano' || !ABITI[scelte.abito] : ABITI[id] && scelte.persona === 'uomo1') ? { url: `${import.meta.env?.BASE_URL ?? '/'}assets/miniature/${id}.webp` } : null,
       ritratto(id, cv) {
         const cotta = MEZZI[id] ? !vernici[id] : PERSONE[id] ? scelte.abito === 'quotidiano' || !ABITI[scelte.abito] : ABITI[id] && scelte.persona === 'uomo1';
         if (cotta && !ritratti.has('foto ' + id)) { const im = new Image(); im.src = `${import.meta.env?.BASE_URL ?? '/'}assets/miniature/${id}.webp`; return im.decode().then(() => { ritratti.set('foto ' + id, im); return this.ritratto(id, cv); }, () => { ritratti.set('foto ' + id, null); return this.ritratto(id, cv); }); }      // le immagini pronte arrivano subito; se una manca si disegna sul momento
@@ -1931,7 +2010,8 @@ export async function start(data) {
   /** Sala di posa: pannelli luminosi che scorrono sulla lamiera, fondo sfumato e ombra a terra. Le miniature già pronte in assets/miniature nascono da qui (tools/miniature.mjs). */
   function sala() {
     const s = new THREE.Scene(), c = new THREE.PerspectiveCamera(20, 1.6, .1, 80), E = new THREE.Scene(), luce = (x, y, z, w, hh, k, col = 0xffffff) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, hh), new THREE.MeshBasicMaterial({ color: new THREE.Color(col).multiplyScalar(k), side: THREE.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, .6, 0); E.add(m); };
-    E.background = new THREE.Color(0x23272e); luce(0, 9, 1, 5, 12, 9); luce(9, 3.4, 4, 3, 7, 7, 0xfff0dc); luce(-9, 3, 2, 2.4, 8, 5, 0xcfe0ff); luce(2, 2.6, 10, 9, 1.2, 5); luce(0, -6, 0, 30, 30, .12, 0x9a8f82); const pm = new THREE.PMREMGenerator(renderer); s.environment = pm.fromScene(E, .015).texture; pm.dispose();
+    if (mobile && scene.environment) s.environment = scene.environment;
+    else { E.background = new THREE.Color(0x23272e); luce(0, 9, 1, 5, 12, 9); luce(9, 3.4, 4, 3, 7, 7, 0xfff0dc); luce(-9, 3, 2, 2.4, 8, 5, 0xcfe0ff); luce(2, 2.6, 10, 9, 1.2, 5); luce(0, -6, 0, 30, 30, .12, 0x9a8f82); const pm = new THREE.PMREMGenerator(renderer); s.environment = pm.fromScene(E, .015).texture; pm.dispose(); }
     const tela = (f, w = 512, hh = 320) => { const o = document.createElement('canvas'); o.width = w; o.height = hh; f(o.getContext('2d'), w, hh); const t = new THREE.CanvasTexture(o); t.colorSpace = THREE.SRGBColorSpace; return t; };
     s.background = tela((x, w, hh) => { const g = x.createLinearGradient(0, 0, 0, hh); g.addColorStop(0, '#1b2027'); g.addColorStop(.56, '#3a424d'); g.addColorStop(.64, '#2a3038'); g.addColorStop(1, '#14171c'); x.fillStyle = g; x.fillRect(0, 0, w, hh); const r = x.createRadialGradient(w * .5, hh * .5, 0, w * .5, hh * .5, w * .5); r.addColorStop(0, 'rgba(226,190,140,.26)'); r.addColorStop(1, 'rgba(226,190,140,0)'); x.fillStyle = r; x.fillRect(0, 0, w, hh); });
     const o = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, map: tela((x, w, hh) => { x.scale(w / hh, 1); const r = x.createRadialGradient(hh / 2, hh / 2, hh * .12, hh / 2, hh / 2, hh * .5); r.addColorStop(0, 'rgba(4,5,7,.92)'); r.addColorStop(.55, 'rgba(4,5,7,.62)'); r.addColorStop(1, 'rgba(4,5,7,0)'); x.fillStyle = r; x.fillRect(0, 0, hh, hh); }, 256, 256) })); o.position.y = .004;
@@ -1961,6 +2041,7 @@ export async function start(data) {
     const p = P[mode].pos; $('dove-vicini').replaceChildren(...[...segnali.luoghi].filter(l => Math.hypot(l.x - p.x, l.z - p.z) > 40).sort((a, b) => Math.hypot(a.x - p.x, a.z - p.z) - Math.hypot(b.x - p.x, b.z - p.z)).slice(0, 7).map(l => { const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = l.n; b.onclick = () => { if (vaiA(l.n)) apriDove(false); }; return b; })); $('dove-nome').value = ''; if (!mobile) $('dove-nome').focus();
   }
   $('btn-dove').onclick = e => { apriDove($('dove').hidden); e.currentTarget.blur(); };
+  if ($('dove-chiudi')) $('dove-chiudi').onclick = () => apriDove(false);
   // mentre si scrive: vie e civici che corrispondono, al posto dei luoghi vicini
   $('dove-nome').oninput = async e => { await caricaIndirizzi(); const t = e.target.value; if (t.trim().length < 3) return; const L = cercaIndirizzo(t, 6); if (!L.length) return; $('dove-vicini').replaceChildren(...L.map(q => { const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = q.n; b.onclick = () => { if (q.chiesto) { if (versoCivico(q)) apriDove(false); } else { $('dove-nome').value = q.via + ' '; $('dove-nome').focus(); } }; return b; })); };
   $('dove').onsubmit = e => { e.preventDefault(); if (vaiA($('dove-nome').value)) apriDove(false); else note('Nessun luogo con questo nome'); };
@@ -2083,7 +2164,7 @@ export async function start(data) {
     birds.near = 9;
 
     if (giroC % 16 === 0) cortile?.(p.x, p.z);
-    if (data && (city.lavora?.() || ++giroC % 4 === 0)) { const vx = dt > 0 ? cl((p.x - giaX) / dt, -100, 100) : 0, vz = dt > 0 ? cl((p.z - giaZ) / dt, -100, 100) : 0; corsaX += (vx - corsaX) * .15; corsaZ += (vz - corsaZ) * .15; city.buffer = zoro?.st.attivo ? zoro.buffer() : null; city.stream(p.x, p.z, mobile ? city.buffer ? 4 : 2.4 : city.buffer ? cl(13 - lavoro, zoro.pronta < 150 ? 7 : 3, 11) : cl(12.5 - lavoro, 1.4, 5.5), false, corsaX, corsaZ); }   // si costruisce nel tempo che avanza al fotogramma, prima ciò che si ha davanti
+    if (data && (city.lavora?.() || ++giroC % 4 === 0)) { const vx = dt > 0 ? cl((p.x - giaX) / dt, -100, 100) : 0, vz = dt > 0 ? cl((p.z - giaZ) / dt, -100, 100) : 0; corsaX += (vx - corsaX) * .15; corsaZ += (vz - corsaZ) * .15; city.buffer = zoro?.st.attivo ? zoro.buffer() : null; city.stream(p.x, p.z, mobile ? city.buffer ? 5 : sp > 6 ? cl(14 - lavoro, 4, 6.5) : 3 : city.buffer ? cl(13 - lavoro, zoro.pronta < 150 ? 7 : 3, 11) : cl(12.5 - lavoro, 1.4, 5.5), false, corsaX, corsaZ); }   // si costruisce nel tempo che avanza al fotogramma, prima ciò che si ha davanti
     giaX = p.x; giaZ = p.z;
     if (Math.hypot(p.x - lampX, p.z - lampZ) > 90 && data) { lampX = p.x; lampZ = p.z; accendi(p.x, p.z); }
     lume(p, dt);
@@ -2217,7 +2298,8 @@ export async function start(data) {
         if (mode === 'auto') { const Z = auto.danno.zone, k = JSON.stringify(Z), e = $('danni-hud'); if (e.dataset.k !== k) { e.dataset.k = k; e.hidden = k === '{}'; for (const q of e.querySelectorAll('[data-z]')) { const v = Z[q.dataset.z] || 0; q.setAttribute('class', v < .02 ? '' : v < .34 ? 'd1' : v < .67 ? 'd2' : 'd3'); } const N = { cofano: 'cofano', baule: 'bagagliaio', motore: 'motore', vetroa: 'parabrezza', vetrop: 'lunotto', a: 'muso', p: 'coda', as: 'davanti sinistra', ad: 'davanti destra', ps: 'dietro sinistra', pd: 'dietro destra', porta_s: 'porta sinistra', porta_d: 'porta destra', vetro_s: 'vetro sinistro', vetro_d: 'vetro destro', ruota_as: 'ruota ant. sinistra', ruota_ad: 'ruota ant. destra', ruota_ps: 'ruota post. sinistra', ruota_pd: 'ruota post. destra' }; const g = Object.entries(Z).sort((a, b) => b[1] - a[1])[0]; dici('danni-dove', g ? N[g[0]] + (Object.keys(Z).length > 1 ? ' +' + (Object.keys(Z).length - 1) : '') : ''); dici('danni-quanto', Math.round(auto.danno.totale * 100) + '%'); } } else $('danni-hud').hidden = true;
       { const el = mode === 'auto' || mode === 'moto' || mode === 'drone' ? MEZZI[P[mode].tipo]?.elettrica : null, e = $('energia'); if (e.hidden === !!el) e.hidden = !el; if (el) { const q = energia.st, k = q.kW, f = (v, d) => v.toFixed(d).replace('.', ','), max = (el.kW || 90) * (k < 0 ? .7 : 1), u = v => v < 1 ? Math.round(v * 1000) + ' Wh' : f(v, 2) + ' kWh', c = k < -.6 ? 'resa' : ''; if (e.className !== c) e.className = c; dici('en-usata', u(q.usata)); dici('en-resa', u(q.resa)); $('en-barra').style.transform = 'scaleX(' + cl(-k / max, -1, 1).toFixed(3) + ')'; if (time.value - (enT || 0) > .3) { enT = time.value; const w = Math.round(-k); dici('en-ora', (w > 0 ? '+' : w < 0 ? '−' : '') + Math.abs(w) + ' kW'); dici('en-carica', Math.round(q.carica * 100) + '%'); dici('en-kwh', f(q.carica * q.cap, 1) + ' / ' + q.cap + ' kWh'); $('en-pieno').setAttribute('width', (q.carica * 62).toFixed(1)); $('en-batt').setAttribute('class', k < -.6 ? 'su' : q.carica < .1 ? 'rosso' : q.carica < .25 ? 'poco' : ''); } } }
       dici('kmh', Math.round((tra?.viaggio ? tra.vel : sp) * 3.6)); contaKm();
-      { const vola = mode === 'drone' && drone.pilota.ce(), si = vola || assisteOra(), e = $('adas-scheda'), a = adas.st; if (e.hidden === si) e.hidden = !si; if (vola) { const c = 'spento'; if (e.className !== c) e.className = c; dici('adas-testo', drone.pilota.testo); } else if (si) { const c = !a.acceso ? 'spento' : a.grave ? 'grave' : a.avviso ? 'avviso' : ''; if (e.className !== c) e.className = c; dici('adas-testo', !a.acceso ? 'Assistente spento' : zoro?.st.attivo ? 'Zoro' : a.avviso || (guida && a.pausa ? 'In pausa: tocca il gas' : Math.abs(a.muro) > .03 ? 'Lontano dal muro' : Math.abs(a.scarto) > .5 ? 'Evita l’ostacolo' : a.va ? 'Ti porto io' : a.segue ? 'Dosa la frenata' : a.tiene ? 'Tiene la corsia' : 'Guidi tu')); if (a.acceso) quadro(a, Object.assign(adasG, { x: p.x, z: p.z, yaw: P[mode].heading, due: mode !== 'auto', freno: key.dn || btn.brk }), time.value); } }
+      { const vola = mode === 'drone' && drone.pilota.ce(), si = vola || assisteOra(), e = $('adas-scheda'), a = adas.st; if (e.hidden === si) e.hidden = !si; if (vola) { const c = 'spento'; if (e.className !== c) e.className = c; dici('adas-testo', drone.pilota.testo); } else if (si) { const c = !a.acceso ? 'spento' : a.grave ? 'grave' : a.avviso ? 'avviso' : ''; if (e.className !== c) e.className = c; dici('adas-testo', !a.acceso ? 'Assistente spento' : zoro?.st.attivo ? 'Zoro' : a.avviso || (guida && a.pausa ? 'In pausa: tocca il gas' : Math.abs(a.muro) > .03 ? 'Lontano dal muro' : Math.abs(a.scarto) > .5 ? 'Evita l’ostacolo' : a.va ? 'Ti porto io' : a.segue ? 'Dosa la frenata' : a.tiene ? 'Tiene la corsia' : 'Guidi tu')); if (a.acceso) quadro(a, Object.assign(adasG, { x: p.x, z: p.z, yaw: P[mode].heading, due: mode !== 'auto', freno: key.dn || btn.brk }), time.value); }
+        const sc = $('saetta-ctrl'), conSaetta = mode === 'auto' && P.auto.tipo === 'saetta'; if (sc.hidden === conSaetta) sc.hidden = !conSaetta; if (conSaetta) { const ba = $('btn-adas'), bz = $('btn-zoro'), onA = !!a.acceso, onZ = !!zoro?.st.attivo; if (ba.classList.contains('on') !== onA) { ba.classList.toggle('on', onA); ba.setAttribute('aria-pressed', onA); } if (bz.classList.contains('on') !== onZ) { bz.classList.toggle('on', onZ); bz.setAttribute('aria-pressed', onZ); } } }
       $('hud').classList.toggle('via', !!document.pointerLockElement || sp > 2);
       if (touch) dici('info', 'km/h' + (mode === 'drone' ? ' · ' + Math.max(0, Math.round(drone.S.quota || 0)) + ' m' : S.batt != null ? ' · ' + Math.round(S.batt * 100) + '%' : '')); else dici('info', mode === 'drone' ? 'km/h · quota ' + Math.max(0, Math.round(drone.S.quota || 0)) + ' m' : 'km/h · ' + (CORRE[mode] && (key.run || btn.run || corsaFissa) ? 'di corsa · ' : '') + (city.pub?.(p.x, p.z) === 2 ? 'marciapiede' : S.surf.k).replace('basolato', S.surf.lastre ? 'lastre di peperino' : 'sampietrini').replace('sampietrini bagnato', 'sampietrini bagnati').replace('erba bagnato', 'erba bagnata').replace(/lastre( di peperino)? bagnato/, 'lastre di peperino bagnate').replace(/^lastre$/, 'lastre di peperino') + ((mode === 'auto' || mode === 'moto') ? ' · ' + (S.gear > 0 ? 'M' : '') + S.gear : mode === 'bici' ? ' · ' + (S.batt == null ? MEZZI[bici.tipo].nome : Math.round(S.batt * 100) + '%') : '') + dillo(pendenza = damp(pendenza, mode === 'auto' || mode === 'moto' || mode === 'bici' ? S.pend || 0 : 0, 3, dt)));
 
@@ -2272,8 +2354,9 @@ export async function start(data) {
   let sale = 0, attesa = 600, media = 1 / 60, saltati = 0;   // se salire di qualità costa fluidità, la volta dopo si aspetta il triplo
   // Fermo: mappa aperta, o finestra non in primo piano (niente calore per un gioco che nessuno guarda). Le prove automatiche girano sempre.
   let toccato = performance.now(); for (const e of ['pointermove', 'pointerdown', 'keydown', 'wheel']) addEventListener(e, () => { toccato = performance.now(); }, { ...on, passive: true });
-  let disegnati = 0; const distratto = () => !navigator.webdriver && !document.hasFocus() && disegnati > 40;
+  let disegnati = 0; const distratto = () => !navigator.webdriver && (touch ? document.visibilityState !== 'visible' : !document.hasFocus()) && disegnati > 40;
   const velo = si => { if (si === velato) return; velato = si; $('sospeso').hidden = !si; zitto(); };
+  $('sospeso').onclick = () => { window.focus?.(); velo(false); };
   const battiti = new Float32Array(48); let nBat = 0, battito = 1 / 60, resto = 0;
   function loop(t) {
     if (me !== run) return;
@@ -2293,7 +2376,7 @@ export async function start(data) {
       saltati += ((dt > .0225 ? 1 : 0) - saltati) * .02;               // quota di fotogrammi arrivati tardi: a media quasi giusta si vede lo stesso il singhiozzo
       media += (Math.min(dt, .08) - media) * .05;                      // sulla media: fotogrammi alterni da 16 e 33 ms sono lenti anche se metà sembra veloce
       media > .0192 || saltati > .10 ? (slow++, fast = 0) : media < .0176 && saltati < .02 ? (fast++, slow = 0) : (slow = 0);
-      if (dbg?.aperto) return;                             // al banco prova decide chi prova
+      if (dbg?.aperto || qualitaScelta === 'xtra') return;                             // al banco prova o in Xtra decide chi gioca
       if (slow > 35) {                                       // circa un secondo per gradino
         const lento = media; slow = 0; media = .0185; saltati = .05; if (sale && t - sale < 12000) attesa = Math.min(20000, attesa * 3); sale = 0;
         if (gradino < SCALA.length - 1 && (SCALA[gradino + 1][1] > .8 || lento > .0200)) applica(gradino = Math.min(SCALA.length - 1, gradino + (lento > .03 ? 2 : 1)));   // sotto l'80% della risoluzione solo se si resta sotto i 50 fps
@@ -2323,11 +2406,14 @@ export async function start(data) {
     }
   };
 
-  for (let i = 0; i < 60; i++) physics();
-  // si calcola tutto ma non si disegna la città: altrimenti i suoi shader si compilerebbero uno alla volta, bloccando; scalda() li prepara insieme
-  const strati = cam.layers.mask; cam.layers.mask = 1 << 30; try { frame(1 / 60); } catch (e) { console.warn('Primo fotogramma', e); } cam.layers.mask = strati;      // cielo e luce d'ambiente nascono qui: gli shader vanno preparati dopo, altrimenti se ne preparano altri
-  if (city.carta) await postfx.scalda().catch(e => console.warn('Riscaldamento degli shader saltato', e)); else renderer.compile(scene, cam);
-  self.__g = { miniatura: async (id, gira = 0, w = 480) => { if (PERSONE[id] && !gente[id]) gente[id] = (await loadPeople([id]))[id]; const v = vernici[id]; delete vernici[id]; try { await dettaglia(MEZZI[id]?.corpo); const o = modellino(id); return o ? fotografa(o, w, w * .625, 3, gira).toDataURL('image/webp', .86) : ''; } finally { if (v) vernici[id] = v; } }, elenchi: () => ({ mezzi: Object.keys(MEZZI), persone: Object.keys(PERSONE), abiti: Object.keys(ABITI) }), get attori() { return attori; }, legge, reato, get bottega() { return bottega; }, snd, calendario, scorci, bambole, THREE, RAPIER, aria, erbacce, weather, uNube, get tra() { return tra; }, tTex, T, frame, enter: switchMode, P, route, prog, city, get lampioni() { return lampioni; }, adas, get zoro() { return zoro; }, STYLES, key, cam, renderer, world, look, scene, day, spawn, postfx, sim, auto, banco, life, fleet, urti, tocca, parked, gioca, pieghe, occhio: null, H, camera, quota, nav, segnali, vaiA, get guida() { return guida; }, partita, plancia, nebbia, memoria, cambia, scegli, MEZZI, porta, __rit: (id, c) => { const f = fotografa(modellino(id)); c.width = f.width; c.height = f.height; c.getContext('2d').drawImage(f, 0, 0); }, get mode() { return mode; } };
+  for (let i = 0; i < 8; i++) physics();
+  // prepara lo scorcio iniziale della copertina prima di alzare il sipario: l'immagine appare già completamente costruita e renderizzata
+  if (data && scorci) {
+    const p0 = copertina(0); city.stream(p0.x, p0.z, 0, true);
+    if (city.suoloCotto) { for (let i = 0; i < 14 && city.suoloCotto.attesa; i++) await new Promise(r => setTimeout(r, 25)); city.stream(p0.x, p0.z, 0, false); }
+  }
+  try { frame(1 / 60); } catch (e) { console.warn('Primo fotogramma', e); }
+  self.__g = { applicaQualita, applicaPellicola, miniatura: async (id, gira = 0, w = 480) => { if (PERSONE[id] && !gente[id]) gente[id] = (await loadPeople([id]))[id]; const v = vernici[id]; delete vernici[id]; try { await dettaglia(MEZZI[id]?.corpo); const o = modellino(id); return o ? fotografa(o, w, w * .625, 3, gira).toDataURL('image/webp', .86) : ''; } finally { if (v) vernici[id] = v; } }, elenchi: () => ({ mezzi: Object.keys(MEZZI), persone: Object.keys(PERSONE), abiti: Object.keys(ABITI) }), get attori() { return attori; }, legge, reato, get bottega() { return bottega; }, snd, calendario, scorci, bambole, THREE, RAPIER, aria, erbacce, weather, uNube, get tra() { return tra; }, tTex, T, frame, enter: switchMode, P, route, prog, city, get lampioni() { return lampioni; }, adas, get zoro() { return zoro; }, STYLES, key, cam, renderer, world, look, scene, day, spawn, postfx, sim, auto, banco, life, fleet, urti, tocca, parked, gioca, pieghe, occhio: null, H, camera, quota, nav, segnali, vaiA, get guida() { return guida; }, partita, plancia, nebbia, memoria, cambia, scegli, MEZZI, porta, __rit: (id, c) => { const f = fotografa(modellino(id)); c.width = f.width; c.height = f.height; c.getContext('2d').drawImage(f, 0, 0); }, get mode() { return mode; } };
   self.__ready = true;
   $('load').hidden = true;
   dispatchEvent(new Event('gioco-pronto'));   // l'ultima frase in viterbese

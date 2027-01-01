@@ -22,9 +22,9 @@ export function unisciZone(c, zone) {
   const G = nuove[0], fuori = (x, z) => Z.some(q => q.bordo(x, z) > -F), dentro = (g, x, z) => x >= g.x && z >= g.z && x < g.x + (g.nx - 1) * g.p && z < g.z + (g.nz - 1) * g.p;
   const quota = (x, z) => { for (let n = 0; n < Z.length; n++) if (Z[n].bordo(x, z) > 0 && dentro(nuove[n + 1], x, z)) return alt(nuove[n + 1], x, z); return dentro(G, x, z) ? alt(G, x, z) : unita(x, z); };
   c.heightAt = (x, z) => fuori(x, z) ? quota(x, z) : citta(x, z); if (c.scavo) { const H = c.scavo.H; c.scavo.H = (x, z) => fuori(x, z) ? quota(x, z) : H(x, z); }
-  // i fogli si tagliano alla linea comune: due superfici sovrapposte raddoppierebbero i contatti
+  // i fogli si tagliano con 4 m di sovrapposizione sulla fascia già cucita (nodi identici): elimina ogni micro-fessura Rapier ad alta velocità verso Bagnaia e Santa Barbara
   const taglia = (g, x0, z0, x1, z1) => { const i0 = Math.max(0, Math.round((x0 - g.x) / g.p)), j0 = Math.max(0, Math.round((z0 - g.z) / g.p)), i1 = Math.min(g.nx - 1, Math.round((x1 - g.x) / g.p)), j1 = Math.min(g.nz - 1, Math.round((z1 - g.z) / g.p)), nx = i1 - i0 + 1, nz = j1 - j0 + 1, h = new Float32Array(nx * nz); for (let j = 0; j < nz; j++) h.set(g.h.subarray((j0 + j) * g.nx + i0, (j0 + j) * g.nx + i0 + nx), j * nx); return { ...g, x: g.x + i0 * g.p, z: g.z + j0 * g.p, nx, nz, h }; };
-  c.griglie = [taglia(G, -1e4, Z.some(q => q.nome === 'nord' || q.z.area[1] < -2500) ? -1900 : -1e4, 1600, 1e4), ...Z.map((q, n) => q.z.area[0] >= 1600 ? taglia(nuove[n + 1], 1600, -1e4, 1e4, 1e4) : taglia(nuove[n + 1], -1e4, -1e4, 1600, -1900))];
+  c.griglie = [taglia(G, -1e4, Z.some(q => q.nome === 'nord' || q.z.area[1] < -2500) ? -1904 : -1e4, 1604, 1e4), ...Z.map((q, n) => q.z.area[0] >= 1600 ? taglia(nuove[n + 1], 1596, -1e4, 1e4, 1e4) : taglia(nuove[n + 1], -1e4, -1e4, 1604, -1896))];
   for (const { z } of Z) {
     const np = c.ponti.length, ng = c.gradini.length; for (const r of z.strade) if (r.ponte >= 0) r.ponte += np;
     c.quoteGradini = [...(c.quoteGradini || new Array(ng).fill(undefined)), ...(z.quoteGradini || new Array(z.gradini.length).fill(undefined))];

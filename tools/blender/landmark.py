@@ -206,6 +206,7 @@ exec(compile(open(Q + '/landmark_buratti.py').read(), 'landmark_buratti.py', 'ex
 exec(compile(open(Q + '/landmark_moderni.py').read(), 'landmark_moderni.py', 'exec'))
 exec(compile(open(Q + '/landmark_questura.py').read(), 'landmark_questura.py', 'exec'))
 exec(compile(open(Q + '/landmark_sancarluccio.py').read(), 'landmark_sancarluccio.py', 'exec'))
+exec(compile(open(Q + '/landmark_sanpellegrino.py').read(), 'landmark_sanpellegrino.py', 'exec'))
 exec(compile(open(Q + '/landmark_teatro.py').read(), 'landmark_teatro.py', 'exec'))
 # ================= ombra ambiente: raggi sui pezzi di dettaglio pieno, più il suolo
 ov, of = [], []

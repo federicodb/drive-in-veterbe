@@ -1,12 +1,12 @@
 // Entry point Viterbo 2027: avvio automatico sulla vera Viterbo da OpenStreetMap,
 // mappa interattiva di partenza, luoghi celebri e ciclo ora solare.
-import { start } from './play.js';
+import { start, precarica } from './play.js';
 import { parse } from './real.js';
 import { heavens, romeHour } from './day.js';
 import { calendario, PERIODI } from './stagioni.js';
 import { loadCarta } from './carta.js';
 import { trascina } from './nebbia.js';
-import { fetchRealViterbo, VITERBO_LANDMARKS } from './osm.js';
+import { fetchRealViterbo, VITERBO_LANDMARKS, cacheGet, cachePut } from './osm.js';
 
 const $ = i => document.getElementById(i);
 // In sviluppo ogni salvataggio ricaricava il gioco a chi stava giocando: ora si avvisa e si ricarica quando si vuole (tasto sull'avviso, o F5)
@@ -199,12 +199,18 @@ async function caricaViterbo() {
     $('load').hidden = false;
     document.querySelector('#load i').style.width = '18%';
     $('msg').textContent = 'Srotolo la mappa';
-    const { text } = await fetchRealViterbo(() => {});
+    precarica();
+    const OSM_KEY = 'viterbo-osm-parsed-v1';
+    const [parsed0, carta] = await Promise.all([
+      cacheGet(OSM_KEY).catch(() => null).then(async c => c?.ways ? c : parse((await fetchRealViterbo(() => {})).text)),
+      loadCarta()
+    ]);
+    if (parsed0 && !parsed0._cached) setTimeout(() => cachePut(OSM_KEY, { ...parsed0, _cached: 1 }).catch(() => {}), 3000);
     $('msg').textContent = 'Srotolo la mappa';
     document.querySelector('#load i').style.width = '40%';
-    await new Promise(r => setTimeout(r, 25));
-    const parsed = parse(text);
-    parsed.carta = await loadCarta();
+    await new Promise(r => setTimeout(r, 15));
+    const parsed = parsed0;
+    parsed.carta = carta;
     await boot(parsed, g && !g.day.adesso ? g.day.h : calendario.scelta === 'oggi' ? undefined : oraBella());
   } catch (err) {
     console.warn('Mappa non caricata:', err);

@@ -117,15 +117,43 @@ export const motionMaterial = () => mk({ ...base(), tIn: { value: null }, tVel: 
     gl_FragColor=vec4(c/w,1.);
   }`);
 
-// ---- Uscita: antialiasing FXAA, aberrazione ai bordi, vignettatura, resa dashcam (dopo il tone mapping)
-export const finishMaterial = () => mk({ ...base(), tIn: { value: null }, uPx: { value: new THREE.Vector2() }, uTime: { value: 0 }, uAsp: { value: 1 }, uSpeed: { value: 0 }, uDash: { value: 0 }, uAA: { value: 1 } }, `
-  uniform sampler2D tIn;uniform vec2 uPx;uniform float uTime,uAsp,uSpeed,uDash,uAA;
+// ---- Uscita: antialiasing FXAA, aberrazione ai bordi, vignettatura, resa dashcam e filtri globali (dopo il tone mapping)
+export const finishMaterial = () => mk({ ...base(), tIn: { value: null }, uPx: { value: new THREE.Vector2() }, uTime: { value: 0 }, uAsp: { value: 1 }, uSpeed: { value: 0 }, uDash: { value: 0 }, uAA: { value: 1 }, uFiltro: { value: 0 } }, `
+  uniform sampler2D tIn;uniform vec2 uPx;uniform float uTime,uAsp,uSpeed,uDash,uAA,uFiltro;
   float L(vec3 c){return dot(c,vec3(.299,.587,.114));}
+  // Kuwahara 4 quadranti compatto (2x2 per quadrante): trasforma le texture in campiture vettoriali lisce preservando gli spigoli (stile Rotoshop)
+  vec3 kuwahara4(vec2 u,vec2 px){
+    vec3 best=texture2D(tIn,u).rgb;float minV=1e9;
+    for(int q=0;q<4;q++){
+      vec2 o=vec2(q==1||q==3?1.:-1.,q>=2?1.:-1.);
+      vec3 m=vec3(0.),m2=vec3(0.);
+      for(int y=0;y<2;y++)for(int x=0;x<2;x++){
+        vec3 s=texture2D(tIn,clamp(u+vec2(float(x)*o.x,float(y)*o.y)*px*1.35,vec2(.001),vec2(.999))).rgb;
+        m+=s;m2+=s*s;
+      }
+      m*=.25;vec3 v=max(vec3(0.),m2*.25-m*m);float vv=v.r+v.g+v.b;
+      if(vv<minV){minV=vv;best=m;}
+    }
+    return best;
+  }
   vec3 fxaa(vec2 u){vec3 m=texture2D(tIn,u).rgb;if(uAA<.5)return m;
-    float a=L(texture2D(tIn,u+vec2(-1.,-1.)*uPx).rgb),b=L(texture2D(tIn,u+vec2(1.,-1.)*uPx).rgb),c=L(texture2D(tIn,u+vec2(-1.,1.)*uPx).rgb),d=L(texture2D(tIn,u+vec2(1.,1.)*uPx).rgb),e=L(m);
-    float lo=min(e,min(min(a,b),min(c,d))),hi=max(e,max(max(a,b),max(c,d)));if(hi-lo<max(.03,hi*.09))return m;
-    vec2 g=vec2(-((a+b)-(c+d)),(a+c)-(b+d));float r=max((a+b+c+d)*.03125,.0078);g=clamp(g/(min(abs(g.x),abs(g.y))+r),-8.,8.)*uPx;
-    vec3 A=.5*(texture2D(tIn,u+g*(1./3.-.5)).rgb+texture2D(tIn,u+g*(2./3.-.5)).rgb),B=A*.5+.25*(texture2D(tIn,u-g*.5).rgb+texture2D(tIn,u+g*.5).rgb);float k=L(B);return k<lo||k>hi?A:B;}
+    float nw=L(texture2D(tIn,u+vec2(-1.,-1.)*uPx).rgb),ne=L(texture2D(tIn,u+vec2(1.,-1.)*uPx).rgb),sw=L(texture2D(tIn,u+vec2(-1.,1.)*uPx).rgb),se=L(texture2D(tIn,u+vec2(1.,1.)*uPx).rgb);
+    float n=L(texture2D(tIn,u+vec2(0.,-1.)*uPx).rgb),s=L(texture2D(tIn,u+vec2(0.,1.)*uPx).rgb),w=L(texture2D(tIn,u+vec2(-1.,0.)*uPx).rgb),e_=L(texture2D(tIn,u+vec2(1.,0.)*uPx).rgb),e=L(m);
+    float lo=min(e,min(min(n,s),min(w,e_))),hi=max(e,max(max(n,s),max(w,e_)));
+    float rng=hi-lo;if(rng<max(.018,hi*.06))return m;
+    // Subpixel anti-aliasing per dettagli sottili (ringhiere, cavi, insegne)
+    float lAvg=(2.*(n+s+w+e_)+nw+ne+sw+se)/12.;
+    float sub=smoothstep(0.,1.,clamp(abs(lAvg-e)/rng,0.,1.));sub=sub*sub*.65;
+    vec2 g=vec2(-((nw+ne)-(sw+se))-(n-s)*2.,((nw+sw)-(ne+se))+(w-e_)*2.);
+    float r=max((nw+ne+sw+se+n+s+w+e_)*.015625,.006);
+    g=clamp(g/(min(abs(g.x),abs(g.y))+r),-8.,8.)*uPx;
+    vec3 A=.5*(texture2D(tIn,u+g*(1./3.-.5)).rgb+texture2D(tIn,u+g*(2./3.-.5)).rgb);
+    vec3 B=A*.5+.25*(texture2D(tIn,u-g*.5).rgb+texture2D(tIn,u+g*.5).rgb);
+    float lo8=min(lo,min(min(nw,ne),min(sw,se))),hi8=max(hi,max(max(nw,ne),max(sw,se))),k=L(B);
+    vec3 outC=(k<lo8||k>hi8)?A:B;
+    vec3 blurC=.25*(texture2D(tIn,u+vec2(0.,-1.)*uPx).rgb+texture2D(tIn,u+vec2(0.,1.)*uPx).rgb+texture2D(tIn,u+vec2(-1.,0.)*uPx).rgb+texture2D(tIn,u+vec2(1.,0.)*uPx).rgb);
+    return mix(outC,blurC,sub*.45);
+  }
   void main(){
     vec2 u=vUv;if(uDash>.5){vec2 q=(u-.5)*vec2(uAsp,1.);float r=dot(q,q)/(.25*(uAsp*uAsp+1.));u=.5+(u-.5)*(.82+.18*r);}
     vec2 dir=u-.5;float ca=(uDash*.0012)*smoothstep(.25,.78,length(dir));vec3 c=fxaa(u);
@@ -133,6 +161,81 @@ export const finishMaterial = () => mk({ ...base(), tIn: { value: null }, uPx: {
     if(uSpeed>.01){                                                          // oltre i 200 all'ora: ai margini l'immagine si stira dal punto di fuga e i colori si separano appena; il centro, dove si guida, resta nitido
       float r=smoothstep(.22,.72,length(dir*vec2(1.,.82))),k=uSpeed*r;if(k>.003){float j=ign(gl_FragCoord.xy);vec3 s=vec3(0.),q=s;for(int i=0;i<7;i++){float t=(float(i)+j)/7.;vec3 h=vec3(.8+.4*t,1.,1.2-.4*t);s+=texture2D(tIn,u-dir*t*.085*k).rgb*h;q+=h;}c=mix(c,s/q,min(1.,k*3.));}}
     c*=1.-dot(dir,dir)*mix(.16+.34*uSpeed,.65,uDash);
+    if(uFiltro>.5){                                                          // pellicole: 1 = Minecraft (voxel), 2 = Cinematic, 3 = B/N anni '50, 4 = Contrastato
+      if(uFiltro<1.5){
+        // Stile Minecraft: blocchetti fini e nitidi (zero puntini Bayer), palette vivace e soleggiata, spigoli leggermente scolpiti
+        vec2 gr=vec2(560.,floor(560./max(uAsp,.5)));
+        vec2 pu=(floor(u*gr)+.5)/gr;
+        c=texture2D(tIn,pu).rgb;
+        vec2 stepU=1./gr;
+        float lx=L(texture2D(tIn,pu+vec2(stepU.x,0.)).rgb)-L(texture2D(tIn,pu-vec2(stepU.x,0.)).rgb);
+        float ly=L(texture2D(tIn,pu+vec2(0.,stepU.y)).rgb)-L(texture2D(tIn,pu-vec2(0.,stepU.y)).rgb);
+        float edge=smoothstep(.12,.30,length(vec2(lx,ly)));
+        c=floor(c*20.+.5)/20.;
+        float l=L(c);
+        c=mix(vec3(l),c,1.22);
+        c*=mix(vec3(.96,.99,1.05),vec3(1.04,1.02,.96),smoothstep(.2,.8,l));
+        c*=1.-edge*.14;
+      }else if(uFiltro<2.5){
+        // Cinematic: ombre teal morbide, alte luci ambrate, curva S, micro-grana e vignettatura
+        float l=L(c);
+        c=smoothstep(-.03,1.03,c);
+        c=mix(vec3(l),c,1.06);
+        c*=mix(vec3(.92,1.00,1.07),vec3(1.09,1.01,.90),smoothstep(.15,.85,l));
+        c*=1.-dot(dir,dir)*.22;
+        c+=(ign(gl_FragCoord.xy+fract(uTime)*53.)-.5)*.012;
+      }else if(uFiltro<3.5){
+        // B/N Noir (Limbo + Sin City): neri d'inchiostro profondi, alte luci brillanti, foschia lattiginosa in profondità che stacca le silhouette, grana fine 35mm
+        float l=dot(c,vec3(.28,.58,.14));
+        float noir=smoothstep(.07,.88,pow(max(l,0.),1.18));
+        noir=clamp(noir+smoothstep(.60,.98,l)*.28,0.,1.);
+        float zc=zAt(u);
+        float mist=smoothstep(18.,175.,zc)*step(zc,920.);
+        float g=mix(noir,mix(.40,.86,smoothstep(.08,.75,l)),mist*.48);
+        c=vec3(g)*mix(vec3(.95,.98,1.02),vec3(1.03,1.01,.98),smoothstep(.2,.85,g));
+        c*=1.-smoothstep(.18,.95,length(dir*vec2(1.,1.12)))*.52;
+        c+=(ign(gl_FragCoord.xy+fract(uTime)*71.)-.5)*.022;
+      }else if(uFiltro<4.5){
+        // Contrastato: curva S incisiva, colori vivi e ombre scolpite
+        c=smoothstep(.05,.94,c);
+        float l=L(c);
+        c=mix(vec3(l),c,1.30);
+      }else{
+        // Rotoscopia / Anime drammatico (Ghost in the Shell 1995 — sfondi dipinti a mano + cel-shading drammatico, anti-aliased e 100% stabile)
+        vec3 k=kuwahara4(u,uPx*.62);
+        // Parte da c (già passato da FXAA) così insegne, ringhiere e spigoli sono lisci e puliti
+        vec3 baseC=mix(c,k,.42);
+        float lk=max(L(baseC),1e-4);
+        // 1) Ombreggiature realistiche e drammatiche (curva S profonda + bande morbide da cel/fumetto senza scalettatura)
+        float dr=smoothstep(.02,.96,pow(lk,1.06));
+        float bN=7.,bF=dr*bN;
+        float bQ=(floor(bF)+smoothstep(.15,.85,fract(bF)))/bN;
+        float lFin=mix(dr,bQ,.40);
+        vec3 col=baseC*(lFin/lk);
+        // Palette cinematografica Ghost in the Shell '95: ombre verde-petrolio/blu-acciaio, alte luci calde ambra/oro
+        col=mix(vec3(lFin),col,.93);
+        vec3 shTint=vec3(.76,.87,.91);
+        vec3 hiTint=vec3(1.10,1.02,.88);
+        col*=mix(shTint,hiTint,smoothstep(.14,.82,lFin));
+        col=pow(max(col,0.),vec3(1.04));
+        // 2) Prospettiva atmosferica (stacca i primi piani scuri dagli edifici lontani)
+        float zc=zAt(u);
+        float fogD=smoothstep(28.,220.,zc)*step(zc,900.);
+        col=mix(col,mix(vec3(.58,.67,.70),vec3(.78,.75,.66),smoothstep(.45,.85,lFin)),fogD*.24);
+        // 3) Contorni a china anti-aliased con Sobel 3x3 su log(z): solo sagome vere, ZERO aliasing su ringhiere e insegne
+        vec2 st=uPx*.95;
+        float lTL=log(max(zAt(u+vec2(-st.x,-st.y)),.5)),lT=log(max(zAt(u+vec2(0.,-st.y)),.5)),lTR=log(max(zAt(u+vec2(st.x,-st.y)),.5));
+        float lL =log(max(zAt(u+vec2(-st.x,0.)),.5)),                                         lR =log(max(zAt(u+vec2(st.x,0.)),.5));
+        float lBL=log(max(zAt(u+vec2(-st.x, st.y)),.5)),lB=log(max(zAt(u+vec2(0., st.y)),.5)),lBR=log(max(zAt(u+vec2(st.x, st.y)),.5));
+        float gx=(lTR+2.*lR+lBR)-(lTL+2.*lL+lBL),gy=(lBL+2.*lB+lBR)-(lTL+2.*lT+lTR);
+        float gZ=length(vec2(gx,gy))*.25;
+        float fadeD=1.-smoothstep(32.,145.,zc);
+        float ink=smoothstep(.14,.42,gZ)*fadeD;
+        c=mix(col,vec3(.05,.07,.09),ink*.52);
+        // Vignettatura drammatica leggera da pellicola 35mm
+        c*=1.-dot(dir,dir)*.22;
+      }
+    }
     if(uDash>.5)c+=(fract(sin(dot(floor(vUv*vec2(uAsp,1.)*640.)+fract(uTime)*91.,vec2(12.9898,78.233)))*43758.5453)-.5)*.014;
     c+=(ign(gl_FragCoord.xy)-.5)/255.;                                        // dithering: niente bande nel cielo
     gl_FragColor=vec4(clamp(c,0.,1.),1.);

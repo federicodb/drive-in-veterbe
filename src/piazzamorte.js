@@ -2,7 +2,7 @@
 // Tronchi, fontana e vela letti sulle ortofoto 2014 e 2023; forma della fontana da «Piazza della Morte» su Wikimedia Commons; numero dei tavoli STIMATO.
 import * as THREE from 'three';
 import { telaio, TR } from './archi.js';
-const V = (x, y, z) => new THREE.Vector3(x, y, z), FERRO = [.05, .05, .055], TERRA = [.17, .125, .085];
+const V = (x, y, z) => new THREE.Vector3(x, y, z), FERRO = [.05, .05, .055], TERRA = [.17, .125, .085], COTTO = [.48, .24, .14];
 export const FONTANA = { x: -307, z: 313.8 };
 export const TIGLI = [[-322, 309.5], [-316.5, 307], [-309.5, 304.8], [-304, 301], [-298.6, 297.8], [-293.6, 297], [-299, 306], [-294.6, 302.6], [-295.5, 309.6], [-289.6, 306], [-306.5, 320.8], [-305.4, 324.8], [-307.4, 328.8]].map(p => [...p, 'tiglio']);
 /** Area selciata senza prato. */
@@ -10,8 +10,9 @@ export const SELCIATO = [[-345, 308], [-336, 299], [-327, 301], [-296, 291], [-2
 /** Cassoni bianchi lungo via San Lorenzo e ciotole nere sul lato opposto, dalle foto Street View dell'utente: pezzi veri, posizioni STIMATE. [x, z] */
 const CIGLIO = [[-290.2, 292.0], [-321.2, 307.0]], LATO = [[-324.6, 310.9], [-312, 316.6]], lungo = ([a, b], t, d = 0) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]), u = [(b[0] - a[0]) / l, (b[1] - a[1]) / l]; return [a[0] + u[0] * l * t - u[1] * d, a[1] + u[1] * l * t + u[0] * d]; };
 const CASSONI = [.27, .315, .36, .53, .575, .62].map(t => lungo(CIGLIO, t, -.55)), CIOTOLE = [.7, .84].map(t => lungo(LATO, t, -.5));
+const VASI_MORTE = [[-315.4, 317.8], [-318.2, 318.4], [-327.6, 303.2], [-330.8, 304.0], [-338.8, 308.6], [-290.8, 289.5]];  // davanti a Il Gargolo, Magna Magna, Com'era, Bar del Duomo
 /** Arbusti da mettere nei vasi: x, z, quota sopra il suolo, misura. */
-export const VERDE_MORTE = [...CASSONI.flatMap(([x, z], i) => [-.32, .3].map((e, j) => [x + e * .9, z - e * .435, .4, .32 + (i * 3 + j) % 4 * .05])), ...CIOTOLE.map(([x, z]) => [x, z, .42, .24])];
+export const VERDE_MORTE = [...CASSONI.flatMap(([x, z], i) => [-.32, .3].map((e, j) => [x + e * .9, z - e * .435, .4, .32 + (i * 3 + j) % 4 * .05])), ...CIOTOLE.map(([x, z]) => [x, z, .42, .24]), ...VASI_MORTE.map(([x, z], i) => [x, z, .46, .29 + (i % 3) * .04])];
 /** Larghezze vere delle due vie che costeggiano la piazza: i raggi della carta arrivavano fino alle case di fronte (8 e 14 m) e si prendevano i tigli. Dall'ortofoto 2023: via San Lorenzo corre lungo il palazzo, l'altra a levante del filare. */
 export function stradeMorte(carta) { for (const s of carta.strade) { const c = (x, z) => s.p.some(q => Math.hypot(q[0] - x, q[1] - z) < 1.5); if (s.n === 'Via San Lorenzo' && c(-290, 291) && c(-321, 306)) { s.w = 4.6; s.o = 1.6; } else if (s.n === 'Via del Cimitero' && c(-305, 316)) { s.w = 5; s.o = 2.4; } } }
 export const inMorte = (x, z) => x > -326 && x < -286 && z > 294 && z < 334;
@@ -40,4 +41,30 @@ export function piazzaMorte(K, H, col, RAPIER) {
   const sedia = (a, b, w, t) => { const y = H(a, b), s = V(-w.z, 0, w.x); K.box('metal', V(a, y + .45, b), s, w, .2, .015, .2, t); K.box('metal', V(a + w.x * .2, y + .68, b + w.z * .2), s, w, .2, .12, .014, t); for (const i of [-1, 1]) for (const j of [-1, 1]) K.box('metal', V(a + s.x * i * .18 + w.x * j * .18, y + .22, b + s.z * i * .18 + w.z * j * .18), s, w, .012, .23, .012, t); };
   const tavolo = (a, b, an, legno) => { const y = H(a, b), w = V(Math.sin(an), 0, Math.cos(an)), s = V(w.z, 0, -w.x), c = legno ? [.34, .06, .055] : [.62, .20, .07]; if (legno) { K.box('wood', V(a, y + .74, b), s, w, .62, .03, .38, [.85, .72, .55]); for (const i of [-1, 1]) for (const j of [-1, 1]) K.box('wood', V(a + s.x * i * .54 + w.x * j * .3, y + .36, b + s.z * i * .54 + w.z * j * .3), s, w, .04, .36, .04, [.75, .62, .46]); } else { K.box('metal', V(a, y + .73, b), s, w, .3, .014, .3, [.30, .26, .23]); K.box('metal', V(a, y + .36, b), s, w, .022, .36, .022, FERRO); }
     for (const j of [-1, 1]) for (const i of legno ? [-.3, .3] : [0]) sedia(a + w.x * j * .68 + s.x * i, b + w.z * j * .68 + s.z * i, w.clone().multiplyScalar(j), c); col(RAPIER.ColliderDesc.cuboid(legno ? .6 : .32, .38, legno ? .4 : .32).setTranslation(a, y + .38, b).setRotation(new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), an))); };
-  for (const [a, b, r] of [[-311.6, 311.6, .5], [-313.4, 309.3, .4], [-311.4, 308.6, .6], [-316.2, 311, .45], [-302.4, 306.2, .5], [-301.6, 309, .55]]) tavolo(a, b, r, true); for (const [a, b, r] of [[-319.3, 310.6, .2], [-318.2, 308.7, 1.1], [-320.8, 308.6, .7], [-319.8, 307, .3]]) tavolo(a, b, r, false); }
+  for (const [a, b, r] of [[-311.6, 311.6, .5], [-313.4, 309.3, .4], [-311.4, 308.6, .6], [-316.2, 311, .45], [-302.4, 306.2, .5], [-301.6, 309, .55]]) tavolo(a, b, r, true); for (const [a, b, r] of [[-319.3, 310.6, .2], [-318.2, 308.7, 1.1], [-320.8, 308.6, .7], [-319.8, 307, .3]]) tavolo(a, b, r, false);
+  // ---- Arredo locali reali di Piazza della Morte: vasi in terracotta, botti da osteria, lavagne-menu, ombrelloni e lanterne storiche
+  for (const [vx, vz] of VASI_MORTE) {
+    const y = H(vx, vz), T = telaio(K, { x: vx, z: vz }, V(1, 0, 0), V(0, 0, 1), y);
+    T.tornio(0, 0, -.02, [[.18, 0], [.22, .12], [.29, .34], [.32, .45], [.28, .48], [.25, .44]], COTTO, { n: 14, m: 'plaster' });
+    T.tornio(0, 0, .43, [[.26, 0], [0, .02]], TERRA, { n: 10, m: 'plaster' });
+    col(RAPIER.ColliderDesc.cylinder(.24, .30).setTranslation(vx, y + .24, vz));
+  }
+  // Botti in rovere con cerchi di ferro davanti a Il Gargolo e Magna Magna
+  for (const [bx, bz] of [[-316.8, 318.6], [-328.8, 303.6]]) {
+    const y = H(bx, bz), T = telaio(K, { x: bx, z: bz }, V(1, 0, 0), V(0, 0, 1), y);
+    T.tornio(0, 0, 0, [[.24, 0], [.30, .24], [.32, .46], [.30, .68], [.24, .88], [0, .89]], [.42, .27, .15], { n: 14, m: 'wood' });
+    for (const h_ of [.18, .70]) T.tornio(0, 0, h_, [[.315, 0], [.315, .045]], FERRO, { n: 14, m: 'metal' });
+    col(RAPIER.ColliderDesc.cylinder(.44, .32).setTranslation(bx, y + .44, bz));
+  }
+  // Ombrelloni aperti sui tavoli a ponente + lavagne-menu a cavalletto
+  for (const [ox, oz, tc] of [[-319.6, 309.4, [.78, .73, .62]], [-302.0, 307.6, [.46, .14, .14]]]) {
+    const y = H(ox, oz), T = telaio(K, { x: ox, z: oz }, V(1, 0, 0), V(0, 0, 1), y);
+    T.tornio(0, 0, 0, [[.24, 0], [.24, .08], [.03, .10], [.026, 2.38]], FERRO, { n: 8, m: 'metal' });
+    T.tornio(0, 0, 2.04, [[1.48, 0], [1.38, .14], [.76, .34], [.02, .48]], tc, { n: 8, m: 'plaster' });
+  }
+  for (const [lx, lz, an] of [[-315.8, 316.8, .3], [-327.0, 304.2, -.4], [-337.5, 309.4, .2]]) {
+    const y = H(lx, lz), w = V(Math.sin(an), 0, Math.cos(an)), s = V(w.z, 0, -w.x);
+    K.box('wood', V(lx, y + .56, lz), s, w, .28, .42, .03, [.18, .12, .08]);
+    K.box('plaster', V(lx + w.x * .02, y + .58, lz + w.z * .02), s, w, .22, .32, .008, [.10, .11, .12]);
+  }
+}

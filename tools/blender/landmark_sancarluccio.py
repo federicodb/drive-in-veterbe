@@ -35,6 +35,21 @@ for i in range(8): y = G0 + 1.55 - (i + 1) * .172; x = 4.85 + i * .3; p.box(x, x
 for i in range(6): x = 3.05 + i * .75 - (.0 if i else .0); y = G0 + 2.45 - max(0, i - 2) * .43; p.box(x, x + .75, G0 - .5, y, 1.25, 1.47, 'conci', SCC, facce='frsda')
 p.solido(3.05, 7.4, G0 - .5, G0 + 1.4, 1.25, 1.47); p.box(3.0, 3.2, G0 - .5, G0 + 2.45, 0, 1.47, 'conci', SCC, facce='frsda')
 p.box(8.3, 9.9, G0 - .3, G0 + .48, .05, .55, 'pietra', PEP, facce='fsda'); p.solido(8.3, 9.9, G0 - .3, G0 + .48, .05, .55); p.gronda(9.55, .6, '#5d4736', '#9c6a4c'); p.pluviale(9.95, 9.3); zoccolo(p, .3, .05, SCS)
+# ---- Fontana medievale di Piazza San Carluccio (XIII sec., peperino): vasca rettangolare addossata alla scalinata, bocca di leone, cannella e stemmi araldici
+tf = p.terra(6.1, 1.9); f0, f1, fd0, fd1 = 5.15, 7.15, 1.47, 2.38
+p.box(f0 - .08, f1 + .08, tf - .25, tf + .12, fd0, fd1 + .08, 'pietra', PEPS, facce='fsda')                        # gradino di base in peperino
+p.box(f0, f1, tf + .12, tf + .86, fd1 - .14, fd1, 'conci', PEP, facce='frsda')                                      # parete frontale della vasca
+p.box(f0, f0 + .14, tf + .12, tf + .86, fd0, fd1 - .14, 'conci', PEP, facce='fsda')                                 # fianco sinistro
+p.box(f1 - .14, f1, tf + .12, tf + .86, fd0, fd1 - .14, 'conci', PEP, facce='fda')                                  # fianco destro
+p.box(f0 - .03, f1 + .03, tf + .86, tf + .94, fd0, fd1 + .03, 'pietra', PEPC, facce='frsdab')                       # orlo superiore modanato
+p.quad([(f0 + .14, tf + .76, fd0), (f1 - .14, tf + .76, fd0), (f1 - .14, tf + .76, fd1 - .14), (f0 + .14, tf + .76, fd1 - .14)], (0, 1, 0), 'specchio', lin('#24333a'), (1.7, .8))
+for sm in (5.55, 6.15, 6.75):                                                                                       # 3 stemmi araldici scolpiti sulla fronte (Gatti / Anguillara)
+    p.box(sm - .15, sm + .15, tf + .36, tf + .70, fd1, fd1 + .045, 'pietra', PEPC, facce='fsdab', liv=0)
+    p.box(sm - .10, sm + .10, tf + .30, tf + .36, fd1, fd1 + .04, 'pietra', PEPC, facce='fsdb', liv=0)
+p.box(5.78, 6.52, tf + .94, tf + 1.62, fd0 - .02, fd0 + .14, 'pietra', PEP, facce='fsda')                           # schienale in peperino addossato al parapetto
+p.box(5.98, 6.32, tf + 1.18, tf + 1.48, fd0 + .14, fd0 + .24, 'pietra', PEPC, facce='fsdab', liv=0)                 # protome / bocca di leone scolpita
+p.box(6.12, 6.18, tf + 1.24, tf + 1.30, fd0 + .24, fd0 + .44, 'metallo', FERRO, facce='frsdab', liv=0)              # cannella in ferro
+p.solido(f0 - .08, f1 + .08, tf - .2, tf + .94, fd0, fd1 + .08)
 # ---- lato sud: muro coperto d'edera col passaggio ad arco, casa bassa di pietra
 GS_ = .8; p = Pezzo('EdeM', (-235.1, 363.1), (-242.6, 362.1), '#857a68', fronte=False); o = ap(3.6, 2.7, GS_ - .2, 2.7, 'n', r=.75, dav=0, inc=.5); p.parete(0, p.L, giu(p), 4.5, 'conci', SCS, [o]); p.apri(o, random.Random(2), SCS, 'conci'); p.box(0, p.L, giu(p), 4.5, -.5, 0, 'conci', SCS, facce='rsda'); p.solido(0, p.L, GS_ - 1, 4.5, -.5, .05)
 edera(p, .2, p.L - .1, 1.0, 5.1, [(2.25, 4.95, 0, 3.1)], k=2.0, seme=5); pianta(p, 6.9, 1.6, -1.4, 2.3, tinta='#3f5729'); pianta(p, 6.6, 3.6, -1.6, 2.0, tinta='#4a6330'); pianta(p, 7.1, 5.0, -1.4, 1.5, tinta='#46592c')
@@ -60,11 +75,22 @@ edera(p, .1, 5.7, 1.2, 4.6, seme=8); edera(p, 8.7, p.L, 1.0, 4.8, seme=9); edera
 # ---- spigolo coperto d'edera alta e tavolini bianchi
 p = Pezzo('EdeA', (-230.1, 325.0), (-230.35, 336.9), None, fronte=False); edera(p, 1.5, p.L, 1.1, 6.6, seme=11)
 p = Pezzo('EdeB', (-230.3, 336.9), (-215.7, 336.0), None, fronte=False); edera(p, .1, 3.0, 1.1, 6.4, seme=12); tavolo(p, 1.6, 1.7, '#e8e6df'); tavolo(p, 4.0, 1.6, '#e8e6df')
-# ---- sedute a ciottolo e vaso con l'ulivo (posizioni dall'ortofoto)
+# ---- sedute a ciottolo (stondate ad alta definizione) e vaso con l'ulivo (posizioni dall'ortofoto)
 p = Pezzo('Ciot', (-226.7, 344.5), (-225.7, 344.5), None, fronte=False); CI = lin('#8f8c86')
+def prof_ciottolo(r, h=.50, n=14):
+    # profilo ellittico stondato e levigato (14 anelli verticali invece di 6: zero spigoli low-poly)
+    out = []
+    for k in range(n + 1):
+        a = -math.pi * .36 + (math.pi * .86) * (k / n)
+        rk = max(.001, r * math.cos(a))
+        hk = (math.sin(a) - math.sin(-math.pi * .36)) / (1.0 - math.sin(-math.pi * .36)) * h
+        out.append((rk, hk))
+    return out
 for i, (x, z, r) in enumerate(((-226.7, 344.5, 1.0), (-224.0, 347.0, .9), (-224.4, 349.6, .85), (-225.6, 352.3, .95), (-228.7, 353.2, .9))):
-    m, d = x + 226.7, z - 344.5; t = suolo(x, z); a = i * 1.3; p.tornio(m, d, t - .04, [(.42 * r, 0), (.86 * r, .13), (r, .27), (.86 * r, .4), (.45 * r, .485), (.001, .50)], CI, 18, forma=lambda q, a=a: 1 + .13 * math.cos(2 * (q - a)) + .04 * math.cos(q - a)); p.solido(m - r * .8, m + r * .8, t - .2, t + .46, d - r * .8, d + r * .8)
-x, z = -230.3, 347.3; m, d, t = x + 226.7, z - 344.5, suolo(x, z); p.tornio(m, d, t - .04, [(.62, 0), (.98, .14), (1.12, .36), (1.0, .58), (.8, .66), (.64, .6), (.6, .5)], CI, 20); p.tornio(m, d, t + .44, [(.62, 0), (.001, .03)], lin('#4a3a2a'), 14, 'cemento'); p.solido(m - .95, m + .95, t - .2, t + .64, d - .95, d + .95)
+    m, d = x + 226.7, z - 344.5; t = suolo(x, z); a = i * 1.3; p.tornio(m, d, t - .04, prof_ciottolo(r, .50, 14), CI, 36, forma=lambda q, a=a: 1 + .13 * math.cos(2 * (q - a)) + .04 * math.cos(q - a)); p.solido(m - r * .8, m + r * .8, t - .2, t + .46, d - r * .8, d + r * .8)
+x, z = -230.3, 347.3; m, d, t = x + 226.7, z - 344.5, suolo(x, z)
+p.tornio(m, d, t - .04, [(.62, 0), (.78, .05), (.94, .12), (1.06, .22), (1.12, .34), (1.10, .46), (1.02, .56), (.88, .64), (.74, .66), (.64, .61), (.60, .50)], CI, 36)
+p.tornio(m, d, t + .44, [(.62, 0), (.001, .03)], lin('#4a3a2a'), 24, 'cemento'); p.solido(m - .95, m + .95, t - .2, t + .64, d - .95, d + .95)
 pianta(p, m, t + .42, d, 1.25, 3)
 # ================= TORRE DI SAN BIELE: due fronti di pietra, arcone fuori e volta più bassa dentro, spalle piene
 SB, SBS = lin('#8f8779'), lin('#756e62'); SOF = 28.75      # il passaggio del gioco si apre a 3,4 m sopra la via: l'arco sta appena sotto

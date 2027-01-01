@@ -35,7 +35,7 @@ void macchie(vec2 q,out float mac,out float mac2){vec4 a=texture2D(tZ,q*.031),b=
 vec4 sparso(sampler2D t,vec2 u,vec2 gx,vec2 gy,float s){float i=floor(s),f=smoothstep(.25,.75,s-i);vec2 a=u+vec2(caso(vec2(i,5.)),caso(vec2(i,11.))),b=u+vec2(caso(vec2(i+1.,5.)),caso(vec2(i+1.,11.)));
  if(f<.01)return textureGrad(t,a,gx,gy);if(f>.99)return textureGrad(t,b,gx,gy);return mix(textureGrad(t,a,gx,gy),textureGrad(t,b,gx,gy),f);}
 `;
-const HEAD=`uniform sampler2D tM,tZ;uniform float uS,uWet,uLit;uniform vec2 uO;varying vec3 vP,vNw;varying float vG;float gOcc,gPar=-1.,gParK=0.,gWin=0.;\n`+caso;
+const HEAD=`uniform sampler2D tM,tZ;uniform float uS,uWet,uLit,uLowPoly;uniform vec2 uO;varying vec3 vP,vNw;varying float vG;float gOcc,gPar=-1.,gParK=0.,gWin=0.;\n`+caso;
 const AO=`#include <aomap_fragment>
  {float up=smoothstep(0.,11.,vP.y-vG);float oc=mix(gOcc,1.,up);if(gPar>=0.)oc=mix(oc,gPar,gParK);
   vec3 bounce=vec3(.62,.44,.25)*(1.-oc)*oc*1.7; // luce rimbalzata, calda
@@ -49,20 +49,31 @@ export function wallMaterial(T,name,shared,o){
     s.fragmentShader=HEAD+GLSL_LUCE+'uniform sampler2D tA,tN;\n'+s.fragmentShader
     .replace('#include <map_fragment>',`
      vec3 N0=normalize(vNw);vec3 Tg=abs(N0.y)>.93?vec3(1.,0.,0.):normalize(cross(vec3(0.,1.,0.),N0));vec3 Bt=cross(N0,Tg);
+     float cieco=step(31.5,vColor.r),rosso=vColor.r-32.*cieco,cort=step(15.9,rosso),grec=step(7.9,rosso)*(1.-cort),vern=step(3.9,rosso)*(1.-grec)*(1.-cort),liscio=step(1.9,rosso)*step(rosso,3.9);
+     float hg=vP.y-vG,side=1.-smoothstep(.5,.9,abs(N0.y)),mac=.5,mac2=.5,near=0.;vec4 a=vec4(.82,.81,.79,.90),n=vec4(.5,.5,1.,.5);vec3 mic=vec3(.5);
+     if(uLowPoly>.5){
+       // Low poly 3D puro: niente texture proiettate, solo tinte pulite e volumi reali (terrazzi, cornici, tetti, archi)
+       vec3 baseLp=${name==='stone'?'vec3(.30,.27,.23)':name==='coppi'?'vec3(.44,.19,.11)':name==='pep'?'vec3(.24,.22,.19)':name==='wood'||name==='door'?'vec3(.46,.34,.24)':'vec3(.84,.82,.79)'};
+       if(liscio>.5)baseLp=vec3(.21,.19,.16);
+       else if(grec+vern>.5)baseLp=vec3(.88,.88,.88);
+       else if(cort>.5)baseLp=vec3(.78,.72,.66);
+       diffuseColor.rgb*=baseLp;
+       vec2 mq=(vP.xz+N0.xz*1.2-uO)/uS+.5;float inM=step(max(abs(mq.x-.5),abs(mq.y-.5)),.495);gOcc=mix(.8,texture2D(tM,mq).a,inM)*mix(.68,1.,smoothstep(0.,1.4,hg+(1.-side)*2.));
+       gParK=dentroMu(vP.xz)*side;if(gParK>0.)gPar=luceParete(vP.xz+N0.xz*1.1,hg)*mix(.72,1.,smoothstep(0.,.9,hg));
+     }else{
      vec2 q=vec2(dot(vP,Tg),dot(vP,Bt));${o.rot?'vec2 qr=q.yx;':'vec2 qr=q;'}vec2 gx=dFdx(qr)/${LATO[name].toFixed(2)},gy=dFdy(qr)/${LATO[name].toFixed(2)};float idT=.5;${name==='wood'?'qr.x*=.31;gx.x*=.31;gy.x*=.31;':''}
      ${FILARI[name]?`${name==='stone'?'qr.y+=.05*sin(qr.y*4.3+1.)+.012*sin(qr.x*.83)+.008*sin(qr.x*2.1+qr.y);':''}qr=pesca(qr,${LATO[name].toFixed(2)},${FILARI[name].r.toFixed(1)},${FILARI[name].t.toFixed(1)},${name==='coppi'?'-1.':'1.'},idT);`:`qr/=${LATO[name].toFixed(2)};`}
-     float mac,mac2;macchie(q+N0.xz*37.,mac,mac2);float dist=length(vViewPosition);vec2 dqx=dFdx(q),dqy=dFdy(q);
-     ${FILARI[name]?'vec4 a=textureGrad(tA,qr,gx,gy),n=vec4(.5);if(dist<90.)n=textureGrad(tN,qr,gx,gy);':'float sp=mac2*7.+mac*5.;vec4 a=sparso(tA,qr,gx,gy,sp),n=vec4(.5);if(dist<45.)n=sparso(tN,qr,gx,gy,sp);'}
+     macchie(q+N0.xz*37.,mac,mac2);float dist=length(vViewPosition);vec2 dqx=dFdx(q),dqy=dFdy(q);
+     ${FILARI[name]?'a=textureGrad(tA,qr,gx,gy);n=vec4(.5);if(dist<90.)n=textureGrad(tN,qr,gx,gy);':'float sp=mac2*7.+mac*5.;a=sparso(tA,qr,gx,gy,sp);n=vec4(.5);if(dist<45.)n=sparso(tN,qr,gx,gy,sp);'}
      ${FILARI[name]?`{float vic=1.-smoothstep(.004,.030,max(length(gx),length(gy)));if(vic>0.){float t1=sin(6.283*(n.a*3.+idT*5.)),t2=sin(6.283*(n.a*7.+idT*11.));a.rgb*=1.+vic*(t1*${name==='coppi'?'.16':'.11'}+vec3(.05,0.,-.05)*t2);}}`:''}
      // colore > 2: peperino liscio lavorato (cornici, colonne, bugne), senza giunti e con gli inclusi della pietra
-     float cieco=step(31.5,vColor.r),rosso=vColor.r-32.*cieco,cort=step(15.9,rosso),grec=step(7.9,rosso)*(1.-cort),vern=step(3.9,rosso)*(1.-grec)*(1.-cort),liscio=step(1.9,rosso)*step(rosso,3.9);if(liscio>.5){float gr=textureGrad(tZ,q*.83,dqx*.83,dqy*.83).a*.6+textureGrad(tZ,q.yx*.37+.4,dqx.yx*.37,dqy.yx*.37).a*.4;a=vec4(vec3(.150,.127,.100)*(.62+.76*gr),.86);n.xy=vec2(.5);}
+     if(liscio>.5){float gr=textureGrad(tZ,q*.83,dqx*.83,dqy*.83).a*.6+textureGrad(tZ,q.yx*.37+.4,dqx.yx*.37,dqy.yx*.37).a*.4;a=vec4(vec3(.150,.127,.100)*(.62+.76*gr),.86);n.xy=vec2(.5);}
      // colore > 4: pannello verniciato o telo; > 8: lamiera grecata (passo 9 cm)
      if(grec+vern>.5){a=vec4(vec3(.92),.62);n=vec4(.5,.5,.8,.5);if(grec>.5){float on=6.2832*q.x/.09,vv=1.-smoothstep(.012,.045,length(vec2(dqx.x,dqy.x)));n.x+=.42*vv*clamp(cos(on)*1.8,-1.,1.);a.rgb*=1.-.22*vv*smoothstep(.2,.9,-sin(on));}}
      // colore > 16: cortina di mattoni a vista, filari da 6,5 cm sfalsati, ogni mattone di un tono suo; da lontano resta il colore medio
      if(cort>.5){vec2 M=vec2(.26,.065),b=q/M;float fi=floor(b.y);b.x+=.5*mod(fi,2.);vec2 c=floor(b),f=fract(b)*M;float w=max(length(dqx),length(dqy)),vv=1.-smoothstep(.010,.035,w),h=fract(sin(dot(c,vec2(41.3,289.1)))*43758.5);
        vec2 g=min(f,M-f);float malta=(1.-smoothstep(.004,.007+w*.8,min(g.x,g.y)))*vv;a.rgb=mix(vec3(.90+.05*sin(fi*.7)),vec3((.72+.42*h)),vv);a.rgb=mix(a.rgb,vec3(1.18,1.32,1.48)*.86,malta);a.a=.88;n=vec4(.5,.5,.8,.5);}
-     float near=1.-smoothstep(1.,9.,dist);vec3 mic=vec3(.5);if(near>0.)mic=textureGrad(tZ,q*2.7,dqx*2.7,dqy*2.7).rgb;
-     float hg=vP.y-vG;float side=1.-smoothstep(.5,.9,abs(N0.y));
+     near=1.-smoothstep(1.,9.,dist);if(near>0.)mic=textureGrad(tZ,q*2.7,dqx*2.7,dqy*2.7).rgb;
      vec3 col=a.rgb*(.74+.52*mac)*(.88+.24*mac2)*mix(1.,.86+.28*mic.r,near*.5);
      float splash=side*(1.-smoothstep(0.,.55+mac2*1.1,hg))*${o.dirt.toFixed(2)};      // sporco alla base
      float streak=side*smoothstep(.55,.85,texture2D(tZ,vec2(q.x*.37+mac2*.05,q.y*.05)).r)*(.35+.65*mac)*${(o.cola??o.dirt*.4).toFixed(2)}; // colature, rade e sfumate
@@ -72,10 +83,11 @@ export function wallMaterial(T,name,shared,o){
      diffuseColor.rgb*=col;
      vec2 mq=(vP.xz+N0.xz*1.2-uO)/uS+.5;float inM=step(max(abs(mq.x-.5),abs(mq.y-.5)),.495);gOcc=mix(.8,texture2D(tM,mq).a,inM)*mix(.62,1.,smoothstep(0.,1.4,hg+(1.-side)*2.));
      gParK=dentroMu(vP.xz)*side;if(gParK>0.)gPar=luceParete(vP.xz+N0.xz*1.1,hg)*mix(.72,1.,smoothstep(0.,.9,hg));      // tetti e piani restano al calcolo di prima
-     ${o.win?`vec2 wc=vec2(q.x/2.7,(hg-.4)/3.);vec2 wf=fract(wc),wi=floor(wc);float wn=side*step(abs(wf.x-.5),.18)*step(abs(wf.y-.52),.24)*step(1.,wi.y+.5);float wh=fract(sin(dot(wi+floor(N0.xz*7.),vec2(12.9898,78.233)))*43758.5453);wn*=step(.14,wh)*(1.-grec-vern)*(1.-cieco);diffuseColor.rgb*=mix(1.,.22,wn);gWin=wn*smoothstep(0.,.03,uLit-fract(wh*9.7));`:''}`)
+     ${o.win?`vec2 wc=vec2(q.x/2.7,(hg-.4)/3.);vec2 wf=fract(wc),wi=floor(wc);float wn=side*step(abs(wf.x-.5),.18)*step(abs(wf.y-.52),.24)*step(1.,wi.y+.5);float wh=fract(sin(dot(wi+floor(N0.xz*7.),vec2(12.9898,78.233)))*43758.5453);wn*=step(.14,wh)*(1.-grec-vern)*(1.-cieco);diffuseColor.rgb*=mix(1.,.22,wn);gWin=wn*smoothstep(0.,.03,uLit-fract(wh*9.7));`:''}
+     }`)
     .replace('#include <color_fragment>','vec3 tinta=vColor.rgb-2.*liscio-vec3(4.*vern+8.*grec+16.*cort+32.*cieco,0.,0.);diffuseColor.rgb*=tinta+liscio*2.*max(tinta-1.4,0.);')
-    .replace('#include <roughnessmap_fragment>','float roughnessFactor=clamp(a.a+(mac-.5)*.15,.05,1.);')
-    .replace('#include <normal_fragment_maps>',`vec2 nt=(n.xy*2.-1.)*${o.bump.toFixed(2)}${o.rot?'*vec2(0.,0.)+(n.yx*2.-1.)':''}+(mic.gb*2.-1.)*near*.12;
+    .replace('#include <roughnessmap_fragment>','float roughnessFactor=uLowPoly>.5?.90:clamp(a.a+(mac-.5)*.15,.05,1.);')
+    .replace('#include <normal_fragment_maps>',`vec2 nt=uLowPoly>.5?vec2(0.):(n.xy*2.-1.)*${o.bump.toFixed(2)}${o.rot?'*vec2(0.,0.)+(n.yx*2.-1.)':''}+(mic.gb*2.-1.)*near*.12;
      normal=normalize((viewMatrix*vec4(normalize(N0+Tg*nt.x+Bt*nt.y),0.)).xyz);`)
     .replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=gWin*vec3(1.,.55,.24)*.17;')
     .replace('#include <aomap_fragment>',AO)};
@@ -124,15 +136,50 @@ export function groundMaterial(T,shared,marc=false){
     s.fragmentShader=HEAD+POSA+(marc?'varying float vT;':USURA)+'uniform sampler2D tBo;uniform vec4 uBo;uniform float uInvB;uniform sampler2D tF;uniform vec4 uF;uniform sampler2D tRefl;uniform mat4 uReflM;uniform vec4 uReflP;uniform float uReflK;uniform vec4 uStag;uniform highp sampler2DArray sA,sN;\n'+STRATI+s.fragmentShader
     .replace('#include <map_fragment>',`
      vec3 N0=normalize(vNw);vec2 q=vP.xz;vec2 mq=(q-uO)/uS+.5;float inM=1.-smoothstep(.47,.495,max(abs(mq.x-.5),abs(mq.y-.5)));vec4 kF=texture2D(tF,(q-uF.xy)*uF.zw),k=mix(vec4(kF.rg,0.,.85),texture2D(tM,mq),inM);gOcc=k.a;${marc?'k.g=0.;k.b*=.45;k.r=vT>.5&&vT<1.5?.63:0.;':''}
+     float near=0.,lontano=1.,wb=0.,wet=0.,damp=0.;vec4 a=vec4(.16,.16,.17,.92);vec3 n=vec3(.5,.5,1.),mic=vec3(.5);
+     if(uLowPoly>.5){
+       // Suolo low poly: colori puliti + suggestione pavimentazione "sketch fatto a mano", filtrata analiticamente con fwidth per ZERO aliasing
+       vec2 dqx=dFdx(q),dqy=dFdy(q);
+       float px=max(length(dqx),length(dqy));
+       float visL=1.-smoothstep(.045,.20,px),visS=1.-smoothstep(.040,.18,px);
+       vec3 lp=${marc?'(vT>.5?vec3(.27,.26,.24):vec3(.30,.295,.28))':'vec3(.135,.140,.150)'};
+       float pBas=smoothstep(.40,.60,k.r),pLas=smoothstep(.50,.56,k.r)*(1.-smoothstep(.70,.76,k.r)),pTer=smoothstep(.25,.55,k.g),pErb=smoothstep(.58,.88,k.g);
+       // 1) Asfalto: leggerissimo tratteggio morbido a larga scala
+       float skA=(sin(q.x*.9+sin(q.y*.45)*1.2)*sin(q.y*.85-sin(q.x*.4)))*.025*visL;
+       lp*=(1.+skA);
+       // 2) Basolato / lastre di peperino: trama architettonica sketch a mano (righe leggermente mosse, svaniscono prima del moiré)
+       vec2 wob=vec2(sin(q.y*1.4)*.035,cos(q.x*1.3)*.035);
+       vec2 ql=(q+wob)/vec2(1.15,.72);vec2 fl=abs(fract(ql)-.5)*vec2(1.15,.72);
+       float edgeL=1.-smoothstep(.018+px*.7,.055+px*1.3,min(.575-fl.x,.36-fl.y));
+       float toneL=(caso(floor(ql))-.5)*.11;
+       vec3 colLas=vec3(.245,.235,.215)*(1.+toneL*visL)*(1.-edgeL*.22*visL);
+       // Sampietrini ben visibili in stile sketch architettonico: archetti a ventaglio + blocchetti sfalsati con fughe anti-aliased
+       vec2 qArc=q;qArc.y+=sin(q.x*1.65)*.14+sin(q.x*3.3)*.04;
+       vec2 qs_=qArc/vec2(.38,.28);float rId=floor(qs_.y);qs_.x+=.5*mod(rId,2.);
+       vec2 fS=abs(fract(qs_)-.5)*vec2(.38,.28);
+       float dS=min(.19-fS.x,.14-fS.y);
+       float fugaS=1.-smoothstep(.012+px*.55,.032+px*1.25,dS);
+       float toneS=(caso(floor(qs_))-.5)*.20;
+       vec3 colSam=vec3(.215,.210,.205)*(1.+toneS*visS)*(1.-fugaS*.34*visS);
+       lp=mix(lp,mix(colSam,colLas,pLas),pBas);
+       // 3) Terra ed erba: tratteggio organico largo stile acquerello/matita
+       float skE=(sin((q.x+q.y)*.85)*.5+sin((q.x-q.y*.7)*1.3)*.5)*.045*visL;
+       lp=mix(lp,vec3(.20,.16,.11)*(1.+skE),pTer);
+       lp=mix(lp,vec3(.11,.18,.075)*(1.+skE*1.2),pErb);
+       if(uBo.z>0.){float bo=texture2D(tBo,(q-uBo.xy)*uBo.zw).r;lp=mix(lp,vec3(.07,.115,.048),bo);}
+       float slope=smoothstep(.16,.34,1.-N0.y);
+       lp=mix(lp,vec3(.19,.15,.10),slope);
+       diffuseColor.rgb*=lp;
+     }else{
      float mac,mac2;macchie(q,mac,mac2);
-     float near=1.-smoothstep(.6,8.,length(vViewPosition)),sp=mac2*7.+mac*5.;
+     near=1.-smoothstep(.6,8.,length(vViewPosition));float sp=mac2*7.+mac*5.;
      // ogni strato si legge solo dove serve: di norma due letture per punto invece di otto. Gradienti espliciti, perché dentro i rami la GPU non li calcola
      const mat2 ro=mat2(.946,.324,-.324,.946);mat2 rt=ro;vec2 dx=dFdx(q),dy=dFdy(q);
      // scarpate: dall'alto la texture si stirerebbe lungo il pendio, quindi oltre i 45° si proietta di fianco (giacitura vera del triangolo)
      vec3 Nf=abs(cross(dFdx(vP),dFdy(vP)));vec2 qs=q,dxs=dx,dys=dy;if(Nf.y<max(Nf.x,Nf.z)){qs=Nf.x>Nf.z?vP.zy:vP.xy;vec3 px_=dFdx(vP),py_=dFdy(vP);dxs=Nf.x>Nf.z?px_.zy:px_.xy;dys=Nf.x>Nf.z?py_.zy:py_.xy;}
-     vec3 mic=vec3(.5);if(near>0.)mic=textureGrad(tZ,q*3.1,dx*3.1,dy*3.1).rgb;const float LA=1./${LATO.asphalt.toFixed(2)},LE=1./${LATO.earth.toFixed(2)},LG=1./${LATO.erba.toFixed(2)},LL=1./${LATO.lastre.toFixed(2)};
-     float lontano=smoothstep(5.,55.,length(vViewPosition));
-     vec4 a=vec4(0.);vec3 n=vec3(.5);vec4 bN=vec4(.5),eN=vec4(.5);
+     if(near>0.)mic=textureGrad(tZ,q*3.1,dx*3.1,dy*3.1).rgb;const float LA=1./${LATO.asphalt.toFixed(2)},LE=1./${LATO.earth.toFixed(2)},LG=1./${LATO.erba.toFixed(2)},LL=1./${LATO.lastre.toFixed(2)};
+     lontano=smoothstep(5.,55.,length(vViewPosition));
+     a=vec4(0.);n=vec3(.5);vec4 bN=vec4(.5),eN=vec4(.5);
      // R: 1 = sampietrini, .63 = lastre di peperino (via San Pellegrino); in mezzo resta un filo di pietra di bordo
      float idB=.5,lastra=smoothstep(.50,.56,k.r)*(1.-smoothstep(.70,.76,k.r));vec2 uB=vec2(0.);bool eL=lastra>.5;
      float cuc=1.;vec4 Pz=vec4(0.);vec4 bA=vec4(0.);if(k.r>.02${marc?'||vT>1.5':''}){vec2 tr=vec2(mac2-.5,texture2D(tZ,q.yx*.13+.5).r-.5);Pz=posa(q,tr*.9,cuc);
@@ -146,7 +193,7 @@ export function groundMaterial(T,shared,marc=false){
          vec3 pie=tono*mix(vec3(.98,1.,1.045),vec3(1.05,1.,.945),fract(idB*3.7)),ter=vec3(.152,.138,.116)*(.85+g2*.9);
          bA=vec4(pow(mix(ter,pie,m),vec3(2.2)),mix(.95,.40-.13*cima+grana*.22+(fract(idB*5.9)-.5)*.10,m));bN=vec4(clamp(nn*.5+.5,0.,1.),mix(.12+g2*.2,.50+cima*.30+(fract(idB*5.3)-.5)*.16,m),idB);}}
      if(k.g>.02){eN=sparso(sN,1.,qs*LE,dxs*LE,dys*LE,sp);}
-     float wb=smoothstep(.40,.60,k.r+(bN.b-.5)*.3)*step(.02,k.r),we=smoothstep(.3,.62,k.g+(eN.b-.5)*.35+(mac2-.5)*.3)*step(.02,k.g);
+     wb=smoothstep(.40,.60,k.r+(bN.b-.5)*.3)*step(.02,k.r);float we=smoothstep(.3,.62,k.g+(eN.b-.5)*.35+(mac2-.5)*.3)*step(.02,k.g);
      float gr=we*smoothstep(.55,.95,k.g+(mac2-.5)*.5);
      float usu=wb<.99&&we<.99||wb>.01?texture2D(tZ,ro*q*.05).r:.5;
      if(wb<.99&&we<.99){a=sparso(sA,0.,qs*LA,dxs*LA,dys*LA,sp);n=sparso(sN,0.,qs*LA,dxs*LA,dys*LA,sp).xyz;
@@ -179,14 +226,15 @@ export function groundMaterial(T,shared,marc=false){
        float parete=smoothstep(.15,.24,ripido+(mac2-.5)*.10+(gr2-.5)*.16+(gr4-.5)*.10);if(parete>.01){float st=texture2D(tZ,vec2(pt.x*.035,pt.y*.42+mac2*.12)).r,vic_=1.-smoothstep(18.,60.,length(vViewPosition)),fine=(gr3-.5)*vic_;
        vec3 tufo=mix(vec3(.105,.082,.056),vec3(.235,.180,.115),clamp(st*.75+gr2*.45-.1+fine*.55,0.,1.))*(1.+fine*.5);float mu=smoothstep(.46,.70,mac2+(gr4-.5)*.5);tufo=mix(tufo,vec3(.050,.062,.028)*(.8+gr3*.5),mu*.7);
        a=mix(a,vec4(tufo,.95),parete);n=mix(n,vec3(.5+(gr2-.5)*.9+fine*.7,.5+(st-.5)*.9+(gr4-.5)*.6*vic_,.5),parete);k.b*=1.-parete;}}
-     float wet=.8*smoothstep(.42,.92,k.b*uWet*1.5+(.5-n.b)*.7+(mac2-.5)*.5)*step(.02,k.b);
-     float damp=smoothstep(0.,.35,k.b*uWet);
+     wet=.8*smoothstep(.42,.92,k.b*uWet*1.5+(.5-n.b)*.7+(mac2-.5)*.5)*step(.02,k.b);
+     damp=smoothstep(0.,.35,k.b*uWet);
      vec3 col=a.rgb*(.66+.68*mac)*(.84+.32*mac2)*mix(1.,.86+.28*mic.r,near*.5);
      col*=mix(1.,.55,damp);col*=mix(1.,.78,smoothstep(.75,.35,k.a));        // sporco nei punti riparati
-     diffuseColor.rgb*=col;`)
-    .replace('#include <roughnessmap_fragment>','float roughnessFactor=clamp(mix(mix(a.a,a.a*mix(.62,.92,lontano),damp)+wb*lontano*.16,mix(.05,.24,lontano),wet),.04,1.);')
+     diffuseColor.rgb*=col;
+     }`)
+    .replace('#include <roughnessmap_fragment>','float roughnessFactor=uLowPoly>.5?.92:clamp(mix(mix(a.a,a.a*mix(.62,.92,lontano),damp)+wb*lontano*.16,mix(.05,.24,lontano),wet),.04,1.);')
     
-    .replace('#include <normal_fragment_maps>',`vec2 nt=((n.xy*2.-1.)*(1.-lontano*.6)+(mic.gb*2.-1.)*near*.10)*(1.-wet*.96);
+    .replace('#include <normal_fragment_maps>',`vec2 nt=uLowPoly>.5?vec2(0.):((n.xy*2.-1.)*(1.-lontano*.6)+(mic.gb*2.-1.)*near*.10)*(1.-wet*.96);
      normal=normalize((viewMatrix*vec4(normalize(N0+vec3(nt.x,0.,nt.y)),0.)).xyz);`)
     .replace('#include <aomap_fragment>',AO_SUOLO)};REFL.suolo.add(m);m.customProgramCacheKey=()=>'suolo'+(marc?'m':'');
   return m}

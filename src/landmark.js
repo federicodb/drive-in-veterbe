@@ -70,7 +70,7 @@ export function creaLandmark(gltf, { H, T, shared, mobile, celle, col, RAPIER })
     const q = new THREE.Quaternion(); for (const [x, y, z, a, b, c, r] of f.sol) col(RAPIER.ColliderDesc.cuboid(a, b, c).setTranslation(x, y, z).setRotation(q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), r)));
     P.push({ f, L, liv: 1, cc: [...(f.case || [])].map(b => celle(b.cx, b.cz)), S: gemello(L[1], root), c: [(f.a[0] + f.b[0]) / 2, (f.a[1] + f.b[1]) / 2] });
   }
-  const R0 = mobile ? 26 : 48, VIA = mobile ? 90 : 150, R1 = mobile ? 60 : 95;
+  const R0 = mobile ? 45 : 85, VIA = mobile ? 140 : 240, R1 = mobile ? 105 : 175;
   // tutti i prospetti lontani in un disegno solo: cambia l'elenco dei triangoli, non i vertici
   const lon = P.filter(p => p.f.cotto); let tav = null, firma = '';
   if (lon.length) {

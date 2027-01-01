@@ -22,7 +22,7 @@ export async function caricaPalazzi() {
 export const modellato = b => { for (const k in DOVE) if (Math.hypot(b.cx - DOVE[k][0], b.cz - DOVE[k][1]) < .6) return k; return null; };
 
 const VS = `attribute vec4 aQ,aT;attribute vec2 aM;attribute vec3 color;attribute float g;varying vec4 vQ,vT;varying vec2 vM;varying vec3 vP,vNw,vTin;varying float vG;\n`;
-const TESTA = `uniform sampler2D tM,tZ,tB,tA,tN;uniform float uS,uWet,uLit;uniform vec2 uO;varying vec4 vQ,vT;varying vec2 vM;varying vec3 vP,vNw,vTin;varying float vG;float gOcc,gAO,gR,gS=1.;vec3 gN,gE;\n` + GLSL_LUCE + caso + `
+const TESTA = `uniform sampler2D tM,tZ,tB,tA,tN;uniform float uS,uWet,uLit,uLowPoly;uniform vec2 uO;varying vec4 vQ,vT;varying vec2 vM;varying vec3 vP,vNw,vTin;varying float vG;float gOcc,gAO,gR,gS=1.;vec3 gN,gE;\n` + GLSL_LUCE + caso + `
 // frazione di pixel coperta da righe larghe w ogni p (metri), f = passo del pixel: niente sfarfallio a nessuna distanza
 float righe(float x,float f,float p,float w){x/=p;w/=p;f=max(f/p,1e-4);vec2 e=vec2(x-f*.5,x+f*.5),k=floor(e)*w+min(fract(e),vec2(w));return clamp((k.y-k.x)/f,0.,1.);}
 float bordo(vec2 q,vec2 wh,vec2 f,float w){vec2 d=min(q,wh-q);vec2 c=clamp((w-d)/max(f,vec2(1e-4))+.5,0.,1.);return max(c.x,c.y);}
@@ -37,6 +37,13 @@ export function opaco(T, shared, mappa) {
      int tipo=int(vT.x+.5);vec2 q=vQ.xy,wh=vQ.zw,f=fwidth(q);vec3 N0=normalize(vNw),Tg=abs(N0.y)>.93?vec3(1.,0.,0.):normalize(cross(vec3(0.,1.,0.),N0)),Bt=cross(N0,Tg);
      vec2 w=vec2(dot(vP,Tg),dot(vP,Bt)),wx=dFdx(w),wy=dFdy(w);float dist=length(vViewPosition),k=vT.w,hg=vP.y-vG,lato=1.-smoothstep(.5,.9,abs(N0.y)),mac,mac2;macchie(w+N0.xz*37.,mac,mac2);
      vec2 cotto=texture2D(tB,vM).rg;gAO=mix(vT.y,cotto.r,vT.z);gN=vec3(0.,0.,1.);gR=.9;gE=vec3(0.);vec3 c=vTin;
+     if(uLowPoly>.5){
+       if(tipo==2)c=vec3(.06,.09,.12);
+       else if(tipo==7)c=vec3(.05,.07,.09);
+       else if(tipo==16)c=vec3(.14,.20,.26);
+       else if(tipo==10)c*=.85;
+       gR=(tipo==2||tipo==7||tipo==16)?.18:.88;
+     }else{
      float vicino=1.-smoothstep(1.,10.,dist);vec4 mic=textureGrad(tZ,w*2.7,wx*2.7,wy*2.7);
      if(tipo==0||tipo==5){                                   // intonaco e cemento tinteggiato
        float L=${LATO.plaster.toFixed(1)};vec4 a=vec4(.8,.8,.8,.9);vec3 n=vec3(.5,.5,1.);
@@ -87,6 +94,7 @@ export function opaco(T, shared, mappa) {
      if(tipo<=1||tipo==8||tipo==5||tipo==13||tipo==14){                          // base sporca e muschio, come sugli altri muri
        float sp=lato*(1.-smoothstep(0.,.55+mac2*1.1,hg));c=mix(c,c*vec3(.46,.45,.38),sp*.6);c=mix(c,vec3(.17,.19,.09),lato*(1.-smoothstep(0.,.3,hg))*smoothstep(.58,.74,mac2)*.35);}
      gE+=vec3(1.,.72,.42)*c*cotto.g*cotto.g*vT.z*smoothstep(.12,.45,uLit);
+     }
      diffuseColor.rgb=c;vec2 mq=(vP.xz+N0.xz*1.2-uO)/uS+.5;gOcc=mix(.8,texture2D(tM,mq).a,step(max(abs(mq.x-.5),abs(mq.y-.5)),.495));`)
       .replace('#include <color_fragment>', '')
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=gR;')
@@ -131,7 +139,7 @@ export function creaPalazzi({ gltf, mappa }, { B, H, T, shared, mobile }) {
     const k = b.modello; if (!k) continue; const L = [0, 1, 2].map(l => { const G = new THREE.Group(); for (const [p, mt] of [['p', muro], ['r', ferro]]) { const o = nodi[p + k + '_' + l]; if (!o) continue; const e = new THREE.Mesh(geo(o), mt); e.castShadow = p === 'p'; e.receiveShadow = true; e.renderOrder = p === 'r' ? 60 : 2; G.add(e); } G.visible = false; root.add(G); return G; });
     P.push({ b, L, liv: 2, S: gemello(L[2], root) });
   }
-  const S = mobile ? [28, 80] : [45, 120];
+  const S = mobile ? [48, 125] : [80, 195];
   return { root, P, muro, mostra(x, z, vede, view) {
     for (const p of P) {
       const [x0, z0, x1, z1] = p.b.bb, d = Math.hypot(Math.max(x0 - x, 0, x - x1), Math.max(z0 - z, 0, z - z1)), i = (l, s) => s * (p.liv <= l ? 1.08 : 1);   // isteresi: niente avanti e indietro sul confine

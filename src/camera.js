@@ -61,11 +61,11 @@ export function creaCamera({ cam, world, RAPIER, city, quota }) {
     const a = st.yaw + (o.giro || 0), sa = Math.sin(a), ca = Math.cos(a);
     // quando il braccio si accorcia non si finisce sulla schiena: il perno sale sopra la testa e lo sguardo va più avanti, sulla strada
     const lungo = (st.lungo = nuovo ? o.lungo : damp(st.lungo, o.lungo, 3, dt)) * G.opz.distanza, str = nuovo ? 0 : 1 - ss(o.corto * 1.05, Math.max(o.corto * 1.6, lungo * .72), st.dist); st.stretto = nuovo ? 0 : damp(st.stretto, str, str > st.stretto ? 3.2 : 1.1, dt);
-    // perno: dalla base si sale e poi ci si sposta di lato, fermandosi prima di ogni ostacolo
-    t1.set(st.cp.x, st.cp.y + o.alto + st.stretto * (o.sopra ?? .5), st.cp.z); libera(base, t1, r, ex, perno);
+    // perno: dalla base si sale e poi ci si sposta di lato, fermandosi prima di ogni ostacolo; se il braccio si accorcia molto, il perno sale sopra tetto/testa così la camera non attraversa mai il mezzo o il corpo
+    t1.set(st.cp.x, st.cp.y + o.alto + st.stretto * (o.sopra ?? .85), st.cp.z); libera(base, t1, r, ex, perno);
     if (o.lato) { t1.set(perno.x - ca * o.lato, perno.y, perno.z + sa * o.lato); const c = corsa(perno, t1, r, ex) * o.lato; st.lat = nuovo ? c : Math.min(c, damp(st.lat, c, 2.5, dt)); perno.x -= ca * st.lat; perno.z += sa * st.lat; }
-    // braccio: se è troppo corto si prova più in alto (vicoli) e si tiene la soluzione già scelta finché serve
-    const rs = Math.max(.07, r * .68);      // il limite duro usa una sfera piccola: sfiorare uno spigolo non tira avanti la camera
+    // braccio: sfera almeno pari al piano vicino + margine, così il near plane non taglia mai dentro un muro
+    const rs = Math.max(.20, cam.near + .10, r * .78);
     const prova = (e, w = st.scarta) => { const q = cl(o.el + e, -.45, 1.25), c = Math.cos(q); t1.set(perno.x - Math.sin(a + w) * c * lungo, perno.y + Math.sin(q) * lungo, perno.z - Math.cos(a + w) * c * lungo); t1.y += st.su; const L = perno.distanceTo(t1); return { k: corsa(perno, t1, rs, ex) * L, L, e: t1.clone(), d: t1.clone().sub(perno).multiplyScalar(1 / L) }; };
     if (nuovo || !o.libera) st.scarta = 0;
     // rilievo sotto il braccio: si guarda tutto il tratto fra mezzo e occhio e un poco più avanti, così l'altezza comincia a cambiare prima di doverlo fare
@@ -92,6 +92,9 @@ export function creaCamera({ cam, world, RAPIER, city, quota }) {
     // senza spazio: passaggio graduale alla vista interna, sempre lungo un tratto libero
     const d = 1 - ss(o.corto * .5, o.corto * .85, st.dist); st.dentro = nuovo ? d : damp(st.dentro, d, d > st.dentro ? 9 : 4, dt);
     if (st.dentro > .004 && o.interno) { t3.copy(t2).lerp(o.interno, st.dentro); libera(base, t3, Math.min(r, .16), ex, t1); t2.copy(t1); M4.lookAt(t2, mira.set(t2.x + sa * 6, t2.y - (o.el || 0) * 1.6, t2.z + ca * 6), UP); Q.slerp(t4q.setFromRotationMatrix(M4), st.dentro); } else st.dentro = st.dentro > .004 ? st.dentro : 0;
+    // invarianti duri finali: la camera non scende mai sotto il terreno e non penetra mai un muro dopo scossa/sollevamento
+    const minY = quota(t2.x, t2.z, Math.max(t2.y, base.y) + .4) + SUOLO; if (t2.y < minY) t2.y = minY;
+    libera(perno, t2, rs, ex, t1); t2.copy(t1);
     fine(t2, Q, base, r, ex); return G;
   };
   const t4q = new THREE.Quaternion();

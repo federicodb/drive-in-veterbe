@@ -100,22 +100,32 @@ export function createPipeline(renderer, scene, camera, mobile) {
     /** Prepara tutti gli shader della scena per il bersaglio su cui si disegna davvero (senza, chi è nascosto all'avvio si compila in corsa: mezzo secondo di blocco)
      *  e ne disegna uno per tipo su un livello a parte: molti driver finiscono il lavoro solo al primo uso. */
     async scalda() {
-      const prima = renderer.getRenderTarget(); if (on) renderer.setRenderTarget(sceneRT); const M = renderer.compile(scene, camera); renderer.setRenderTarget(prima);
-      const P = m => renderer.properties.get(m).currentProgram, t0 = performance.now(); while (performance.now() - t0 < 20000 && [...M].some(m => P(m) && !P(m).isReady())) await new Promise(r => setTimeout(r, 15));
-      const visti = new Set(), torna = [], L = 1 << 31, maschera = camera.layers.mask, ombre = renderer.shadowMap.autoUpdate;
-      const metti = (o, k, v) => { if (o[k] !== v) { const q = o[k]; torna.push(() => { o[k] = q; }); o[k] = v; } }, scelti = [];
-      scene.traverse(o => { if (o.isLight) return void metti(o.layers, 'mask', o.layers.mask | L); if (!o.material || !o.geometry) return; for (const m of [o.material].flat()) { const k = P(m) && P(m).id + '|' + !!o.isInstancedMesh + !!o.isSkinnedMesh; if (!k || visti.has(k)) continue; visti.add(k); scelti.push(o); break; } });
-      // chi fa ombra ha un suo shader di profondità, che compile() non vede: uno per tipo anche per quelli
-      const chiavi = new Set(); scene.traverse(o => { if (!o.castShadow || !o.material || !o.geometry) return; for (const m of [o.material].flat()) { const k = [o.customDepthMaterial?.uuid, !!o.isInstancedMesh, !!o.isSkinnedMesh, !!o.isBatchedMesh, m.alphaTest > 0 && (m.map || m.alphaMap)?.uuid, m.shadowSide ?? m.side, !!m.onBeforeCompile && !!o.customDepthMaterial].join(); if (chiavi.has(k)) continue; chiavi.add(k); scelti.push(o); break; } });
-      for (const o of scelti) { if (o.isInstancedMesh && !o.count) metti(o, 'count', 1); metti(o.layers, 'mask', o.layers.mask | L); metti(o, 'frustumCulled', false); for (let q = o; q; q = q.parent) metti(q, 'visible', true); }
-      if (this.ombre) this.ombre.tutto = true; camera.layers.mask = L; renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true; if (on) renderer.setRenderTarget(sceneRT);
-      try { renderer.render(scene, camera); const px = new Uint8Array(4), gl = renderer.getContext(); gl.finish(); renderer.setRenderTarget(null); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); }
-      finally { if (this.ombre) this.ombre.tutto = false; camera.layers.mask = maschera; renderer.shadowMap.autoUpdate = ombre; renderer.setRenderTarget(prima); torna.reverse().forEach(f => f()); }
-      return scelti.length;
+      const prima = renderer.getRenderTarget(); if (on) renderer.setRenderTarget(sceneRT);
+      try {
+        if (renderer.compileAsync) await Promise.race([renderer.compileAsync(scene, camera), new Promise(r => setTimeout(r, mobile ? 1800 : 2800))]);
+        else renderer.compile(scene, camera);
+      } finally { renderer.setRenderTarget(prima); }
+      return 0;
     },
     livello(n) {
-      const t = mobile ? [[.3, 3, 8, .33, 6, 1, 3], [.25, 4, 6, .25, 5, 1, 2], [.25, 4, 6, .25, 5, 1, 2], [.25, 6, 6, .25, 4, 1, 2]] : [[.5, 2, 12, .5, 9, 2, 4], [.4, 2, 8, .4, 7, 2, 3], [.33, 3, 8, .33, 6, 1, 4], [.25, 4, 6, .25, 5, 1, 3]], q = t[Math.min(3, n)]; lieve = Math.max(0, n - 3); VISTA.q = [1, .85, .7, .6, .5, .42][n]; ombre = n < 2 ? 2 : 3; if (!mobile) this.campioni(n < 2 ? 4 : 2);   // prima la geometria (è lei che pesa), poi gli effetti
+      const t = mobile ? [[.3, 3, 8, .33, 6, 1, 3], [.25, 4, 6, .25, 5, 1, 2], [.25, 4, 6, .25, 5, 1, 2], [.25, 6, 6, .25, 4, 1, 2]] : [[.5, 2, 12, .5, 9, 2, 4], [.4, 2, 8, .4, 7, 2, 3], [.33, 3, 8, .33, 6, 1, 4], [.25, 4, 6, .25, 5, 1, 3]], q = t[Math.min(3, n)]; lieve = Math.max(0, n - 3); VISTA.q = [1, .9, .8, .72, .68, .65][n]; ombre = n < 2 ? 2 : 3; if (!mobile) this.campioni(n < 3 ? 4 : 2);   // MSAA 4x stabile su desktop; si riduce solo in emergenza
       [o.refl.scala, o.refl.ogni, o.fog.passi, o.fog.scala, o.mb.campioni, o.ao.fette, o.ao.passi] = q; this.applica();
+    },
+    setFiltro(n = 0) {
+      m.fin.uniforms.uFiltro.value = n;
+    },
+    setQualita(q = 'high') {
+      if (q === 'low') {
+        o.f06 = o.f08 = o.f09 = o.f10 = false;
+        ombre = 3;
+      } else if (q === 'xtra') {
+        this.livello(0);
+        o.f06 = o.f08 = o.f09 = o.f10 = true;
+        VISTA.q = 1.15;
+        ombre = 1;
+      } else {
+        o.f06 = !mobile; o.f08 = true; o.f09 = !mobile; o.f10 = true;
+      }
     },
     /** ctx: { time, dt, speed 0..1, dashcam, notte, sole{dir,luce,quota}, lampioni[], quota, veicolo{omega[]}, virtuale{dir,v}, bagnato } */
     render(ctx) {

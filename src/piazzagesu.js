@@ -2,9 +2,16 @@
 // Impronte: carta regionale. Forme e proporzioni: fotografie di Daderot (2019, pubblico dominio) su Wikimedia Commons; altezze STIMATE sulla gronda rilevata. Alberi: ortofoto 2023.
 import * as THREE from 'three';
 import { telaio, TR } from './archi.js';
-const V = (x, y, z) => new THREE.Vector3(x, y, z), B = 'stone', FERRO = [.05, .05, .055];
+const V = (x, y, z) => new THREE.Vector3(x, y, z), B = 'stone', FERRO = [.05, .05, .055], TERRA = [.17, .125, .085], COTTO = [.48, .24, .14];
 export const FONTANA = { x: -260.7, z: 213.2 };
 export const PRUGNI = [[-266.5, 197.5], [-260.5, 199.8], [-250.5, 203.5], [-243.5, 207], [-240, 217], [-243.5, 228.5]].map(p => [...p, 'prugno']);
+/** Vasi in terracotta davanti ai locali reali di Piazza del Gesù (TrediciGradi slow bar, Il Bar delle Meraviglie) e accanto ai prugni. */
+const VASI_GESU = [
+  [-261.2, 196.2], [-255.8, 197.2], [-252.8, 198.4], [-263.5, 198.6],  // TrediciGradi slow bar
+  [-238.2, 232.2], [-234.8, 231.0], [-236.5, 228.6],                    // Il Bar delle Meraviglie
+  [-275.5, 201.5], [-274.8, 219.8]                                      // lato chiesa di San Silvestro
+];
+export const VERDE_GESU = VASI_GESU.map(([x, z], i) => [x, z, .46, .28 + (i % 3) * .05]);
 /** Contorno del lastricato a grandi lastre di peperino. */
 export const LASTRE = [[-290, 198], [-272, 189], [-236, 205], [-229, 214], [-236, 233], [-250, 238], [-262, 230], [-291, 222]];
 export const inPiazzaGesu = (x, z) => Math.hypot(x - FONTANA.x, z - FONTANA.z) < 9.5;
@@ -31,4 +38,42 @@ export function fontanaGesu(K, H, col, RAPIER) { const { x, z } = FONTANA, g = H
   F.tornio(0, 0, 3.5, [[.4, 0], [.85, .14], [1.3, .42], [1.42, .56], [1.42, .68], [1.28, .68], [1.1, .5], [0, .45]], G, { n: 32 }); for (let i = 0; i < 24; i++) { const a = i * Math.PI / 12, G1 = telaio(K, { x, z }, V(Math.cos(a), 0, -Math.sin(a)), V(Math.sin(a), 0, Math.cos(a)), g + 3.5); G1.q(B, [-.05, .16, .9], [.05, .16, .9], [.06, .46, 1.36], [-.06, .46, 1.36], [0, -.4, 1], TR(1.62)); }
   F.tornio(0, 0, 3.95, [[.42, 0], [.34, .3], [.44, .5], [.42, .95], [.2, 1.1], [.16, 1.5], [.34, 1.62], [.68, 1.78], [.72, 1.9], [.6, 1.9], [0, 1.82]], S, { n: 20 }); for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; F.palla(.45 * Math.cos(a), .45 * Math.sin(a), 4.5, .13, S); }
   F.tornio(0, 0, 5.8, [[.12, 0], [.2, .12], [.22, .3], [.14, .48], [0, .6]], S, { n: 12 });
-  col(RAPIER.ColliderDesc.cylinder(.9, 2.8).setTranslation(x, g + .9, z)); col(RAPIER.ColliderDesc.cylinder(.3, 3.7).setTranslation(x, g, z)); }
+  col(RAPIER.ColliderDesc.cylinder(.9, 2.8).setTranslation(x, g + .9, z)); col(RAPIER.ColliderDesc.cylinder(.3, 3.7).setTranslation(x, g, z));
+
+  // ---- Arredo urbano e locali reali di Piazza del Gesù (Digital Twin: aiuole in peperino, panchine, dissuasori, dehors, vasi in terracotta)
+  // 1) Aiuole in blocchi di peperino attorno ai 6 prugni a foglia rossa
+  for (const [tx, tz] of PRUGNI) {
+    const y = H(tx, tz), T = telaio(K, { x: tx, z: tz }, V(1, 0, 0), V(0, 0, 1), y), n_ = 10;
+    T.tornio(0, 0, 0, [[.78, .05], [0, .07]], TERRA, { n: 12, m: 'plaster' });
+    for (let i = 0; i < n_; i++) { const a = i / n_ * 6.2832 + tx, w = V(Math.cos(a), 0, Math.sin(a)); K.box(B, V(tx + w.x * .86, y + .03, tz + w.z * .86), w, V(-w.z, 0, w.x), .12, .075, .26, TR(.72 + (i * 5 % 4) * .06)); }
+  }
+  // 2) Panchine massicce in peperino lungo il lato dei prugni
+  for (const [px, pz, an] of [[-255.4, 201.8, .35], [-246.8, 205.6, .42], [-241.8, 222.8, 1.82]]) {
+    const y = H(px, pz), w = V(Math.cos(an), 0, Math.sin(an)), n_ = V(-w.z, 0, w.x), t = TR(.78);
+    K.box(B, V(px, y + .44, pz), w, n_, .92, .065, .25, t);
+    for (const e of [-.62, .62]) K.box(B, V(px + w.x * e, y + .19, pz + w.z * e), w, n_, .13, .20, .20, TR(.68));
+    col(RAPIER.ColliderDesc.cuboid(.92, .25, .25).setTranslation(px, y + .25, pz).setRotation(new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), -an)));
+  }
+  // 3) Dissuasori / paracarri cilindrici in peperino sul bordo pedonale
+  for (const [dx, dz] of [[-269.2, 223.8], [-263.5, 226.4], [-256.8, 229.2], [-249.5, 232.0], [-235.5, 211.0], [-236.5, 219.5]]) {
+    const y = H(dx, dz), T = telaio(K, { x: dx, z: dz }, V(1, 0, 0), V(0, 0, 1), y);
+    T.tornio(0, 0, -.04, [[.14, 0], [.135, .58], [.11, .66], [.06, .71], [0, .73]], TR(.78), { n: 12 });
+    col(RAPIER.ColliderDesc.cylinder(.36, .15).setTranslation(dx, y + .36, dz));
+  }
+  // 4) Vasi in terracotta torniti con terra scura (le piante 3D arrivano da VERDE_GESU in giardini.js)
+  for (const [vx, vz] of VASI_GESU) {
+    const y = H(vx, vz), T = telaio(K, { x: vx, z: vz }, V(1, 0, 0), V(0, 0, 1), y);
+    T.tornio(0, 0, -.02, [[.18, 0], [.22, .12], [.29, .34], [.32, .45], [.28, .48], [.25, .44]], COTTO, { n: 14, m: 'plaster' });
+    T.tornio(0, 0, .43, [[.26, 0], [0, .02]], TERRA, { n: 10, m: 'plaster' });
+    col(RAPIER.ColliderDesc.cylinder(.24, .30).setTranslation(vx, y + .24, vz));
+  }
+  // 5) Dehors dei locali reali: TrediciGradi slow bar e Il Bar delle Meraviglie (tavolini, sedie, ombrelloni, lavagne-menu)
+  const sedia = (a, b, w, c) => { const y = H(a, b), s = V(-w.z, 0, w.x); K.box('metal', V(a, y + .45, b), s, w, .19, .016, .19, c); K.box('metal', V(a + w.x * .19, y + .68, b + w.z * .19), s, w, .19, .12, .015, c); for (const i of [-1, 1]) for (const j of [-1, 1]) K.box('metal', V(a + s.x * i * .17 + w.x * j * .17, y + .22, b + s.z * i * .17 + w.z * j * .17), s, w, .012, .23, .012, FERRO); };
+  const tav = (a, b, an, cSedia) => { const y = H(a, b), w = V(Math.sin(an), 0, Math.cos(an)), s = V(w.z, 0, -w.x); K.box('wood', V(a, y + .73, b), s, w, .36, .022, .36, [.46, .31, .19]); K.box('metal', V(a, y + .36, b), s, w, .024, .36, .024, FERRO); K.box('metal', V(a, y + .02, b), s, w, .22, .016, .22, FERRO); for (const j of [-1, 1]) sedia(a + w.x * j * .62, b + w.z * j * .62, w.clone().multiplyScalar(j), cSedia); col(RAPIER.ColliderDesc.cuboid(.36, .38, .36).setTranslation(a, y + .38, b)); };
+  const ombr = (a, b, tinta) => { const y = H(a, b), T = telaio(K, { x: a, z: b }, V(1, 0, 0), V(0, 0, 1), y); T.tornio(0, 0, 0, [[.24, 0], [.24, .08], [.03, .10], [.026, 2.35]], FERRO, { n: 8, m: 'metal' }); T.tornio(0, 0, 2.02, [[1.45, 0], [1.35, .14], [.75, .34], [.02, .48]], tinta, { n: 8, m: 'plaster' }); };
+  const lavagna = (a, b, an) => { const y = H(a, b), w = V(Math.sin(an), 0, Math.cos(an)), s = V(w.z, 0, -w.x); K.box('wood', V(a, y + .56, b), s, w, .28, .42, .03, [.18, .12, .08]); K.box('plaster', V(a + w.x * .02, y + .58, b + w.z * .02), s, w, .22, .32, .008, [.10, .11, .12]); };
+  for (const [a, b, r] of [[-260.0, 197.8, .35], [-257.6, 198.6, .35], [-255.2, 199.4, .35], [-258.5, 200.6, .35]]) tav(a, b, r, [.20, .24, .22]);
+  ombr(-258.8, 198.4, [.82, .78, .68]); ombr(-255.6, 199.6, [.82, .78, .68]); lavagna(-262.0, 197.2, .35);
+  for (const [a, b, r] of [[-237.2, 230.6, -.6], [-235.6, 229.0, -.6], [-238.4, 228.5, -.6]]) tav(a, b, r, [.38, .16, .14]);
+  ombr(-236.8, 229.6, [.78, .73, .62]); lavagna(-234.4, 232.2, -.6);
+}

@@ -11,7 +11,7 @@ import{creaSottopasso}from'./sottopasso.js';import{creaPonteFerrovia}from'./pont
 import{creaCrispi,suCrispi}from'./crispi.js';
 import{sistemaPellegrino,suPellegrino,costruisciPellegrino,PIAZZA}from'./pellegrino.js';
 import{creaTombini}from'./tombini.js';
-import{pontedelDuomo}from'./pontedelduomo.js';
+import{pontedelDuomo,arrediPonteDuomo}from'./pontedelduomo.js';
 import {creaLibera} from './libera.js';
 import {creaInCorsia,sistemaPali,creaIncroci} from './incroci.js';
 import * as THREE from 'three';
@@ -42,18 +42,18 @@ const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),num=s=>{const m=/-?\d+([.,]\d+)?
 
 // ---- lettura: JSON Overpass (out geom oppure nodi separati), GeoJSON, XML .osm
 export function parse(text){
-  const ways=[],areas=[],nodes=[];let stamp='';const T=text.trimStart();
+  const ways=[],areas=[],nodes=[];let stamp='';const xml=typeof text==='string'&&text.trimStart()[0]==='<';
   const put=(tags,pts)=>{if(pts.length>1)ways.push({tags,pts})};
   const rel=(tags,mem)=>{ // ricuce gli anelli dei multipoligoni
     const ring=role=>{const S=mem.filter(m=>(m.role||'outer')===role&&m.pts.length>1).map(m=>m.pts.slice()),out=[],k=p=>p[0].toFixed(7)+','+p[1].toFixed(7);
       while(S.length){let r=S.shift();for(let g=1;g&&k(r[0])!==k(r[r.length-1]);){g=0;for(let i=0;i<S.length;i++){const s=S[i],e=k(r[r.length-1]);if(k(s[0])===e||k(s[s.length-1])===e){if(k(s[0])!==e)s.reverse();r=r.concat(s.slice(1));S.splice(i,1);g=1;break}}}if(r.length>3)out.push(r)}return out};
     const inn=ring('inner');for(const o of ring('outer'))areas.push({tags,pts:o,holes:inn.filter(h=>inside(h[0][1],h[0][0],o.map(p=>[p[1],p[0]])))})};
-  if(T[0]==='<'){const d=new DOMParser().parseFromString(text,'text/xml');if(d.querySelector('parsererror'))throw Error('il file XML non è leggibile');const N=new Map(),W=new Map(),tg=e=>{const o={};for(const t of e.children)if(t.tagName==='tag')o[t.getAttribute('k')]=t.getAttribute('v');return o};
+  if(xml){const d=new DOMParser().parseFromString(text,'text/xml');if(d.querySelector('parsererror'))throw Error('il file XML non è leggibile');const N=new Map(),W=new Map(),tg=e=>{const o={};for(const t of e.children)if(t.tagName==='tag')o[t.getAttribute('k')]=t.getAttribute('v');return o};
     stamp=d.querySelector('meta')?.getAttribute('osm_base')||d.documentElement.getAttribute('timestamp')||'';
     for(const e of d.querySelectorAll('node')){const p=[+e.getAttribute('lat'),+e.getAttribute('lon')];N.set(e.getAttribute('id'),p);const t=tg(e);if(Object.keys(t).length)nodes.push({tags:t,p})}
     for(const e of d.querySelectorAll('way')){const p=[...e.querySelectorAll('nd')].map(n=>N.get(n.getAttribute('ref'))).filter(Boolean);W.set(e.getAttribute('id'),p);put(tg(e),p)}
     for(const e of d.querySelectorAll('relation')){const t=tg(e);if(t.type==='multipolygon'||t.building)rel(t,[...e.querySelectorAll('member[type=way]')].map(m=>({role:m.getAttribute('role'),pts:W.get(m.getAttribute('ref'))||[]})))}
-  }else{const j=JSON.parse(text);
+  }else{const j=typeof text==='string'?JSON.parse(text):text;
     if(j.features){stamp=j.timestamp||'';for(const f of j.features){const g=f.geometry,p=f.properties||{},t=p.tags||p,c=q=>q.map(a=>[a[1],a[0]]);if(!g)continue;if(g.type==='Point')nodes.push({tags:t,p:[g.coordinates[1],g.coordinates[0]]});else if(g.type==='LineString')put(t,c(g.coordinates));else if(g.type==='Polygon')areas.push({tags:t,pts:c(g.coordinates[0]),holes:g.coordinates.slice(1).map(c)});else if(g.type==='MultiPolygon')for(const q of g.coordinates)areas.push({tags:t,pts:c(q[0]),holes:q.slice(1).map(c)})}}
     else if(j.elements){stamp=j.osm3s?.timestamp_osm_base||'';const N=new Map(),W=new Map(),g=a=>(a||[]).filter(Boolean).map(p=>[p.lat,p.lon]);
       for(const e of j.elements)if(e.type==='node'){N.set(e.id,[e.lat,e.lon]);if(e.tags)nodes.push({tags:e.tags,p:[e.lat,e.lon]})}
@@ -126,7 +126,7 @@ export function buildReal(data,T,RAPIER,world,mobile){
     else if(/park|garden|pitch|playground/.test(t.leisure||'')||/grass|meadow|forest|orchard|vineyard|farmland|village_green|cemetery/.test(t.landuse||'')||/wood|scrub|grassland/.test(t.natural||''))green.push({p:p(),f:'#0f0',tree:/park|garden|forest|orchard|wood/.test((t.leisure||'')+(t.landuse||'')+(t.natural||''))});
     else if(t.natural==='water'||t.amenity==='fountain'){const q=p();water.push(q);if(t.amenity==='fountain'){const cx=q.reduce((s,v)=>s+v[0],0)/q.length,cz=q.reduce((s,v)=>s+v[1],0)/q.length;city.fountains.push([cx,cz,t.name||''])}}}
   for(const w of data.nodes)if(w.tags.amenity==='fountain'){const q=pj(w.p);city.fountains.push([q[0],q[1],w.tags.name||''])}
-  city.fountains=fontaneVere(city.fountains,carta);if(carta)for(const f of city.fountains)if(inMorte(f[0],f[1])){f[0]=-307;f[1]=313.8}   // in piazza della Morte vale il punto delle ortofoto 2014 e 2023, non quello di OSM
+  city.fountains=fontaneVere(city.fountains,carta);if(data.landmark)city.fountains=city.fountains.filter(f=>!/San Carluccio/i.test(f[2]||''));if(carta)for(const f of city.fountains)if(inMorte(f[0],f[1])){f[0]=-307;f[1]=313.8}   // in piazza della Morte vale il punto delle ortofoto 2014 e 2023, non quello di OSM; San Carluccio è modellata in landmark_sancarluccio.py
   for(const a of data.areas){const t=a.tags;if(/park|garden/.test(t.leisure||'')||/grass|meadow|forest|orchard|farmland|cemetery/.test(t.landuse||'')||/wood|scrub/.test(t.natural||''))green.push({p:a.pts.map(pj),f:'#0f0',tree:true});else if(t.highway||t.place==='square')green.push({p:a.pts.map(pj),f:'#f00'})}
   // grafo per percorsi raggiungibili
   const G=new Map(),gk=p=>p[0].toFixed(1)+','+p[1].toFixed(1);for(const r of city.roads)for(let i=0;i+1<r.p.length;i++)for(const[a,b]of[[r.p[i],r.p[i+1]],[r.p[i+1],r.p[i]]]){const k=gk(a);if(!G.has(k))G.set(k,{p:a,l:[]});G.get(k).l.push({k:gk(b),r})}
@@ -151,7 +151,7 @@ export function buildReal(data,T,RAPIER,world,mobile){
 
   // ---- mappa delle superfici, a finestra mobile di 320 m
   const S=320,M=800,mk=()=>{const t=new THREE.DataTexture(new Uint8Array(M*M*4),M,M);t.minFilter=t.magFilter=THREE.LinearFilter;t.needsUpdate=true;return t};
-  let front=mk(),back=mk();let pf=mappaPosa(),pb=mappaPosa();const zone=carta?zonePosa(city.roads,city.squares.filter(s=>s.p),H):[];city.shared={tP:{value:pf},tM:{value:front},uS:{value:S},uWet:{value:1},uO:{value:new THREE.Vector2(1e6,0)},...night};
+  let front=mk(),back=mk();let pf=mappaPosa(),pb=mappaPosa();const zone=carta?zonePosa(city.roads,city.squares.filter(s=>s.p),H):[];city.shared={tP:{value:pf},tM:{value:front},uS:{value:S},uWet:{value:1},uLowPoly:{value:0},uO:{value:new THREE.Vector2(1e6,0)},...night};
   if(carta){const luci=[...city.lampNodes],G=new Set(luci.map(p=>(p[0]/40|0)+','+(p[1]/40|0)));for(const r of city.roads){if(/path|track|steps|motorway|proposed/.test(r.kind))continue;let a=14,s=1;for(let i=1;i<r.p.length;i++){const[p,q]=[r.p[i-1],r.p[i]],l=Math.hypot(q[0]-p[0],q[1]-p[1])||1;while(a<l){const x=p[0]+(q[0]-p[0])*a/l+(q[1]-p[1])/l*(r.w/2+.5)*s,z=p[1]+(q[1]-p[1])*a/l-(q[0]-p[0])/l*(r.w/2+.5)*s;if(!city.inCorsia(x,z)&&![-1,0,1].some(i=>[-1,0,1].some(j=>G.has(((x/40|0)+i)+','+((z/40|0)+j)))))luci.push([x,z]);a+=30;s=-s}a-=l}} /* STIMATO: dove la carta non ha lampioni, uno ogni 30 m come nelle vie vicine */
     const p=piantaSuolo(carta,mobile,luci);city.shared.tF={value:p.t};city.shared.uF={value:p.q}}else{const t=new THREE.DataTexture(new Uint8Array([0,115,0,255]),1,1);t.needsUpdate=true;city.shared.tF={value:t};city.shared.uF={value:new THREE.Vector4(0,0,0,0)}}
   const cv=document.createElement('canvas');cv.width=cv.height=M;const c=cv.getContext('2d',{willReadFrequently:true}),fasce=[0,1,2,3].map(()=>new Float32Array(M*M)),buffer=new Uint8ClampedArray(M*M*4);   // quattro piani riusati: niente memoria nuova a ogni passo
@@ -253,7 +253,7 @@ export function buildReal(data,T,RAPIER,world,mobile){
    const gates=carta?carta.porte.map(([n,x,z])=>({n,x,z})):data.nodes.filter(w=>w.tags.historic==='city_gate').map(w=>{const[x,z]=pj(w.p);return{n:w.tags.name||'',x,z}});
    city.porte=buildPorte({city,mura:wallsW,gates,ingressi:carta?.ingressi||[],core,H,solidAt,kitCella,col:d=>world.createCollider(d.setFriction(.8),fix),RAPIER});
    {const a=B.find(b=>b.proprio&&!b.pellegrino);if(a)arcoAscenzi(kitCella(a.cx,a.cz),H,a.topY,d=>world.createCollider(d.setFriction(.8),fix),RAPIER)}
-   if(B.some(b=>b.t.name==='Cattedrale di San Lorenzo')){const[x,z]=pj([42.41513,12.101226]);campanile(kitCella(x,z),x,z,H(x,z));if(carta){piazzaMorte(kitCella(-307,313),H,d=>world.createCollider(d.setFriction(.8),fix),RAPIER);if(B.some(b=>b.t.name==='Palazzo Gatti')){lineaVia([[-16.2,374.9],[-31.5,364.6],[-42.5,357.6],[-62.8,348.4],[-102.3,331.4],[-129.2,320.9],[-148.4,313.9]]);arrediGatti(kitCella(-12,374),H,d=>world.createCollider(d.setFriction(.8),fix),RAPIER,solidAt)}costruisciPellegrino(kitCella(-115,436),H,city,d=>world.createCollider(d.setFriction(.8),fix),RAPIER);fontanaGesu(kitCella(-260,213),H,d=>world.createCollider(d.setFriction(.8),fix),RAPIER);costruisciSacrario(kitCella,H,city,d=>world.createCollider(d.setFriction(.8),fix),RAPIER);scalePiazza(kitCella,H,d=>world.createCollider(d.setFriction(.8),fix),RAPIER);const q0=city.quota;city.quota=(x,z,r)=>altezzaScala(x,z)??q0(x,z,r)}}
+   if(B.some(b=>b.t.name==='Cattedrale di San Lorenzo')){const[x,z]=pj([42.41513,12.101226]);campanile(kitCella(x,z),x,z,H(x,z));if(carta){piazzaMorte(kitCella(-307,313),H,d=>world.createCollider(d.setFriction(.8),fix),RAPIER);if(B.some(b=>b.t.name==='Palazzo Gatti')){lineaVia([[-16.2,374.9],[-31.5,364.6],[-42.5,357.6],[-62.8,348.4],[-102.3,331.4],[-129.2,320.9],[-148.4,313.9]]);arrediGatti(kitCella(-12,374),H,d=>world.createCollider(d.setFriction(.8),fix),RAPIER,solidAt)}costruisciPellegrino(kitCella(-115,436),H,city,d=>world.createCollider(d.setFriction(.8),fix),RAPIER);fontanaGesu(kitCella(-260,213),H,d=>world.createCollider(d.setFriction(.8),fix),RAPIER);arrediPonteDuomo(kitCella(-365,299),H,d=>world.createCollider(d.setFriction(.8),fix),RAPIER);costruisciSacrario(kitCella,H,city,d=>world.createCollider(d.setFriction(.8),fix),RAPIER);scalePiazza(kitCella,H,d=>world.createCollider(d.setFriction(.8),fix),RAPIER);const q0=city.quota;city.quota=(x,z,r)=>altezzaScala(x,z)??q0(x,z,r)}}
    for(const g of G.values())if(Object.keys(g.bins).length)sett.push({G:toGroup(g.bins),x:g.x,z:g.z})}
 
   // ---- flusso attorno al giocatore: si costruisce e si disegna per vicinanza E visibilità (vista.js)
@@ -268,32 +268,36 @@ export function buildReal(data,T,RAPIER,world,mobile){
     if(!c.sf&&c.fu!==(f?1:0)){const s=(f?eraL:eraG)&&c.L&&c.d<220?sfumature.find(q=>!q.c):null;if(s){s.c=c;c.sf=s;c.L.traverse(o=>{if(o.material===mats.far)o.material=s.m})}else c.fu=f?1:0}
     if(c.sf){c.fu=Math.max(0,Math.min(1,c.fu+(f?1:-1)*passo_/.55));c.sf.m.userData.u.value=c.fu;sfuma_++;if(c.fu===(f?1:0))molla(c)}
     return c.fu};let passo_=0;
-  city.mostra=()=>{const t_=performance.now();passo_=Math.min(.05,(t_-ora_)/1000);ora_=t_;sfuma_=0;for(const c of list){const v=c.d<view,s=vede(c),vuole=c.full&&c.d<(near+(c.fu?42:30))*VISTA.q,f0=vuole&&s;const k=s&&c.G&&c.L&&v?passa(c,vuole):(molla(c),c.fu=f0?1:0),f=c.G&&s&&k>0&&c.d<view;if(c.G){c.G.visible=f;c.G.renderOrder=Math.min(40,c.d/12|0)}if(c.L){c.L.visible=v&&(!f||k<1)&&(s||c.d<OMBRA);c.L.renderOrder=Math.min(41,1+(c.d/12|0));if(c.S){c.S.S.visible=c.d<OMB;c.S.nascosto(!f&&!c.L.visible)}}}
+  city.lowPoly=false;
+  city.mostra=()=>{const t_=performance.now();passo_=Math.min(.05,(t_-ora_)/1000);ora_=t_;sfuma_=0;for(const c of list){const v=c.d<view,s=vede(c),vuole=c.full&&c.d<(near+(c.fu?55:42))*VISTA.q,f0=vuole&&s;const k=s&&c.G&&c.L&&v?passa(c,vuole):(molla(c),c.fu=f0?1:0),f=c.G&&s&&k>0&&c.d<view;if(c.G){c.G.visible=f;c.G.renderOrder=Math.min(40,c.d/12|0)}if(c.L){c.L.visible=v&&(!f||k<1)&&(s||c.d<OMBRA);c.L.renderOrder=Math.min(41,1+(c.d/12|0));if(c.S){c.S.S.visible=c.d<OMB;c.S.nascosto(!f&&!c.L.visible)}}}
     if(VI)for(const g of sett){let s=false;for(const[i,j]of[[-32,-32],[32,-32],[-32,32],[32,32]])s=s||VI.alto(g.x+i,g.z+j);g.G.visible=g.v&&s;g.S??=gemello(g.G,root);g.S.S.visible=g.v;g.S.nascosto(!g.G.visible)}
     rilievi?.mostra(VI);palazzi?.mostra(ox_,oz_,VI?VI.case:()=>true,view);luoghi?.mostra(ox_,oz_,VI?VI.case:()=>true)};
   const OMB=mobile?150:230;let pronte=0;city.pronte=()=>pronte+(rilievi?.pronte||0); // gemelli d'ombra: contano i gruppi già costruiti
-  const near=mobile?90:130,view=mobile?300:460,ORA=20,PRONTE=mobile?45:60;let job=null,ras=null,rx=1e9,rz=1e9;const list=[...cells.values()];
+  const near=mobile?135:210,view=mobile?340:520,ORA=75,PRONTE=mobile?85:130;let job=null,ras=null,rx=1e9,rz=1e9;const list=[...cells.values()];
   let eraVivo=false;const tempi=city.tempi={},cr=(n,f)=>{const t=performance.now(),v=f();tempi[n]=(tempi[n]||0)+performance.now()-t;return v};   // quanto costa ogni parte dello scorrimento (tools/scatti.mjs)
-  city.stream=(x,z,ms=4,all=false,vx=0,vz=0)=>{ox_=x;oz_=z;const px=x+vx*1.6,pz=z+vz*1.6,corre=Math.hypot(vx,vz)>4,urg=c=>{const b=city.buffer;if(b)for(const q of b)if(q[2]*.25<c.d&&Math.hypot(c.x-q[0],c.z-q[1])-C*.7<22)return q[2]*.25;return corre?Math.min(c.d,Math.hypot(c.x-px,c.z-pz)-C*.7)+(((c.x-x)*vx+(c.z-z)*vz)<-30*Math.hypot(vx,vz)?60:0):c.d};const t0=performance.now(),D=c=>Math.max(0,Math.hypot(c.x-x,c.z-z)-C*.7);let changed=false;
-    cr('suolo',()=>suolo?.update(x,z));cr('segnaletica',()=>segnaletica?.update(x,z,all));cr('rilievi',()=>rilievi?.update(x,z,all?1e9:Math.min(ms,2.5),all));
+  city.stream=(x,z,ms=4,all=false,vx=0,vz=0)=>{const rap=all==='rapido',pieno=all&&!rap;ox_=x;oz_=z;const px=x+vx*2.4,pz=z+vz*2.4,corre=Math.hypot(vx,vz)>3,urg=c=>{const b=city.buffer;if(b)for(const q of b)if(q[2]*.25<c.d&&Math.hypot(c.x-q[0],c.z-q[1])-C*.7<22)return q[2]*.25;return corre?Math.min(c.d,Math.hypot(c.x-px,c.z-pz)-C*.7)+(((c.x-x)*vx+(c.z-z)*vz)<-30*Math.hypot(vx,vz)?60:0):c.d};const t0=performance.now(),D=c=>Math.max(0,Math.hypot(c.x-x,c.z-z)-C*.7);let changed=false;
+    cr('suolo',()=>suolo?.update(x,z,vx,vz));cr('segnaletica',()=>segnaletica?.update(x,z,pieno));cr('rilievi',()=>rilievi?.update(x,z,pieno?1e9:rap?4:Math.min(ms,2.5),pieno));
     if(cotto?.rotto){cotto=null;rx=1e9;spegniLuce()}      // un riquadro non è arrivato: subito il calcolo dal vivo, senza aspettare che ci si sposti
     // le frazioni non hanno ancora il suolo cotto: lì la mappa si disegna dal vivo, come quando un riquadro manca
     const vivo=!!cotto&&!!carta?.zone&&(x+Math.max(-40,Math.min(40,vx*1.2))>1395||z+Math.max(-40,Math.min(40,vz*1.2))<-1695);if(vivo!==eraVivo){eraVivo=vivo;rx=1e9;if(vivo){cotto.scarta();spegniLuce()}else ras=null}
     if(cotto&&!vivo){const m=cotto.prendi();if(m)cr('raster',()=>scambia(m));
       // la finestra si centra un po' avanti nel verso di marcia, e i riquadri di fra tre secondi si aprono già ora; su teletrasporto (all) si chiede subito al worker senza rifare il raster sul filo principale
-      const av=(v,t,m)=>Math.max(-m,Math.min(m,v*t)),cx=Math.round((x+(all?0:av(vx,1.2,40)))/.8)*.8,cz=Math.round((z+(all?0:av(vz,1.2,40)))/.8)*.8;
-      if(all){if(Math.hypot(cx-rx,cz-rz)>40){cotto.scarta();rx=cx;rz=cz;cotto.chiedi(cx,cz)}}
-      else if(!cotto.attesa&&Math.hypot(cx-rx,cz-rz)>40){rx=cx;rz=cz;cotto.chiedi(cx,cz);if(corre){const b=city.buffer,q=b?.[Math.min(b.length-1,5)];q?cotto.scalda(q[0],q[1]):cotto.scalda(x+av(vx,4,200),z+av(vz,4,200))}}}
+      const av=(v,t,m)=>Math.max(-m,Math.min(m,v*t)),cx=Math.round((x+(all?0:av(vx,1.6,55)))/.8)*.8,cz=Math.round((z+(all?0:av(vz,1.6,55)))/.8)*.8;
+      if(all){if(Math.hypot(cx-rx,cz-rz)>32){cotto.scarta();rx=cx;rz=cz;cotto.chiedi(cx,cz)}}
+      else if(!cotto.attesa&&Math.hypot(cx-rx,cz-rz)>32){rx=cx;rz=cz;cotto.chiedi(cx,cz);if(corre){const b=city.buffer,q=b?.[Math.min(b.length-1,5)];q?cotto.scalda(q[0],q[1]):cotto.scalda(x+av(vx,4,220),z+av(vz,4,220))}}}
     else if(all||!ras&&Math.hypot(x-rx,z-rz)>45){if(!ras&&Math.hypot(x-rx,z-rz)>45||all){rx=x;rz=z;ras=raster(x,z)}}
     for(const g of sett)g.G.visible=g.v=Math.max(0,Math.hypot(g.x-x,g.z-z)-90)<view;
-    for(const c of list){c.d=D(c);const v=c.d<view;if(v&&!c.L&&(all?c.d<180:c.d<view*.98)){if(!all&&performance.now()-t0>ms)continue;cr('sagome',()=>{far(c);c.S=gemello(c.L,root)});pronte++}if(c.d<120)c.L&&!c.col&&cr('collisioni',()=>solid(c));else if(c.col&&c.d>200){world.removeCollider(c.col,false);c.col=null}
-      if(c.full&&c.d>near+(mobile?90:320)){molla(c);c.fu=0;root.remove(c.G);c.G.traverse(o=>o.geometry?.dispose());c.G=null;c.full=false}
+    const manca=[];
+    for(const c of list){c.d=D(c);const v=c.d<view;if(v&&!c.L&&(rap?c.d<90:pieno?c.d<180:c.d<view*.98))manca.push(c);
+      if(c.d<120)c.L&&!c.col&&cr('collisioni',()=>solid(c));else if(c.col&&c.d>200){world.removeCollider(c.col,false);c.col=null}
+      if(c.full&&c.d>near+(mobile?130:380)){molla(c);c.fu=0;root.remove(c.G);c.G.traverse(o=>o.geometry?.dispose());c.G=null;c.full=false}
       if(c.L&&!c.col&&c.d>view+(mobile?120:500)){molla(c);c.S?.via();c.S=null;root.remove(c.L);c.L.traverse(o=>o.geometry?.dispose());c.L=c.pos=c.idx=null}} // la città è grande: ciò che resta lontano si libera e si rifà tornandoci
-    if(ras){const t1=performance.now(),tetto=all?1e9:Math.min(ms,corre&&Math.hypot(x-rx,z-rz)>70?4:1.6);do{if(cr('raster',()=>ras.next()).done){ras=null;changed=true;if(cotto&&!cotto.rotto&&!vivo)rx=1e9}}while(ras&&performance.now()-t1<tetto)}      // il suolo ha un tetto suo: non ferma le case e non allunga il fotogramma
-    do{{if(!job){const n=list.filter(c=>!c.full&&c.L&&(all?c.d<ORA:urg(c)<(vede(c)?near*VISTA.q:PRONTE*VISTA.q))).reduce((a,b)=>!a||urg(b)<urg(a)?b:a,null);if(!n)break;job=detail(n)}if(cr('case',()=>job.next()).done)job=null}}while(all||performance.now()-t0<ms);
+    if(manca.length){if(!pieno&&manca.length>1)manca.sort((a,b)=>urg(a)-urg(b));for(const c of manca){if(!all&&performance.now()-t0>ms)break;cr('sagome',()=>{far(c);c.S=gemello(c.L,root)});pronte++;if(c.d<120&&!c.col)cr('collisioni',()=>solid(c))}}
+    if(ras){const t1=performance.now(),tetto=pieno?1e9:Math.min(rap?4:ms,corre&&Math.hypot(x-rx,z-rz)>70?4:1.6);do{if(cr('raster',()=>ras.next()).done){ras=null;changed=true;if(cotto&&!cotto.rotto&&!vivo)rx=1e9}}while(ras&&performance.now()-t1<tetto)}      // il suolo ha un tetto suo: non ferma le case e non allunga il fotogramma
+    do{{if(!job){const n=list.filter(c=>!c.full&&c.L&&(pieno?c.d<ORA:urg(c)<(vede(c)?near*VISTA.q:PRONTE*VISTA.q))).reduce((a,b)=>!a||urg(b)<urg(a)?b:a,null);if(!n)break;job=detail(n)}if(cr('case',()=>job.next()).done)job=null}}while(pieno||performance.now()-t0<(rap?8:ms+1.5));
     city.mostra();return changed};
   city.panorama=carta?creaPanorama({celle:list,C,masse:(c,bins)=>masse(c,bins,[],[],true),mat:mats.far,scena:root,vicino:c=>!!c.L&&c.d<view}):null;
   // chi corre su un percorso noto (Zoro) dà i punti che toccherà: si costruisce lungo quelli, e si sa fin dove è pronto
   city.buffer=null;city.pronto=(x,z)=>{for(const c of list)if(!c.full&&Math.hypot(c.x-x,c.z-z)-C*.7<14)return false;return true};
-  city.lavora=()=>!!(job||ras||sfuma_);
+  city.lavora=()=>!!(job||ras||sfuma_||suolo?.lavora?.());
   return city}

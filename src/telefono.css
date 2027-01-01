@@ -1,8 +1,9 @@
 /* Telefono e tablet (body.touch, solo in orizzontale): in vista restano minimappa, velocità, meta e comandi sotto i pollici; tutto il resto sta nel menu, che mette in pausa. */
 .touch { --s: max(12px, env(safe-area-inset-left)); --d: max(12px, env(safe-area-inset-right)); --a: max(10px, env(safe-area-inset-top)); --b: max(12px, env(safe-area-inset-bottom)); }
 .touch .k, .touch #entra kbd, .touch #osd, .touch #odo, .touch #mm-zoom, .touch #or-data { display: none; }
-#gira, #btn-menu, #tabs .solo-dito { display: none; }
-.touch #tabs .solo-dito { display: block; }
+#gira, #btn-menu, #tabs .solo-dito, #dove .solo-dito { display: none; }
+.touch #tabs .solo-dito { display: grid; place-items: center; }
+.touch #dove .solo-dito { display: grid; place-items: center; }
 .touch #hud { text-shadow: 0 1px 2px rgb(0 0 0 / .9), 0 0 7px rgb(0 0 0 / .6); }
 
 /* in alto a sinistra: dove sei e quanto vai, senza riquadri */
@@ -59,16 +60,30 @@
 /* schermata iniziale: i testi che cambiano hanno il loro posto, il resto non si muove */
 @media (max-height: 520px) { .touch #frase { height: 54px; } .touch #gioca { width: 300px; } .touch #gioca span { width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } }
 
-/* il menu: a tutto schermo, gioco in pausa, tasti larghi */
+/* il menu: a tutto schermo, gioco in pausa, con gerarchia visiva su 4 livelli (testata, andature, schermate principali, strumenti) */
 .touch #tabs { display: none; }
-.touch #hud.menu-su #tabs { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); align-content: center; gap: 8px; inset: 0; z-index: 6; max-width: none; padding: var(--a) max(24px, var(--d)) var(--b) max(24px, var(--s)); background: rgb(12 14 18 / .78); text-shadow: none; }
-.touch #tabs button { min-block-size: 54px; padding: 0 6px; font-size: 15px; border-radius: 10px; }
-.touch #tabs .stacco { grid-column: 1 / -1; height: 4px; }
+.touch #hud.menu-su #tabs { display: grid; grid-template-columns: repeat(60, minmax(0, 1fr)); align-content: center; gap: 7px 6px; inset: 0; z-index: 6; max-width: none; overflow: auto; padding: max(10px, var(--a)) max(22px, var(--d)) max(10px, var(--b)) max(22px, var(--s)); background: rgb(12 14 18 / .88); backdrop-filter: blur(8px); text-shadow: none; }
+.touch #tabs button { min-block-size: 46px; padding: 0 6px; font-size: 14px; border-radius: 10px; }
+.touch #tabs .stacco { display: none; }
+.touch #tabs .tabs-riprendi { grid-column: 1 / span 20; order: 1; min-block-size: 48px; background: #f0561d; border-color: transparent; color: #fff; font: 700 17px/1 "Barlow Condensed", sans-serif; letter-spacing: .02em; }
+.touch #tabs .tabs-stato { grid-column: 21 / span 20; order: 2; color: #cfc2ae; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.touch #tabs #back { grid-column: 41 / span 20; order: 3; min-block-size: 44px; background: transparent; border: 1px solid rgb(255 255 255 / .18); color: #cfc2ae; font-size: 13px; }
+.touch #tabs .tabs-tit { grid-column: 1 / -1; justify-items: start; padding-top: 4px; color: #b9ab98; font-size: 11px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; }
+.touch #tabs .tabs-t1 { order: 4; }
+.touch #tabs [data-m] { grid-column: span 10; order: 5; min-block-size: 46px; background: rgb(255 255 255 / .08); border: 1px solid rgb(255 255 255 / .16); font-weight: 600; }
+.touch #tabs [data-m][aria-pressed=true] { background: rgb(224 122 56 / .28); border-color: #ffc23d; color: #fff; }
+.touch #tabs [data-m].chiusa { opacity: .45; }
+.touch #tabs .tabs-t2 { order: 6; }
+.touch #tabs .principale { grid-column: span 15; order: 7; min-block-size: 52px; background: rgb(255 255 255 / .14); border: 1px solid rgb(255 255 255 / .24); color: #fff; font: 700 16px/1 "Barlow", sans-serif; }
+.touch #tabs .servizio { grid-column: span 12; order: 8; min-block-size: 38px; margin-top: 4px; background: rgb(255 255 255 / .05); border: 1px solid rgb(255 255 255 / .10); color: #cfc2ae; font-size: 12.5px; }
 .touch #hud.menu-su > :not(#tabs, #btn-menu, #segni) { visibility: hidden; } .touch #hud.menu-su #btn-menu { z-index: 7; background: rgb(224 122 56 / .9); }
 .touch #btn-menu .chiudi-m, .touch .menu-su #btn-menu .apri-m { display: none; } .touch .menu-su #btn-menu .chiudi-m { display: block; }
 
 /* scegliere la meta */
 .touch #dove { left: 50%; top: var(--a); transform: translateX(-50%); width: min(520px, 62vw); max-height: calc(100% - var(--a) - var(--b)); overflow: auto; padding: 10px 14px; z-index: 5; }
+.dove-testa { display: flex; align-items: center; justify-content: space-between; }
+.dove-testa label { font: 700 20px/1 "Barlow Condensed", sans-serif; }
+.touch #dove-chiudi { width: 38px; height: 38px; border: 0; border-radius: 8px; background: rgb(255 255 255 / .1); color: #f3efe6; font-size: 24px; line-height: 1; }
 .touch #hud:has(#dove:not([hidden])) > :not(#dove, #btn-menu, #segni) { visibility: hidden; }   /* un tocco fuori la chiude */
 .touch #dove .spunta { display: inline-flex; margin-right: 16px; font-size: 13.5px; }
 .touch #dove .chip { min-block-size: 40px; font-size: 13.5px; }
@@ -91,7 +106,7 @@
 .touch #guida { background: rgb(14 16 20 / .4); min-height: 48px; } .touch #guida strong { font-size: 17px; } .touch #guida svg { width: 27px; height: 27px; } .touch #hud #goal { background: rgb(14 16 20 / .34); }
 #btns button, #btn-clacson, #stick { opacity: .8; }
 /* assistente della Saetta: solo il disegno, senza fondo, sotto la minimappa */
-.touch #adas-scheda { left: var(--s); top: calc(var(--a) + 80px); bottom: auto; width: 92px; border: 0; background: none; opacity: .88; } .touch #adas { height: 56px; } .touch #adas-testo { font-size: 12px; padding: 1px 2px; text-shadow: 0 1px 2px #000; white-space: normal; } .touch #adas-scheda:is(.avviso, .grave) #adas-testo { border-radius: 6px; padding: 2px 5px; }
+.touch #adas-box { left: var(--s); top: calc(var(--a) + 80px); bottom: auto; width: 132px; gap: 5px; } .touch #adas-scheda { border: 0; background: none; opacity: .88; } .touch #adas { height: 56px; } .touch #adas-testo { font-size: 12px; padding: 1px 2px; text-shadow: 0 1px 2px #000; white-space: normal; } .touch #adas-scheda:is(.avviso, .grave) #adas-testo { border-radius: 6px; padding: 2px 5px; } .touch #saetta-ctrl button { min-height: 34px; font-size: 12.5px; padding: 4px 6px; }
 /* energia dei mezzi elettrici: una riga piccola sotto la via */
 .touch #energia { position: absolute; left: 0; top: 72px; margin: 0; gap: 2px 8px; font-size: 12px; } .touch #speed #energia small { display: none; } .touch #energia b { min-width: 4.2em; font-weight: 600; } .touch .en-pista { height: 3px; }
 

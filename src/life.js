@@ -8,9 +8,10 @@ import { loadPeople, makePerson, gesto, anima, indole } from './people.js';
 import { calendario } from './stagioni.js';
 import { comparsa, vesti } from './comparse.js';
 import { creaTraffico } from './traffico.js';
+import { STYLES } from './vehicles.js';
 import { zona } from './ztl.js';
 
-export function buildLife(city, mobile, fleet) {
+export function buildLife(city, mobile, fleet, fisica = null) {
   const root = new THREE.Group(); root.userData.passanti = true;
   // si cammina solo dove il corpo passa davvero
   const ogni = (r, f) => r.p.slice(1).every((_, i) => f(i));
@@ -113,14 +114,41 @@ export function buildLife(city, mobile, fleet) {
     }
   }
 
-  const traffico = creaTraffico(city, mobile, fleet);
+  const traffico = creaTraffico(city, mobile, fleet, fisica);
+
+  // ---- Controllo totale anti-compenetrazione NPC: edifici, arredi rigidi (Rapier), auto in sosta e traffico
+  const sostaTocca = (x, y, z, r) => {
+    if (!fleet?.vicinoSosta) return false;
+    let hit = false;
+    fleet.vicinoSosta(x, z, v => {
+      if (hit || v.hidden || Math.abs(v.y - y) > 2.2) return;
+      const S = STYLES[v.style]; if (!S) return;
+      const dx = x - v.x, dz = z - v.z, s = Math.sin(v.yaw), c = Math.cos(v.yaw);
+      if (Math.abs(dx * s + dz * c) < S.L / 2 + r && Math.abs(dx * c - dz * s) < S.W / 2 + r) hit = true;
+    }, 8);
+    return hit;
+  };
+  const autoTocca = (x, y, z, r) => {
+    for (const o of traffico.ost) {
+      if (o.ped || o.io && !o.mezzo) continue;
+      if (o.y !== undefined && Math.abs(o.y - y) > 2.2) continue;
+      const dx = x - o.x, dz = z - o.z;
+      if (dx * dx + dz * dz > (o.hl + o.hw + r + 1) ** 2) continue;
+      const s = Math.sin(o.yaw), c = Math.cos(o.yaw);
+      if (Math.abs(dx * s + dz * c) < o.hl + r && Math.abs(dx * c - dz * s) < o.hw + r) return true;
+    }
+    return false;
+  };
+  const bloccatoPed = (x, y, z, vicino) => city.solidAt(x, z) || sostaTocca(x, y, z, .30) || autoTocca(x, y, z, .32) || (vicino && fisica?.pedone(x, y, z));
 
   const togli = ent => { ent.road = null; ent.gk = 0; ent.m.G.visible = false; return null; };
   function stepEntity(ent, dt, px, pz, maxR) {
     if (!ent.road) {
       const pick = pickNearRoad(px, pz, 12, maxR * .92);
       if (!pick) { ent.m.G.visible = false; return null; }
-      rinasce(ent); ent.viste = []; ent.voltate = 0; ent.road = pick.r; ent.idx = pick.idx; ent.t = pick.t; ent.dir = pick.dir; ent.side = pick.lato; ent.ex = ent.ez = ent.sx = ent.sz = 0; ent.tx = undefined; ent.tra = null; ent.zeb = -1; ent.cade = null;
+      const [sx0, sz0] = dove(pick.r, pick.idx, pick.t, pick.lato), sy0 = (city.quota || H)(sx0, sz0, pick.r);
+      if (bloccatoPed(sx0, sy0, sz0, Math.hypot(sx0 - px, sz0 - pz) < 75)) { ent.m.G.visible = false; return null; }
+      rinasce(ent); ent.viste = []; ent.voltate = 0; ent.road = pick.r; ent.idx = pick.idx; ent.t = pick.t; ent.dir = pick.dir; ent.side = pick.lato; ent.ex = ent.ez = ent.sx = ent.sz = 0; ent.tx = undefined; ent.tra = null; ent.zeb = -1; ent.cade = null; ent.bloccoT = 0; ent.appenaNato = true;
       ent.m.G.visible = true;
     }
     const chiudi = (x, z, yaw, r) => { const l = Math.hypot(x - px, z - pz); if (l > maxR && (!inVista(x, z) || l > maxR * 1.5)) return togli(ent); return { x, y: (city.quota || H)(x, z, r), z, yaw }; };
@@ -227,7 +255,29 @@ export function buildLife(city, mobile, fleet) {
         const prima_ = e.yaw; e.yaw = e.yaw == null ? res.yaw : e.yaw + Math.atan2(Math.sin(res.yaw - e.yaw), Math.cos(res.yaw - e.yaw)) * (1 - Math.exp(-dt * (e.speed < .3 ? 2.2 : 5)));
         if (prima_ != null) { const g = Math.atan2(Math.sin(e.yaw - prima_), Math.cos(e.yaw - prima_)) / Math.max(dt, .004); e.volta = (e.volta || 0) + (g - (e.volta || 0)) * (1 - Math.exp(-dt * 8)); }
         { const k = Math.exp(-dt * (e.salta > 0 ? .2 : .9)); e.sx = (e.sx || 0) * k; e.sz = (e.sz || 0) * k; const l = Math.hypot(e.sx, e.sz); if (l > 2) { e.sx *= 2 / l; e.sz *= 2 / l; } }
-        M.G.position.set(res.x + e.sx, res.y, res.z + e.sz); M.G.rotation.set(0, e.yaw, 0); if (g && Math.hypot(res.x - g.x, res.z - g.z) < 32) { reagisci(e, g, dt); if (e.cade) return; }
+        const vicino = d < 75, prevX = M.G.position.x, prevZ = M.G.position.z, avevaPos = !e.appenaNato;
+        let nx = res.x + e.sx, nz = res.z + e.sz;
+        if (bloccatoPed(nx, res.y, nz, vicino)) {
+          // aggira dolcemente arredi rigidi (vasi, fioriere, tavolini, panchine, botti, pali) e auto in sosta
+          const sn = Math.sin(e.yaw), cs = Math.cos(e.yaw); let trovato = false;
+          for (const lat of [.42, -.42, .80, -.80, 1.15, -1.15]) {
+            const tx = nx + cs * lat, tz = nz - sn * lat;
+            if (!bloccatoPed(tx, res.y, tz, vicino)) {
+              const step = Math.min(1, dt * 6);
+              e.sx += (tx - nx) * step; e.sz += (tz - nz) * step;
+              nx = res.x + e.sx; nz = res.z + e.sz;
+              if (bloccatoPed(nx, res.y, nz, vicino)) { nx = tx; nz = tz; }
+              trovato = true; e.bloccoT = 0; break;
+            }
+          }
+          if (!trovato) {
+            if (avevaPos && !bloccatoPed(prevX, res.y, prevZ, vicino)) { nx = prevX; nz = prevZ; }
+            e.speed = 0; e.bloccoT = (e.bloccoT || 0) + dt;
+            if (e.bloccoT > 1.0 && !e.con) { e.dir = -e.dir; e.tra = null; e.bloccoT = 0; }
+          }
+        } else e.bloccoT = 0;
+        e.appenaNato = false;
+        M.G.position.set(nx, (city.quota || H)(nx, nz, e.road), nz); M.G.rotation.set(0, e.yaw, 0); if (g && Math.hypot(nx - g.x, nz - g.z) < 32) { reagisci(e, g, dt); if (e.cade) return; }
         const vista = d < 14 || (d < 175 * Math.max(.7, VISTA.q) && (!VISTA.v || VISTA.v.basso(res.x, res.z))); M.G.visible = vista;   // dietro le case si cammina, ma non si disegna né si anima
         M.setLod(d < 5 && !mobile ? 0 : d < (mobile ? 16 : 26) ? 1 : 2);
         M.L[M.lod].castShadow = d < (mobile ? 18 : 40);
@@ -247,6 +297,39 @@ export function buildLife(city, mobile, fleet) {
       });
 
       siediti(px, pz, dt);
+      // ---- Separazione rigida NPC ↔ NPC (e NPC ↔ seduti): nessun pedone attraversa un altro pedone
+      const attivi = peds.filter(e => e.road && !e.cade && e.yaw != null);
+      for (let i = 0; i < attivi.length; i++) {
+        const a = attivi[i], pa = a.m.G.position, vicA = Math.hypot(pa.x - px, pa.z - pz) < 75;
+        for (let j = i + 1; j < attivi.length; j++) {
+          const b = attivi[j], pb = b.m.G.position;
+          if (Math.abs(pa.y - pb.y) > 1.8) continue;
+          const dx = pb.x - pa.x, dz = pb.z - pa.z, d2 = dx * dx + dz * dz;
+          if (d2 > 2.4) continue;
+          const d = Math.sqrt(d2);
+          if (d < .72) {
+            const ux = d > .01 ? dx / d : Math.cos(a.yaw), uz = d > .01 ? dz / d : -Math.sin(a.yaw);
+            const push = (.72 - d) * .55, vicB = Math.hypot(pb.x - px, pb.z - pz) < 75;
+            const ax = pa.x - ux * push, az = pa.z - uz * push, bx = pb.x + ux * push, bz = pb.z + uz * push;
+            if (!bloccatoPed(ax, pa.y, az, vicA)) { a.sx -= ux * push; a.sz -= uz * push; pa.x = ax; pa.z = az; }
+            if (!bloccatoPed(bx, pb.y, bz, vicB)) { b.sx += ux * push; b.sz += uz * push; pb.x = bx; pb.z = bz; }
+          } else if (d < 1.55 && a.con !== b && b.con !== a) {
+            const sA = Math.sin(a.yaw), cA = Math.cos(a.yaw), sB = Math.sin(b.yaw), cB = Math.cos(b.yaw);
+            if (sA * sB + cA * cB < -.25 && dx * sA + dz * cA > 0 && Math.abs(dx * cA - dz * sA) < .65) {
+              scansa(a, cA * .6, -sA * .6, dt); scansa(b, cB * .6, -sB * .6, dt);
+            }
+          }
+        }
+        for (const q of seduti) {
+          if (!q.b || !q.m.G.visible) continue;
+          const ps = q.m.G.position; if (Math.abs(pa.y - ps.y) > 1.8) continue;
+          const dx = pa.x - ps.x, dz = pa.z - ps.z, d = Math.hypot(dx, dz);
+          if (d < .72 && d > .01) {
+            const push = .72 - d, ax = pa.x + dx / d * push, az = pa.z + dz / d * push;
+            if (!bloccatoPed(ax, pa.y, az, vicA)) { a.sx += dx / d * push; a.sz += dz / d * push; pa.x = ax; pa.z = az; }
+          }
+        }
+      }
       oss.length = 0; for (const o of altri) oss.push(o); if (g) oss.push({ ...g, io: true });
       for (const e of peds) if (e.road) { const p = e.m.G.position; if (Math.hypot(p.x - px, p.z - pz) < 120) oss.push({ x: p.x, z: p.z, yaw: e.yaw || 0, vx: Math.sin(e.yaw || 0) * e.speed, vz: Math.cos(e.yaw || 0) * e.speed, hw: e.cade ? .9 : .28, hl: e.cade ? .9 : .28, ped: e }); }
       guarda.ox = ox; guarda.oz = oz; guarda.fx = fx; guarda.fz = fz; guarda.apre = apre;

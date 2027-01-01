@@ -61,13 +61,13 @@ export function creaPlancia(g) {
     const seq = partita.ha(id) && g.legge.chiuso(id), ok = dono || partita.ha(id) && !seq, [fam, nome] = testata(p), T = memoria.d.st.km[id];
     const tasto = dono ? 'Prendi' : seq ? 'Torna fra ' + g.legge.manca(id) : ok ? p.classe ? attivo ? 'In uso' : 'Guida' : attivo ? 'Indossato' : p.tinte ? 'Indossa' : 'Scegli' : p.servizio ? 'Si ottiene in servizio' : p.prezzo ? 'Bannella, ' + p.prezzo + ' €' : p.scuderia ? 'Si vince con un oro' : 'Si vince nelle sfide';
     const b = el('button', 'voce' + (ok ? '' : ' chiusa'), `<canvas class="ritratto" width="1" height="1"></canvas>${campione(p)}<span class="fam">${esc(fam)}${T > 50 ? '<i>' + metri(T) + '</i>' : ''}</span><strong>${esc(nome)}</strong><small>${esc(p.nota)}</small>${p.classe ? '<span class="barre">' + barre(id, p) + '</span>' : ''}<span class="usa">${esc(!p.tinte && !p.classe && attivo ? 'In gioco' : tasto)}</span>`);
-    b.setAttribute('aria-pressed', !!attivo); b.disabled = !ok; b.onclick = scegli; ritratto(b, id); return b;
+    b.setAttribute('aria-pressed', !!attivo); b.disabled = !ok; b.onclick = scegli; b.mezzo = id; guarda.observe(b); return b;
   }
   // La miniatura pronta la carica il browser, tutte insieme. Il disegno dal vivo serve solo ai mezzi riverniciati (e se manca il file): si fa in coda e prende il posto dell'immagine quando è finito.
   const coda = []; let lavora = false;
   function ritratto(b, id) {
     const c = b.querySelector('canvas'), u = g.foto?.(id); if (!u) return accoda(c, id);
-    const im = new Image(480, 300); im.className = 'ritratto'; im.alt = ''; im.decoding = 'async'; im.onerror = () => { im.onerror = null; im.replaceWith(c); accoda(c, id); }; im.src = u.url; c.replaceWith(im); if (u.tinta) accoda(c, id, im);
+    const im = new Image(480, 300); im.className = 'ritratto'; im.alt = ''; im.loading = 'lazy'; im.decoding = 'async'; im.onerror = () => { im.onerror = null; im.replaceWith(c); accoda(c, id); }; im.src = u.url; c.replaceWith(im); if (u.tinta) accoda(c, id, im);
   }
   async function accoda(...q) {
     coda.push(q); if (lavora) return; lavora = true;
@@ -102,7 +102,7 @@ export function creaPlancia(g) {
 
   function mostra(t) { scheda = t; radice.dataset.scheda = t; for (const b of radice.querySelectorAll('[role=tab]')) { const si = b.dataset.t === t; b.setAttribute('aria-selected', si); b.tabIndex = si ? 0 : -1; } for (const s of radice.querySelectorAll('[data-s]')) s.hidden = s.dataset.s !== t; const x = partita.dati(); $('pl-perc').textContent = (x.scoperta * 100).toFixed(x.scoperta < .1 ? 1 : 0).replace('.', ',') + '%'; $('pl-luo').textContent = x.luoghi + ' di ' + x.luoghiTot; t === 'mappa' ? (puntina(), disegna()) : t === 'sfide' ? sfide() : t === 'distintivi' ? distintivi() : t === 'comandi' ? mostraComandi($('pl-comandi'), g.modo?.()) : t === 'garage' && garage(); }
   function apri(t = 'mappa') { if (!aperta) { aperta = true; radice.hidden = false; g.pausa(true); const s = g.stato(); v.x = s.io.x; v.z = s.io.z; v.s = .55; scelto = null; chiuse = document.activeElement; } mostra(t); radice.focus({ preventScroll: true }); }
-  function chiudi(tieni) { if (!aperta) return; if (scheda === 'fine' && !tieni) partita.archivia(); aperta = false; radice.hidden = true; g.pausa(false); chiuse?.blur?.(); if (document.activeElement && radice.contains(document.activeElement)) document.activeElement.blur(); }
+  function chiudi(tieni) { if (!aperta) return; if (scheda === 'fine' && !tieni) partita.archivia(); aperta = false; radice.hidden = true; g.pausa(false); if (!matchMedia('(pointer:coarse)').matches) { chiuse?.blur?.(); if (document.activeElement && radice.contains(document.activeElement)) document.activeElement.blur(); } }
   for (const b of radice.querySelectorAll('[role=tab]')) b.onclick = () => { if (scheda === 'fine') { if (memoria.d.premio) return; partita.archivia(); } mostra(b.dataset.t); }; $('pl-chiudi').onclick = () => chiudi();
   radice.addEventListener('keydown', e => { const T = [...radice.querySelectorAll('[role=tab]')], i = T.indexOf(document.activeElement); if (i >= 0 && /ArrowLeft|ArrowRight/.test(e.code)) { e.preventDefault(); const n = T[(i + (e.code === 'ArrowRight' ? 1 : -1) + T.length) % T.length]; n.click(); n.focus(); } });
   return { apri, chiudi, risultato, premio, disegna, get aperta() { return aperta; }, get scheda() { return scheda; }, commuta(t) { aperta && scheda === t ? chiudi() : apri(t); } };

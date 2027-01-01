@@ -6,12 +6,13 @@ import { STYLES, trafficoPick } from './vehicles.js';
 import { zona, ztlAttiva, ztlOrario, traffico, tipoGiorno } from './ztl.js';
 import { calendario } from './stagioni.js';
 import { luceDi } from './incroci.js';
+import { tocca } from './urti.js';
 
 const cl = (x, a, b) => x < a ? a : x > b ? b : x, wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 const GRADO = { primary: 5, trunk: 5, secondary: 4, tertiary: 3, unclassified: 2, residential: 2, living_street: 1, service: 1 }, PESO = [0, .35, 1, 2.6, 4.2, 5], VEL = [0, 5.5, 9, 11, 12.6, 13.2];
 const grado = r => GRADO[r.kind.replace('_link', '')] || 1;
 
-export function creaTraffico(city, mobile, fleet) {
+export function creaTraffico(city, mobile, fleet, fisica = null) {
   // ---- rete: tratti orientati
   const ogni = (r, f) => r.p.slice(1).every((_, i) => f(i)), stretta = r => { let n = 0; r.p.slice(1).forEach((q, i) => { if (Math.abs(city.libera(r, i, .5, 1) - city.libera(r, i, .5, 2)) < 1.9) n += Math.hypot(q[0] - r.p[i][0], q[1] - r.p[i][1]); }); return n > 12; };
   const vie = city.roads.filter(r => r.car && zona(r) !== 2 && r.p.length >= 2 && r.w >= (r.oneway ? 3 : 4.8) && (!city.passa || ogni(r, i => !city.passa(r, i)) && (r.oneway || !stretta(r))));
@@ -136,6 +137,41 @@ export function creaTraffico(city, mobile, fleet) {
 
   let giorno = calendario.giorno, tipo = tipoGiorno(new Date(giorno)), eventi = { clacson() {} }, scarico = 0;
   const ost = [], B = [0, 0];
+  // ---- Controllo totale anti-compenetrazione veicoli: altre auto del traffico, auto in sosta e oggetti rigidi
+  const sostaUrta = (x, y, z, yaw, hw, hl, m = .06) => {
+    if (!fleet?.vicinoSosta) return false;
+    const cand = { x, z, yaw, hw, hl }; let hit = false;
+    fleet.vicinoSosta(x, z, s => {
+      if (hit || s.hidden || Math.abs(s.y - y) > 2.2) return;
+      const S = STYLES[s.style]; if (!S) return;
+      if (Math.abs(s.x - x) > hl + S.L + 1 || Math.abs(s.z - z) > hl + S.L + 1) return;
+      if (tocca(cand, { x: s.x, z: s.z, yaw: s.yaw, hw: S.W / 2, hl: S.L / 2 }, m)) hit = true;
+    }, Math.max(9, hl + 4));
+    return hit;
+  };
+  const autoUrta = (c, x, y, z, yaw, m = .05) => {
+    const hw = c.S_.W / 2, hl = c.S_.L / 2, cand = { x, z, yaw, hw, hl };
+    for (const o of auto) {
+      if (o === c || !o.via || o.v.hidden) continue;
+      if (Math.abs(o.v.y - y) > 2.2) continue;
+      if (Math.abs(o.v.x - x) > hl + o.S_.L + 1 || Math.abs(o.v.z - z) > hl + o.S_.L + 1) continue;
+      if (tocca(cand, { x: o.v.x, z: o.v.z, yaw: o.v.yaw, hw: o.S_.W / 2, hl: o.S_.L / 2 }, m)) return true;
+    }
+    for (const o of ost) {
+      if (o.c || o.ped || o.io && !o.mezzo) continue;
+      if (o.y !== undefined && Math.abs(o.y - y) > 2.2) continue;
+      if (Math.abs(o.x - x) > hl + (o.hl || 2) + 1 || Math.abs(o.z - z) > hl + (o.hl || 2) + 1) continue;
+      if (tocca(cand, o, m)) return true;
+    }
+    return sostaUrta(x, y, z, yaw, hw, hl, m);
+  };
+  const rigidoAuto = (c, x, y, z, yaw, vicino) => {
+    const hw = c.S_.W / 2 - .05, hl = c.S_.L / 2 - .08, s = Math.sin(yaw), k = Math.cos(yaw);
+    for (const [lx, lz] of [[hw, hl], [-hw, hl], [hw, -hl], [-hw, -hl]]) {
+      if (city.solidAt(x + s * lz + k * lx, z + k * lz - s * lx)) return true;
+    }
+    return !!(vicino && fisica?.auto(x, y, z, yaw, c.v.style, c.S_.W / 2, c.S_.L / 2));
+  };
   const via_ = { // consultazione per navigatore, HUD e prove
     get attiva() { return !!ztl; }, get tipo() { return tipo; }, get orario() { return ztlOrario(tipo); }, zona, meta: 0,
     aggiornaOra(h) { ora = oraLuci = h; if (giorno !== calendario.giorno) { giorno = calendario.giorno; tipo = tipoGiorno(new Date(giorno)); } const z = ztlAttiva(h, tipo) ? 1 : 0;
@@ -148,7 +184,7 @@ export function creaTraffico(city, mobile, fleet) {
   /** Marcia indietro: l'auto e tutte quelle che ha in coda lasciano libero il passaggio, accostano e aspettano che si passi. */
   function arretra(c, m, visti = new Set()) { if (visti.has(c) || visti.size > 7 || c.serv) return; visti.add(c); c.indietro = Math.max(c.indietro || 0, m); c.aspetta = 0; for (const o of auto) if (o.via && o.P && !o.urto && !visti.has(o) && Math.hypot(o.v.x - c.v.x, o.v.z - c.v.z) < m + 9 && Math.cos(o.v.yaw - c.v.yaw) > .4 && (o.v.x - c.v.x) * Math.sin(c.v.yaw) + (o.v.z - c.v.z) * Math.cos(c.v.yaw) < 0) arretra(o, m + 1, visti); }
   /** Il massimo spazio a destra (fino a t metri) senza toccare i muri, per tutta la lunghezza dell'auto. */
-  function accosto(c) { let t = 0; for (let k = .15; k <= 1.8; k += .15) { let ok = true; for (const d of [-c.S_.L / 2, 0, c.S_.L / 2]) { in_(c, c.s + d, B); const e = c.via[c.P[c.q][2]], K = k + c.S_.W / 2 + .12, X = B[0] - e.uz * K, Z = B[1] + e.ux * K; if (city.solidAt(X, Z) || city.pub?.(X, Z) === 0) ok = false; } if (!ok) break; t = k; } in_(c, c.s); return t; }
+  function accosto(c) { let t = 0; for (let k = .15; k <= 1.8; k += .15) { let ok = true; for (const d of [-c.S_.L / 2, 0, c.S_.L / 2]) { in_(c, c.s + d, B); const e = c.via[c.P[c.q][2]], K = k + c.S_.W / 2 + .12, X = B[0] - e.uz * K, Z = B[1] + e.ux * K; if (city.solidAt(X, Z) || city.pub?.(X, Z) === 0) ok = false; } if (ok) { in_(c, c.s, B); const e = c.via[c.P[c.q][2]], X = B[0] - e.uz * k, Z = B[1] + e.ux * k; if (sostaUrta(X, c.v.y, Z, c.v.yaw, c.S_.W / 2, c.S_.L / 2, .12) || (Math.hypot(X - px, Z - pz) < 85 && fisica?.auto(X, c.v.y, Z, c.v.yaw, c.v.style, c.S_.W / 2, c.S_.L / 2))) ok = false; } if (!ok) break; t = k; } in_(c, c.s); return t; }
   /** Nessuno resta incastrato per sempre: chi è fermo da dieci secondi senza un rosso, un pedone o chi gioca davanti si sveglia da solo, con tutta la catena che lo blocca. */
   function districa(c) { const l = [c]; for (let i = 0; i < 12; i++) { const o = l[i]?.capo; if (!o || l.includes(o)) break; l.push(o); } const h = l.at(-1); if (h.urto || h.rosso || h.serv || h.chi && !h.chi.c) return; for (const o of l) if (o.sp < .5 && !o.urto) { o.sveglia = 6; o.insiste = 3; o.spinta = 5; o.attesa = 9; o.attesa_ = false; if (o.rotta) { o.rotta = 0; T.riprendi(o); o.rotta = 0; } for (const i of o.incroci || []) { const N_ = nodi.get(i.k); if (N_) for (const [q] of [...N_]) if (q !== o && q.sp < .5) { N_.delete(q); q.presi.delete(i.k); } } } }
   function sblocca(x, z, yaw) {
@@ -216,10 +252,10 @@ export function creaTraffico(city, mobile, fleet) {
           for (const o of ost) { if (o.c === c || o.ped && !o.ped.m.G.visible || o.y !== undefined && Math.abs(o.y - v.y) > 2.4) continue; const ax = o.x - v.x, az = o.z - v.z, dd = ax * ax + az * az; if (dd > (ALT + 5) ** 2 || ax * sn + az * cs < (o.c && !o.rotta ? c.id > o.c.id ? -1.3 : 1.3 : -.5)) continue;   // affiancati: va avanti chi è più avanti, alla pari uno solo dei due
             let bd = 1e9, bi = q0, bl = 0; for (let i = q0; i + 1 < c.P.length && c.S[i] < c.s + ALT + 3; i++) { const P0 = c.P[i], P1 = c.P[i + 1], l = c.S[i + 1] - c.S[i] || 1, ux = (P1[0] - P0[0]) / l, uz = (P1[1] - P0[1]) / l, rx = o.x - P0[0], rz = o.z - P0[1], t = cl(rx * ux + rz * uz, 0, l), d2 = (rx - ux * t) ** 2 + (rz - uz * t) ** 2; if (d2 < bd) { bd = d2; bi = c.S[i] + t; bl = -rx * uz + rz * ux; O[0] = ux; O[1] = uz; } }
             const ux = O[0], uz = O[1], k = Math.abs(Math.sin(o.yaw) * ux + Math.cos(o.yaw) * uz), j = Math.sqrt(1 - Math.min(1, k * k)), largo = o.hw * k + o.hl * j, lungo = o.hl * k + o.hw * j, verso = o.vx * ux + o.vz * uz;
-            if (Math.abs(bl - c.scarto) > c.S_.W / 2 + largo + (o.c ? c.sveglia ? c.insiste > 1 ? -.22 : 0 : .12 : o.ped ? .14 : .25)) continue; if (c.sveglia && c.insiste > 2 && o.c && Math.hypot(o.vx, o.vz) < .6 && (Math.sin(o.yaw) * sn + Math.cos(o.yaw) * cs < .6 || o.c.capo === c)) continue;   // al terzo colpo passa anche chi era incastrato di traverso
+            if (Math.abs(bl - c.scarto) > c.S_.W / 2 + largo + (o.c ? c.sveglia ? .02 : .14 : o.ped ? .14 : .25)) continue;
             if (o.c && !o.rotta && Math.sin(o.yaw) * ux + Math.cos(o.yaw) * uz < -.75) { // ci si incrocia nello stretto: ognuno si stringe sulla propria destra
-              const t = bl + largo + c.S_.W / 2 + .14; if (!c.meta && t > 0 && t < 1.3) { in_(c, c.s + 2, B); const e = c.via[c.P[c.q][2]]; if (!city.solidAt(B[0] - e.uz * (t + .9), B[1] + e.ux * (t + .9))) { c.meta = t; c.giro = c.s - 6; } } if (t < .45) continue; }
-            if (o.c && o.c.capo === c && c.id < o.c.id && !o.rotta && (c.fermo > 1.2 || c.attesa_)) { c.attesa_ = true; if (!c.serv && !inVista(v.x, v.z)) c.fine = true; continue; }             // due che si aspettano a vicenda: passa il primo
+              const t = bl + largo + c.S_.W / 2 + .16; if (!c.meta && t > 0 && t < 1.3) { in_(c, c.s + 2, B); const e = c.via[c.P[c.q][2]], X = B[0] - e.uz * t, Z = B[1] + e.ux * t; if (!city.solidAt(B[0] - e.uz * (t + .9), B[1] + e.ux * (t + .9)) && !sostaUrta(X, v.y, Z, v.yaw, c.S_.W / 2, c.S_.L / 2, .12)) { c.meta = t; c.giro = c.s - 6; } } }
+            if (o.c && o.c.capo === c && c.id < o.c.id && !o.rotta && c.fermo > 1.5) { if (!c.serv && !inVista(v.x, v.z)) c.fine = true; else if (!c.indietro) arretra(c, 4.5); }             // deadlock testa-a-testa: arretra invece di attraversare l'altra auto
             const g = bi - c.s - sm - lungo; if (g < lib && (bi > c.s || o.c && !o.rotta && bi > c.s - 1.4)) { lib = g; dv = sp - verso; capo = o; c.lat = bl; c.largo = largo; } }
           // chi gioca arriva di fronte o sta sorpassando: ci si accosta con calma e in anticipo, e si resta accostati finché è passato
           { const g = ost.find(o => o.io); let serve = false; if (g && !(c.meta && !c.cede) && Math.abs(g.y - v.y) < 2.4) { const ax = g.x - v.x, az = g.z - v.z, av = ax * sn + az * cs, q = -ax * cs + az * sn, k = Math.sin(g.yaw) * sn + Math.cos(g.yaw) * cs, vg = Math.hypot(g.vx, g.vz);
@@ -257,12 +293,27 @@ export function creaTraffico(city, mobile, fleet) {
         if (c.indietro > 0) { const sn = Math.sin(c.v.yaw), cs = Math.cos(c.v.yaw), dietro = ost.some(o => { if (o.c === c) return false; const X = o.x - c.v.x, Z = o.z - c.v.z, a = X * sn + Z * cs, l = Math.abs(X * cs - Z * sn); return a < 0 && a > -c.S_.L / 2 - o.hl - (o.c?.indietro > 0 ? .5 : 1.2) && l < c.S_.W / 2 + o.hw + .1; }); c.sp = 0; c.v.freno = false;
           if (!dietro && c.s > c.S_.L * .3 + 1.2) { const w = Math.min(2.6, .6 + c.indietro * .5) * dt; c.s -= w; c.indietro -= w; c.scarto += cl(accosto(c) - c.scarto, -.25 * w, .25 * w); if (c.indietro <= 0) { c.indietro = 0; c.aspetta = 9; } } else if ((c.indietro -= dt * 2) <= 0) { c.indietro = 0; c.aspetta = 9; } c.meta = c.scarto; c.giro = c.s; c.vlat = 0; }
         else if (c.aspetta > 0) { c.aspetta -= dt; c.sp = 0; c.meta = c.scarto; c.giro = c.s; const g = ost.find(o => o.io); if (g) { const X = g.x - c.v.x, Z = g.z - c.v.z; if (X * Math.sin(c.v.yaw) + Z * Math.cos(c.v.yaw) < -c.S_.L / 2 || Math.hypot(X, Z) > 40) c.aspetta = 0; } }
+        const s0 = c.s, scarto0 = c.scarto, vx0 = v.x, vz0 = v.z, vy0 = v.y, yaw0_ = v.yaw;
         const ds = c.sp * dt; c.s += ds; { // spostamento di lato come lo fa chi guida: parte piano, resta sotto un passo d'uomo, si ferma piano
           const k = (c.meta || 0) - c.scarto, A = c.cede ? .9 : 1.5, W = Math.min(c.cede ? .8 : 1.35, c.sp * .42), w = Math.sign(k) * Math.min(W, Math.sqrt(2 * A * .7 * Math.abs(k))); c.vlat = (c.vlat || 0) + cl(w - (c.vlat || 0), -A * dt, A * dt); c.vlat = cl(c.vlat, -c.sp * .42, c.sp * .42); if (Math.abs(k) < .01 && Math.abs(c.vlat) < .03) c.vlat = 0; c.scarto += c.vlat * dt; } c.dyaw *= Math.exp(-ds / 3.2);
         const ps = Math.max(1.25, c.S_.L * .3); in_(c, c.s - ps, B); in_(c, c.s + ps); const yaw = Math.atan2(O[0] - B[0], O[1] - B[1]), sn = Math.sin(yaw), cs = Math.cos(yaw); in_(c, c.s); const r = c.via[c.P[c.q][2]].r;
-        v.x = (O[0] + (B[0] - O[0]) * .0) - cs * c.scarto; v.z = O[1] + sn * c.scarto; let yw = yaw + c.dyaw; if (c.vlat) yw -= Math.atan2(c.vlat, Math.max(1.5, c.sp));   // il muso va dove va l'auto
-        const yaw0 = v.yaw; v.yaw = c.nuova ? yw : v.yaw + wrap(yw - v.yaw) * (1 - Math.exp(-dt * 14)); const Q = r.ponte >= 0 || r.testa >= 0 ? (X, Z) => city.quota(X, Z, r) : H, s2 = Math.sin(v.yaw) * ps, c2 = Math.cos(v.yaw) * ps, yf = Q(v.x + s2, v.z + c2), yr = Q(v.x - s2, v.z - c2);
-        v.y = (yf + yr) / 2; v.pitch = Math.atan2(yf - yr, 2 * ps); { const p = c.S_.fermo && dt > 0 && !c.nuova ? -Math.atan(cl(c.sp * wrap(v.yaw - yaw0) / dt / 9.8, -.6, .6)) : 0; c.piega = (c.piega || 0) + (p - (c.piega || 0)) * (1 - Math.exp(-dt * 5)); v.roll = c.piega; }   /* i motorini piegano in curva */ v.rot = (v.rot + ds / c.S_.R) % 6.28318; c.nuova = false;
+        let nx = O[0] - cs * c.scarto, nz = O[1] + sn * c.scarto, yw = yaw + c.dyaw; if (c.vlat) yw -= Math.atan2(c.vlat, Math.max(1.5, c.sp));   // il muso va dove va l'auto
+        let nyaw = c.nuova ? yw : yaw0_ + wrap(yw - yaw0_) * (1 - Math.exp(-dt * 14));
+        const Q = r.ponte >= 0 || r.testa >= 0 ? (X, Z) => city.quota(X, Z, r) : H, s2 = Math.sin(nyaw) * ps, c2 = Math.cos(nyaw) * ps, yf = Q(nx + s2, nz + c2), yr = Q(nx - s2, nz - c2), ny = (yf + yr) / 2;
+        const vic = Math.hypot(nx - px, nz - pz) < 85;
+        if (c.nuova) {
+          if (autoUrta(c, nx, ny, nz, nyaw, .15) || rigidoAuto(c, nx, ny, nz, nyaw, vic)) { togli(c); if (!c.serv) vive--; continue; }
+        } else if (autoUrta(c, nx, ny, nz, nyaw, .05) || (vic && rigidoAuto(c, nx, ny, nz, nyaw, true))) {
+          // prima proviamo ad annullare lo scarto laterale; se collide ancora, fermiamo l'avanzamento (mai compenetrazione)
+          const tx = O[0] - cs * scarto0, tz = O[1] + sn * scarto0;
+          if (Math.abs(c.scarto - scarto0) > 1e-4 && !autoUrta(c, tx, ny, tz, yaw, .05) && !(vic && rigidoAuto(c, tx, ny, tz, yaw, true))) {
+            c.scarto = scarto0; c.meta = scarto0; c.vlat = 0; nx = tx; nz = tz; nyaw = yaw;
+          } else if (!autoUrta(c, vx0, vy0, vz0, yaw0_, .02)) {
+            c.s = s0; c.scarto = scarto0; c.vlat = 0; c.sp = 0; v.freno = 1; nx = vx0; nz = vz0; nyaw = yaw0_;
+          }
+        }
+        v.x = nx; v.z = nz; v.yaw = nyaw;
+        v.y = ny; v.pitch = Math.atan2(yf - yr, 2 * ps); { const p = c.S_.fermo && dt > 0 && !c.nuova ? -Math.atan(cl(c.sp * wrap(v.yaw - yaw0_) / dt / 9.8, -.6, .6)) : 0; c.piega = (c.piega || 0) + (p - (c.piega || 0)) * (1 - Math.exp(-dt * 5)); v.roll = c.piega; }   /* i motorini piegano in curva */ v.rot = (v.rot + (c.s - s0) / c.S_.R) % 6.28318; c.nuova = false;
       }
     }
   };

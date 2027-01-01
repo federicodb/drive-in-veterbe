@@ -113,7 +113,7 @@ export function creaSfide({ city, nav, H, luoghi, visto, memoria, caso = Math.ra
     for (let giro = 0; giro < 5; giro++) {
       let x = R() * possibili.reduce((a, p) => a + p[1], 0), tipo = possibili[0][0]; for (const [k, w] of possibili) if ((x -= w) <= 0) { tipo = k; break; }
       const buone = [];
-      for (let i = 0; i < 12 && buone.length < 5; i++) {
+      for (let i = 0; i < 8 && buone.length < 3; i++) {
         const s = attorno(pos, 20, raggio * (giro > 2 ? 2 : 1), m); if (!s) continue; const f = FAI[tipo](s, m); if (!f) continue; const parte = f.parte || s, q = misura(m, [parte, ...f.tappe]); if (!q || q.L > (c === 'auto' || c === 'moto' ? 6500 : c === 'bici' ? 3200 : m === 'gatto' ? 700 : 1900) || q.L < (m === 'gatto' ? 60 : 150)) continue;
         const v = voto(m, tipo, q); if (v < 0) continue; buone.push({ v, f, q, parte });
       }
@@ -134,7 +134,7 @@ export function creaSfide({ city, nav, H, luoghi, visto, memoria, caso = Math.ra
       const d = memoria.d, fatti = new Set(d.proposte.map(s => s.mezzo)), out = [], evita = [], resto = [...CLASSI.moto, ...CLASSI.bici, ...CLASSI.auto, 'quadri'].filter(m => !ho.includes(m) && !MEZZI[m].servizio), mescola = l => l.map(m => [R(), m]).sort((a, b) => a[0] - b[0]).map(q => q[1]);
       if (d.proposte.length > 12) d.proposte = d.proposte.slice(0, 12);   // partite salvate quando erano una per mezzo
       const quante = d.proposte.length < 8 ? int(8, 12) : 0, miei = mescola(['piedi', 'gatto', ...ho]), altri = mescola(resto), giro = []; while (miei.length || altri.length) giro.push(...miei.splice(0, 2), ...altri.splice(0, 1));
-      for (const m of giro) { if (d.proposte.length >= quante || !viva()) break; if (fatti.has(m)) continue; let s = null; for (let k = 0; k < 3 && !s; k++) { s = proponi(m, pos, k ? [] : evita.slice(-3)); await new Promise(r => setTimeout(r)); } if (!s) continue; s.prestito = s.classe !== 'piedi' && s.classe !== 'gatto' && !ho.includes(s.mezzo); out.push(s); evita.push(s.tipo); d.viste.push(s.id); d.proposte.push(s); pronta(s); }
+      for (const m of giro) { if (d.proposte.length >= quante || !viva()) break; if (fatti.has(m)) continue; let s = null; for (let k = 0; k < 3 && !s; k++) { s = proponi(m, pos, k ? [] : evita.slice(-3)); await new Promise(r => setTimeout(r, 20)); } if (!s) continue; s.prestito = s.classe !== 'piedi' && s.classe !== 'gatto' && !ho.includes(s.mezzo); out.push(s); evita.push(s.tipo); d.viste.push(s.id); d.proposte.push(s); pronta(s); }
       memoria.tocca(); return out;
     }
   };

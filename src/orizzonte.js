@@ -22,11 +22,16 @@ export function boschiAttorno({ NA, NR, raggi, suolo }, carta) {
 // tinte del suolo [estate, inverno]: bosco (sui Cimini castagni, cerri e faggi: d'inverno spogli), arbusti, prato, seminativo, abitato, nudo, acqua
 const TINTE = { 10: [[.055, .085, .035], [.105, .088, .068]], 20: [[.11, .12, .06], [.12, .11, .075]], 30: [[.20, .19, .09], [.10, .14, .055]], 40: [[.27, .23, .12], [.12, .14, .065]], 50: [[.25, .22, .19], [.24, .215, .19]], 60: [[.24, .22, .18], [.22, .2, .17]], 80: [[.06, .10, .13], [.07, .10, .13]], 90: [[.12, .15, .08], [.10, .12, .07]] };
 
-export function creaOrizzonte(D, mobile, H) {
+export function creaOrizzonte(D, mobile, H, fogli = null) {
   const { NA, NR, FA, raggi, y, fasce, suolo } = D, root = new THREE.Group(), pa = mobile ? 2 : 1, na = NA / pa; root.name = 'orizzonte';
+  const F = fogli?.length ? fogli.map(g => [g.x, g.z, g.x + (g.nx - 1) * g.p, g.z + (g.nz - 1) * g.p]) : null;
+  const distFogli = (x, z) => { if (!F) return Math.hypot(x, z) - 2600; let d = 1e9; for (const f of F) d = Math.min(d, Math.hypot(x - Math.max(f[0], Math.min(f[2], x)), z - Math.max(f[1], Math.min(f[3], z)))); return d; };
   const P = new Float32Array(na * NR * 3), E = new Float32Array(na * NR * 3), I = new Float32Array(na * NR * 3), B = [], N = new Float32Array(na * NR * 3), idx = [], q = (i, j) => y[i * NA + ((j % NA) + NA) % NA] / 10, u = new THREE.Vector3(), w = new THREE.Vector3();
   for (let i = 0; i < NR; i++) for (let j = 0; j < na; j++) {
-    const a = j * pa / NA * Math.PI * 2, r = raggi[i], k = (i * na + j) * 3, s = Math.sin(a), c = Math.cos(a), h = q(i, j * pa); P.set([s * r, h - (r < 2600 ? 9 : 0), -c * r], k);
+    const a = j * pa / NA * Math.PI * 2, r = raggi[i], k = (i * na + j) * 3, s = Math.sin(a), c = Math.cos(a), x = s * r, z = -c * r, h = q(i, j * pa);
+    // dentro i fogli rilevati (Viterbo, La Quercia, Bagnaia, Santa Barbara) la rete di sfondo sta sotto il suolo vero, risalendo dolcemente oltre il bordo: così non copre mai il panorama andando o tornando da Bagnaia
+    const df = distFogli(x, z), tGi = Math.max(0, Math.min(1, df / 380)), giu = 18 * (1 - tGi * tGi * (3 - 2 * tGi));
+    P.set([x, h - giu, z], k);
     const i0 = Math.max(0, i - 1), i1 = Math.min(NR - 1, i + 1), dr = (q(i1, j * pa) - q(i0, j * pa)) / (raggi[i1] - raggi[i0]), dt = (q(i, j * pa + pa) - q(i, j * pa - pa)) / (r * pa * 4 * Math.PI / NA); u.set(-dr * s - dt * c, 1, dr * c - dt * s).normalize(); N.set([u.x, u.y, u.z], k);
     B.push(suolo[i * NA + j * pa] === 10 ? 1 : 0); const t = TINTE[suolo[i * NA + j * pa]] || TINTE[30], v = .86 + .28 * (Math.sin(j * 12.9898 + i * 78.233) * 43758.5453 % 1 + 1) % 1; for (let e = 0; e < 3; e++) { E[k + e] = t[0][e] * v; I[k + e] = t[1][e] * v; }
     if (i) { const a0 = (i - 1) * na + j, a1 = (i - 1) * na + (j + 1) % na, b0 = i * na + j, b1 = i * na + (j + 1) % na; idx.push(a0, a1, b0, a1, b1, b0); }
