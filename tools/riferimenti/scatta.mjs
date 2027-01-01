@@ -12,6 +12,7 @@ const OUT = path.resolve(opt('--out', DEFAULT_OUT));
 const IDS = new Set(opt('--id', '').split(',').map(s => s.trim()).filter(Boolean));
 const VIA = opt('--via', '').trim();
 const SOLO_MANCANTI = args.includes('--solo-mancanti');
+const SOLO_CON_FOTO = args.includes('--solo-con-foto');
 const ORA = Number(opt('--ora', 15.5)) || 15.5;
 const URL_GIOCO = process.env.URL_GIOCO || 'http://localhost:5174/';
 
@@ -25,6 +26,7 @@ const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
 const target = manifest.scorci.filter(sc => {
   if (IDS.size && !IDS.has(sc.id)) return false;
   if (VIA && sc.slugVia !== VIA && sc.via.toLowerCase() !== VIA.toLowerCase()) return false;
+  if (SOLO_CON_FOTO && !sc.fileReale) return false;
   if (SOLO_MANCANTI && sc.fileGioco && fs.existsSync(path.join(OUT, sc.fileGioco))) return false;
   return true;
 });

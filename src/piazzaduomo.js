@@ -9,6 +9,8 @@ const DUOMO = { x: -468.5, z: 266.4, L: 9.8, sale: 1.98, n: 12, ped: .36, piano:
 const PAPI = { a: [-493.3, 228.4], b: [-463.6, 224.9], y: -1.1, scala: { x0: -469.5, x1: -462.4, z0: 231.6, z1: 241, n: 22 } };
 const CASA = { a: [-453.6, 284.9], b: [-463.1, 286], sale: 1.15 };
 const LOGGIA = { a: [-463.6, 224.9], b: [-450.7, 223.8] };
+/** Cipresso colonnare storico a destra della Loggia del Palazzo dei Papi (verificato da foto Commons Piazza San Lorenzo). */
+export const VERDE_DUOMO = [[-448.6, 224.5, 1, 1.9, 1.25]];
 
 /** Ingombri che la carta degli edifici non ha: scalinate e terrazzo non sono posto da passanti, soste o arrivi. */
 export const suScala = (x, z) => x > -468.6 && (x < -462.7 && z > 256.2 && z < 276.4 || x < -466.2 && z >= 276.4 && z < 282) || x > -469.9 && x < -462 && z > 224 && z < 241.3 || x > -463.4 && x < -453.4 && z > 282.4 && z < 286.2;
@@ -84,7 +86,12 @@ function loggia(K, H) { const { a, b } = LOGGIA, y = PAPI.y, u = dir(a, b), n = 
   for (let i = -1; i < k; i++) { const c = s0 + w * (i + 1), primo = i < 0, fine = i === k - 1; nastro(F, c, h, w - .07, .14, d0, d1, q, primo ? Math.PI / 2 : 0, fine ? Math.PI / 2 : Math.PI, primo || fine ? 8 : 16); }      // ogni semicerchio scavalca due campate: dove s'incrociano nasce l'arco acuto
   for (let i = 0; i < k; i++) { const c = s0 + w * (i + .5); for (const e of [-1, 1]) nastro(F, c + e * w * .22, h + .06, w * .2, .06, d0 + .08, d1 - .08, q, 0, Math.PI, 7); F.anello(c, h + w * 1.12, d1 - .06, .10, .2, .06, q, 1, 12); F.anello(c, h + w * 1.12, d0 + .06, .10, .2, .06, q, -1, 12); }
   const f = h + w + .10; F.box(B, s0 - .16, s1 + .16, f, f + .16, -.7, .02, p); F.box(B, s0 - .16, s1 + .16, f + .16, f + .98, -.7, -.06, p); for (let i = 0; i < 12; i++) { const s = s0 + (s1 - s0) * (i + .5) / 12; if (i % 2) F.stemma(s, f + .32, -.04, .3, q); else { F.palla(s, .0, f + .42, .15, q, { ks: 1.9, kd: .5 }); F.palla(s + .27, .02, f + .55, .1, q); for (const e of [-.2, -.08, .1, .22]) F.box(B, s + e - .025, s + e + .025, f + .26, f + .48, -.04, .04, q); } }
-  F.cornice(-L, s1 + .3, f + .98, .42, -.7, -.05, .3, p); F.box(B, -L, L, f + 1.4, f + 2.75, -.7, -.12, RUDE); for (let i = 0; i < 4; i++) F.stemma(-L + 2.2 + i * 3.1, f + 1.7, -.1, .32, p); F.cornice(-L, L, f + 2.75, .26, -.7, -.12, .14, p); }
+  F.cornice(-L, s1 + .3, f + .98, .42, -.7, -.05, .3, p); F.box(B, -L, L, f + 1.4, f + 2.75, -.7, -.12, RUDE); for (let i = 0; i < 4; i++) F.stemma(-L + 2.2 + i * 3.1, f + 1.7, -.1, .32, p); F.cornice(-L, L, f + 2.75, .26, -.7, -.12, .14, p);
+  // Fontana ottagonale del XV sec. all'interno della Loggia (visibile attraverso le arcatelle) + panchina in peperino al piede del cipresso a destra
+  F.tornio(0, -3.4, 0, [[1.15, 0], [1.15, .58], [.95, .62], [.35, .64], [.28, 1.55], [.42, 1.72], [.18, 2.05], [0, 2.28]], p, { n: 8 });
+  const gp = H(-448.6, 225.2) - y;
+  F.box(B, L + 1.1, L + 3.0, gp + .40, gp + .52, .45, .98, p);
+  for (const sx of [L + 1.35, L + 2.75]) F.box(B, sx - .14, sx + .14, gp - .1, gp + .40, .52, .92, RUDE); }
 /** Scalone del palazzo con parapetti, colonne in testa e ripiano davanti al portale; muro del cortile a sinistra. */
 function scalone(K, H, col, RAPIER) { const S = PAPI.scala, y = PAPI.y, cx = (S.x0 + S.x1) / 2, F = telaio(K, { x: cx, z: S.z0 }, EST, V(0, 0, 1), y, col, RAPIER), L = (S.x1 - S.x0) / 2, piede = Math.min(H(S.x0, S.z1), H(S.x1, S.z1), H(cx, S.z1)), alto = y - piede, h = alto / S.n, ped = (S.z1 - S.z0) / S.n, giu = -alto - 1.6, p = TR(1.02, 1, .99, .97), e = .42;
   gradini(F, -L + e, L - e, S.n, h, ped, 0, 0); const d0 = -6.75; F.box(B, -L, L, giu - 2.5, 0, d0, 0, RUDE); F.box(B, -L, L, -.02, .02, d0, .02, p); F.solido(-L, L, giu, 0, d0, 0);

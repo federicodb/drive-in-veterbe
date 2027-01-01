@@ -12,6 +12,7 @@ import { piante } from './palazzogatti.js';
 import { VERDE_MORTE } from './piazzamorte.js';
 import { VERDE_GESU } from './piazzagesu.js';
 import { VERDE_PONTE } from './pontedelduomo.js';
+import { VERDE_DUOMO } from './piazzaduomo.js';
 
 const SPECIE = ['latifoglia', 'cipresso', 'pino', 'olivo', 'cespuglio', 'leccio'], SEMPRE = 5;   // il leccio usa il modello della latifoglia ma non perde le foglie
 // colori d'autunno: tigli e noci gialli, platani e querce bruni, rossi rari
@@ -45,6 +46,7 @@ export function creaGiardini(gltf, city, H, time, mobile) {
   }
   for (const [x, z, y, k = .62] of city.vasi || []) { metti(x, z, 4, k * .58, 1.08); const c = celle.get(Math.floor(x / C) + ',' + Math.floor(z / C)); c.a[c.a.length - 1].y = y; }   // arbusti proporzionati dentro i vasi e fioriere
   if (city.carta) for (const [x, z, y, k] of [...VERDE_MORTE, ...VERDE_GESU, ...VERDE_PONTE]) { metti(x, z, 4, k * .82, 1.02); const c = celle.get(Math.floor(x / C) + ',' + Math.floor(z / C)); c.a[c.a.length - 1].y = H(x, z) + y; }   // fioriere di piazza della Morte, piazza del Gesù e ponte del Duomo
+  if (city.carta) for (const [x, z, k, r, h] of VERDE_DUOMO) metti(x, z, k, r, h);   // cipresso storico a destra della Loggia dei Papi
   if (city.carta) for (const [x, z, y, k, s, h] of piante(H)) { metti(x, z, k, s, h); const c = celle.get(Math.floor(x / C) + ',' + Math.floor(z / C)); c.a[c.a.length - 1].y = y; }   // palazzo Gatti: le piante nate sulla sommità e i vasi del rientro
   if (city.carta) for (const [x, y, z, r, k, h, tinta] of verdeLandmark()) { metti(x, z, k, r, h); const c = celle.get(Math.floor(x / C) + ',' + Math.floor(z / C)), t = c.a[c.a.length - 1]; t.y = y; t.tinta = tinta; }   // edera, olivi e fioriere viste nelle foto
   // dehors del centro: cespugli nelle fioriere del bordo (il cassone lo disegna leggeri.js)
