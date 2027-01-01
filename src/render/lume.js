@@ -25,7 +25,7 @@ export const LUME_GLSL = `
   if(uFari[0].w>0.){vec3 fd=vec3(0.);float fw=0.;
    for(int i=0;i<${NFARI};i++){vec4 a=uFari[i*2],b=uFari[i*2+1];if(a.w<=0.)break;vec3 q=wp-a.xyz;float av=dot(q.xz,b.xy);if(av<.15||av>b.z+1.)continue;
     float an=(q.x*b.y-q.z*b.x)/av,el=q.y/av-b.w;                                   // anabbagliante: ventaglio largo, taglio netto poco sotto l'orizzonte
-    float E=a.w*(exp(-an*an*9.)+.18*exp(-an*an*1.6))*mix(.035,1.,smoothstep(.006,-.022,el))*mix(.10,1.,smoothstep(-.30,-.035,el))/(dot(q,q)+2.)*smoothstep(b.z+1.,b.z-.5,av)*smoothstep(46.,30.,av);
+    float E=a.w*(exp(-an*an*8.)+.22*exp(-an*an*1.4))*mix(.04,1.,smoothstep(.010,-.022,el))*mix(.12,1.,smoothstep(-.34,-.035,el))/pow(dot(q,q)+3.2,.88)*smoothstep(b.z+1.5,b.z-.5,av)*smoothstep(78.,52.,av);
     fw+=E;fd-=normalize(q)*E;}
    if(fw>.0005){IncidentLight faro;faro.visible=true;faro.color=vec3(1.,.93,.80)*fw;faro.direction=normalize((viewMatrix*vec4(fd,0.)).xyz);RE_Direct(faro,geometryPosition,geometryNormal,geometryViewDir,geometryClearcoatNormal,material,reflectedLight);}}
   vec2 mq=wp.xz+wn.xz*.55,ml=(mq-uLume.xy)/uLume.z,mc=(mq-uLumeC.xy)/uLumeC.z;float mb=uLumeA.w*(1.-smoothstep(.38,.49,max(abs(ml.x),abs(ml.y))));vec4 lm=vec4(0.);

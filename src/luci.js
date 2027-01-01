@@ -47,12 +47,12 @@ export function creaLampioni(city) {
 /** Anabbaglianti di chi circola: i più vicini illuminano davvero strada, muri e persone; il fascio si ferma alla prima casa. */
 export function creaFari({ city, traffico, mobile }) {
   const N = mobile ? 3 : NFARI, scelti = []; let giro = 0;
-  const arriva = (x, z, s, c) => { let d = 1; while (d < 46 && !city.solidAt(x + s * d, z + c * d)) d += 1; return d + .8; };
+  const arriva = (x, z, s, c) => { let d = 1; while (d < 78 && !city.solidAt(x + s * d, z + c * d)) d += 1; return d + .8; };
   return (px, pz, cam, buio) => {
     if (buio < .02) { uFari[3] = 0; return; }
-    if (giro++ % 5 === 0) { const e = cam.matrixWorld.elements, fx = -e[8], fz = -e[10]; scelti.length = 0; for (const c of traffico.auto) { if (!c.via || c.v.hidden) continue; const v = c.v, s = Math.sin(v.yaw), k = Math.cos(v.yaw), a = v.x + s * 14 - px, b = v.z + k * 14 - pz, d = Math.hypot(a, b); if (d < 75) scelti.push([d + (a * fx + b * fz < -8 ? 40 : 0), c]); } scelti.sort((a, b) => a[0] - b[0]); scelti.length = Math.min(scelti.length, N);
+    if (giro++ % 5 === 0) { const e = cam.matrixWorld.elements, fx = -e[8], fz = -e[10]; scelti.length = 0; for (const c of traffico.auto) { if (!c.via || c.v.hidden) continue; const v = c.v, s = Math.sin(v.yaw), k = Math.cos(v.yaw), a = v.x + s * 18 - px, b = v.z + k * 18 - pz, d = Math.hypot(a, b); if (d < 105) scelti.push([d + (a * fx + b * fz < -8 ? 40 : 0), c]); } scelti.sort((a, b) => a[0] - b[0]); scelti.length = Math.min(scelti.length, N);
       for (const q of scelti) { const c = q[1], v = c.v; c.luce = arriva(v.x + Math.sin(v.yaw) * c.S_.L / 2, v.z + Math.cos(v.yaw) * c.S_.L / 2, Math.sin(v.yaw), Math.cos(v.yaw)); } }
-    let i = 0; for (const [, c] of scelti) { if (!c.via) continue; const v = c.v, s = Math.sin(v.yaw), k = Math.cos(v.yaw), l = c.S_.L / 2 - .1, o = i * 8; uFari[o] = v.x + s * l; uFari[o + 1] = v.y + (c.S_.H > 2 ? .85 : .66); uFari[o + 2] = v.z + k * l; c.acceso = Math.min(1, (c.acceso || 0) + .06); uFari[o + 3] = buio * (c.S_.uno || c.S_.fermo ? 60 : 120) * c.acceso; uFari[o + 4] = s; uFari[o + 5] = k; c.lung = (c.lung || c.luce) + (c.luce - (c.lung || c.luce)) * .2; uFari[o + 6] = c.lung; uFari[o + 7] = Math.tan(v.pitch || 0); i++; }
+    let i = 0; for (const [, c] of scelti) { if (!c.via) continue; const v = c.v, s = Math.sin(v.yaw), k = Math.cos(v.yaw), l = c.S_.L / 2 - .1, o = i * 8; uFari[o] = v.x + s * l; uFari[o + 1] = v.y + (c.S_.H > 2 ? .85 : .66); uFari[o + 2] = v.z + k * l; c.acceso = Math.min(1, (c.acceso || 0) + .06); uFari[o + 3] = buio * (c.S_.uno || c.S_.fermo ? 95 : 185) * c.acceso; uFari[o + 4] = s; uFari[o + 5] = k; c.lung = (c.lung || c.luce) + (c.luce - (c.lung || c.luce)) * .2; uFari[o + 6] = c.lung; uFari[o + 7] = Math.tan(v.pitch || 0); i++; }
     for (const c of traffico.auto) if (c.acceso && !scelti.some(q => q[1] === c)) c.acceso = 0;
     if (i < NFARI) uFari[i * 8 + 3] = 0;
   };

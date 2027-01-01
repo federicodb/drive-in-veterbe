@@ -2180,37 +2180,38 @@ export async function start(data) {
       const s = day.spot;
       const beam = day.beam;
       const hasLight = mode === 'auto' || mode === 'moto' || mode === 'bici' || mode === 'drone' && drone.S.quota < 30;
-      const L = hasLight ? day.dark * (mode === 'auto' ? 80 : mode === 'moto' ? 72 : mode === 'drone' ? 110 : 58) : 0;
+      const L = hasLight ? day.dark * (mode === 'auto' ? 155 : mode === 'moto' ? 135 : mode === 'drone' ? 135 : 95) : 0;
       s.intensity = L; if (riflesso) riflesso.visible = false;
-      auto.A.m.lamp.emissiveIntensity = mode === 'auto' ? .6 + day.dark * 3 : .3;
-      bici.E.faro.material.emissiveIntensity = mode === 'bici' ? .5 + day.dark * 2.5 : .3;
-      moto.M.lamp.emissiveIntensity = mode === 'moto' ? .8 + day.dark * 3 : .3;
+      auto.A.m.lamp.emissiveIntensity = mode === 'auto' ? .7 + day.dark * 4.2 : .3;
+      bici.E.faro.material.emissiveIntensity = mode === 'bici' ? .6 + day.dark * 3.4 : .3;
+      moto.M.lamp.emissiveIntensity = mode === 'moto' ? .9 + day.dark * 4.2 : .3;
 
       if (hasLight && day.dark > 0.05) {
         if (mode === 'auto') {
           const f = V(0, 0, 1).applyQuaternion(auto.A.G.quaternion);
-          s.position.copy(auto.A.G.position).addScaledVector(f, auto.mis.L / 2 - .04); s.position.y += .28;
-          s.target.position.copy(s.position).addScaledVector(f, 12); s.target.position.y -= 1.0;
+          s.position.copy(auto.A.G.position).addScaledVector(f, auto.mis.L / 2 - .04); s.position.y += .34;
+          s.target.position.copy(s.position).addScaledVector(f, 26); s.target.position.y -= 0.75;
           beam.visible = true;
           beam.position.copy(s.position);
           beam.lookAt(s.target.position);
-          day.beamMat.uniforms.uOp.value = day.dark;
+          day.beamMat.uniforms.uOp.value = day.dark * 0.85;
+          abbaglio(s.position, f, day.dark, 0.25);
         } else if (mode === 'drone') {
-          const f = V(Math.sin(drone.heading), 0, Math.cos(drone.heading)); s.position.copy(drone.pos).addScaledVector(f, 1.3); s.position.y += .6; s.target.position.copy(s.position).addScaledVector(f, 12); s.target.position.y -= 9; beam.visible = false;
+          const f = V(Math.sin(drone.heading), 0, Math.cos(drone.heading)); s.position.copy(drone.pos).addScaledVector(f, 1.3); s.position.y += .6; s.target.position.copy(s.position).addScaledVector(f, 14); s.target.position.y -= 9; beam.visible = false;
         } else if (mode === 'moto') {
           const f = V(0, 0, 1).applyQuaternion(moto.M.G.quaternion);
-          s.position.copy(moto.M.G.position).addScaledVector(f, 0.85); s.position.y += .82;
-          s.target.position.copy(s.position).addScaledVector(f, 13); s.target.position.y -= 1.0;
+          s.position.copy(moto.M.G.position).addScaledVector(f, 0.85); s.position.y += .84;
+          s.target.position.copy(s.position).addScaledVector(f, 24); s.target.position.y -= 0.72;
           // in impennata il fascio non trova più la strada: nell'aria pulita non si vede, resta il faro che abbaglia chi lo guarda
           const su = cl(1 - (f.y - .07) / .38, 0, 1); s.intensity *= .06 + .94 * su * su; beam.visible = su > .02;
           beam.position.copy(s.position);
           beam.lookAt(s.target.position);
-          day.beamMat.uniforms.uOp.value = day.dark * 0.9 * su * su;
-          abbaglio(s.position, f, day.dark, 1 - su);
+          day.beamMat.uniforms.uOp.value = day.dark * 0.85 * su * su;
+          abbaglio(s.position, f, day.dark, Math.max(0.25, 1 - su));
         } else {
           // il faro sta sul manubrio, davanti a chi pedala, e gira con lo sterzo
           { const e = bici.E.faro; e.updateWorldMatrix(true, false); e.getWorldPosition(s.position); e.getWorldDirection(tmpF); s.position.addScaledVector(tmpF, .06); }
-          { const su = cl(1 - (tmpF.y - .07) / .38, 0, 1); s.intensity *= .06 + .94 * su * su; } s.target.position.copy(s.position).addScaledVector(tmpF, 10); s.target.position.y -= 1;
+          { const su = cl(1 - (tmpF.y - .07) / .38, 0, 1); s.intensity *= .06 + .94 * su * su; } s.target.position.copy(s.position).addScaledVector(tmpF, 18); s.target.position.y -= .82;
           beam.visible = false;
         }
       } else {

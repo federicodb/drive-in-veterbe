@@ -157,6 +157,8 @@ export const finishMaterial = () => mk({ ...base(), tIn: { value: null }, uPx: {
   void main(){
     vec2 u=vUv;if(uDash>.5){vec2 q=(u-.5)*vec2(uAsp,1.);float r=dot(q,q)/(.25*(uAsp*uAsp+1.));u=.5+(u-.5)*(.82+.18*r);}
     vec2 dir=u-.5;float ca=(uDash*.0012)*smoothstep(.25,.78,length(dir));vec3 c=fxaa(u);
+    // Lens glare anamorfico sottile sui fari e sulle luci intense (zero effetto sulle superfici normali)
+    {vec3 gl=vec3(0.);for(int i=-2;i<=2;i++){if(i==0)continue;float fi=float(i),w=1./(abs(fi)+.6);vec3 s=texture2D(tIn,clamp(u+vec2(fi*uPx.x*7.5,0.),vec2(.001),vec2(.999))).rgb;float hi=smoothstep(.84,1.0,L(s));gl+=s*hi*w;}c+=gl*vec3(.92,.96,1.08)*.055;}
     if(ca>.00005){c.r=texture2D(tIn,u+dir*ca).r;c.b=texture2D(tIn,u-dir*ca).b;}
     if(uSpeed>.01){                                                          // oltre i 200 all'ora: ai margini l'immagine si stira dal punto di fuga e i colori si separano appena; il centro, dove si guida, resta nitido
       float r=smoothstep(.22,.72,length(dir*vec2(1.,.82))),k=uSpeed*r;if(k>.003){float j=ign(gl_FragCoord.xy);vec3 s=vec3(0.),q=s;for(int i=0;i<7;i++){float t=(float(i)+j)/7.;vec3 h=vec3(.8+.4*t,1.,1.2-.4*t);s+=texture2D(tIn,u-dir*t*.085*k).rgb*h;q+=h;}c=mix(c,s/q,min(1.,k*3.));}}
