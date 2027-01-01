@@ -54,13 +54,7 @@ export function fontanaGesu(K, H, col, RAPIER) { const { x, z } = FONTANA, g = H
     for (const e of [-.62, .62]) K.box(B, V(px + w.x * e, y + .19, pz + w.z * e), w, n_, .13, .20, .20, TR(.68));
     col(RAPIER.ColliderDesc.cuboid(.92, .25, .25).setTranslation(px, y + .25, pz).setRotation(new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), -an)));
   }
-  // 3) Dissuasori / paracarri cilindrici in peperino sul bordo pedonale
-  for (const [dx, dz] of [[-269.2, 223.8], [-263.5, 226.4], [-256.8, 229.2], [-249.5, 232.0], [-235.5, 211.0], [-236.5, 219.5]]) {
-    const y = H(dx, dz), T = telaio(K, { x: dx, z: dz }, V(1, 0, 0), V(0, 0, 1), y);
-    T.tornio(0, 0, -.04, [[.14, 0], [.135, .58], [.11, .66], [.06, .71], [0, .73]], TR(.78), { n: 12 });
-    col(RAPIER.ColliderDesc.cylinder(.36, .15).setTranslation(dx, y + .36, dz));
-  }
-  // 4) Vasi in terracotta torniti con terra scura (le piante 3D arrivano da VERDE_GESU in giardini.js)
+  // 3) Vasi in terracotta torniti aderenti ai muri/locali (mai su sede stradale; le piante 3D arrivano da VERDE_GESU in giardini.js)
   for (const [vx, vz] of VASI_GESU) {
     const y = H(vx, vz), T = telaio(K, { x: vx, z: vz }, V(1, 0, 0), V(0, 0, 1), y);
     T.tornio(0, 0, -.02, [[.18, 0], [.22, .12], [.29, .34], [.32, .45], [.28, .48], [.25, .44]], COTTO, { n: 14, m: 'plaster' });
