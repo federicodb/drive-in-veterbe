@@ -22,7 +22,19 @@ export function creaSoste({ city, world, RAPIER, fix, fleet }) {
     if (dyLat > .24 || dyLon > .42) return false; // mai su scarpate o pendii ripidi
     return true;
   };
-  const righe = (city.carta?.soste || []).filter(suTerrenoBuono), C = 12, G = new Map(), k_ = (x, z) => Math.floor(x / C) + ',' + Math.floor(z / C);
+  // Stalli reali extra su Piazza della Trinità / Via San Giovanni Decollato (parcheggio del centro sempre attivo giorno e notte)
+  const SOSTE_TRINITA = [
+    // Fila nord-est davanti ai palazzi (a pettine verso il centro piazza)
+    [-438.5, -135.2, 2.35, 1], [-435.7, -137.4, 2.35, 1], [-432.9, -139.6, 2.35, 1], [-430.1, -141.8, 2.35, 1],
+    [-427.3, -144.0, 2.35, 1], [-424.6, -146.3, 2.35, 1], [-422.2, -149.0, 2.45, 1],
+    // Fila centrale sul lato dell'aiuola alberata (fuori corsia di transito)
+    [-445.2, -139.5, 2.30, 1], [-442.4, -141.8, 2.30, 1], [-437.2, -144.5, 2.30, 1], [-434.4, -146.8, 2.30, 1],
+    [-431.8, -149.8, 2.35, 1], [-428.8, -152.2, 2.35, 1],
+    // Lato chiesa / ingresso nord-ovest
+    [-449.5, -138.2, 2.25, 1], [-446.8, -134.8, 2.25, 1], [-443.8, -131.8, 2.25, 1],
+  ].filter(s => !city.solidAt?.(s[0], s[1]) && suTerrenoBuono(s));
+  const baseSoste = (city.carta?.soste || []).filter(suTerrenoBuono);
+  const righe = [...baseSoste, ...SOSTE_TRINITA.filter(s => !baseSoste.some(b => Math.hypot(b[0] - s[0], b[1] - s[1]) < 2.2))], C = 12, G = new Map(), k_ = (x, z) => Math.floor(x / C) + ',' + Math.floor(z / C);
   righe.forEach((s, i) => { const k = k_(s[0], s[1]); (G.get(k) || G.set(k, []).get(k)).push(i); });
   const vicini = (x, z) => { const o = [], a = Math.floor(x / C), b = Math.floor(z / C); for (let i = a - 1; i <= a + 1; i++) for (let j = b - 1; j <= b + 1; j++) o.push(...G.get(i + ',' + j) || []); return o; };
   const posti = righe.map((s, i) => { const [x, z, a] = s, tipo = s[3] & 3, giallo = s[3] & 8; let L = 5.4, W = 2.6; const sn = Math.sin(a), cs = Math.cos(a);
@@ -32,8 +44,14 @@ export function creaSoste({ city, world, RAPIER, fix, fleet }) {
     let bordo = null; if (par && r) { const l = Math.hypot(x - r.x, z - r.z) || 1, u = [(x - r.x) / l, (z - r.z) / l], ok = d => city.pub?.(x + u[0] * d, z + u[1] * d) === 2 && !city.solidAt(x + u[0] * d, z + u[1] * d) && !city.solidAt(x + u[0] * d + sn * 2, z + u[1] * d + cs * 2) && !city.solidAt(x + u[0] * d - sn * 2, z + u[1] * d - cs * 2); if (r.d > 1.5 && ok(1.5) && ok(2.4)) bordo = u; }
     return { i, s, x, z, a, bordo, tipo, giallo, L, W, par, v, stretta: !!tipo && (via?.w || 9) < 5.5, durata: 1.5 + 9 * (caso(i, 1) ** 1.6), fase: caso(i, 2) * 12, due: tipo && i % 13 === 7, m: [], turno: null, c: null }; });
 
-  /** Quanti posti sono presi: di notte chi abita, di giorno il ricambio di negozi e uffici (STIMATO, sempre fra il 60 e il 90% come chiesto da chi ci vive). */
-  const pieno = (h, q) => { const notte = h >= 20.5 || h < 7, punta = h > 9 && h < 12.8 || h > 16.3 && h < 19.5; if (q.giallo) return .3; return Math.max(.6, Math.min(.92, (q.tipo ? notte ? .9 : punta ? .92 : .84 : notte ? .88 : punta ? .88 : .78) + (caso(q.i, 3) - .5) * .16)); };
+  /** Quanti posti sono presi: di notte chi abita, di giorno il ricambio di negozi e uffici (sempre vivi giorno e notte; Piazza della Trinità quasi sempre piena). */
+  const inTrinita = q => q.x > -465 && q.x < -415 && q.z > -172 && q.z < -125;
+  const pieno = (h, q) => {
+    if (inTrinita(q)) return .93; // Piazza della Trinità / San Giovanni Decollato: sempre piena di auto parcheggiate giorno e notte
+    const notte = h >= 20.5 || h < 7, punta = h > 9 && h < 12.8 || h > 16.3 && h < 19.5;
+    if (q.giallo) return .3;
+    return Math.max(.68, Math.min(.94, (q.tipo ? notte ? .92 : punta ? .94 : .88 : notte ? .90 : punta ? .90 : .82) + (caso(q.i, 3) - .5) * .14));
+  };
   const colliders = [], liberi = [];
   function solido(c, fermo) { // ingombro solo per i mezzi vicini a chi gioca
     const n = STYLES[c.style], h = (n.H - .1) / 2; let k = liberi.pop(); if (!k) { k = world.createCollider(RAPIER.ColliderDesc.cuboid(1, 1, 1).setFriction(.5), fix); colliders.push(k); }

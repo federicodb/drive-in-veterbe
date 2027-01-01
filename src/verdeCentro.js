@@ -20,6 +20,14 @@ export const VERDE_CARLETTI = [
   [95.2, 376.0, 1, 1.05, 1.30], [78.0, 388.0, 3, 1.20, 1.05], [94.5, 398.5, 4, .85, 1.12],
 ];
 
+// Alberi reali di Piazza della Trinità / San Giovanni Decollato (oltre all'albero sull'aiuola centrale,
+// il piazzale alberato davanti a Osteria Tanta Robba e alla Chiesa della Santissima Trinità)
+export const VERDE_TRINITA = [
+  [-431.5, -138.0, 5, 2.25, 1.04], [-425.0, -144.5, 5, 2.10, 1.02],
+  [-448.0, -135.5, 0, 2.15, 1.02], [-436.0, -134.0, 5, 2.00, 1.05],
+  [-429.5, -149.0, 0, 2.20, 1.00],
+];
+
 /**
  * Costruisce vasi in terracotta torniti aderenti alle facciate lungo Via Tommaso Carletti e i vicoli del centro storico,
  * e popola city.vasi + city.verdeCentro (rampicanti edera/gelsomino + arbusti in vaso) che giardini.js renderizza

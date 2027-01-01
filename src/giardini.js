@@ -14,7 +14,7 @@ import { VERDE_GESU } from './piazzagesu.js';
 import { VERDE_PONTE, CIPRESSI_PONTE } from './pontedelduomo.js';
 import { VERDE_DUOMO } from './piazzaduomo.js';
 import { VERDE_PERIFERIA } from './periferia.js';
-import { VERDE_CARLETTI } from './verdeCentro.js';
+import { VERDE_CARLETTI, VERDE_TRINITA } from './verdeCentro.js';
 
 const SPECIE = ['latifoglia', 'cipresso', 'pino', 'olivo', 'cespuglio', 'leccio'], SEMPRE = 5;   // il leccio usa il modello della latifoglia ma non perde le foglie
 // colori d'autunno: tigli e noci gialli, platani e querce bruni, rossi rari
@@ -55,7 +55,7 @@ export function creaGiardini(gltf, city, H, time, mobile) {
   for (const [x, z, y, k = .62] of city.vasi || []) { metti(x, z, 4, k * .58, 1.08); const c = celle.get(Math.floor(x / C) + ',' + Math.floor(z / C)); c.a[c.a.length - 1].y = y; }   // arbusti proporzionati dentro i vasi e fioriere
   if (city.carta) for (const [x, z, y, k] of [...VERDE_MORTE, ...VERDE_GESU, ...VERDE_PONTE]) { metti(x, z, 4, k * .82, 1.02); const c = celle.get(Math.floor(x / C) + ',' + Math.floor(z / C)); c.a[c.a.length - 1].y = H(x, z) + y; }   // fioriere di piazza della Morte, piazza del Gesù e ponte del Duomo
   if (city.carta) for (const [x, z, k, r, h] of [...VERDE_DUOMO, ...CIPRESSI_PONTE, ...VERDE_PERIFERIA]) metti(x, z, k, r, h);   // cipresso della Loggia dei Papi + cipressi Ponte del Duomo + cipressi/pini San Lazzaro, Cassia Nord e Viale Trieste
-  if (city.carta) for (const [x, z, k, r, h] of VERDE_CARLETTI) if (!city.solidAt?.(x, z)) metti(x, z, k, r, h);   // verde reale lungo Via Tommaso Carletti (muretto curva sud e giardini retrostanti)
+  if (city.carta) for (const [x, z, k, r, h] of [...VERDE_CARLETTI, ...VERDE_TRINITA]) if (!city.solidAt?.(x, z)) metti(x, z, k, r, h);   // verde reale lungo Via Tommaso Carletti e Piazza della Trinità / San Giovanni Decollato
   if (city.carta) for (const [x, y, z, r, k, h, tinta] of city.verdeCentro || []) { metti(x, z, k, r, h); const c = celle.get(Math.floor(x / C) + ',' + Math.floor(z / C)), t = c.a[c.a.length - 1]; t.y = y; if (tinta) t.tinta = tinta; }   // vasi in terracotta e rampicanti (edera/gelsomino) di Via Carletti e del centro storico
   if (city.carta) for (const [x, z, y, k, s, h] of piante(H)) { metti(x, z, k, s, h); const c = celle.get(Math.floor(x / C) + ',' + Math.floor(z / C)); c.a[c.a.length - 1].y = y; }   // palazzo Gatti: le piante nate sulla sommità e i vasi del rientro
   if (city.carta) for (const [x, y, z, r, k, h, tinta] of verdeLandmark()) { metti(x, z, k, r, h); const c = celle.get(Math.floor(x / C) + ',' + Math.floor(z / C)), t = c.a[c.a.length - 1]; t.y = y; t.tinta = tinta; }   // edera, olivi e fioriere viste nelle foto
