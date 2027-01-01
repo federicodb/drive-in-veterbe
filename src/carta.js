@@ -148,7 +148,8 @@ export function colliderSuolo(carta, RAPIER, world, fix) { for (const g of carta
  *  i cortili privati restano come rilevati. Quello del liceo di via della Verità è asfaltato (foto). */
 function piazzeLastricate(carta) {
   // via le ringhiere che non ci sono (immagini di ottobre 2025): tavolini di piazza delle Erbe; il muro di via Macel Maggiore e quello d'edera di San Carluccio sono modellati (landmark_sancarluccio.py)
-  const via = (m, a, b, c, d) => m.p.every(([x, z]) => x > a && x < c && z > b && z < d); carta.muri = carta.muri.filter(m => !(m.k !== 'S' && (via(m, -84.5, 1.5, -72.5, 12.5) || via(m, -242.5, 331, -238.5, 345.5) || via(m, -243, 361, -234.5, 364))));
+  const via = (m, a, b, c, d) => m.p.every(([x, z]) => x > a && x < c && z > b && z < d);
+  carta.muri = carta.muri.filter(m => !(m.k !== 'S' && (via(m, -84.5, 1.5, -72.5, 12.5) || via(m, -242.5, 331, -238.5, 345.5) || via(m, -243, 361, -234.5, 364))) && !((m.k === 'B' || m.k === 'S' || m.k === 'M') && via(m, -332, 628, -303, 689)));
   const tagli = new Map(), ingombro = r => { let q = tagli.get(r); if (!q) { q = [1e9, 1e9, -1e9, -1e9]; for (const [x, z] of r) { if (x < q[0]) q[0] = x; if (z < q[1]) q[1] = z; if (x > q[2]) q[2] = x; if (z > q[3]) q[3] = z; } tagli.set(r, q); } return q; };
   const dentro = (x, z, r) => { const q = ingombro(r); if (x < q[0] || z < q[1] || x > q[2] || z > q[3]) return false; let d = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const a = r[i], b = r[j]; if ((a[1] > z) !== (b[1] > z) && x < (b[0] - a[0]) * (z - a[1]) / (b[1] - a[1]) + a[0]) d = !d; } return d; };
   const pub = carta.pub.map(p => { let a = 1e9, b = 1e9, c = -1e9, d = -1e9; for (const [x, z] of p[0]) { a = Math.min(a, x); b = Math.min(b, z); c = Math.max(c, x); d = Math.max(d, z); } return { p, a, b, c, d }; });
