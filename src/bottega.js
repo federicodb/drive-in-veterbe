@@ -1,7 +1,7 @@
 // Soldi e botteghe: si guadagna con le sfide, si spende dove si è davvero, davanti alla porta. Nessuna animazione: un foglio con voci e prezzi.
 // Prezzi STIMATI su quelli correnti. L'officina Bannella elabora i mezzi a due ruote (conti in officina.js).
 import { MEZZI, ABITI } from './catalogo.js';
-import { CON_ADAS, ELABORABILI, componenti, elaborato, numeri } from './officina.js';
+import { CON_ADAS, ELABORABILI, ELABORABILI_AUTO, componenti, elaborato, numeri } from './officina.js';
 const $ = i => document.getElementById(i), el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
 export const euro = n => (Number.isInteger(n) ? String(n) : n.toFixed(2).replace('.', ',')) + ' €';
 export const PAGA = { oro: 1000, argento: 500, bronzo: 200 };
@@ -52,30 +52,43 @@ export function creaBottega(g) {
     for (const q of L) l.append(riga(MEZZI[q].nome, MEZZI[q].nota, MEZZI[q].prezzo, '', () => { if (!paga(MEZZI[q].prezzo, a.n)) return; d().sbloccati.push(q); g.memoria.scrivi(); g.scegli(q); officina(a, id); esito(MEZZI[q].nome + ' è tua: la trovi fra ' + (MEZZI[q].classe === 'moto' ? 'le moto (tasto 2)' : 'le auto (tasto 4)')); })); return [l];
   }
 
-  // ---- officina: si sceglie il mezzo, si concordano i pezzi, si vede il preventivo, si paga tutto insieme
+  // ---- officina: Bannella (due ruote) o Mac O' Torso — Tuning & Detailing (auto)
   function officina(a, id, scelti = {}) {
-    const miei = ELABORABILI.filter(g.partita().ha); id ||= miei.includes(g.inUso()) ? g.inUso() : miei[0]; const fatti = d().modifiche[id] || {}, C = componenti(id), dopo = { ...fatti, ...scelti }, T0 = elaborato(id, fatti), T1 = elaborato(id, dopo);
+    const isAuto = a.g === 'tuning';
+    const miei = (isAuto ? ELABORABILI_AUTO : ELABORABILI).filter(g.partita().ha);
+    id ||= miei.includes(g.inUso()) ? g.inUso() : miei[0];
+    const fatti = d().modifiche[id] || {}, C = componenti(id), dopo = { ...fatti, ...scelti }, T0 = elaborato(id, fatti), T1 = elaborato(id, dopo);
     const mezzi = el('div', 'bt-mezzi'); for (const q of miei) { const b = el('button', 'fin', MEZZI[q].nome); b.setAttribute('aria-pressed', q === id); b.onclick = () => { esito(''); officina(a, q); }; mezzi.append(b); }
     // numeri veri, gli stessi della guida: si legge quanto cambia prima di pagare
     const base = MEZZI[id], km = numeri(base).meta, n0 = numeri(T0, km), n1 = numeri(T1, km), sec = v => v.toFixed(1).replace('.', ',') + ' s', m = v => v.toFixed(v < 9.95 ? 1 : 0).replace('.', ',') + ' m', dl = el('dl', 'bt-conto');
-    for (const [n, x, y] of [['Velocità in piano', n0.punta + ' km/h', n1.punta + ' km/h'], ['Da 0 a ' + km + ' all’ora', sec(n0.scatto), sec(n1.scatto)], ['Frenata da ' + km, m(n0.freno), m(n1.freno)], ['Agilità', Math.round(100 * T0.sterzo / base.sterzo) + '%', Math.round(100 * T1.sterzo / base.sterzo) + '%']]) { const r = el('div'), dd = el('dd', '', x); if (y !== x) dd.append(' → ', el('b', '', y)); r.append(el('dt', '', n), dd); dl.append(r); }
+    const agil0 = isAuto ? Math.round(100 * (T0.presa || 1) / (base.presa || 1)) : Math.round(100 * T0.sterzo / base.sterzo);
+    const agil1 = isAuto ? Math.round(100 * (T1.presa || 1) / (base.presa || 1)) : Math.round(100 * T1.sterzo / base.sterzo);
+    for (const [n, x, y] of [['Velocità in piano', n0.punta + ' km/h', n1.punta + ' km/h'], ['Da 0 a ' + km + ' all’ora', sec(n0.scatto), sec(n1.scatto)], ['Frenata da ' + km, m(n0.freno), m(n1.freno)], [isAuto ? 'Tenuta & Assetto' : 'Agilità', agil0 + '%', agil1 + '%']]) { const r = el('div'), dd = el('dd', '', x); if (y !== x) dd.append(' → ', el('b', '', y)); r.append(el('dt', '', n), dd); dl.append(r); }
     const l = el('ul', 'bt-pezzi'); let tot = 0;
     for (const c of C) {
       const ora = fatti[c.id] || 0, e = el('li'), t = el('div'), w = el('div', 'bt-livelli'); t.append(el('strong', '', c.nome), el('small', '', c.serve[0].toUpperCase() + c.serve.slice(1))); if (scelti[c.id]) tot += c.livelli[scelti[c.id] - 1].prezzo;
       c.livelli.forEach((q, i) => { const n = i + 1, b = el('button', 'fin'); b.append(el('span', '', q.nome), el('small', '', n === ora ? 'Montato' : n < ora ? 'Superato' : euro(q.prezzo))); b.disabled = n <= ora; b.setAttribute('aria-pressed', scelti[c.id] === n || n === ora && !scelti[c.id]); b.onclick = () => { const s = { ...scelti }; if (s[c.id] === n) delete s[c.id]; else s[c.id] = n; esito(''); officina(a, id, s); }; w.append(b); }); e.append(t, w); l.append(e); }
     const p = el('div', 'bt-preventivo'), b = el('button', 'bt', 'Fai il lavoro'), manca = tot - d().soldi; p.append(el('span', '', !tot ? 'Scegli i pezzi da montare' : 'Preventivo ' + euro(tot) + (manca > 0 ? ': ti mancano ' + euro(Math.ceil(manca)) : '')), b); b.disabled = !tot || manca > 0;
     b.onclick = () => { if (!paga(tot, a.n)) return; d().modifiche[id] = dopo; g.memoria.scrivi(); g.rimonta(id); officina(a, id); esito('Lavoro finito: ' + MEZZI[id].nome.toLowerCase() + ', ora ' + n1.punta + ' km/h e ' + sec(n1.scatto) + ' da 0 a ' + km); };
-    const su = corpo.scrollTop, gira = corpo.parentElement.scrollTop; corpo.replaceChildren(...vendita(a, id), mezzi, dl, l, p); corpo.scrollTop = su; corpo.parentElement.scrollTop = gira;
+    const topExtra = isAuto ? (() => {
+      const ul = el('ul', 'bt-lista');
+      const q = g.danno()?.totale || 0;
+      ul.append(riga('Detailing & Lucidatura completa', 'Elimina bozzi, graffi e riporta la carrozzeria come nuova da salone', 25, q > .002 ? '' : 'Già perfetta', () => { if (!paga(25, a.n)) return; g.ripara(); officina(a, id); esito('Detailing completato: carrozzeria a specchio!'); }));
+      return [ul];
+    })() : vendita(a, id);
+    const su = corpo.scrollTop, gira = corpo.parentElement.scrollTop; corpo.replaceChildren(...topExtra, mezzi, dl, l, p); corpo.scrollTop = su; corpo.parentElement.scrollTop = gira;
   }
-  function apri(a = qui) { if (!a) return false; foglio = a; $('bt-nome').textContent = a.n; g.suono?.(a); $('bt-via').textContent = [a.v, a.i].filter(Boolean).join(' '); esito(''); saldo(); a.g === 'officina' ? officina(a) : negozio(a); g.plancia().apri('bottega'); return true; }
+  function apri(a = qui) { if (!a) return false; foglio = a; $('bt-nome').textContent = a.n; g.suono?.(a); $('bt-via').textContent = [a.v, a.i].filter(Boolean).join(' '); esito(''); saldo(); a.g === 'officina' || a.g === 'tuning' ? officina(a) : negozio(a); g.plancia().apri('bottega'); return true; }
   tasto.onclick = () => apri(); saldo();
   return {
-    apri, saldo, get qui() { return qui; }, get officina() { return (g.city.attivita || []).find(a => a.g === 'officina'); },
+    apri, saldo, get qui() { return qui; },
+    get officina() { return (g.city.attivita || []).find(a => a.g === 'officina'); },
+    get tuning() { return (g.city.attivita || []).find(a => a.g === 'tuning'); },
     /** gambe di chi pedala, spinge o corre: 1 = normale */
     get gambe() { if (energia > 1 && performance.now() > fino) energia = 1; return energia; },
     incassa(n) { d().soldi += n; g.memoria.scrivi(); saldo(); },
     /** Davanti a quale porta ci si è fermati. attivo = si può entrare adesso */
-    guarda(x, z, v, attivo) { let b = null, m = 7.5; if (attivo && v < 1.6) for (const a of g.city.attivita || []) { if (!VOCI[a.g] && a.g !== 'officina') continue; const q = a.posto, r = Math.hypot(q.x - x, q.z - z) - (a.g === 'benzinaio' ? 6 : a.g === 'officina' ? 4 : 0); if (r < m) { m = r; b = a; } }
-      if (b === qui) return; qui = b; if (b) Object.assign(b, { x: b.posto.x, z: b.posto.z }); tasto.hidden = !b; if (b) { tasto.querySelector('strong').textContent = b.n; tasto.querySelector('small').textContent = b.g === 'officina' ? 'Elabora le due ruote, vende la Saetta, la vespa elettrica da gara e la guida assistita per tutti gli elettrici' : 'Entra e compra'; } }
+    guarda(x, z, v, attivo) { let b = null, m = 7.5; if (attivo && v < 1.6) for (const a of g.city.attivita || []) { if (!VOCI[a.g] && a.g !== 'officina' && a.g !== 'tuning') continue; const q = a.posto, r = Math.hypot(q.x - x, q.z - z) - (a.g === 'benzinaio' ? 6 : a.g === 'officina' || a.g === 'tuning' ? 6 : 0); if (r < m) { m = r; b = a; } }
+      if (b === qui) return; qui = b; if (b) Object.assign(b, { x: b.posto.x, z: b.posto.z }); tasto.hidden = !b; if (b) { tasto.querySelector('strong').textContent = b.n; tasto.querySelector('small').textContent = b.g === 'officina' ? 'Elabora le due ruote, vende la Saetta, la vespa elettrica da gara e la guida assistita' : b.g === 'tuning' ? 'Tuning & Detailing per tutte le auto: motore, turbo, freni, assetto, gomme e lucidatura' : 'Entra e compra'; } }
   };
 }

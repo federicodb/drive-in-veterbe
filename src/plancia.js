@@ -89,7 +89,20 @@ export function creaPlancia(g) {
       if (ora) { const b = premi(el('button', 'fin', 'Torna all’originale'), false); b.onclick = () => metti(null); fin.append(b); }
       t.append(tinte, fin); w.append(c, t); e.append(w); ritratto(e, uso); return e;
     })() : null;
-    const eb = g.elabora?.() && (() => { const e = el('section', 'gruppo', '<h3>Elaborazioni</h3>'), b = el('button', 'voce riga', '<strong>Officina Bannella</strong><small>Via San Biele: motore, freni e assetto di tutti i mezzi a due ruote. Tocca per farti guidare lì</small>'); b.onclick = () => { if (g.meta(g.elabora())) chiudi(); else g.nota('Non ci si arriva con questo mezzo'); }; e.append(b); return e; })(); $('pl-garage').replaceChildren(...[rip, eb, officina, bloc('I tuoi mezzi', miei.map(mezzo)), bloc('Bannella Racing, da conquistare', manca(m => m.scuderia)), bloc('Mezzi da vincere nelle sfide', manca(m => !m.scuderia && !m.servizio)), bloc('Mezzi di servizio', manca(m => m.servizio)), bloc('Abiti', veste(ABITI, 'abito')), bloc('Personaggi', veste(PERSONE, 'persona'))].filter(Boolean)); $('pl-gar-n').textContent = PREMI.filter(p => memoria.d.sbloccati.includes(p.id)).length + ' di ' + PREMI.length + ' sbloccati';
+    const eb = (g.elabora?.() || g.tuning?.()) && (() => {
+      const e = el('section', 'gruppo', '<h3>Elaborazioni & Detailing</h3>');
+      if (g.elabora?.()) {
+        const b = el('button', 'voce riga', '<strong>Officina Bannella</strong><small>Via San Biele: motore, freni e assetto per moto, scooter, bici e monopattini. Tocca per farti guidare lì</small>');
+        b.onclick = () => { if (g.meta(g.elabora())) chiudi(); else g.nota('Non ci si arriva con questo mezzo'); };
+        e.append(b);
+      }
+      if (g.tuning?.()) {
+        const b2 = el('button', 'voce riga', '<strong>Mac O’ Torso — Tuning & Detailing</strong><small>Via Igino Garbini: centralina ECU, turbo, freni, assetto, gomme e lucidatura per tutte le auto. Tocca per farti guidare lì</small>');
+        b2.onclick = () => { if (g.meta(g.tuning())) chiudi(); else g.nota('Non ci si arriva con questo mezzo'); };
+        e.append(b2);
+      }
+      return e;
+    })(); $('pl-garage').replaceChildren(...[rip, eb, officina, bloc('I tuoi mezzi', miei.map(mezzo)), bloc('Bannella Racing, da conquistare', manca(m => m.scuderia)), bloc('Mezzi da vincere nelle sfide', manca(m => !m.scuderia && !m.servizio)), bloc('Mezzi di servizio', manca(m => m.servizio)), bloc('Abiti', veste(ABITI, 'abito')), bloc('Personaggi', veste(PERSONE, 'persona'))].filter(Boolean)); $('pl-gar-n').textContent = PREMI.filter(p => memoria.d.sbloccati.includes(p.id)).length + ' di ' + PREMI.length + ' sbloccati';
   }
 
   // ---- risultato e scelta del premio

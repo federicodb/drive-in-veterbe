@@ -18,28 +18,52 @@ const KIT = {
   monopattino: [['motore', 'Motore', 'spinta in salita e in velocità', [L('Motore da 1000 watt', 140, { potenza: 1.5, assist: 1.06 }), L('Doppio motore', 340, { potenza: 2.3, assist: 1.14 }), L('Doppio motore maggiorato', 780, { potenza: 3.3, assist: 1.22 })]], ['centralina', 'Centralina', 'limite di velocità', [L('Limite a 70', 70, { limite: 1.22 }), L('Limite a 90', 190, { limite: 1.56 }), L('Senza limite', 420, { limite: 1.95 })]], gomme, freni, sosp],
   rotelle: [['ruote', 'Ruote', 'scorrevolezza sui fondi rovinati', [L('Ruote più grandi', 40, { scorre: .8, ruvido: .8 }), L('Poliuretano morbido', 90, { scorre: .62, ruvido: .6 }), L('Ruote da discesa', 190, { scorre: .48, ruvido: .45, cx: .94 })]], ['cuscinetti', 'Cuscinetti', 'velocità a spinta', [L('Cuscinetti puliti', 25, { spingi: 1.08, gamba: 1.15 }), L('Cuscinetti di precisione', 70, { spingi: 1.18, gamba: 1.35 }), L('Cuscinetti ceramici', 170, { spingi: 1.3, gamba: 1.6 })]],
     ['assetto', 'Assetto', 'stabilità e prontezza', [L('Gommini nuovi', 25, { sterzo: 1.05, pronto: 1.1 }), L('Attacchi rigidi', 95, { sterzo: 1.1, pronto: 1.2 }), L('Assetto da discesa', 210, { sterzo: 1.15, pronto: 1.35, cx: .93 })]], ['freno', 'Freno', 'spazio di arresto', [L('Tampone nuovo', 20, { freno: 1.12 }), L('Tampone largo', 60, { freno: 1.28 }), L('Freno a disco', 180, { freno: 1.55 })]],
-    ['elettrico', 'Spinta elettrica', 'un motore nelle ruote', [L('Motore singolo, 50 all’ora', 260, {}, { assist: 2, potenza: 17, limite: 14.3 }), L('Due motori, 70 all’ora', 480, {}, { assist: 2.6, potenza: 31, limite: 19.9 }), L('Due motori da gara, 90 all’ora', 920, {}, { assist: 3.2, potenza: 55, limite: 25.2 })]]]
+    ['elettrico', 'Spinta elettrica', 'un motore nelle ruote', [L('Motore singolo, 50 all’ora', 260, {}, { assist: 2, potenza: 17, limite: 14.3 }), L('Due motori, 70 all’ora', 480, {}, { assist: 2.6, potenza: 31, limite: 19.9 }), L('Due motori da gara, 90 all’ora', 920, {}, { assist: 3.2, potenza: 55, limite: 25.2 })]]],
+  auto: [
+    ['motore', 'Motore & ECU', 'cavalli, accelerazione e velocità di punta', [L('Filtro & Mappa Stage 1', 160, { vmax: 1.08, potenzaA: 1.16 }), L('Turbo & Scarico Stage 2', 360, { vmax: 1.16, potenzaA: 1.34 }), L('Stage 3 Mac O’ Torso', 720, { vmax: 1.26, potenzaA: 1.56 })]],
+    ['freni', 'Impianto Frenante', 'spazio di arresto e resistenza', [L('Pastiglie sportive', 90, { freni: 1.14 }), L('Dischi forati & 4 pistoni', 220, { freni: 1.28 }), L('Carboceramici da pista', 460, { freni: 1.46 })]],
+    ['assetto', 'Assetto & Sterzo', 'stabilità in curva e prontezza', [L('Molle ribassate', 120, { rigida: 1.18, guida: 1.12 }), L('Coilover regolabili', 280, { rigida: 1.35, guida: 1.25 }), L('Assetto pista', 540, { rigida: 1.55, guida: 1.4 })]],
+    ['gomme', 'Gomme', 'aderenza laterale e trazione', [L('Stradali UHP', 100, { presa: 1.10 }), L('Semi-slick', 240, { presa: 1.22 }), L('Slick da pista', 480, { presa: 1.36 })]]
+  ]
 };
 /** Elettrici che possono montare la guida assistita (la Saetta l'ha di serie, il quadricottero ha il suo pilota). */
 export const CON_ADAS = Object.keys(MEZZI).filter(id => (MEZZI[id].elettrica || MEZZI[id].batteria) && !MEZZI[id].assistita && MEZZI[id].classe !== 'drone');
-const famiglia = id => { const m = MEZZI[id]; return m.classe === 'moto' ? m.elettrica ? 'elettrica' : 'termica' : id === 'monopattino' ? 'monopattino' : m.pedala ? 'pedali' : 'rotelle'; };
-/** Quanto pesa il cartellino: una moto grossa costa più di un cinquantino, una bici meno. */
-const listino = id => { const m = MEZZI[id]; return m.classe === 'moto' ? m.vmax > 58.5 ? 1.8 : m.vmax > 41.6 ? 1.35 : 1 : .8; };
+const famiglia = id => { const m = MEZZI[id]; if (m.classe === 'auto') return 'auto'; return m.classe === 'moto' ? m.elettrica ? 'elettrica' : 'termica' : id === 'monopattino' ? 'monopattino' : m.pedala ? 'pedali' : 'rotelle'; };
+/** Prezzi ridotti per fase test (25% del listino standard, poi li ricalibreremo con i guadagni). */
+const listino = id => { const m = MEZZI[id], base = m.classe === 'auto' ? 1.0 : m.classe === 'moto' ? m.vmax > 58.5 ? 1.8 : m.vmax > 41.6 ? 1.35 : 1 : .8; return base * .25; };
 export const ELABORABILI = [...CLASSI.moto, ...CLASSI.bici].filter(id => !MEZZI[id].scuderia);   // la Special esce già finita dall'officina
+export const ELABORABILI_AUTO = CLASSI.auto.filter(id => id !== 'autobus');
 /** I componenti di un mezzo: [{ id, nome, serve, livelli: [{ nome, prezzo, e, fissa }] }] */
-export const componenti = id => [...KIT[famiglia(id)], ...(MEZZI[id].pedala && MEZZI[id].assist ? KIT.assistita : [])].map(([c, nome, serve, l]) => ({ id: c, nome, serve, livelli: l.map(q => ({ ...q, prezzo: Math.round(q.prezzo * listino(id) / 5) * 5 })) }));
+export const componenti = id => [...KIT[famiglia(id)], ...(MEZZI[id].pedala && MEZZI[id].assist ? KIT.assistita : [])].map(([c, nome, serve, l]) => ({ id: c, nome, serve, livelli: l.map(q => ({ ...q, prezzo: Math.max(10, Math.round(q.prezzo * listino(id) / 5) * 5) })) }));
 
 /** Il mezzo com'è dopo i lavori: gli stessi numeri del catalogo, moltiplicati. lavori: { componente: livello 1..3 } */
 export function elaborato(id, lavori) {
-  const m = MEZZI[id]; if (!lavori || !ELABORABILI.includes(id)) return m; const T = { ...m }, su = {};
+  const m = MEZZI[id]; if (!lavori || (!ELABORABILI.includes(id) && !ELABORABILI_AUTO.includes(id))) return m; const T = { ...m }, su = {};
   for (const c of componenti(id)) { const l = c.livelli[(lavori[c.id] || 0) - 1]; if (!l) continue; for (const k in l.e) su[k] = (su[k] || 1) * l.e[k]; Object.assign(T, l.fissa); }
+  if (m.classe === 'auto') {
+    if (su.vmax) T.vmax = (m.vmax || 42) * su.vmax;
+    if (su.potenzaA) {
+      if (m.elettrica) T.elettrica = { ...m.elettrica, a: m.elettrica.a * su.potenzaA, kW: Math.round(m.elettrica.kW * su.potenzaA) };
+      else T.coppia = (m.coppia || 1) * su.potenzaA;
+    }
+    if (su.freni) T.freni = (m.freni || 1) * su.freni;
+    if (su.presa) T.presa = (m.presa || 1) * su.presa;
+    if (su.rigida) T.rigida = (m.rigida || 1) * su.rigida;
+    if (su.guida) T.guida = (m.guida || .5) * su.guida;
+    return T;
+  }
   // chi è già al limite guadagna poco in punta; un motore piccolo ha molto più margine
   const v = m.vmax || 0, kv = v > 58.5 ? .4 : v > 41.6 ? .65 : 1, kp = v > 58.5 ? .8 : v > 41.6 ? 1 : 1.4;
   for (const k in su) if (T[k] !== undefined || k === 'pronto' || k === 'gamba' || k === 'scorre' || k === 'presa') T[k] = (T[k] ?? (k === 'pronto' ? 4.6 : k === 'gamba' ? 1.6 : 1)) * (k === 'vmax' ? su[k] ** kv : k === 'potenza' && m.classe === 'moto' ? su[k] ** kp : su[k]);
   return T;
 }
-/** I numeri che si sentono, in piano e su asfalto: punta km/h, secondi per arrivare a 60 (o a 25 per chi non ci arriva), metri per fermarsi da lì. Stessi conti della guida. */
-export function numeri(T, km = massima(T) > 85 ? 60 : 25) {
+/** I numeri che si sentono, in piano e su asfalto: punta km/h, secondi per arrivare a 100/60/25, metri per fermarsi da lì. */
+export function numeri(T, km = T.classe === 'auto' ? 100 : massima(T) > 85 ? 60 : 25) {
+  if (T.classe === 'auto') {
+    const p = Math.round((T.vmax || 42) * 3.6), meta = km / 3.6, acc = (T.elettrica ? T.elettrica.a * .75 : 4.2 * (T.coppia || 1)) * Math.sqrt(T.presa || 1);
+    const scatto = cl(meta / Math.max(2.2, acc * .72), 1.8, 22), dec = 9.2 * (T.freni || 1) * Math.sqrt(T.presa || 1);
+    return { punta: p, meta: km, scatto, freno: (meta * meta) / (2 * dec) };
+  }
   const p = massima(T), meta = km / 3.6, presa = T.presa || 1; let v = 0, t = 0, d = 0; for (; v < meta && t < 60; t += 1 / 60) v += ((T.classe === 'moto' ? Math.min(T.spinta, 10.5 * presa, T.potenza / Math.max(1, v)) - .12 : tira(T, v, false)[0] - .07 * (T.scorre || 1)) - T.cx * v * v) / 60;
   for (let u = meta; u > 0; u -= (T.freno + T.cx * u * u) / 60) d += u / 60; return { punta: p, meta: Math.round(meta * 3.6), scatto: t, freno: d };
 }

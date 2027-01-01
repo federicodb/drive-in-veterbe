@@ -102,8 +102,8 @@ export const VERDE_PERIFERIA = (() => {
   return out;
 })();
 
-/** Costruisce portali stradali a cavalletto e lampioni moderni a doppio braccio della periferia. */
-export function creaPeriferia({ carta, RAPIER, world, fix }) {
+/** Costruisce portali stradali a cavalletto, lampioni moderni a doppio braccio, panchine e l'officina auto Mac O' Torso. */
+export function creaPeriferia({ carta, city, RAPIER, world, fix }) {
   const H = carta.heightAt;
   const root = new THREE.Group();
   root.name = 'periferia_strade';
@@ -218,6 +218,37 @@ export function creaPeriferia({ carta, RAPIER, world, fix }) {
       gamba.position.set(sx, 0.22, 0); gamba.castShadow = true; panca.add(gamba);
     }
     root.add(panca);
+  }
+
+  // 4) Officina Auto "Mac O' Torso — Tuning & Detailing" su Via Igino Garbini (accessibile in auto, fuori ZTL, con totem luminoso 3D)
+  {
+    const mx = -445, mz = -775;
+    const nr = city?.nearRoad?.(mx, mz, r => r.car);
+    const sx = nr ? nr.x + Math.cos(nr.a) * (nr.r.w * .5 + 3.2) : mx;
+    const sz = nr ? nr.z + Math.sin(nr.a) * (nr.r.w * .5 + 3.2) : mz;
+    const sy = H(sx, sz);
+    const cv = document.createElement('canvas'); cv.width = 512; cv.height = 256;
+    const g2 = cv.getContext('2d');
+    g2.fillStyle = '#14171d'; g2.fillRect(0, 0, 512, 256);
+    g2.strokeStyle = '#f06424'; g2.lineWidth = 12; g2.strokeRect(10, 10, 492, 236);
+    g2.fillStyle = '#f06424'; g2.font = 'bold 58px sans-serif'; g2.textAlign = 'center'; g2.textBaseline = 'middle';
+    g2.fillText("MAC O' TORSO", 256, 98);
+    g2.fillStyle = '#f4f1e8'; g2.font = 'bold 30px sans-serif';
+    g2.fillText('TUNING & DETAILING', 256, 174);
+    const texM = new THREE.CanvasTexture(cv); texM.colorSpace = THREE.SRGBColorSpace; texM.anisotropy = 8;
+    const totG = new THREE.Group();
+    totG.position.set(sx, sy, sz);
+    totG.rotation.y = nr ? nr.a + Math.PI / 2 : 0;
+    const paloM = new THREE.Mesh(new THREE.BoxGeometry(0.28, 4.2, 0.28), acciaio);
+    paloM.position.y = 2.1; paloM.castShadow = true; totG.add(paloM);
+    const insM = new THREE.MeshStandardMaterial({ map: texM, emissive: 0xffffff, emissiveMap: texM, emissiveIntensity: 0.55, roughness: 0.35 });
+    const boxM = new THREE.Mesh(new THREE.BoxGeometry(3.8, 1.9, 0.26), [acciaio, acciaio, acciaio, acciaio, insM, insM]);
+    boxM.position.y = 4.6; boxM.castShadow = true; totG.add(boxM);
+    root.add(totG);
+    if (city) {
+      city.attivita ||= [];
+      city.attivita.push({ n: "Mac O' Torso — Tuning & Detailing", g: 'tuning', v: 'Via Igino Garbini', i: '· Viterbo', posto: { x: sx, z: sz } });
+    }
   }
 
   return { root };

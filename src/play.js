@@ -941,7 +941,7 @@ export async function start(data) {
     const s0 = W(0, 40), surf = makeSurface(city), pronti = {}; let A, C, tipo, corpo, veicolo;
     // Il solver non conosce né Three.js né Rapier: riceve raggi, fondo e micro-rilievo come funzioni. Ogni mezzo ha il suo telaio, costruito la prima volta che serve
     function costruisci(id) {
-      const m = { id, ...MEZZI[id] }, P = parametri(m, misure(m.corpo)), a = makeCar(m.colore, s0[0], s0[1], Math.PI, P, m), c = new RaycastVehicle({
+      const m = { id, ...elaborato(id, memoria?.d.modifiche[id]) }, P = parametri(m, misure(m.corpo)), a = makeCar(m.colore, s0[0], s0[1], Math.PI, P, m), c = new RaycastVehicle({
         chassis: rapierChassis(a.b), surface: surf, relief, params: P,
         raycast: (o, d, L) => { const h = ray(o, d, L, a.b); return h && { distance: h.timeOfImpact, normal: h.normal }; }
       });
@@ -975,6 +975,7 @@ export async function start(data) {
       get A() { return A; }, S, get sim() { return C; }, pos: p1, fov: 56, get veicolo() { return veicolo; }, get corpo() { return corpo; }, get danno() { return A.danno; }, get tipo() { return tipo; }, get mis() { return A.mis; },
       /** Cambia mezzo restando dov'è (o dove lo si mette subito dopo). */
       monta(id) { if (id === tipo) return; const h = yaw, p = p1.clone(); prendi(id); this.place(V(p.x, p.y - .57 + .06, p.z), h); },
+      rifai(id) { rifai(id); },
       get heading() { return yaw; },
       get sveglia() { return still < 1; },
       place(pos, heading) {
@@ -2002,9 +2003,9 @@ export async function start(data) {
       compagni(p) { const q = attori.guida(p), r = q && route[mode]?.[prog[mode]]; if (r && (r.preda || r.corteo && !q.arrivato) && Math.hypot(r.x - q.x, r.z - q.z) > (r.preda ? 22 : 1e9)) { route[mode] = route[mode].slice(); route[mode][prog[mode]] = Object.assign(V(q.x, q.y, q.z), { n: r.n, fa: r.fa, preda: r.preda }); } return q; },
       avviso(b) { if (!mode || pausa || performance.now() < mostrato) return false; const e = $('premio'); e.querySelector('b').textContent = b.sigla; e.querySelector('strong').textContent = b.nome; e.querySelector('small').textContent = b.come; e.classList.add('su'); mostrato = performance.now() + 4600; setTimeout(() => e.classList.remove('su'), 3900); for (const [f, t] of suoni.distintivo) setTimeout(() => snd.hit(f, .2, .4, 14), t); return true; }
     });
-    bottega = creaBottega({ memoria, partita: () => partita, plancia: () => plancia, city, nota: note, danno: () => auto.danno, ripara: () => auto.danno.ripara(), ricarica: () => bici.ricarica(), scopri: (x, z, r) => nebbia.scopri(x, z, r), scegli, rimonta(id) { const m = MEZZI[id].classe; if (P[m].tipo === id) P[m].monta(id); }, inUso: () => mode ? P[mode].tipo || null : null,
+    bottega = creaBottega({ memoria, partita: () => partita, plancia: () => plancia, city, nota: note, danno: () => auto.danno, ripara: () => auto.danno.ripara(), ricarica: () => bici.ricarica(), scopri: (x, z, r) => nebbia.scopri(x, z, r), scegli, rimonta(id) { const m = MEZZI[id].classe; if (m === 'auto') P.auto.rifai?.(id); else if (P[m].tipo === id) P[m].monta(id); }, inUso: () => mode ? P[mode].tipo || null : null,
       ignoto() { const p = mode ? P[mode].pos : homeP; return segnali.luoghi.filter(l => !nebbia.visto(l.x, l.z)).sort((a, b) => Math.hypot(a.x - p.x, a.z - p.z) - Math.hypot(b.x - p.x, b.z - p.z))[0]; } });
-    plancia = creaPlancia({ legge, elabora: () => { const o = bottega.officina; return o && { n: o.n, x: o.posto.x, z: o.posto.z }; }, danno: () => auto.danno, ripara() { auto.danno.ripara(); note('Auto come nuova'); },
+    plancia = creaPlancia({ legge, elabora: () => { const o = bottega.officina; return o && { n: o.n, x: o.posto.x, z: o.posto.z }; }, tuning: () => { const o = bottega.tuning; return o && { n: o.n, x: o.posto.x, z: o.posto.z }; }, danno: () => auto.danno, ripara() { auto.danno.ripara(); note('Auto come nuova'); },
       memoria, nebbia, partita, segnali, nav, city, stato, nota: note, scegli, vernici, telaio: () => telaioDi(),
       vernicia(id, s) { if (s) vernici[id] = s; else delete vernici[id]; for (const k of [...ritratti.keys()]) if (k === id) ritratti.delete(k); const G = telaioDi(); if (G) vernicia(G, vernici[id]); memoria.tocca(300); }, inUso: () => mode ? P[mode].tipo || null : null,
       pausa(si) { pausa = si; for (const k in key) key[k] = 0; for (const k in btn) btn[k] = 0; pad.x = pad.y = 0; if (si) document.exitPointerLock?.(); zitto(); },
