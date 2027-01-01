@@ -74,6 +74,10 @@ export function creaBottega(g) {
       const ul = el('ul', 'bt-lista');
       const q = g.danno()?.totale || 0;
       ul.append(riga('Detailing & Lucidatura completa', 'Elimina bozzi, graffi e riporta la carrozzeria come nuova da salone', 25, q > .002 ? '' : 'Già perfetta', () => { if (!paga(25, a.n)) return; g.ripara(); officina(a, id); esito('Detailing completato: carrozzeria a specchio!'); }));
+      if (CON_ADAS.includes(id)) {
+        const f = d().modifiche[id]?.adas;
+        ul.append(riga('Guida assistita ADAS: ' + MEZZI[id].nome, 'Tiene la corsia, dosa la frenata e ti guida a destinazione', 25, f ? 'Montata' : '', () => { if (!paga(25, a.n)) return; (d().modifiche[id] ||= {}).adas = 1; g.memoria.scrivi(); officina(a, id); esito('Guida assistita EV montata su ' + MEZZI[id].nome + '!'); }));
+      }
       return [ul];
     })() : vendita(a, id);
     const su = corpo.scrollTop, gira = corpo.parentElement.scrollTop; corpo.replaceChildren(...topExtra, mezzi, dl, l, p); corpo.scrollTop = su; corpo.parentElement.scrollTop = gira;

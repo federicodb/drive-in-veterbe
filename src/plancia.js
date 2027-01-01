@@ -108,7 +108,7 @@ export function creaPlancia(g) {
         return w;
       };
       if (g.elabora?.()) e.append(rigaOff('B', '#f0561d', 'Officina Bannella', 'Via San Biele · elaborazioni moto, scooter, bici e monopattini', g.elabora()));
-      if (g.tuning?.()) e.append(rigaOff('M', '#1b5fc9', 'Mac O’ Torso — Tuning & Detailing', 'Via Igino Garbini · ECU, turbo, freni, assetto, gomme e detailing auto', g.tuning()));
+      if (g.tuning?.()) e.append(rigaOff('M', '#1b5fc9', 'Mac O’ Torso — Tuning & Detailing', 'Via Igino Garbini · elaborazioni auto termiche & Hyper-EV, inverter 800V, batterie e detailing', g.tuning()));
       return e;
     })(); $('pl-garage').replaceChildren(...[rip, eb, officina, bloc('I tuoi mezzi', miei.map(mezzo)), bloc('Bannella Racing, da conquistare', manca(m => m.scuderia)), bloc('Mezzi da vincere nelle sfide', manca(m => !m.scuderia && !m.servizio)), bloc('Mezzi di servizio', manca(m => m.servizio)), bloc('Abiti', veste(ABITI, 'abito')), bloc('Personaggi', veste(PERSONE, 'persona'))].filter(Boolean)); $('pl-gar-n').textContent = PREMI.filter(p => memoria.d.sbloccati.includes(p.id)).length + ' di ' + PREMI.length + ' sbloccati';
   }

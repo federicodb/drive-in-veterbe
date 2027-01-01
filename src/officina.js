@@ -24,11 +24,18 @@ const KIT = {
     ['freni', 'Impianto Frenante', 'spazio di arresto e resistenza', [L('Pastiglie sportive', 90, { freni: 1.14 }), L('Dischi forati & 4 pistoni', 220, { freni: 1.28 }), L('Carboceramici da pista', 460, { freni: 1.46 })]],
     ['assetto', 'Assetto & Sterzo', 'stabilità in curva e prontezza', [L('Molle ribassate', 120, { rigida: 1.18, guida: 1.12 }), L('Coilover regolabili', 280, { rigida: 1.35, guida: 1.25 }), L('Assetto pista', 540, { rigida: 1.55, guida: 1.4 })]],
     ['gomme', 'Gomme', 'aderenza laterale e trazione', [L('Stradali UHP', 100, { presa: 1.10 }), L('Semi-slick', 240, { presa: 1.22 }), L('Slick da pista', 480, { presa: 1.36 })]]
+  ],
+  auto_ev: [
+    ['inverter', 'Inverter & Motori EV', 'coppia istantanea, kW e velocità massima', [L('Inverter SiC & Mappa EV', 160, { vmax: 1.10, potenzaA: 1.20 }), L('Architettura 800V Dual-Motor', 360, { vmax: 1.20, potenzaA: 1.42 }), L('Hyper-EV Mac O’ Torso', 720, { vmax: 1.32, potenzaA: 1.72 })]],
+    ['batteria', 'Pacco Batteria EV', 'scarica di picco e autonomia', [L('Celle ad alta scarica', 140, { potenzaA: 1.08, batteriaA: 1.18 }), L('Raffreddamento a liquido', 320, { potenzaA: 1.16, batteriaA: 1.38 }), L('Solid-State Racing', 640, { potenzaA: 1.26, batteriaA: 1.65 })]],
+    ['freni', 'Freni & Rigenerazione', 'spazio di arresto e frenata rigenerativa', [L('Pastiglie EV & regen+', 90, { freni: 1.16 }), L('Dischi forati & 4 pistoni', 220, { freni: 1.30 }), L('Carboceramici da pista', 460, { freni: 1.48 })]],
+    ['assetto', 'Assetto & Torque Vectoring', 'baricentro, tenuta e risposta in curva', [L('Molle sportive EV', 120, { rigida: 1.20, guida: 1.15 }), L('Coilover attivi', 280, { rigida: 1.38, guida: 1.28 }), L('Assetto pista & vectoring', 540, { rigida: 1.60, guida: 1.45 })]],
+    ['gomme', 'Gomme EV ad alta coppia', 'trazione a terra senza pattinamento', [L('Stradali UHP EV', 100, { presa: 1.12 }), L('Semi-slick EV', 240, { presa: 1.25 }), L('Slick da pista', 480, { presa: 1.40 })]]
   ]
 };
 /** Elettrici che possono montare la guida assistita (la Saetta l'ha di serie, il quadricottero ha il suo pilota). */
 export const CON_ADAS = Object.keys(MEZZI).filter(id => (MEZZI[id].elettrica || MEZZI[id].batteria) && !MEZZI[id].assistita && MEZZI[id].classe !== 'drone');
-const famiglia = id => { const m = MEZZI[id]; if (m.classe === 'auto') return 'auto'; return m.classe === 'moto' ? m.elettrica ? 'elettrica' : 'termica' : id === 'monopattino' ? 'monopattino' : m.pedala ? 'pedali' : 'rotelle'; };
+const famiglia = id => { const m = MEZZI[id]; if (m.classe === 'auto') return (m.elettrica || m.batteria) ? 'auto_ev' : 'auto'; return m.classe === 'moto' ? m.elettrica ? 'elettrica' : 'termica' : id === 'monopattino' ? 'monopattino' : m.pedala ? 'pedali' : 'rotelle'; };
 /** Prezzi ridotti per fase test (25% del listino standard, poi li ricalibreremo con i guadagni). */
 const listino = id => { const m = MEZZI[id], base = m.classe === 'auto' ? 1.0 : m.classe === 'moto' ? m.vmax > 58.5 ? 1.8 : m.vmax > 41.6 ? 1.35 : 1 : .8; return base * .25; };
 export const ELABORABILI = [...CLASSI.moto, ...CLASSI.bici].filter(id => !MEZZI[id].scuderia);   // la Special esce già finita dall'officina
@@ -46,6 +53,7 @@ export function elaborato(id, lavori) {
       if (m.elettrica) T.elettrica = { ...m.elettrica, a: m.elettrica.a * su.potenzaA, kW: Math.round(m.elettrica.kW * su.potenzaA) };
       else T.coppia = (m.coppia || 1) * su.potenzaA;
     }
+    if (su.batteriaA && m.batteria) T.batteria = Math.round(m.batteria * su.batteriaA);
     if (su.freni) T.freni = (m.freni || 1) * su.freni;
     if (su.presa) T.presa = (m.presa || 1) * su.presa;
     if (su.rigida) T.rigida = (m.rigida || 1) * su.rigida;
