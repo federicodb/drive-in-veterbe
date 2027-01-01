@@ -93,3 +93,15 @@ Quando si lavora su una macchina con **NVIDIA 6 GB VRAM + 16 GB RAM** (o in abbi
 2. **Mai leggere decine di foto in chat**: usare gli script locali/Colab per produrre un **JSON sintetico di misure** (quote, numero piani, finestre, balconi, profferli) e ispezionare in chat solo i 2–3 fotogrammi chiave per via.
 3. **Una chat nuova per quartiere** (o `/compact` a fine quartiere): mantiene il contesto snello ed evita di ritrasmettere centinaia di turni vecchi.
 4. **Su 16 GB RAM**: in `aggiorna.sh` eseguire i 3 esportatori Chromium in sequenza invece che in parallelo se il sistema inizia a swappare.
+
+### 8. Espansione per anelli concentrici e raccordo ricorsivo multi-vista
+Una volta chiuso il centro storico, si procede verso la periferia **al metro per zone concentriche**:
+- **Anello 0 — Centro storico dentro le mura** (186 vie, piazze e vicoli).
+- **Anello 1 — Porte e cintura esterna (0–600 m)**: circonvallazione, Viale Capocci, Viale Diaz, Viale Trento, Via Cattaneo, Via della Palazzina, Porta Romana/Fiorentina/Faul/Verità/Carmine.
+- **Anello 2 — Quartieri urbani (600 m – 2 km)**: Pilastro, Murialdo, Santa Barbara, Ellera, Cappuccini, Barco, Riello/UNITUS, Cassia Nord/Sud.
+- **Anello 3 — Frazioni e direttrici (> 2 km)**: Bagnaia, La Quercia, San Martino al Cimino, area Terme/Bullicame.
+
+**Ciclo ricorsivo multi-vista per ogni anello:**
+1. Raccolta foto da più punti di vista per ogni piazza, incrocio e tratto di strada (con esclusione di cantieri/impalcature).
+2. Raccordo geometrico ricorsivo (`tools/foto/posa.py`): triangolazione fra 2–4 angolazioni dello stesso isolato per fissare quote, sporgenze (profferli, balconi, terrazzi), distinzione peperino a faccia-vista vs intonaco, vetrine reali e verde a scala vera.
+3. Audit automatico sedi stradali (0 oggetti su carreggiata) e cottura incrementale della luce/AO a fine lotto (CUDA locale su NVIDIA 6 GB o Colab T4).
