@@ -13,13 +13,30 @@ lin = lambda h: tuple(((c / 255 + .055) / 1.055) ** 2.4 if c > 10 else c / 3294 
 rum = lambda a, b, k=0: noise.noise(V((a, b, k * 7.3)))
 PEP, PEPS, PEPC = lin('#8f8a80'), lin('#6f6b64'), lin('#a5a095')        # peperino: cornici, scuro, chiaro
 FERRO = (.03, .03, .032)
+import gzip as _gz0, struct as _st0
+_TER_FB = None
+def _terreno_fb(x, z):
+    global _TER_FB
+    if _TER_FB is None:
+        _tb = _gz0.decompress(open(os.path.abspath(os.path.join(Q, '../../public/data/viterbo-terreno.bin')), 'rb').read())
+        _hl = _st0.unpack_from('<I', _tb, 0)[0]
+        _hd = json.loads(_tb[4:4 + _hl].decode('utf-8'))
+        _g0 = _hd['griglie'][0]
+        _gr = np.frombuffer(_tb, dtype=np.int16, offset=4 + _hl, count=_g0['nx'] * _g0['nz']).reshape(_g0['nz'], _g0['nx'])
+        _TER_FB = (_g0, _hd['q'], _gr)
+    _g0, _q, _gr = _TER_FB
+    _u = (x - _g0['x']) / _g0['p']; _v = (z - _g0['z']) / _g0['p']
+    _i = max(0, min(_g0['nx'] - 2, int(_u))); _j = max(0, min(_g0['nz'] - 2, int(_v)))
+    _fx = max(0.0, min(1.0, _u - _i)); _fz = max(0.0, min(1.0, _v - _j))
+    _h = ((_gr[_j, _i] * (1 - _fx) + _gr[_j, _i + 1] * _fx) * (1 - _fz) + (_gr[_j + 1, _i] * (1 - _fx) + _gr[_j + 1, _i + 1] * _fx) * _fz)
+    return float(_h) * _q
 def suolo(x, z):
     for k, d in SU.items():
         x0, z0, x1, z1 = d['z']
         if x0 <= x <= x1 and z0 <= z <= z1:
             i, j = min(int(x - x0), x1 - x0 - 1), min(int(z - z0), z1 - z0 - 1); u, v = x - x0 - i, z - z0 - j; h = d['h']
             return (h[j][i] * (1 - u) + h[j][i + 1] * u) * (1 - v) + (h[j + 1][i] * (1 - u) + h[j + 1][i + 1] * u) * v
-    raise SystemExit(f'fuori rilievo {x},{z}')
+    return _terreno_fb(x, z)
 PEZZI = []
 class Pezzo:                                       # un nodo del modello: telaio s lungo il muro (da sinistra a destra guardandolo), y quota, d verso fuori
     def __init__(s, nome, a, b, muro=None, y=None, fronte=True):
@@ -209,6 +226,7 @@ exec(compile(open(Q + '/landmark_sancarluccio.py').read(), 'landmark_sancarlucci
 exec(compile(open(Q + '/landmark_sanpellegrino.py').read(), 'landmark_sanpellegrino.py', 'exec'))
 exec(compile(open(Q + '/landmark_teatro.py').read(), 'landmark_teatro.py', 'exec'))
 exec(compile(open(Q + '/landmark_rocca.py').read(), 'landmark_rocca.py', 'exec'))
+exec(compile(open(Q + '/landmark_corso.py').read(), 'landmark_corso.py', 'exec'))
 # ================= ombra ambiente: raggi sui pezzi di dettaglio pieno, più il suolo
 ov, of = [], []
 for p in PEZZI:

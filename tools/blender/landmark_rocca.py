@@ -64,7 +64,7 @@ for _ml in (0.52, _marg + 3 * _passo, _marg + 8 * _passo, _Lg - 0.52):
 
 # Timpani triangolari in peperino sulle 11 finestre del 1° piano
 for _o in _fin1:
-    _mc = _o['m']; _yt = _o['y1'] + .16
+    _mc = _o['m']; _yt = _o['h'] + .16
     _pg.box(_mc - 1.02, _mc + 1.02, _yt, _yt + .16, 0, .30, 'pietra', _PEP_SC, liv=0)
     # Due spioventi del timpano
     _pg.quad([(_mc - 1.0, _yt + .16, .28), (_mc, _yt + .68, .28), (_mc, _yt + .52, .28), (_mc - 1.0, _yt + .16, .28)], (0, 0, 1), 'pietra', _PEP_SC, liv=0)
