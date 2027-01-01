@@ -8,16 +8,23 @@ DOVE = [RAD + '/tools/out/' + k for k in ('forme', 'auto31', 'auto31b')]
 def P_(q, l): return [(q * x, y) for x, y in l]
 def ovale(A, o, x, y, a, b, mat, off, d=AV, e=2.2, inc=0):
     c, s = math.cos(inc), math.sin(inc); A.pannello(o, [(x + a * S_(math.cos(t), e) * c - b * S_(math.sin(t), e) * s, y + a * S_(math.cos(t), e) * s + b * S_(math.sin(t), e) * c) for t in np.linspace(0, 2 * math.pi, 37)[:-1]], 'z', mat, off, d, 0)
-def pelle(nm, facce=15000, liscia=22):
+def pelle(nm, facce=18000, liscia=22):
     f = next(p for p in (f'{d}/{nm}_p.npz' for d in DOVE) if os.path.exists(p)); q = np.load(f); me = bpy.data.meshes.new('p'); [me.materials.append(bpy.data.materials[k]) for k in NM]; me.from_pydata(q['P'].tolist(), [], q['F'].tolist()); o = bpy.data.objects.new('p', me); bpy.context.scene.collection.objects.link(o)
-    m = o.modifiers.new('l', 'SMOOTH'); m.factor = .5; m.iterations = liscia; bpy.context.view_layer.objects.active = o; bpy.ops.object.modifier_apply(modifier='l')      # via le onde dei voxel, le linee restano
+    bpy.context.view_layer.objects.active = o
+    # 1) SMOOTH rapido (O(N)) sulla mesh fitta per eliminare le micro-onde dei voxel
+    m = o.modifiers.new('l', 'SMOOTH'); m.factor = .55; m.iterations = max(liscia, 65); bpy.ops.object.modifier_apply(modifier='l')
     fitta = o.copy(); fitta.data = o.data.copy(); bpy.context.scene.collection.objects.link(fitta)
-    m = o.modifiers.new('d', 'DECIMATE'); m.ratio = min(1, facce / len(me.polygons)); bpy.context.view_layer.objects.active = o; bpy.ops.object.modifier_apply(modifier='d'); bm = bmesh.new(); bm.from_mesh(o.data)
-    for _ in range(4):                       # sulle porte quasi piatte restano triangoli enormi con ombre sbagliate: si spezzano e si riappoggiano alla pelle fitta
-        E = [e for e in bm.edges if e.calc_length() > .085]
+    # 2) Decimate a ~22k facce + suddivisione spigoli lunghi + shrinkwrap
+    m = o.modifiers.new('d', 'DECIMATE'); m.ratio = min(1, max(facce, 22000) / len(me.polygons)); bpy.context.view_layer.objects.active = o; bpy.ops.object.modifier_apply(modifier='d'); bm = bmesh.new(); bm.from_mesh(o.data)
+    for _ in range(4):
+        E = [e for e in bm.edges if e.calc_length() > .072]
         if not E: break
         bmesh.ops.subdivide_edges(bm, edges=E, cuts=1); bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 3])
-    bm.to_mesh(o.data); bm.free(); m = o.modifiers.new('w', 'SHRINKWRAP'); m.target = fitta; m.wrap_method = 'NEAREST_SURFACEPOINT'; bpy.context.view_layer.objects.active = o; bpy.ops.object.modifier_apply(modifier='w'); bpy.data.objects.remove(fitta); bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(o.data); bm.free(); [setattr(p, 'material_index', ix['vernice']) for p in o.data.polygons]; [setattr(p, 'use_smooth', True) for p in o.data.polygons]; return o
+    bm.to_mesh(o.data); bm.free(); m = o.modifiers.new('w', 'SHRINKWRAP'); m.target = fitta; m.wrap_method = 'NEAREST_SURFACEPOINT'; bpy.context.view_layer.objects.active = o; bpy.ops.object.modifier_apply(modifier='w'); bpy.data.objects.remove(fitta)
+    # 3) LAPLACIANSMOOTH (preserve volume) + CORRECTIVE_SMOOTH sulla mesh da ~22k facce: velocissimo e spiana ogni bozza a media frequenza!
+    m = o.modifiers.new('lp', 'LAPLACIANSMOOTH'); m.lambda_factor = .55; m.iterations = 14; m.use_volume_preserve = True; m.use_normalized = True; bpy.ops.object.modifier_apply(modifier='lp')
+    m = o.modifiers.new('cs', 'CORRECTIVE_SMOOTH'); m.factor = .55; m.iterations = 12; m.smooth_type = 'LENGTH_WEIGHTED'; bpy.ops.object.modifier_apply(modifier='cs')
+    bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(o.data); bm.free(); [setattr(p, 'material_index', ix['vernice']) for p in o.data.polygons]; [setattr(p, 'use_smooth', True) for p in o.data.polygons]; return o
 _lento = Auto.pannello
 def svelto(s, o, P, asse, mat, off=.003, d=None, r=.03):      # ritaglio a tagli piani: per i contorni convessi vale come la booleana e costa un centesimo
     Q = np.array(tondo(P, r) if r else P, float); a = np.roll(Q, -1, 0) - Q; b = np.roll(a, -1, 0); k = a[:, 0] * b[:, 1] - a[:, 1] * b[:, 0]; area = (Q[:, 0] * np.roll(Q[:, 1], -1) - np.roll(Q[:, 0], -1) * Q[:, 1]).sum()
