@@ -22,14 +22,6 @@ const PORTALI = [
       { bg: '#0c4fa3', fg: '#ffffff', righe: ['ORTE · A1', 'SORIANO', 'Monti Cimini'] },
     ],
   },
-  // Viale Trento — direttrice Nord / Tangenziale Ovest / Cassia Nord
-  {
-    x: -105.0, z: -836.0, az: 340, campata: 14.2, h: 5.9,
-    cartelli: [
-      { bg: '#0c4fa3', fg: '#ffffff', righe: ['CASSIA NORD', 'MONTEFIASCONE', 'SIENA'] },
-      { bg: '#f2f2ee', fg: '#1a2028', righe: ['tangenziale ovest', 'pilastro', '✚ ospedale'] },
-    ],
-  },
 ];
 
 /** Genera una CanvasTexture nitida 512x512 per un cartello stradale a portale con freccia di corsia. */
@@ -113,12 +105,23 @@ export function creaPeriferia({ carta, city, RAPIER, world, fix }) {
   const lampMat = new THREE.MeshStandardMaterial({ color: 0x9aa0a6, roughness: 0.45, metalness: 0.55 });
   const luceMat = new THREE.MeshStandardMaterial({ color: 0xfff6e0, emissive: 0xffd28a, emissiveIntensity: 0.6, roughness: 0.3 });
 
-  // 1) Portali a cavalletto (gantry) con piloni rigorosamente fuori carreggiata e collider sui soli piloni laterali
+  // 1) Portali a cavalletto (gantry) con piloni rigorosamente fuori carreggiata (guardia anti-pilone-su-asfalto)
   for (const p of PORTALI) {
     const rad = (p.az * Math.PI) / 180;
     // direzione marcia: ux = sin(az), uz = -cos(az); normale a destra: nx = cos(az), nz = sin(az)
     const nx = Math.cos(rad), nz = Math.sin(rad);
-    const mezzo = p.campata / 2;
+    let mezzo = p.campata / 2;
+    if (city?.nearRoad) {
+      for (let t = 0; t < 12; t++) {
+        const nL = city.nearRoad(p.x - nx * mezzo, p.z - nz * mezzo, r => r.car);
+        const nR = city.nearRoad(p.x + nx * mezzo, p.z + nz * mezzo, r => r.car);
+        const okL = !nL || nL.d >= nL.r.w * .5 + .65;
+        const okR = !nR || nR.d >= nR.r.w * .5 + .65;
+        if (okL && okR) break;
+        mezzo += 1.0;
+      }
+    }
+    const campata = mezzo * 2;
     const xL = p.x - nx * mezzo, zL = p.z - nz * mezzo;
     const xR = p.x + nx * mezzo, zR = p.z + nz * mezzo;
     const yL = H(xL, zL), yR = H(xR, zR);
@@ -149,7 +152,7 @@ export function creaPeriferia({ carta, city, RAPIER, world, fix }) {
     }
 
     // Trave orizzontale superiore
-    const trave = new THREE.Mesh(new THREE.BoxGeometry(p.campata + 0.4, 0.36, 0.32), acciaio);
+    const trave = new THREE.Mesh(new THREE.BoxGeometry(campata + 0.4, 0.36, 0.32), acciaio);
     trave.position.set(0, yTrave, 0);
     trave.castShadow = true;
     g.add(trave);
