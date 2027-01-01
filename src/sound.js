@@ -81,23 +81,93 @@ export function sound() {
   }
 
   const voceDi = c => .86 + Math.abs(Math.sin(c.x * 12.9 + c.z * 78.2)) * .28;   // ogni chiesa ha la sua campana, sempre quella
+  // Rumore condiviso per sintesi fisica di impatti (lamiera, detriti, vetri, serrande)
+  let rumoreBuf = null;
+  function getRumore() {
+    if (rumoreBuf || !c) return rumoreBuf;
+    const len = c.sampleRate * 1.2, b = c.createBuffer(1, len, c.sampleRate), d = b.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    return rumoreBuf = b;
+  }
+  /** Sintesi fisica stratificata di un incidente realistico: sub-thud di massa + accartocciamento lamiera multi-banda + schegge vetro/detriti. */
+  function schianto(forza, x, z, metallo = true) {
+    if (!c || spento) return;
+    const k = cl(forza, .08, 1), t0 = c.currentTime, outBus = fuori;
+    const gMaster = c.createGain();
+    let panVal = 0, att = 1;
+    if (x !== undefined && z !== undefined) { const q = dove(x, z, 11); panVal = q.pan; att = q.k; if (att < .02) return; }
+    gMaster.gain.setValueAtTime(att * (.38 + k * .82), t0);
+    const panner = c.createStereoPanner(); panner.pan.setValueAtTime(panVal, t0);
+    gMaster.connect(panner).connect(outBus);
+    // 1) Sub-Thud di massa (colpo secco al telaio 110 Hz -> 26 Hz)
+    const osc = c.createOscillator(), gSub = c.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(88 + k * 42, t0);
+    osc.frequency.exponentialRampToValueAtTime(24 + (1 - k) * 14, t0 + .11 + k * .14);
+    gSub.gain.setValueAtTime(.001, t0);
+    gSub.gain.linearRampToValueAtTime(.75 + k * .45, t0 + .008);
+    gSub.gain.exponentialRampToValueAtTime(.001, t0 + .16 + k * .18);
+    osc.connect(gSub).connect(gMaster); osc.start(t0); osc.stop(t0 + .38);
+    // 2) Accartocciamento lamiera / impatto strutturale (3 bande risonanti asimmetriche)
+    const nb = getRumore();
+    if (nb) {
+      const bande = metallo ? [[360 + Math.random() * 90, 2.2, .18 + k * .22], [940 + Math.random() * 220, 3.1, .14 + k * .24], [2150 + Math.random() * 500, 2.6, .09 + k * .16]]
+        : [[220 + Math.random() * 60, 1.4, .14 + k * .16], [620 + Math.random() * 140, 1.8, .10 + k * .14]];
+      bande.forEach(([freq, Q, dur], bi) => {
+        const src = c.createBufferSource(); src.buffer = nb;
+        const flt = c.createBiquadFilter(); flt.type = 'bandpass'; flt.frequency.setValueAtTime(freq, t0); flt.Q.setValueAtTime(Q, t0);
+        flt.frequency.exponentialRampToValueAtTime(freq * (.62 + Math.random() * .18), t0 + dur);
+        const gn = c.createGain(); const dt = bi * .014 * Math.random();
+        gn.gain.setValueAtTime(.001, t0 + dt);
+        gn.gain.linearRampToValueAtTime((.42 - bi * .08) * (.5 + k * .7), t0 + dt + .007);
+        gn.gain.exponentialRampToValueAtTime(.001, t0 + dt + dur);
+        src.connect(flt).connect(gn).connect(gMaster);
+        src.start(t0 + dt, Math.random() * .4, dur + .04);
+      });
+      // 3) Raffica di schegge vetro e plastica sugli urti medio-forti
+      if (metallo && k > .32) {
+        const nSchegge = Math.round(4 + k * 9);
+        for (let i = 0; i < nSchegge; i++) {
+          const dt = .035 + Math.random() * (.14 + k * .24), dur = .025 + Math.random() * .055;
+          const src = c.createBufferSource(); src.buffer = nb;
+          const flt = c.createBiquadFilter(); flt.type = 'bandpass'; flt.frequency.setValueAtTime(3200 + Math.random() * 4400, t0 + dt); flt.Q.setValueAtTime(6 + Math.random() * 6, t0 + dt);
+          const gn = c.createGain();
+          gn.gain.setValueAtTime(.001, t0 + dt);
+          gn.gain.linearRampToValueAtTime((.14 + k * .22) * (1 - i / (nSchegge + 2)), t0 + dt + .004);
+          gn.gain.exponentialRampToValueAtTime(.001, t0 + dt + dur);
+          src.connect(flt).connect(gn).connect(gMaster);
+          src.start(t0 + dt, Math.random() * .6, dur + .02);
+        }
+      }
+    }
+    setTimeout(() => { try { panner.disconnect(); gMaster.disconnect(); } catch { /* ok */ } }, 650);
+  }
   const regola_ = regola, colpo_ = colpo; let fischio = null, dente = 0, risata = 0, brinda = 0, cortile = 0;      // prossimo dente del mozzo, prossima risata e brindisi ai tavolini, prossima risata di bambini
   const api = {
     start, colpo, testa: null, orecchio: null, get pronto() { return !!K && c?.state === 'running'; }, get voci() { return [...attivi.keys()]; }, get contesto() { return c; }, get uscita() { return master; },
-    /** urti e segnali chiesti con vecchi numeri: f = quanto è acuto, g = forza */
+    /** urti e segnali: f = quanto è acuto, g = forza */
     hit(f, g, len = .12, q = 1.5, type = 'bandpass') {
       if (q >= 9) { f < 400 ? colpo('legno', g * 2.2, { ritmo: f / 260 }) : colpo('tocco', g * 1.6, { ritmo: cl(f / 1400, .6, 1.7), quale: 0 }); return; }
-      if (f <= 260) { colpo('tonfo', g * 1.3, { ritmo: cl(1.25 - g * .4, .8, 1.2) }); return; }
-      if (f <= 450) { g > .3 ? colpo('urto_lieve', g * 1.2) : colpo('tonfo', g * 1.2, { ritmo: 1.2 }); return; }
-      if (type === 'bandpass' && f >= 650 && f < 1400) colpo('lamiera', g * 1.2);
+      const forza = cl(g * 1.15, .12, 1), metallo = f > 320;
+      schianto(forza, undefined, undefined, metallo);
+      const rVar = .88 + Math.random() * .24;
+      if (f <= 260) { colpo('tonfo', g * 1.15, { ritmo: cl(1.18 - g * .35, .75, 1.2) * rVar }); return; }
+      if (f <= 450) { g > .32 ? colpo('urto_lieve', g * 1.1, { ritmo: rVar }) : colpo('tonfo', g * 1.0, { ritmo: rVar }); return; }
+      if (type === 'bandpass' && f >= 650 && f < 1400) colpo('lamiera', g * 1.05, { ritmo: rVar });
     },
     /** passo: s = superficie, forza = velocità in m/s; zampa = gatto */
     passo(s, forza, zampa) {
       if (zampa) { colpo(s.k === 'erba' ? 'passo_erba' : 'passo_asfalto', .05 + Math.min(.06, forza * .009), { ritmo: 1.5, taglio: 1500 }); return; }
-      const v = cl(.16 + forza * .055, .16, .5), n = s.k === 'erba' ? 'passo_erba' : s.k === 'sterrato' ? 'passo_ghiaia' : s.k === 'asfalto' ? 'passo_asfalto' : 'passo_pietra'; colpo(n, v, { ritmo: forza > 3 ? 1.06 : 1 }); if (s.wet && s.k !== 'erba') colpo('passo_bagnato', v * .8);
+      const v = cl(.16 + forza * .055, .16, .5), n = s.k === 'erba' ? 'passo_erba' : s.k === 'sterrato' ? 'passo_ghiaia' : s.k === 'asfalto' ? 'passo_asfalto' : 'passo_pietra'; colpo(n, v, { ritmo: (forza > 3 ? 1.06 : 1) * (.94 + Math.random() * .12) }); if (s.wet && s.k !== 'erba') colpo('passo_bagnato', v * .8);
     },
-    /** scontro fra lamiere: f in newton */
-    urto(f, x, z) { const k = cl(f / 60000, 0, 1); colpo(k > .55 ? 'urto' : k > .16 ? 'urto_lieve' : 'lamiera', .25 + k * .75, { x, z, vicino: 9 }); if (k > .5) colpo('vetro', k * .5, { x, z, vicino: 9, ritardo: .05 }); },
+    /** scontro fra lamiere: f in newton (audio fisico stratificato + campioni multi-livello) */
+    urto(f, x, z) {
+      const k = cl(f / 52000, 0, 1), rv = .86 + Math.random() * .28;
+      schianto(.22 + k * .78, x, z, true);
+      colpo(k > .48 ? 'urto' : k > .15 ? 'urto_lieve' : 'lamiera', .30 + k * .75, { x, z, vicino: 10, ritmo: rv });
+      if (k > .22) colpo('lamiera', .18 + k * .48, { x, z, vicino: 10, ritardo: .028, ritmo: .82 + Math.random() * .32 });
+      if (k > .36) colpo('vetro', .25 + k * .65, { x, z, vicino: 10, ritardo: .045 + Math.random() * .04, ritmo: .90 + Math.random() * .22 });
+    },
     /** clacson: i sceglie la voce dell'auto, sempre la stessa; ogni tanto un colpetto doppio */
     clacson(i, g, stile) {   // ognuno ha la sua voce: registrazione, altezza, seconda tromba e modo di suonare vengono dal mezzo e restano suoi
       if (g < .02) return; const h = k => { const x = Math.sin((i | 0) * 12.9898 + k * 78.233 + 4.1) * 43758.5453; return x - Math.floor(x); }, cicala = /vespa|ape|scooter|ciclomotore/.test(stile) || stile === true, grosso = /autobus|furg|pulmino|pick/.test(stile), n = cicala ? 'clacson_moto' : 'clacson', L = K?.colpi[n]?.length || 1, quale = h(1) * L | 0;
@@ -152,14 +222,19 @@ export function sound() {
       const Q = q.lavori; if (Q && feriale && asciutto > .5 && (h > 7.6 && h < 12 || h > 13.2 && h < 16.8)) { const P = dove(Q.x, Q.z, 24); regola('lavori', P.k * .5, 1, { t: 1, pan: P.pan, taglio: P.taglio }); if (c.currentTime > colpi) { colpi = c.currentTime + 7 + Math.random() * 16; colpo('martello', .8, { x: Q.x, z: Q.z, vicino: 24 }); } } else regola('lavori', 0);
       // campane: a mezzogiorno, alla messa della sera e la domenica mattina, dalla chiesa vera più vicina
       if (q.chiesa) { const fd = q.dow === 0 ? [8.5, 10.5, 11.5, 12, 18] : [7.5, 12, 18], k = fd.findIndex(t => h >= t + .02 && h < t + .3), id = q.dow + ':' + k; if (k >= 0 && id !== suonata && colpo('campane', .75, { x: q.chiesa.x, z: q.chiesa.z, vicino: 60, taglio: 7500, ritmo: voceDi(q.chiesa) })) suonata = id; }
-      // ogni tanto, attorno: ogni zona ha le sue voci
+      // ogni tanto, attorno: ogni zona ha le sue voci variegate (intervalli più vivi e pitch naturale mai ripetitivo)
       if (c.currentTime > prossimo) {
         const e = api.testa?.matrixWorld.elements, campi = centro ? 0 : ss(.35, .75, verde), alba = ss(4.8, 5.6, h) * (1 - ss(8.5, 10, h)), lav = feriale && (h > 7.8 && h < 12 || h > 13.8 && h < 17) ? asciutto : 0;
-        prossimo = c.currentTime + 7 + Math.random() * 22; if (!e) return;
-        const L = [['cane', .3 + notte * .5 + campi * .5, 18, 55, .55], ['portiera', giorno * (1 - campi) * .8, 15, 45, .5], ['assiolo', notte * mezza * (.3 + verde) * 1.6, 25, 60, .5], ['gufo', notte * (campi + verde * .4), 40, 80, .6],
-          ['gallo', campi * (alba * 2.5 + giorno * .25), 50, 110, .7], ['pecora', campi * giorno * .7, 45, 100, .6], ['cantiere', lav * (centro ? .3 : .45) * (1 - campi), 70, 130, .8], ['clacson', giorno * (1 - campi) * .35 * traffico, 60, 120, .5],
-          ['volo', giorno * centro * .5, 6, 16, .3], ['colomba', giorno * (centro * .6 + (q.chiesa && Math.hypot(q.chiesa.x - e[12], q.chiesa.z - e[14]) < 60 ? .9 : 0)), 7, 20, .4], ['miagolio', notte * (1 - campi) * .5, 18, 45, .4], ['sirena', (1 - campi) * (notte * .22 + giorno * .10), 140, 240, .8], ['elicottero', feriale && h > 8.5 && h < 17 && asciutto > .8 ? .10 : 0, 120, 200, .9]].filter(l => l[0] !== scorso);   // elicotteri: a Viterbo ha sede l'aviazione dell'Esercito
-        let r = Math.random() * L.reduce((s, l) => s + l[1], 0); for (const [n, w, da, a, vol] of L) if ((r -= w) <= 0) { const an = Math.random() * 6.28, R = da + Math.random() * (a - da); colpo(n, vol, { x: e[12] + Math.cos(an) * R, z: e[14] + Math.sin(an) * R, vicino: Math.max(12, da * .8), taglio: n === 'volo' ? 6000 : 3000 }); scorso = n; break; }
+        const serranda = (h > 7.8 && h < 9.5 || h > 19.3 && h < 20.6) && centro ? .65 : 0;
+        prossimo = c.currentTime + 4.5 + Math.random() * 12; if (!e) return;
+        const L = [['cane', .45 + notte * .55 + campi * .6, 18, 55, .58], ['portiera', giorno * (1 - campi) * .95, 15, 45, .52], ['assiolo', notte * mezza * (.35 + verde) * 1.7, 25, 60, .52], ['gufo', notte * (campi + verde * .5), 40, 80, .6],
+          ['gallo', campi * (alba * 2.5 + giorno * .3), 50, 110, .7], ['pecora', campi * giorno * .75, 45, 100, .6], ['cantiere', lav * (centro ? .35 : .5) * (1 - campi), 70, 130, .78], ['clacson', giorno * (1 - campi) * .45 * traffico, 55, 115, .52],
+          ['volo', giorno * centro * .65, 6, 16, .34], ['colomba', giorno * (centro * .75 + (q.chiesa && Math.hypot(q.chiesa.x - e[12], q.chiesa.z - e[14]) < 60 ? 1.0 : 0)), 7, 20, .44], ['miagolio', notte * (1 - campi) * .6, 18, 45, .44],
+          ['sirena', (1 - campi) * (notte * .24 + giorno * .12), 140, 240, .78], ['elicottero', feriale && h > 8.5 && h < 17 && asciutto > .8 ? .14 : 0, 120, 200, .88],
+          ['risate', (centro ? .55 : .25) * asciutto * (giorno * .6 + sera * 1.1), 12, 34, .42], ['brindisi', centro * asciutto * (sera * .9 + (h > 12 && h < 14.5 ? .4 : 0)), 10, 26, .34],
+          ['campanello', giorno * (1 - campi) * .42, 12, 30, .38], ['stoviglie', centro * asciutto * (h > 7.5 && h < 22 ? .48 : 0), 10, 26, .36],
+          ['lamiera', serranda, 16, 40, .42], ['rintocco', (q.chiesa ? .35 : .12) * giorno, 60, 130, .48]].filter(l => l[0] !== scorso);
+        let r = Math.random() * L.reduce((s, l) => s + l[1], 0); for (const [n, w, da, a, vol] of L) if ((r -= w) <= 0) { const an = Math.random() * 6.28, R = da + Math.random() * (a - da); colpo(n, vol, { x: e[12] + Math.cos(an) * R, z: e[14] + Math.sin(an) * R, vicino: Math.max(12, da * .8), taglio: n === 'volo' || n === 'brindisi' ? 6800 : 3400, ritmo: .88 + Math.random() * .24 }); scorso = n; break; }
       }
     },
     /** veicoli vicini: L = [{ id, x, z, v (m/s), acc, grande, yaw }] già scelti; i primi tre hanno motore e gomme propri */
