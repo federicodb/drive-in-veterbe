@@ -69,7 +69,15 @@ Usa Colab **solo a fine lotto** (es. dopo aver completato un'intera via con modi
 
 Infine rilancia `node tools/riferimenti/scatta.mjs --via <slug>` e `node tools/riferimenti/tavola.mjs` per verificare il prima/dopo.
 
-### 6. Distribuzione calcoli (GPU locale NVIDIA 6 GB vs Colab T4) e minimizzazione token
+### 6. Checklist Digital Twin 1:1 da foto (standard obbligatorio per ogni via/piazza)
+Quando si confrontano le foto reali di una via, piazza o vicolo con il gioco, vanno rilevati e modellati fedelmente:
+- **Architettura dei palazzi**: numero e proporzioni esatte di piani, finestre, persiane/scuri, portoni ad arco/architravati, ghiere, cornici marcapiano, mensole, buche pontaie, **balconi** (con ringhiere/balaustre reali), **terrazzi** e **profferli viterbesi** completi (ballatoio, scala, parapetto, sottoscala, tettoia).
+- **Vere vetrine dei negozi**: forma delle aperture al piano terra, insegne, tende parasole, espositori e luci interne reali (non generiche).
+- **Arredi urbani non segnalati su OSM**: panchine, dissuasori, paracarri, fioriere, botti, lavagne-menu, ombrelloni/dehors, lanterne storiche a braccio o su parapetto, fontanelle.
+- **Verde reale a scala esatta**: alberi e cespugli con specie e grandezza corrispondenti alle foto, **vasi di piante** (terracotta/peperino), **rampicanti, edera e gelsomino sulle pareti** e sui balconi.
+- **Esclusioni obbligatorie (mai modellare)**: **lavori in corso, impalcature/ponteggi, transenne temporanee di cantiere**, bidoni temporanei o veicoli di passaggio.
+
+### 7. Distribuzione calcoli (GPU locale NVIDIA 6 GB vs Colab T4) e minimizzazione token
 Quando si lavora su una macchina con **NVIDIA 6 GB VRAM + 16 GB RAM** (o in abbinamento a Colab Pro):
 
 | Carico di lavoro | Dove eseguirlo | Perché |
