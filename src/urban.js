@@ -38,15 +38,23 @@ export function buildUrban(city, T, RAPIER, world, fleet, mobile = false) {
   // =========================================================================
   // 2. FONTANE VITERBESI REALI A FUSO IN PEPERINO
   // =========================================================================
+  // Materiali autentici viterbesi: peperino vulcanico grigio-cenere, peperino scuro scolpito e tufo caldo della Tuscia
   const pepMat = new THREE.MeshStandardMaterial({
-    color: 0xc2beb6, map: T.pep.A, roughness: .84, bumpMap: T.noise, bumpScale: 2.2
+    color: 0x8d877d, map: T.pep.A, roughness: .88, bumpMap: T.noise, bumpScale: 3.2
+  });
+  const pepScuro = new THREE.MeshStandardMaterial({
+    color: 0x716c64, map: T.pep.A, roughness: .90, bumpMap: T.noise, bumpScale: 3.6
+  });
+  const tufoMat = new THREE.MeshStandardMaterial({
+    color: 0xa18b6e, map: T.pep.A, roughness: .92, bumpMap: T.noise, bumpScale: 3.4
   });
   const waterMat = new THREE.MeshPhysicalMaterial({
-    color: 0x224440, roughness: .05, metalness: .05, clearcoat: 1, bumpMap: T.noise, bumpScale: 1.4
+    color: 0x1d3e3a, roughness: .05, metalness: .06, clearcoat: 1, bumpMap: T.noise, bumpScale: 1.4
   });
 
+  city.fontaneSolide = [];
   const usedFountains = [];
-  for (const [fx, fz] of city.fountains || []) {
+  for (const [fx, fz, fnome = ''] of city.fountains || []) {
     if (city.carta && (inMorte(fx, fz) || inPiazzaGesu(fx, fz) || suSacrario(fx, fz) || conFontana(fx, fz))) continue;   // queste hanno il loro modello
     if (usedFountains.some(p => Math.hypot(p[0] - fx, p[1] - fz) < 10)) continue;
     usedFountains.push([fx, fz]);
@@ -54,20 +62,89 @@ export function buildUrban(city, T, RAPIER, world, fleet, mobile = false) {
     const F = new THREE.Group();
     F.position.set(fx, gy, fz);
 
-    const lat = (pts, seg) => {
-      const m = new THREE.Mesh(consuma(new THREE.LatheGeometry(pts.map(q => new THREE.Vector2(...q)), seg), seg < 10 ? .022 : .012, .45), pepMat);
+    const lat = (pts, seg, mat_ = pepMat, ox = 0, oz = 0) => {
+      const m = new THREE.Mesh(consuma(new THREE.LatheGeometry(pts.map(q => new THREE.Vector2(...q)), seg), seg < 10 ? .020 : .010, .42), mat_);
+      m.position.set(ox, 0, oz);
       m.castShadow = m.receiveShadow = true;
       F.add(m);
     };
-    lat([[2.5, -.8], [2.5, .14], [2.2, .14], [2.2, .28], [1.9, .28]], 8);
-    lat([[1.85, .22], [1.9, .34], [1.82, .42], [1.82, .95], [1.92, 1.0], [1.92, 1.12], [1.65, 1.12], [1.65, .5], [0, .5]], 8);
-    lat([[.32, .5], [.28, 1.4], [.40, 1.5], [.92, 1.75], [.98, 1.88], [.88, 1.88], [.34, 1.72], [.20, 1.8], [.23, 2.3], [.16, 2.5], [.20, 2.9], [.13, 3.1], [.09, 3.7], [.15, 3.8], [0, 4.05]], 18);
+    const boxF = (w, h, d, x, y, z, mat_ = pepMat, ry = 0) => {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat_);
+      m.position.set(x, y, z); if (ry) m.rotation.y = ry;
+      m.castShadow = m.receiveShadow = true; F.add(m);
+    };
 
-    const wa = new THREE.Mesh(new THREE.CircleGeometry(1.66, 22).rotateX(-Math.PI / 2), waterMat);
-    wa.position.y = .98;
-    F.add(wa);
+    const isGrande = /fontana grande/i.test(fnome) || Math.hypot(fx - 33, fz - 315.7) < 22;
+    const isFaustino = /faustino/i.test(fnome) || Math.hypot(fx + 308.3, fz + 338.7) < 35;
+    const isPiano = /pianoscarano|piano/i.test(fnome) || (fx < -440 && fz > 220);
+    const isCrocetta = /crocetta/i.test(fnome) || Math.hypot(fx - 107.4, fz + 181.5) < 30;
+    let rCol = 2.05, hFuso = 4.2;
+
+    if (isGrande) {
+      // FONTANA GRANDE (1212): unica in Italia — gradinata esagonale, vasca a CROCE GRECA (4 lobi), 4 teste di leone, guglia piramidale gotica con 4 pinnacoli in peperino scuro
+      rCol = 3.6; hFuso = 6.5;
+      lat([[4.2, -.8], [4.2, .18], [3.85, .18], [3.85, .36], [3.5, .36], [3.5, .54], [3.15, .54]], 6, pepScuro);
+      // Vasca centrale ottagonale + 4 grandi lobi a croce greca in peperino
+      lat([[2.55, .50], [2.62, .62], [2.52, 1.38], [2.68, 1.46], [2.68, 1.60], [2.32, 1.60], [2.32, .85], [0, .85]], 8, pepMat);
+      for (let i = 0; i < 4; i++) {
+        const a = i * Math.PI / 2, ca = Math.cos(a), sa = Math.sin(a);
+        // Lobo a croce greca
+        boxF(1.75, 1.08, 1.55, ca * 2.15, 1.04, sa * 2.15, pepMat, a);
+        boxF(1.92, .14, 1.72, ca * 2.15, 1.55, sa * 2.15, pepScuro, a);
+        const wl = new THREE.Mesh(new THREE.PlaneGeometry(1.42, 1.28).rotateX(-Math.PI / 2), waterMat);
+        wl.position.set(ca * 2.15, 1.40, sa * 2.15); wl.rotation.y = a; F.add(wl);
+        // Pinnacolo gotico d'angolo sul fuso centrale + testa di leone
+        boxF(.26, 2.35, .26, ca * .78, 3.05, sa * .78, pepScuro, a + .785);
+        lat([[.20, 4.22], [.14, 4.65], [.03, 5.05]], 4, pepScuro, ca * .78, sa * .78);
+        boxF(.34, .32, .38, ca * .82, 2.05, sa * .82, pepScuro, a);
+      }
+      // Guglia piramidale centrale gotica + vaschetta alta + pinnacolo sommitale
+      lat([[.92, .85], [.86, 1.85], [1.18, 2.15], [1.26, 2.32], [.82, 2.32], [.68, 3.35], [.48, 4.55], [.26, 5.65], [.04, 6.45]], 4, pepScuro);
+      const wa = new THREE.Mesh(new THREE.CircleGeometry(2.34, 24).rotateX(-Math.PI / 2), waterMat); wa.position.y = 1.40; F.add(wa);
+    } else if (isPiano) {
+      // FONTANA DI PIANOSCARANO (1367): fontana a fuso gotica in peperino scuro su 3 gradoni poligonali, 4 leoni in peperino e cuspide slanciata
+      rCol = 2.65; hFuso = 5.4;
+      lat([[3.1, -.8], [3.1, .16], [2.75, .16], [2.75, .32], [2.42, .32]], 10, pepScuro);
+      lat([[2.32, .30], [2.40, .42], [2.28, 1.18], [2.44, 1.26], [2.44, 1.38], [2.10, 1.38], [2.10, .62], [0, .62]], 10, pepMat);
+      lat([[.48, .62], [.44, 1.65], [1.05, 1.95], [1.12, 2.12], [.55, 2.12], [.40, 3.25], [.26, 4.35], [.18, 4.85], [.03, 5.35]], 8, pepScuro);
+      for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2; boxF(.34, .44, .52, Math.cos(a) * .72, 2.28, Math.sin(a) * .72, pepScuro, a); }
+      const wa = new THREE.Mesh(new THREE.CircleGeometry(2.12, 20).rotateX(-Math.PI / 2), waterMat); wa.position.y = 1.22; F.add(wa);
+    } else if (isFaustino) {
+      // FONTANA DI SAN FAUSTINO: vasca dodecagonale (12 lati) in peperino e tufo caldo, doppia tazza su balaustro robusto
+      rCol = 2.55; hFuso = 4.7;
+      lat([[2.95, -.8], [2.95, .16], [2.62, .16], [2.62, .32], [2.32, .32]], 12, tufoMat);
+      lat([[2.24, .30], [2.30, .42], [2.22, 1.08], [2.36, 1.16], [2.36, 1.28], [2.04, 1.28], [2.04, .58], [0, .58]], 12, pepMat);
+      lat([[.46, .58], [.36, 1.48], [1.12, 1.78], [1.18, 1.94], [.44, 1.94], [.30, 2.82], [.72, 3.05], [.76, 3.18], [.24, 3.18], [.14, 4.05], [.22, 4.25], [0, 4.65]], 16, pepScuro);
+      const wa = new THREE.Mesh(new THREE.CircleGeometry(2.05, 24).rotateX(-Math.PI / 2), waterMat); wa.position.y = 1.12; F.add(wa);
+    } else {
+      // Altre fontane storiche del centro (Crocetta, Zoccoli, Trinità, ecc.): 3 varianti autentiche distinte in peperino & tufo (mai due uguali!)
+      const varIdx = isCrocetta ? 0 : Math.abs(Math.round(fx * 7 + fz * 13)) % 3;
+      const sides = varIdx === 0 ? 4 : varIdx === 1 ? 6 : 8;
+      const matBase = varIdx === 2 ? tufoMat : pepMat;
+      rCol = varIdx === 0 ? 2.15 : 2.05; hFuso = varIdx === 0 ? 3.9 : varIdx === 1 ? 4.4 : 4.1;
+      lat([[2.55, -.8], [2.55, .15], [2.22, .15], [2.22, .30], [1.92, .30]], sides, pepScuro);
+      lat([[1.86, .26], [1.92, .38], [1.84, .98], [1.98, 1.06], [1.98, 1.18], [1.68, 1.18], [1.68, .52], [0, .52]], sides, matBase);
+      if (varIdx === 0) {
+        // Variante quadrata con 4 pilastrini d'angolo in peperino e obelisco/pigna centrale
+        for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + .785; boxF(.28, 1.12, .28, Math.cos(a) * 1.48, .85, Math.sin(a) * 1.48, pepScuro); }
+        lat([[.36, .52], [.32, 1.55], [.78, 1.82], [.82, 1.94], [.28, 1.94], [.20, 3.15], [.16, 3.45], [0, 3.85]], 8, pepScuro);
+      } else if (varIdx === 1) {
+        // Variante esagonale a fuso gotico slanciato
+        lat([[.34, .52], [.28, 1.60], [.96, 1.90], [1.02, 2.04], [.34, 2.04], [.22, 3.10], [.14, 3.85], [.18, 4.05], [0, 4.40]], 12, pepScuro);
+      } else {
+        // Variante ottagonale a doppio bacino in tufo caldo e peperino
+        lat([[.38, .52], [.32, 1.38], [.94, 1.64], [.98, 1.78], [.34, 1.78], [.24, 2.65], [.58, 2.86], [.62, 2.98], [.18, 2.98], [.10, 3.72], [0, 4.05]], 16, tufoMat);
+      }
+      const wa = new THREE.Mesh(new THREE.CircleGeometry(1.68, sides < 6 ? 4 : 22).rotateX(-Math.PI / 2), waterMat);
+      if (sides === 4) wa.rotation.y = Math.PI / 4;
+      wa.position.y = 1.02; F.add(wa);
+    }
+
     G.add(F);
-    world.createCollider(RAPIER.ColliderDesc.cylinder(.75, 1.9).setTranslation(fx, gy + .4, fz), fix);
+    // Doppia collisione fisica Rapier (vasca/gradinata + fuso/guglia alta) + solidAt per NPC/traffico: NON attraversabile da nessun corpo!
+    world.createCollider(RAPIER.ColliderDesc.cylinder(.75, rCol).setTranslation(fx, gy + .75, fz), fix);
+    world.createCollider(RAPIER.ColliderDesc.cylinder(hFuso * .5, Math.min(1.05, rCol * .38)).setTranslation(fx, gy + hFuso * .5, fz), fix);
+    city.fontaneSolide.push([fx, fz, rCol + .32]);
   }
   if (!city.water) city.water = waterMat;
 
