@@ -185,10 +185,10 @@ export const finishMaterial = () => mk({ ...base(), tIn: { value: null }, uPx: {
         c*=1.-dot(dir,dir)*.22;
         c+=(ign(gl_FragCoord.xy+fract(uTime)*53.)-.5)*.012;
       }else if(uFiltro<3.5){
-        // B/N Noir (Limbo + Sin City): neri d'inchiostro profondi, alte luci brillanti, foschia lattiginosa in profondità che stacca le silhouette, grana fine 35mm
+        // B/N Noir (Limbo + Sin City): neri d'inchiostro profondi ma leggibili di notte, contrasto cinematografico senza bruciature, foschia in profondità, grana fine 35mm
         float l=dot(c,vec3(.28,.58,.14));
-        float noir=smoothstep(.07,.88,pow(max(l,0.),1.18));
-        noir=clamp(noir+smoothstep(.60,.98,l)*.28,0.,1.);
+        float noir=smoothstep(.02,.94,pow(max(l,0.),1.02));
+        noir=clamp(noir+smoothstep(.74,1.0,l)*.12,0.,1.);
         float zc=zAt(u);
         float mist=smoothstep(18.,175.,zc)*step(zc,920.);
         float g=mix(noir,mix(.40,.86,smoothstep(.08,.75,l)),mist*.48);

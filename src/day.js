@@ -109,10 +109,10 @@ export function makeDay(renderer, scene, sky, hills, sun, mobile) {
     transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
     uniforms: { n: { value: 0 }, h: { value: 800 }, v: { value: 0 } },
     vertexShader: 'uniform float h; varying float d; void main(){ vec4 q = modelViewMatrix * vec4(position, 1.); d = -q.z; gl_Position = projectionMatrix * q; gl_PointSize = clamp(1.7 * h / max(1.0, d), 2., 120.); }',
-    fragmentShader: 'varying float d; uniform float n, v; void main(){ float r = length(gl_PointCoord - .5) * 2.; float f = exp(-d * mix(.0055, .0016, v)); gl_FragColor = vec4(vec3(1.1, .94, .74) * n * f * (pow(max(0., 1. - r), 3.6) * .045 + smoothstep(.10, .03, r) * .55), 1.); }'
+    fragmentShader: 'varying float d; uniform float n, v; void main(){ float r = length(gl_PointCoord - .5) * 2.; float f = exp(-d * mix(.0052, .0015, v)); gl_FragColor = vec4(vec3(1.06, .96, .84) * n * f * (pow(max(0., 1. - r), 3.4) * .055 + smoothstep(.11, .03, r) * .60), 1.); }'
   });
   const iron = new THREE.MeshStandardMaterial({ color: 0x17191a, roughness: .55, metalness: .6 });
-  const bulb = new THREE.MeshStandardMaterial({ color: 0xf4f0e6, roughness: .3, emissive: 0xffe9cc, emissiveIntensity: 0 }), zinco = new THREE.MeshStandardMaterial({ color: 0x8b9092, roughness: .5, metalness: .7 });
+  const bulb = new THREE.MeshStandardMaterial({ color: 0xf6f3ec, roughness: .28, emissive: 0xfff2de, emissiveIntensity: 0 }), zinco = new THREE.MeshStandardMaterial({ color: 0x8b9092, roughness: .5, metalness: .7 });
 
   S.setLamps = L => {
     lamps = L; nt = 0;
@@ -214,8 +214,10 @@ export function makeDay(renderer, scene, sky, hills, sun, mobile) {
       rt = n;
     }
 
-    bulb.emissiveIntensity = dark * 3.4;
-    gm.uniforms.n.value = dark;
+    // Interruttore crepuscolare reale: i lampioni si accendono già pieni al crepuscolo civile
+    const acc = sm(.16, .40, dark);
+    bulb.emissiveIntensity = acc * 4.2;
+    gm.uniforms.n.value = acc;
     gm.uniforms.h.value = h;
     gm.uniforms.v.value = quotaV;
 
@@ -228,7 +230,7 @@ export function makeDay(renderer, scene, sky, hills, sun, mobile) {
         .map(o => o.l);
     }
 
-    uLume.w = dark * 40;
+    uLume.w = acc * 30;
     pool.forEach((o, i) => {
       const l = near[i];
       if (!l) { o.intensity = 0; return; }
@@ -241,7 +243,7 @@ export function makeDay(renderer, scene, sky, hills, sun, mobile) {
       } else {
         o.f = Math.min(1, (o.f ?? 0) + dt * 4);
       }
-      o.intensity = dark * o.f * 20;
+      o.intensity = acc * o.f * 16;
     });
   };
 

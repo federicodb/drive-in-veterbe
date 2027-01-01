@@ -17,8 +17,8 @@ export function preparaLume(area, passo) {
 
 // fari di chi circola: per ognuno (x,y,z,intensità) (direzione x,z, dove si ferma, pendenza). Si sommano in una luce sola per pixel, come i lampioni.
 export const NFARI = 6, uFari = new Float32Array(NFARI * 8);
-// LED attorno ai 4000 K visti da un occhio già abituato alla sera (STIMATO: la stampa locale parla solo di luce «fredda»)
-export const LED = [1, .84, .63];
+// LED pubblico reale di Viterbo (~3300K bianco-caldo/neutro): naturale su peperino e asfalto senza bruciare i bianchi
+export const LED = [1, .89, .74];
 
 export const LUME_GLSL = `
  if(uLume.w>0.){mat3 vm=transpose(mat3(viewMatrix));vec3 wp=cameraPosition-vm*vViewPosition,wn=vm*normal;
@@ -32,8 +32,10 @@ export const LUME_GLSL = `
   if(mb>.002){lm=texture2D(tLume,(clamp(ml+.5,.002,.998)*${N}.+vec2(0.,uLumeA.z))/uLumeA.xy)*mb;lm.yw+=lm.x*(uLume.xy-wp.xz);}
   if(mb<.998&&uLumeC.w>.002&&min(mc.x,mc.y)>1.&&mc.x<uLumeA.x-1.&&mc.y<uLumeA.z-1.)lm+=texture2D(tLume,mc/uLumeA.xy)*(1.-mb)*uLumeC.w;
   if(lm.x>.0004){vec3 dl=vec3(lm.y/lm.x,lm.z/lm.x-wp.y,lm.w/lm.x);float r2=dot(dl.xz,dl.xz),h2=max(dl.y*dl.y,6.);
-   IncidentLight luce;luce.visible=true;luce.color=vec3(${LED.map(v => v.toFixed(3))})*(uLume.w*mix(.10,1.,smoothstep(-1.2,.5,dl.y))*lm.x*pow((r2+9.)/(r2+h2),${(DEC / 2).toFixed(3)}));luce.direction=normalize((viewMatrix*vec4(dl,0.)).xyz);
-   reflectedLight.indirectDiffuse+=material.diffuseColor*vec3(${LED.map(v => (v * .035).toFixed(4))})*uLume.w*lm.x;                 // rimbalzo fra selciato e facciate: il lato in ombra non è mai nero
+   float kL=uLume.w*lm.x*pow((r2+9.)/(r2+h2),${(DEC / 2).toFixed(3)});
+   float filmL=kL/(1.+kL*.38);                                                                                                // compressione filmica: zero bruciature sui muri vicini ai lampioni
+   IncidentLight luce;luce.visible=true;luce.color=vec3(${LED.map(v => v.toFixed(3))})*(filmL*mix(.12,1.,smoothstep(-1.2,.5,dl.y)));luce.direction=normalize((viewMatrix*vec4(dl,0.)).xyz);
+   reflectedLight.indirectDiffuse+=material.diffuseColor*vec3(${LED.map(v => (v * .036).toFixed(4))})*filmL;                  // rimbalzo vellutato fra selciato e facciate
    RE_Direct(luce,geometryPosition,geometryNormal,geometryViewDir,geometryClearcoatNormal,material,reflectedLight);}}
 `;
 

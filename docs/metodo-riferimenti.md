@@ -68,3 +68,20 @@ Usa Colab **solo a fine lotto** (es. dopo aver completato un'intera via con modi
 4. Se il saldo residuo o la stima del lotto supera la soglia, fermarsi e avvisare prima di avviare.
 
 Infine rilancia `node tools/riferimenti/scatta.mjs --via <slug>` e `node tools/riferimenti/tavola.mjs` per verificare il prima/dopo.
+
+### 6. Distribuzione calcoli (GPU locale NVIDIA 6 GB vs Colab T4) e minimizzazione token
+Quando si lavora su una macchina con **NVIDIA 6 GB VRAM + 16 GB RAM** (o in abbinamento a Colab Pro):
+
+| Carico di lavoro | Dove eseguirlo | Perché |
+|---|---|---|
+| Compilazione `landmark.glb` (`tools/blender/landmark.sh`) | **Locale (CPU/OptiX)** | 0 crediti Colab, zero upload/download, ~3–5× più rapido su i7 Ultra |
+| Scatti CDP di verifica (`scatta.mjs`) | **Locale (GPU NVIDIA)** | Avvio Chromium/WebGL in ~10–15 s, nessun timeout |
+| Bake AO / normal / texture di un singolo quartiere | **Locale (CUDA/OptiX 6 GB)** | Immediato e gratuito |
+| Luce cielo/muri su tutta la città (`tools/cielo/aggiorna.sh`) | **Locale CUDA** (batch ridotto ≤ 6 GB) oppure **Colab T4** | Se la VRAM 6 GB non basta o si fa `COMPLETA=1`, si delega a T4 in un solo comando batch |
+| Analisi immagini / segmentazione facciate in batch su 300+ foto | **Colab T4 (16 GB VRAM)** | Un solo invio batch con `invia.sh`, restituisce un JSON compatto |
+
+**Regole per minimizzare il consumo di token AI:**
+1. **Un solo comando batch per fase**: concatenare estrazione → scatti → tavola (o modifica → `landmark.sh` → `npm run build` → scatto di verifica) invece di lanciare micro-comandi separati.
+2. **Mai leggere decine di foto in chat**: usare gli script locali/Colab per produrre un **JSON sintetico di misure** (quote, numero piani, finestre, balconi, profferli) e ispezionare in chat solo i 2–3 fotogrammi chiave per via.
+3. **Una chat nuova per quartiere** (o `/compact` a fine quartiere): mantiene il contesto snello ed evita di ritrasmettere centinaia di turni vecchi.
+4. **Su 16 GB RAM**: in `aggiorna.sh` eseguire i 3 esportatori Chromium in sequenza invece che in parallelo se il sistema inizia a swappare.
