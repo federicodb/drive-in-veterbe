@@ -4,31 +4,55 @@ import { SUD, NORD, CORRIMANO } from './scaladuomo.js';
 import { quotaSu } from './impalcati.js';
 import { telaio, TR } from './archi.js';
 
-const V_ = (x, y, z) => new THREE.Vector3(x, y, z), FERRO_P = [.05, .05, .055], TERRA_P = [.17, .125, .085];
-/** Nessuna fioriera o paracarro in carreggiata sul Ponte del Duomo o sugli imbocchi di Via del Ginnasio / Via San Lorenzo. */
-const FIORIERE_PONTE = [[-379.0, 294.7]];
-export const VERDE_PONTE = FIORIERE_PONTE.map(([x, z], i) => [x, z, .48, .34 + (i % 3) * .05]);
+const V_ = (x, y, z) => new THREE.Vector3(x, y, z), FERRO_P = [.05, .05, .055];
+/** Nessuna fioriera fantasma sul Ponte del Duomo (verificato da Street View 2025): il verde del ponte sono i 2 grandi cipressi dietro il muretto sud! */
+export const VERDE_PONTE = [];
+export const CIPRESSI_PONTE = [
+  [-373.8, 305.5, 1, 1.45, 2.25], // grande cipresso colonnare alto subito dietro il muretto sud del Ponte del Duomo
+  [-370.4, 306.8, 1, 1.35, 2.10], // secondo cipresso gemello accanto al giardino di Palazzo Farnese
+];
 
 export function arrediPonteDuomo(K, H, col, RAPIER) {
-  // 1) Fioriera in peperino aderente al muro nord oltre l'imbocco ovest del ponte (fuori carreggiata)
-  for (const [fx, fz] of FIORIERE_PONTE) {
-    const y = H(fx, fz), T = telaio(K, { x: fx, z: fz }, V_(1, 0, 0), V_(0, 0, 1), y);
-    T.box('stone', -.46, .46, -.04, .44, -.24, .24, TR(.78));
-    T.box('stone', -.50, .50, .44, .50, -.28, .28, TR(.88));
-    T.box('plaster', -.40, .40, .44, .47, -.18, .18, TERRA_P);
-    col(RAPIER.ColliderDesc.cuboid(.48, .26, .26).setTranslation(fx, y + .26, fz));
+  // 1) Unico lampione storico esile in ghisa con globo chiaro lato Duomo (come in Street View 2025; rimosse le 6 lanterne spesse dal muretto!)
+  {
+    const lx = -377.4, lz = 301.1, y = H(lx, lz) + .92, T = telaio(K, { x: lx, z: lz }, V_(1, 0, 0), V_(0, 0, 1), y);
+    T.tornio(0, 0, 0, [[.06, 0], [.045, .25], [.032, 1.85], [.055, 1.92]], FERRO_P, { n: 8, m: 'metal' });
+    T.tornio(0, 0, 1.92, [[.07, 0], [.14, .14], [.14, .28], [.08, .38], [.02, .44]], [.94, .92, .86], { n: 8, m: 'glass' });
   }
-  // 2) Lanterne storiche in ferro battuto montate SULLA copertina dei due parapetti (SUD e NORD) e sui pilastri di testa (zero ingombro stradale)
-  const LANTERNE = [
-    [-374.9, 301.72, .95], [-361.9, 304.92, .95], // parapetto SUD
-    [-370.6, 296.28, .95], [-362.5, 298.48, .95], // parapetto NORD
-    [-349.4, 308.55, 1.27], [-347.6, 301.85, 1.27], // pilastrini di testa lato Piazza della Morte
-  ];
-  for (const [lx, lz, baseH] of LANTERNE) {
-    const y = H(lx, lz), T = telaio(K, { x: lx, z: lz }, V_(1, 0, 0), V_(0, 0, 1), y);
-    T.tornio(0, 0, baseH, [[.10, 0], [.065, .14], [.042, .35], [.035, 1.55], [.085, 1.64]], FERRO_P, { n: 8, m: 'metal' });
-    T.tornio(0, 0, baseH + 1.64, [[.13, 0], [.18, .22], [.20, .34], [.14, .44], [.028, .54]], FERRO_P, { n: 6, m: 'metal' });
-    T.tornio(0, 0, baseH + 1.70, [[.11, 0], [.14, .25], [.11, .31]], [.95, .86, .62], { n: 6, m: 'glass' });
+  // 2) Cartello stradale divieto di sosta 0-24 sul lato sud-est all'imbocco del ponte (fuori carreggiata, aderente al muretto)
+  {
+    const sx = -364.8, sz = 304.2, y = H(sx, sz), T = telaio(K, { x: sx, z: sz }, V_(.97, 0, .24), V_(-.24, 0, .97), y);
+    T.tornio(0, 0, 0, [[.024, 0], [.024, 2.25]], [.62, .64, .66], { n: 6, m: 'metal' });
+    T.box('plaster', -.20, .20, 1.85, 2.32, -.018, .018, [.92, .92, .90]);
+    T.box('plaster', -.14, .14, 2.02, 2.26, .018, .024, [.16, .28, .62]); // disco blu divieto
+    T.box('plaster', -.15, .15, 2.12, 2.16, .024, .028, [.78, .14, .14]); // barra rossa
+  }
+  // 3) Ospedale Vecchio (lato nord del Ponte del Duomo — da Street View 2025):
+  //    a) Colonna scanalata in peperino della loggia/profferlo all'angolo nord-est + anello in ferro battuto sul pilastro d'angolo
+  {
+    const cx = -356.2, cz = 299.6, y = H(cx, cz), T = telaio(K, { x: cx, z: cz }, V_(.97, 0, .24), V_(-.24, 0, .97), y);
+    // Pilastro d'angolo in peperino + anello in ferro per cavalli (visibile in primo piano nella foto!)
+    T.box('stone', -.32, .32, -.1, 3.85, -.32, .32, TR(.86));
+    T.tornio(.34, 0, 1.55, [[.09, 0], [.09, .025], [.06, .025], [.06, 0]], FERRO_P, { n: 10, m: 'metal' });
+    // Colonna in peperino con base e capitello che regge la loggia sopraelevata
+    T.tornio(-2.4, 0, 0, [[.28, 0], [.28, .22], [.20, .32], [.18, 3.15], [.26, 3.35], [.32, 3.55]], TR(.88), { n: 10, m: 'stone' });
+    // Architrave e parapetto traforato della loggia superiore in peperino
+    T.box('stone', -3.4, .4, 3.55, 4.02, -.34, .34, TR(.84));
+    T.box('stone', -3.3, .3, 4.02, 4.88, .16, .30, TR(.80));
+    for (let k = -2.8; k <= -.2; k += .45) T.box('stone', k - .06, k + .06, 4.02, 4.88, .14, .32, TR(.92));
+    col(RAPIER.ColliderDesc.cuboid(.34, 1.9, .34).setTranslation(cx, y + 1.9, cz));
+  }
+  //    b) 4 grandi trifore gotiche ogivali in rilievo di peperino sulla facciata chiara dell'Ospedale Vecchio (lato nord del ponte)
+  for (let i = 0; i < 4; i++) {
+    const tx = -363.2 - i * 4.4, tz = 295.4 - i * 1.1, y = H(tx, tz) + 4.3;
+    const T = telaio(K, { x: tx, z: tz }, V_(.97, 0, .24), V_(-.24, 0, .97), y);
+    // Arco ogivale sporgente in peperino + 3 archetti interni con 2 colonnine sottili
+    T.box('stone', -.96, .96, -.12, .06, -.08, .14, TR(.90));          // davanzale
+    T.box('stone', -.92, -.76, .06, 2.05, -.06, .10, TR(.86));          // stipite sx
+    T.box('stone', .76, .92, .06, 2.05, -.06, .10, TR(.86));            // stipite dx
+    T.box('stone', -.96, .96, 2.05, 2.32, -.06, .12, TR(.88));          // arco superiore
+    T.box('plaster', -.76, .76, .06, 2.05, -.10, -.04, [.14, .16, .18]); // vano scuro trifora
+    for (const c of [-.28, .28]) T.tornio(c, 0, .06, [[.055, 0], [.045, 1.45], [.075, 1.62]], TR(.94), { n: 8, m: 'stone' });
   }
 }
 

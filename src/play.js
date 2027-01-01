@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import RAPIER from '@dimforge/rapier3d-compat';
 import { creaTrasporti } from './trasporti.js';
 import { creaTaxi } from './taxi.js';
+import { creaFauna } from './fauna.js';
 import { textures } from './textures.js';
 import { buildCity, H, W, TRAIL, setFlat, setHeightFn } from './city.js';
 import { caricaPalazzi } from './palazzi.js';
@@ -251,6 +252,7 @@ export async function start(data) {
     }
   };
   let tra = null, taxi = null; const life = buildLife(city, mobile, fleet, fisica);
+  const fauna = creaFauna(city, mobile); scene.add(fauna.root);
   scene.add(life.root); city.accendiSemafori?.();
   const danni = creaDanni({ scene, mobile }); danni.fari = fleet.mat.userData.u; fleet.danni = danni;
   const urti = creaUrti({ world, RAPIER, fleet, traffico: life.traffico, city, mobile, danni });
@@ -2162,7 +2164,7 @@ export async function start(data) {
     shops.update(day.dark);
     landmarks.update(day.dark);
     urbanGroup.userData.update?.(time.value, day.dark);
-    if (!pausa) giustizia(dt, p, sp); servizio(dt); attori?.disegna(cam.position, day.dark); life.update(dt, p, day.dark, cam, gioca(), altri(), day.h, weather.raining); city.soste?.update(day.h, p.x, p.z, life.traffico.inVista);
+    if (!pausa) giustizia(dt, p, sp); servizio(dt); attori?.disegna(cam.position, day.dark); life.update(dt, p, day.dark, cam, gioca(), altri(), day.h, weather.raining); fauna.update(dt, p); city.soste?.update(day.h, p.x, p.z, life.traffico.inVista);
     bambole.disegna(al, dt, time.value); contatto.update(p.x, p.z);
     fleet.alta = postfx.o.f05; auto.A.m.setDetail(postfx.o.f05); landmarks.cull(p.x, p.z, postfx.o.f05); shops.cull(p.x, p.z, postfx.o.f05); cull.update(p.x, p.z); giardini?.update(p.x, p.z, VISTA.v, VISTA.q);
     fleet.update(p.x, p.z, day.dark, cam); fari(p.x, p.z, cam, day.dark);
