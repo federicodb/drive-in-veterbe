@@ -212,8 +212,11 @@ export function buildReal(data,T,RAPIER,world,mobile){
   const pilastro=b=>b.cx>-480&&b.cx<-215&&b.cz>-285&&b.cz<-60;   // Trinità, San Giovanni Decollato, Liberatrice, Sant'Agostino: quasi tutto intonaco (immagini di settembre 2025)
   const look0=b=>{const R=rng(b.seed),o=old(b.cx,b.cz),mt=b.t['building:material']||b.t.material||'',sacro=/church|cathedral|chapel|basilica|castle/.test(b.t.building+' '+(b.t.historic||'')),pick=a=>a[Math.floor(R()*a.length)];
     if(carta&&!o&&!b.noto&&!sacro&&!torre(b)&&!mt&&!b.leggero)return{R,...aspettoFuori(b,R)};
-    const plaster=b.dopo||(b.noto?b.noto.muro==='plaster':(Math.hypot(b.cx+221,b.cz+480)<22||Math.hypot(b.cx+109,b.cz+510)<18||Math.hypot(b.cx+82.5,b.cz+505)<18)?true:/plaster/.test(mt)||(!/stone|tuff/.test(mt)&&!sacro&&!torre(b)&&!(b.arco&&o)&&R()<(o?pq(b.cx,b.cz)?0:pilastro(b)?.96:.74:.97))),v=.78+R()*.22,k=.74+R()*.18;
-    const roccaCol=Math.hypot(b.cx+221,b.cz+480)<22?[0.85,0.78,0.64]:Math.hypot(b.cx+109,b.cz+510)<18?[0.93,0.90,0.85]:Math.hypot(b.cx+82.5,b.cz+505)<18?[0.84,0.58,0.45]:null;
+    let plaster=b.dopo||(b.noto?b.noto.muro==='plaster':(Math.hypot(b.cx+221,b.cz+480)<26||Math.hypot(b.cx+233,b.cz+439)<24||Math.hypot(b.cx+109,b.cz+510)<18||Math.hypot(b.cx+82.5,b.cz+505)<24)?true:/plaster/.test(mt)||(!/stone|tuff/.test(mt)&&!sacro&&!torre(b)&&!(b.arco&&o)&&R()<(o?pq(b.cx,b.cz)?0:pilastro(b)?.96:.74:.97)));const v=.78+R()*.22,k=.74+R()*.18;
+    const roccaCol=Math.hypot(b.cx+221,b.cz+480)<26||Math.hypot(b.cx+233,b.cz+439)<24?[0.85,0.78,0.64]:Math.hypot(b.cx+109,b.cz+510)<18?[0.93,0.90,0.85]:Math.hypot(b.cx+82.5,b.cz+505)<24?[0.79,0.68,0.52]:null;
+    // Porta della Verità (torri/mura medievali) e Chiesa di Santa Maria della Verità: peperino a faccia-vista
+    const veritaPietra=(b.cx>245&&b.cx<268&&b.cz>82&&b.cz<176)||(b.cx>274&&b.cx<318&&b.cz>72&&b.cz<118);
+    if(veritaPietra)plaster=false;
     let tint=plaster?pick(o?DENTRO:FUORI).map(x=>Math.min(1,x*k)):[v,v*(.97+R()*.03),v*(.92+R()*.08)];if(b.dopo)tint=tintaDopoguerra(b);const col=b.t['building:colour'];if(col&&plaster)try{const c=new THREE.Color(col);tint=[c.r,c.g,c.b].map(x=>.08+x*.85)}catch(e){}if(roccaCol)tint=roccaCol;
     const g=R(),st={moderno:!o&&plaster,cornici:plaster?R()<(o?.62:.12):R()<.3,marcapiano:o&&R()<.55,infissi:pick(o?PERS:TAPP),porta:pick(PORTE),telaio:R()<.6?[.24,.13,.07]:[.70,.68,.62],senzaPersiane:!plaster&&R()<.55||sacro,zoccolo:plaster?g<.45?tint.map(x=>x*.55):g<.75?[2.92,2.91,2.88]:null:null};
     return{R,plaster,tint,st}};

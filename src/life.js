@@ -51,7 +51,7 @@ export function buildLife(city, mobile, fleet, fisica = null) {
         const ql = qualita(e.r, k, lato); if (!ql && !ent.ribelle) continue; const m = Math.min(.45, 1.5 / l), t = d > 0 ? m : 1 - m, [X, Z] = dove(e.r, k, t, lato), D = Math.hypot(X - x, Z - z); if (D > 26 || !sgombro(x, z, X, Z)) continue;
         const strada = libero(r) && libero(e.r) ? 0 : carreggiata(x, z, X, Z); let peso = [.05, .5, 2][ql] * (1.2 + c), via = [[X, Z]];
         if (strada > 1.6) { const w = zebraPresso(x, z, 9); if (w && Math.hypot(w[2][0] - X, w[2][1] - Z) < 9) via = [w[1], w[2], [X, Z]]; else if (ent.ribelle) peso *= .6; else if (strada < 7.5 && !(GROSSA.test(r.kind) && GROSSA.test(e.r.kind))) peso *= .12; else continue; }   // si attraversa sulle strisce; dove non ci sono, solo le vie strette
-        o.push({ r: e.r, dir: d, idx: k, t, lato, via, peso: peso / (1 + D * .12) * (ent.viste?.includes(e.r) ? .08 : 1) });   // non si gira in tondo: le vie appena fatte pesano poco
+        o.push({ r: e.r, dir: d, idx: k, t, lato, via, peso: peso / (1 + D * .12) * (ent.viste?.includes(e.r) ? .02 : 1) });   // non si gira in tondo: le vie già percorse non vengono ripetute
       }
     }
     return o;
@@ -85,32 +85,129 @@ export function buildLife(city, mobile, fleet, fisica = null) {
 
   // I passanti arrivano appena i modelli sono scaricati, senza bloccare l'avvio
   const cast = mobile ? ['uomo2', 'donna3', 'uomo6', 'donna1', 'uomo7', 'donna4', 'uomo3'] : ['uomo2', 'donna1', 'uomo6', 'donna3', 'uomo4', 'donna4', 'uomo5', 'donna2', 'uomo7', 'donna5', 'uomo3', 'uomo1'];
-  const seduti = [], panche = (city.carta?.arredi?.bench || []).map(([x, z, a]) => ({ x, z, a })), mucchi = new Map();
+  const seduti = [], panche = (city.carta?.arredi?.bench || []).map(([x, z, a]) => ({ x, z, a, tipo: 'panca' })), mucchi = new Map();
+  // Tavoli reali dei dehors (Piazza della Morte, Piazza del Gesù, Portici Grandori a Piazza della Rocca, Chalet Porta Fiorentina)
+  const TAVOLI_DEHORS = [
+    // Piazza della Morte (Il Gargolo / osterie)
+    { x: -311.6, z: 311.6, a: .5, tipo: 'dehors', coperto: false },
+    { x: -313.4, z: 309.3, a: .4, tipo: 'dehors', coperto: false },
+    { x: -302.4, z: 306.2, a: .5, tipo: 'dehors', coperto: false },
+    { x: -319.3, z: 310.6, a: .2, tipo: 'dehors', coperto: false },
+    // Piazza del Gesù (TrediciGradi / Bar delle Meraviglie)
+    { x: -261.2, z: 196.2, a: .1, tipo: 'dehors', coperto: false },
+    { x: -255.8, z: 197.2, a: .2, tipo: 'dehors', coperto: false },
+    // Piazza della Rocca — sotto i portici Grandori (riparati anche con la pioggia!)
+    { x: -118.2, z: -500.5, a: 2.38, tipo: 'dehors', coperto: true },
+    { x: -113.5, z: -495.6, a: 2.38, tipo: 'dehors', coperto: true },
+    { x: -108.8, z: -490.8, a: 2.38, tipo: 'dehors', coperto: true },
+    // Zona Chalet / Porta Fiorentina (tavoli bar all'aperto)
+    { x: -201.5, z: -522.0, a: .6, tipo: 'dehors', coperto: false },
+  ];
+  const inZonaMulti = (x, z) => x > -265 && x < 10 && z > -565 && z < -145; // San Faustino, Piazza della Rocca, Sacrario, Porta Fiorentina, Chalet
   // medie del mese a Viterbo (STIMATE, climatologia 1991-2020 arrotondata): decidono solo come si veste la gente
   const gradi = () => [6, 7, 10, 13, 17, 22, 25, 25, 20, 16, 10, 7][new Date(calendario.giorno).getUTCMonth()];
-  /** Chi ricompare è un'altra persona: abiti, statura e portamento nuovi sullo stesso corpo. */
-  let nuovi = 200; const rinasce = e => { if (!e.nome || e.con || e.amico) return; const C = comparsa(e.nome, nuovi++, e.altezza, gradi()); e.m.tinge(C.tinte); e.m.vesti(C.aspetto); e.m.G.scale.setScalar(C.scala); if (!e.C.corre && !C.corre && e.C.cammina !== 'bastone') e.v = C.v; e.I = indole(Math.random, e.C.curvo > 0); e.gn = null; };
-  // gesti possibili da fermi e camminando; mai lo stesso due volte di fila
-  const mani = e => e.C.cose, DA_FERMO = e => e.C.cammina === 'bastone' ? ['guarda', 'guarda', null] : [e.C.fermo, e.C.fermo, 'guarda', 'mento', null, ...(mani(e).includes('spesa') ? ['tasca'] : ['tasche', 'braccia', 'fianchi', 'orologio', ...(e.C.curvo ? ['schiena', 'schiena'] : [])])], DA_PASSO = e => e.C.corre ? [null] : [e.C.cammina, null, null, ...(gradi() < 15 ? mani(e).includes('spesa') ? ['tasca', 'tasca'] : ['tasche', 'tasche', 'tasca'] : ['tasca']), ...(e.C.curvo && !mani(e).includes('spesa') ? ['schiena'] : [])];
+  /** Chi ricompare è un'altra persona: abiti, statura e portamento nuovi sullo stesso corpo (con demografia reale del quartiere). */
+  let nuovi = 200;
+  const rinasce = (e, x = 0, z = 0, forzaZona = null) => {
+    if (!e.nome) return;
+    if (e.con && !forzaZona) return;
+    const z_ = forzaZona || (inZonaMulti(x, z) ? 'multi' : null);
+    const C = comparsa(e.nome, nuovi++, e.altezza, gradi(), z_);
+    e.m.tinge(C.tinte); e.m.vesti(C.aspetto); e.m.G.scale.setScalar(C.scala);
+    if (!e.C.corre && !C.corre && e.C.cammina !== 'bastone') e.v = C.v;
+    e.I = indole(Math.random, e.C.curvo > 0); e.gn = null; e.etnia = C.etnia;
+    // Se cammina in gruppo/coppia in zona San Faustino / Rocca / Sacrario, il compagno appartiene spesso alla stessa cerchia
+    if (e.amico && C.etnia) rinasce(e.amico, x, z, C.etnia);
+  };
+  // Gesti naturali e sobri: niente posture rigide o ripetitive (tolti fianchi, mento, orologio ossessivo)
+  const mani = e => e.C.cose,
+    DA_FERMO = e => e.C.cammina === 'bastone' ? ['guarda', null, null] : [null, null, e.C.fermo, 'guarda', ...(mani(e).includes('spesa') ? ['tasca'] : ['tasche', 'braccia', ...(e.C.curvo ? ['schiena'] : [])])],
+    DA_PASSO = e => e.C.corre ? [null] : [null, null, null, e.C.cammina, ...(gradi() < 15 ? ['tasca'] : [])];
   const sorte = (L, no) => { for (let k = 0; k < 6; k++) { const g = L[Math.random() * L.length | 0]; if (g !== no) return g; } return null; };
-  const crea = (n, g, i, seduto) => { let alto = 0; g.scene.traverse(o => { alto ||= o.userData.alt || 0; }); const C = comparsa(n, i, alto, gradi()), m = makePerson(g, { tinte: C.tinte, aspetto: C.aspetto }); m.G.userData.siede = !!seduto; if (seduto) C.cose = C.cose.filter(k => /berretto|coppola|tracolla/.test(k)); const cose = vesti(m, C, i); m.setLod(1); m.G.scale.setScalar(C.scala); m.G.visible = false; root.add(m.G); return { nome: seduto ? null : n, altezza: alto, I: indole(Math.random, C.curvo > 0), m, C, cose, alt: m.bones.head.getWorldPosition(new THREE.Vector3()).y / C.scala / 1.6 }; };
+  const crea = (n, g, i, seduto) => {
+    let alto = 0; g.scene.traverse(o => { alto ||= o.userData.alt || 0; });
+    const C = comparsa(n, i, alto, gradi()), m = makePerson(g, { tinte: C.tinte, aspetto: C.aspetto });
+    m.G.userData.siede = !!seduto;
+    if (seduto) { C.cose = C.cose.filter(k => /tracolla/.test(k)); C.cose.push('bicchiere'); }
+    const cose = vesti(m, C, i);
+    for (const o of cose) if (o.name === 'bicchiere') o.visible = false;
+    m.setLod(1); m.G.scale.setScalar(C.scala); m.G.visible = false; root.add(m.G);
+    return { nome: seduto ? null : n, altezza: alto, I: indole(Math.random, C.curvo > 0), m, C, cose, alt: m.bones.head.getWorldPosition(new THREE.Vector3()).y / C.scala / 1.6 };
+  };
   // ogni modello popola la strada appena arriva: i primi passanti non aspettano gli ultimi
   cast.forEach((n, j) => loadPeople([n]).then(g => {
-    for (let i = j; i < nPeds; i += cast.length) { const q = crea(n, g[n], i), e = { ...q, id: i, road: null, idx: 0, t: 0, dir: 1, side: i % 2 ? 1 : -1, v: q.C.v, speed: 1.2, phase: Math.random() * 6.28, sosta: 0, prossima: 8 + Math.random() * 40, ribelle: i % 15 === 4, estro: 10 + Math.random() * 30, zeb: -1, occhio: 0, fretta: 0, acc: 0, yaw: null, gk: 0 };
-      // coppie: uno su quattro cammina accanto a un altro e quando si fermano parlano
-      if (i % 4 === 3 && !q.C.corre) mucchi.set(i, e); peds.push(e); }
+    for (let i = j; i < nPeds; i += cast.length) { const q = crea(n, g[n], i), e = { ...q, id: i, road: null, idx: 0, t: 0, dir: 1, side: i % 2 ? 1 : -1, v: q.C.v, speed: 1.2, phase: Math.random() * 6.28, sosta: 0, prossima: 12 + Math.random() * 45, ribelle: i % 15 === 4, estro: 10 + Math.random() * 30, zeb: -1, occhio: 0, fretta: 0, acc: 0, yaw: null, gk: 0, scena: null, scenaT: 0 };
+      // coppie: uno su tre cammina in compagnia e quando si ferma parla, litiga o si abbraccia
+      if (i % 3 === 2 && !q.C.corre) mucchi.set(i, e); peds.push(e); }
     for (const [i, e] of mucchi) { const con = peds.find(o => o.id === i - 1 && !o.con && !o.C.corre); if (con) { e.con = con; con.amico = e; e.C.cammina = e.C.cammina === 'bastone' ? 'bastone' : null; con.v = e.v = Math.min(con.v, e.v); mucchi.delete(i); } }
-    if (panche.length && j % 3 === 0 && seduti.length < (mobile ? 2 : 4)) seduti.push({ ...crea(n, g[n], 100 + j, true), b: null });
+    if (seduti.length < (mobile ? 4 : 12)) {
+      const nSed = mobile ? (j < 4 ? 1 : 0) : 1;
+      for (let k = 0; k < nSed && seduti.length < (mobile ? 4 : 12); k++) seduti.push({ ...crea(n, g[n], 100 + j * 3 + k, true), b: null, posto: 0, fa: 'riposa' });
+    }
   }).catch(e => console.warn('Passante non caricato', n, e)));
-  /** Chi sta seduto: occupa la panchina rilevata più vicina che nessuno guarda mentre arriva. */
-  function siediti(px, pz, dt) {
+
+  const dehorsAperto = (ora, pioggia, coperto) => {
+    if (pioggia && !coperto) return false;
+    return (ora >= 7.8 && ora <= 10.6) || (ora >= 11.8 && ora <= 15.0) || (ora >= 17.2 && ora <= 22.8);
+  };
+  /** Chi sta seduto: occupa tavoli dei dehors (a mangiare/bere in base a ora e meteo) oppure panchine (da solo o in coppia, spesso a bere). */
+  function siediti(px, pz, dt, ora = 12, pioggia = false) {
     for (const [i, q] of seduti.entries()) {
-      if (q.b && Math.hypot(q.b.x - px, q.b.z - pz) > 130) { q.b.occ = false; q.b = null; q.m.G.visible = false; }
-      if (!q.b) { let b = null, bd = 115; for (const p of panche) { if (p.occ || inVista(p.x, p.z)) continue; const d = Math.hypot(p.x - px, p.z - pz); if (d < bd) { bd = d; b = p; } } if (!b) continue; b.occ = true; q.b = b; q.nuovo = true; }
-      const b = q.b, M = q.m, d = Math.hypot(b.x - px, b.z - pz), v = d < 14 || !VISTA.v || VISTA.v.basso(b.x, b.z); M.G.visible = v; if (!v) continue; M.setLod(d < 16 ? 1 : 2); M.L[M.lod].castShadow = d < 40; q.acc = (q.acc || 0) + dt; if (!q.nuovo && (giro + i) % (d < 25 ? 2 : 8)) continue;
-      const lato = i % 2 ? .42 : -.42, c = Math.cos(b.a), s = Math.sin(b.a); M.animate(0, 0, false, q.acc, tempo + i * 2.3, 0, 0, 'seduto'); q.acc = 0;
-      if (q.nuovo) { q.nuovo = false; M.G.position.set(0, 0, 0); M.G.rotation.set(0, 0, 0); M.G.updateMatrixWorld(true); const p = M.bones.pelvis.getWorldPosition(new THREE.Vector3()); M.G.position.set(b.x + (lato - p.x) * c + (-.06 - p.z) * s, (city.quota || H)(b.x, b.z) + .56 - p.y, b.z - (lato - p.x) * s + (-.06 - p.z) * c); M.G.rotation.y = b.a; }
-      if (i % 2 === 0) { gesto(M, 'guarda', .5, tempo + i, q.alt); }
+      if (q.b) {
+        const fuori = Math.hypot(q.b.x - px, q.b.z - pz) > 135;
+        const chiuso = q.b.tipo === 'dehors' && !dehorsAperto(ora, pioggia, q.b.coperto);
+        if (fuori || chiuso) { q.b.occ = Math.max(0, (q.b.occ || 1) - 1); q.b = null; q.m.G.visible = false; }
+      }
+      if (!q.b) {
+        let b = null, bd = 120;
+        // Prima priorità: dehors dei ristoranti negli orari di pasto/aperitivo (fino a 2 commensali per tavolo)
+        if (i < (mobile ? 2 : 7)) {
+          for (const t of TAVOLI_DEHORS) {
+            if ((t.occ || 0) >= 2 || !dehorsAperto(ora, pioggia, t.coperto) || inVista(t.x, t.z)) continue;
+            const d = Math.hypot(t.x - px, t.z - pz); if (d < bd) { bd = d; b = t; }
+          }
+        }
+        // Altrimenti: panchine pubbliche (anche in coppia, spesso qualcuno che beve)
+        if (!b && !pioggia) {
+          for (const p of panche) {
+            if ((p.occ || 0) >= 2 || inVista(p.x, p.z)) continue;
+            const d = Math.hypot(p.x - px, p.z - pz); if (d < bd) { bd = d; b = p; }
+          }
+        }
+        if (!b) continue;
+        q.posto = b.occ || 0; b.occ = q.posto + 1; q.b = b; q.nuovo = true;
+        q.fa = b.tipo === 'dehors' ? (ora >= 11.8 && ora <= 15.0 || ora >= 19.0 ? 'mangia' : 'beve') : (i % 2 === 0 ? 'beve' : 'riposa');
+        if (inZonaMulti(b.x, b.z)) {
+          const C = comparsa(cast[i % cast.length], nuovi++, q.altezza, gradi(), 'multi');
+          q.m.tinge(C.tinte); q.m.vesti(C.aspetto);
+        }
+      }
+      const b = q.b, M = q.m, d = Math.hypot(b.x - px, b.z - pz), v = d < 14 || !VISTA.v || VISTA.v.basso(b.x, b.z);
+      M.G.visible = v; if (!v) continue;
+      M.setLod(d < 16 ? 1 : 2); M.L[M.lod].castShadow = d < 40;
+      for (const o of q.cose) o.visible = d < 35 && (o.name !== 'bicchiere' || q.fa === 'beve');
+      q.acc = (q.acc || 0) + dt; if (!q.nuovo && (giro + i) % (d < 25 ? 2 : 8)) continue;
+      const c = Math.cos(b.a), s = Math.sin(b.a);
+      M.animate(0, 0, false, q.acc, tempo + i * 2.3, 0, 0, 'seduto'); q.acc = 0;
+      if (q.nuovo) {
+        q.nuovo = false; M.G.position.set(0, 0, 0); M.G.rotation.set(0, 0, 0); M.G.updateMatrixWorld(true);
+        const p = M.bones.pelvis.getWorldPosition(new THREE.Vector3());
+        if (b.tipo === 'dehors') {
+          // Commensali seduti uno di fronte all'altro ai lati del tavolo
+          const sg = q.posto === 0 ? 1 : -1, distT = .68;
+          const sx = b.x + s * distT * sg, sz = b.z + c * distT * sg, yawT = b.a + (sg > 0 ? Math.PI : 0);
+          const ct = Math.cos(yawT), st = Math.sin(yawT);
+          M.G.position.set(sx - p.x * ct - p.z * st, (city.quota || H)(sx, sz) + .54 - p.y, sz + p.x * st - p.z * ct);
+          M.G.rotation.y = yawT;
+        } else {
+          const lato = q.posto === 0 ? -.42 : .42;
+          M.G.position.set(b.x + (lato - p.x) * c + (-.06 - p.z) * s, (city.quota || H)(b.x, b.z) + .56 - p.y, b.z - (lato - p.x) * s + (-.06 - p.z) * c);
+          M.G.rotation.y = b.a;
+        }
+      }
+      if (q.fa === 'mangia') gesto(M, 'mangia', .85, tempo + i * 1.9, q.alt);
+      else if (q.fa === 'beve') gesto(M, 'beve', .85, tempo + i * 2.1, q.alt);
+      else if (i % 3 === 0) gesto(M, 'guarda', .45, tempo + i, q.alt);
     }
   }
 
@@ -148,7 +245,7 @@ export function buildLife(city, mobile, fleet, fisica = null) {
       if (!pick) { ent.m.G.visible = false; return null; }
       const [sx0, sz0] = dove(pick.r, pick.idx, pick.t, pick.lato), sy0 = (city.quota || H)(sx0, sz0, pick.r);
       if (bloccatoPed(sx0, sy0, sz0, Math.hypot(sx0 - px, sz0 - pz) < 75)) { ent.m.G.visible = false; return null; }
-      rinasce(ent); ent.viste = []; ent.voltate = 0; ent.road = pick.r; ent.idx = pick.idx; ent.t = pick.t; ent.dir = pick.dir; ent.side = pick.lato; ent.ex = ent.ez = ent.sx = ent.sz = 0; ent.tx = undefined; ent.tra = null; ent.zeb = -1; ent.cade = null; ent.bloccoT = 0; ent.appenaNato = true;
+      rinasce(ent, sx0, sz0); ent.viste = []; ent.voltate = 0; ent.road = pick.r; ent.idx = pick.idx; ent.t = pick.t; ent.dir = pick.dir; ent.side = pick.lato; ent.ex = ent.ez = ent.sx = ent.sz = 0; ent.tx = undefined; ent.tra = null; ent.zeb = -1; ent.cade = null; ent.bloccoT = 0; ent.appenaNato = true;
       ent.m.G.visible = true;
     }
     const chiudi = (x, z, yaw, r) => { const l = Math.hypot(x - px, z - pz); if (l > maxR && (!inVista(x, z) || l > maxR * 1.5)) return togli(ent); return { x, y: (city.quota || H)(x, z, r), z, yaw }; };
@@ -161,8 +258,8 @@ export function buildLife(city, mobile, fleet, fisica = null) {
     let r = ent.road; { const a = r.p[ent.idx], b = r.p[ent.idx + 1]; if (!a || !b) return togli(ent); ent.t += ent.speed * dt / (Math.hypot(b[0] - a[0], b[1] - a[1]) || 1) * ent.dir; }
     if (ent.t > 1 || ent.t < 0) {
       const v = ent.dir > 0 ? ent.idx + 1 : ent.idx, t = ent.dir > 0 ? 1 : 0, avanti = r.p[v + ent.dir], k = ent.idx + ent.dir, seguita = avanti && (ent.ribelle || qualita(r, k, ent.side) > 0), qui = ent.tx !== undefined ? [ent.tx + ent.ex, ent.tz + ent.ez] : dove(r, ent.idx, t, ent.side), O = !seguita || Math.random() < .3 ? uscite(ent, r, v, ent.dir, qui[0], qui[1]) : [];
-      if (O.length) { let w = Math.random() * O.reduce((a, o) => a + o.peso, 0), e = O[0]; for (const o of O) if ((w -= o.peso) <= 0) { e = o; break; } (ent.viste ||= []).push(r); if (ent.viste.length > 8) ent.viste.shift(); ent.road = r = e.r; ent.dir = e.dir; ent.idx = e.idx; ent.t = e.t; ent.side = e.lato; ent.ex = ent.ez = 0; ent.tra = { x: qui[0], z: qui[1], l: e.via.map(q => [...q]), yaw: ent.yaw }; return chiudi(qui[0], qui[1], ent.yaw ?? 0, r); }
-      if (seguita) { ent.idx = k; ent.t = 1 - t; } else if ((ent.voltate = (ent.voltate || 0) + 1) > 1 && !inVista(qui[0], qui[1])) return togli(ent); else { ent.dir = -ent.dir; ent.t = t; }      // il marciapiede finisce qui: si torna indietro
+      if (O.length) { let w = Math.random() * O.reduce((a, o) => a + o.peso, 0), e = O[0]; for (const o of O) if ((w -= o.peso) <= 0) { e = o; break; } (ent.viste ||= []).push(r); if (ent.viste.length > 16) ent.viste.shift(); ent.road = r = e.r; ent.dir = e.dir; ent.idx = e.idx; ent.t = e.t; ent.side = e.lato; ent.ex = ent.ez = 0; ent.tra = { x: qui[0], z: qui[1], l: e.via.map(q => [...q]), yaw: ent.yaw }; return chiudi(qui[0], qui[1], ent.yaw ?? 0, r); }
+      if (seguita) { ent.idx = k; ent.t = 1 - t; } else if ((ent.voltate = (ent.voltate || 0) + 1) > 0 && !inVista(qui[0], qui[1])) return togli(ent); else { ent.dir = -ent.dir; ent.t = t; }      // niente giri in loop nei vicoli ciechi
     }
 
     const aa = r.p[ent.idx], bb = r.p[ent.idx + 1];
@@ -231,16 +328,28 @@ export function buildLife(city, mobile, fleet, fisica = null) {
     /** quante persone si vedono entro R metri */
     quanti(x, z, R) { let n = 0; for (const e of peds) if (e.m.G.visible && Math.hypot(e.m.G.position.x - x, e.m.G.position.z - z) < R) n++; return n; },
     root, peds, traffico, clacson, qualita, zebre, set eventi(e) { eventi = e; traffico.eventi = e; },
-    /** g: ingombro e velocità di chi gioca; altri: auto smosse dagli urti; ora: ora del giorno */
-    update(dt, playerPos, darkAmt, cam, g = null, altri = [], ora = 12) {
+    /** g: ingombro e velocità di chi gioca; altri: auto smosse dagli urti; ora: ora del giorno; pioggia: meteo attuale */
+    update(dt, playerPos, darkAmt, cam, g = null, altri = [], ora = 12, pioggia = false) {
       const px = playerPos.x, pz = playerPos.z;
       if (cam) { cam.getWorldDirection(fw); const l = Math.hypot(fw.x, fw.z); ox = cam.position.x; oz = cam.position.z; if (l > .35) { fx = fw.x / l; fz = fw.z / l; apre = Math.cos(Math.min(3, Math.atan(Math.tan(cam.fov * Math.PI / 360) * cam.aspect) + .15)); } else apre = -2; }
       aggiornaVicine(px, pz);
 
       tempo += dt; giro++;
       peds.forEach((e, i) => {
-        // ogni tanto ci si ferma (telefono, vetrina, chiacchiere)
-        if (e.sosta > 0) e.sosta -= dt; else if ((e.prossima -= dt) < 0) { e.sosta = (3 + Math.random() * 7) * e.C.pausa * (e.amico ? 2 : 1); e.prossima = 20 + Math.random() * 50; }
+        // ogni tanto ci si ferma (chiacchiere, vetrina, telefono); in coppia può nascere un litigio o un abbraccio spontaneo
+        if (e.sosta > 0) {
+          e.sosta -= dt;
+          if (e.scenaT > 0) { e.scenaT -= dt; if (e.scenaT <= 0) { e.scena = null; if (e.amico) e.amico.scena = null; } }
+        } else if ((e.prossima -= dt) < 0) {
+          e.sosta = (4 + Math.random() * 8) * e.C.pausa * (e.amico ? 1.8 : 1);
+          e.prossima = 25 + Math.random() * 55;
+          if (e.amico && !e.amico.cade) {
+            const qs = Math.random();
+            if (qs < .18) { e.scena = e.amico.scena = 'litiga'; e.scenaT = 6 + Math.random() * 5; }
+            else if (qs < .32) { e.scena = e.amico.scena = 'abbraccia'; e.scenaT = 3.2 + Math.random() * 1.4; }
+            else { e.scena = e.amico.scena = null; e.scenaT = 0; }
+          }
+        }
         if (e.lascia) { if (!e.cade && e.road && Math.hypot(e.sx || 0, e.sz || 0) < 1.5) scansa(e, e.lascia.x, e.lascia.z, dt * .5); e.sosta = Math.min(e.sosta, .3); e.lascia = null; }
         if (e.via_) { if (!e.cade && e.road) scansa(e, e.via_.x, e.via_.z, dt); if ((e.via_.t -= dt) < 0) e.via_ = null; }
         if (e.cade) { e.tra = null; caduto(e, dt, g); const M = e.m, d = Math.hypot(M.G.position.x - px, M.G.position.z - pz); M.G.visible = d < 175; if (e.cade?.R) return; M.animate(0, e.phase, false, dt, tempo + i, 0, 0); if (e.cade && d < 60) abbandona(M, e.cade); return; }
@@ -286,8 +395,8 @@ export function buildLife(city, mobile, fleet, fisica = null) {
         if (!vista) return;
         const ogni = d < 22 ? 1 : d < 50 ? 2 : d < 90 ? 4 : 8;
         if ((giro + i) % ogni) return;
-        // il gesto si sorteggia quando ci si ferma o si riparte, e ogni tanto anche nel mezzo
-        { const fermo = e.speed < .3, compagnia = e.con || e.amico; if (fermo !== e.eraFermo || (e.durata -= e.acc) < 0) { e.eraFermo = fermo; e.durata = fermo ? 4 + Math.random() * 9 : 12 + Math.random() * 35; const L = fermo ? DA_FERMO(e) : DA_PASSO(e); e.scelto = sorte(compagnia ? L.filter(q => !/telefono|chiama|orologio/.test(q || '')) : L, e.scelto); } }
+        // il gesto si sorteggia quando ci si ferma o si riparte, con transizioni calme e naturali
+        { const fermo = e.speed < .3, compagnia = e.con || e.amico; if (fermo && e.scena) { e.scelto = e.scena; } else if (fermo !== e.eraFermo || (e.durata -= e.acc) < 0) { e.eraFermo = fermo; e.durata = fermo ? 6 + Math.random() * 12 : 16 + Math.random() * 40; const L = fermo ? DA_FERMO(e) : DA_PASSO(e); e.scelto = sorte(compagnia ? L.filter(q => !/telefono|chiama/.test(q || '')) : L, e.scelto); } }
         const verso = Math.atan2(px - res.x, pz - res.z) - e.yaw, vg = Math.atan2(Math.sin(verso), Math.cos(verso));
         const passetto = e.speed < .3 ? Math.min(.55, Math.abs(e.volta || 0) * .45) : 0; if (passetto > .08) e.phase += e.acc * 5.2;      // girarsi da fermi costa qualche passo, non si ruota sui piedi
         M.animate(e.speed + (passetto > .08 ? passetto : 0), e.phase, false, e.acc, (tempo + i * 1.7) * (e.I.molle || 1), 0, (d < 4.5 || e.occhio > 0) && Math.abs(vg) < 1.3 ? vg * .8 : e.occhio > 0 && d < 30 ? Math.sign(vg) * 1.05 : 0); if (d < 34) anima(M, e.I, e.speed, e.phase, tempo, e.acc, d < 4.5 || e.occhio > 0 || e.gn === 'telefono' && e.gk > .3, d < 16); { // gesti: si entra e si esce con dolcezza; in compagnia si chiacchiera
@@ -296,7 +405,7 @@ export function buildLife(city, mobile, fleet, fisica = null) {
           if (d < 50) { if (e.C.curvo && d < 30) gesto(M, 'curvo', 1, e.C.curvo); if (e.gn) gesto(M, e.gn, e.gk, e.gn === 'bastone' ? e.phase : tempo + i, e.alt); } } e.acc = 0;
       });
 
-      siediti(px, pz, dt);
+      siediti(px, pz, dt, ora, pioggia);
       // ---- Separazione rigida NPC ↔ NPC (e NPC ↔ seduti): nessun pedone attraversa un altro pedone
       const attivi = peds.filter(e => e.road && !e.cade && e.yaw != null);
       for (let i = 0; i < attivi.length; i++) {

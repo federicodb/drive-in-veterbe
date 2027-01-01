@@ -221,7 +221,53 @@ const MANO = { telefono: [-.09, 1.21, .30], chiama: [-.115, 1.545, .055], baston
 /** nome: telefono · chiama · bastone · guarda; k = quanto (0..1); t = tempo o fase del passo */
 export function gesto(M, nome, k, t, alt = 1) {
   if (k < .02) return; const B = M.bones, G = M.G; G.updateMatrixWorld(true);
-  if (nome === 'curvo') { _g.set(1, 0, 0).applyQuaternion(G.quaternion); for (const [o, p] of [['spine_01', .5], ['spine_03', .7], ['head', -.8]]) giraMondo(B[o], new THREE.Quaternion().setFromAxisAngle(_g, t * p)); return; } const m = MANO[nome];
+  if (nome === 'curvo') { _g.set(1, 0, 0).applyQuaternion(G.quaternion); for (const [o, p] of [['spine_01', .5], ['spine_03', .7], ['head', -.8]]) giraMondo(B[o], new THREE.Quaternion().setFromAxisAngle(_g, t * p)); return; }
+  // Micro-azioni sociali naturali: litigio espressivo, abbraccio, bere, mangiare al tavolo
+  if (nome === 'litiga') {
+    const a1 = Math.sin(t * 4.2), a2 = Math.cos(t * 3.1 + 1.1);
+    for (const [s, sg, ph] of [['r', 1, a1], ['l', -1, a2]]) {
+      const H = B['hand_' + s]; H.getWorldPosition(_h);
+      _g.set(-sg * (.18 + .08 * ph), (1.18 + .14 * Math.abs(ph)) * alt, .34 + .12 * ph);
+      G.localToWorld(_g); _g.lerpVectors(_h, _g, k);
+      _polo.set(-sg * .6, -.75, .15).applyQuaternion(G.quaternion);
+      arto(B['upperarm_' + s], B['lowerarm_' + s], H, _g.clone(), _polo.clone());
+    }
+    _g.set(0, 1, 0).applyQuaternion(G.quaternion);
+    giraMondo(B.head, new THREE.Quaternion().setFromAxisAngle(_g, Math.sin(t * 5.2) * .16 * k));
+    return;
+  }
+  if (nome === 'abbraccia') {
+    for (const [s, sg] of [['r', 1], ['l', -1]]) {
+      const H = B['hand_' + s]; H.getWorldPosition(_h);
+      _g.set(sg * .06, (1.28 + sg * .05) * alt, .44);
+      G.localToWorld(_g); _g.lerpVectors(_h, _g, k);
+      _polo.set(-sg * .85, -.35, .25).applyQuaternion(G.quaternion);
+      arto(B['upperarm_' + s], B['lowerarm_' + s], H, _g.clone(), _polo.clone());
+    }
+    _g.set(1, 0, 0).applyQuaternion(G.quaternion);
+    giraMondo(B.spine_03, new THREE.Quaternion().setFromAxisAngle(_g, .12 * k));
+    return;
+  }
+  if (nome === 'beve' || nome === 'mangia') {
+    // Ciclo lento naturale: pausa rilassata -> alza bicchiere/forchetta verso la bocca -> riabbassa
+    const c = Math.max(0, Math.sin(t * (nome === 'beve' ? .62 : .95)));
+    const su = c * c;
+    const H = B.hand_r; H.getWorldPosition(_h);
+    _g.set(-.09 + .05 * su, (1.02 + .46 * su) * alt, .28 - .08 * su);
+    G.localToWorld(_g); _g.lerpVectors(_h, _g, k);
+    _polo.set(-.55, -.82, .12).applyQuaternion(G.quaternion);
+    arto(B.upperarm_r, B.lowerarm_r, H, _g.clone(), _polo.clone());
+    if (nome === 'mangia') {
+      const Hl = B.hand_l; Hl.getWorldPosition(_h);
+      _g.set(.15, 1.00 * alt, .26 + .04 * Math.sin(t * 1.4));
+      G.localToWorld(_g); _g.lerpVectors(_h, _g, k);
+      _polo.set(.55, -.82, .12).applyQuaternion(G.quaternion);
+      arto(B.upperarm_l, B.lowerarm_l, Hl, _g.clone(), _polo.clone());
+    }
+    if (su > .35) { _g.set(1, 0, 0).applyQuaternion(G.quaternion); giraMondo(B.head, new THREE.Quaternion().setFromAxisAngle(_g, (nome === 'beve' ? -.14 : .12) * su * k)); }
+    return;
+  }
+  const m = MANO[nome];
   if (m) { B.hand_r.getWorldPosition(_h); _g.set(m[0], m[1] * alt, m[2] + (nome === 'bastone' ? Math.sin(t) * .13 : 0)); G.localToWorld(_g); _g.lerpVectors(_h, _g, k); _polo.set(-.5, -.8, -.25).applyQuaternion(G.quaternion); arto(B.upperarm_r, B.lowerarm_r, B.hand_r, _g.clone(), _polo.clone()); }
   const D = DUE[nome]; if (D) { for (const [i, s] of [[0, 'r'], [1, 'l']]) { const h = D[i]; if (!h) continue; const H = B['hand_' + s], w = i ? -1 : 1; H.getWorldPosition(_h); _g.set(h[0], h[1] * alt, h[2]); G.localToWorld(_g); _g.lerpVectors(_h, _g, k); _polo.set(-D[2][0] * w, D[2][1], D[2][2]).applyQuaternion(G.quaternion); arto(B['upperarm_' + s], B['lowerarm_' + s], H, _g.clone(), _polo.clone()); }
     if (D[3]) { _g.set(1, 0, 0).applyQuaternion(G.quaternion); for (const [o, p] of [['neck_01', .45], ['head', .55]]) giraMondo(B[o], new THREE.Quaternion().setFromAxisAngle(_g, D[3] * p * k)); } return; }

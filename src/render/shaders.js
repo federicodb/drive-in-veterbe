@@ -155,8 +155,15 @@ export const finishMaterial = () => mk({ ...base(), tIn: { value: null }, uPx: {
     return mix(outC,blurC,sub*.45);
   }
   void main(){
-    vec2 u=vUv;if(uDash>.5){vec2 q=(u-.5)*vec2(uAsp,1.);float r=dot(q,q)/(.25*(uAsp*uAsp+1.));u=.5+(u-.5)*(.82+.18*r);}
-    vec2 dir=u-.5;float ca=(uDash*.0012)*smoothstep(.25,.78,length(dir));vec3 c=fxaa(u);
+    vec2 u=vUv;
+    bool isCine=(uFiltro>1.5&&uFiltro<2.5);
+    if(uDash>.5){vec2 q=(u-.5)*vec2(uAsp,1.);float r=dot(q,q)/(.25*(uAsp*uAsp+1.));u=.5+(u-.5)*(.82+.18*r);}
+    else if(isCine){
+      // Curvatura ottica Panavision C-Series Anamorphic (sottile 1.8% ai bordi, centro 100% nitido)
+      vec2 q=(u-.5)*vec2(uAsp,1.);float r2=dot(q,q)/(.25*(uAsp*uAsp+1.));
+      u=.5+(u-.5)*(1.-.018*r2);
+    }
+    vec2 dir=u-.5;float ca=(uDash*.0012+(isCine?.0014:0.))*smoothstep(.28,.80,length(dir));vec3 c=fxaa(u);
     // Lens glare anamorfico controllato solo sui veri punti luce HDR
     {vec3 gl=vec3(0.);for(int i=-2;i<=2;i++){if(i==0)continue;float fi=float(i),w=1./(abs(fi)+.7);vec3 s=texture2D(tIn,clamp(u+vec2(fi*uPx.x*6.5,0.),vec2(.001),vec2(.999))).rgb;float hi=smoothstep(.91,1.0,L(s));gl+=s*hi*w;}c+=gl*vec3(.92,.96,1.06)*.024;}
     if(ca>.00005){c.r=texture2D(tIn,u+dir*ca).r;c.b=texture2D(tIn,u-dir*ca).b;}
@@ -179,13 +186,21 @@ export const finishMaterial = () => mk({ ...base(), tIn: { value: null }, uPx: {
         c*=mix(vec3(.96,.99,1.05),vec3(1.04,1.02,.96),smoothstep(.2,.8,l));
         c*=1.-edge*.14;
       }else if(uFiltro<2.5){
-        // Cinematic: ombre teal morbide, alte luci ambrate, curva S, micro-grana e vignettatura
+        // Cinematic Panavision 2.39:1 (stile Tarantino / Kodak 5219 500T): streak anamorfico caldo, contrasto pellicola, vignettatura ovale, micro-grana 35mm e letterbox Scope 2.39:1
+        vec3 anam=vec3(0.);
+        for(int i=-4;i<=4;i++){if(i==0)continue;float fi=float(i),w=1./(abs(fi)*.85+.8);vec3 s=texture2D(tIn,clamp(u+vec2(fi*uPx.x*11.,0.),vec2(.001),vec2(.999))).rgb;float hi=smoothstep(.86,1.0,L(s));anam+=s*hi*w;}
+        c+=anam*vec3(1.08,.96,.82)*.022;
         float l=L(c);
-        c=smoothstep(-.03,1.03,c);
-        c=mix(vec3(l),c,1.06);
-        c*=mix(vec3(.92,1.00,1.07),vec3(1.09,1.01,.90),smoothstep(.15,.85,l));
-        c*=1.-dot(dir,dir)*.22;
-        c+=(ign(gl_FragCoord.xy+fract(uTime)*53.)-.5)*.012;
+        c=smoothstep(-.025,1.02,c);
+        c=mix(vec3(l),c,1.10);
+        c*=mix(vec3(.90,.99,1.06),vec3(1.11,1.02,.88),smoothstep(.16,.84,l));
+        // Vignettatura ovale anamorfica (più stretta in orizzontale come una lente 2x)
+        c*=1.-dot(dir*vec2(1.08,.85),dir*vec2(1.08,.85))*.28;
+        c+=(ign(gl_FragCoord.xy+fract(uTime)*53.)-.5)*.015;
+        // Letterbox Panavision Anamorphic 2.39:1 (ridotto su smartphone portrait per mantenere giocabilità)
+        float bar=uAsp>1.25?max(0.,(1.-uAsp/2.39)*.5):.055;
+        float mask=smoothstep(bar-uPx.y,bar+uPx.y,vUv.y)*smoothstep(bar-uPx.y,bar+uPx.y,1.-vUv.y);
+        c*=mask;
       }else if(uFiltro<3.5){
         // B/N Noir (Limbo + Sin City): neri d'inchiostro profondi ma leggibili di notte, contrasto cinematografico senza bruciature, foschia in profondità, grana fine 35mm
         float l=dot(c,vec3(.28,.58,.14));

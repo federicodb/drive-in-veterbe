@@ -6,6 +6,7 @@ import { creaScorci } from './scorci.js';
 import * as THREE from 'three';
 import RAPIER from '@dimforge/rapier3d-compat';
 import { creaTrasporti } from './trasporti.js';
+import { creaTaxi } from './taxi.js';
 import { textures } from './textures.js';
 import { buildCity, H, W, TRAIL, setFlat, setHeightFn } from './city.js';
 import { caricaPalazzi } from './palazzi.js';
@@ -249,7 +250,7 @@ export async function start(data) {
       return !!world.intersectionWithShape({ x, y: y + .92, z }, { x: 0, y: Math.sin(yaw / 2), z: 0, w: Math.cos(yaw / 2) }, sh, RAPIER.QueryFilterFlags.ONLY_FIXED, undefined, undefined, undefined, _filtroFissi);
     }
   };
-  let tra = null; const life = buildLife(city, mobile, fleet, fisica);
+  let tra = null, taxi = null; const life = buildLife(city, mobile, fleet, fisica);
   scene.add(life.root); city.accendiSemafori?.();
   const danni = creaDanni({ scene, mobile }); danni.fari = fleet.mat.userData.u; fleet.danni = danni;
   const urti = creaUrti({ world, RAPIER, fleet, traffico: life.traffico, city, mobile, danni });
@@ -284,7 +285,7 @@ export async function start(data) {
   }
   const qualEl = $('qualita'), pelEl = $('pellicola');
   const PELLICOLE = { naturale: 0, minecraft: 1, '8bit': 1, cinematic: 2, bn50: 3, contrastato: 4, rotoscopia: 5 };
-  let qualitaScelta = 'high';
+  let qualitaScelta = 'high', pellicolaScelta = 'naturale';
   function applicaQualita(q) {
     if (!['low', 'high', 'xtra'].includes(q)) q = 'high';
     qualitaScelta = q;
@@ -300,7 +301,9 @@ export async function start(data) {
   }
   function applicaPellicola(p) {
     if (!(p in PELLICOLE)) p = 'naturale';
+    pellicolaScelta = p;
     postfx.setFiltro(PELLICOLE[p]);
+    document.body.classList.toggle('cinema', p === 'cinematic');
     if (pelEl) pelEl.value = p;
     try { localStorage.setItem('viterbo-pellicola', p); } catch { /* idem */ }
   }
@@ -385,7 +388,7 @@ export async function start(data) {
     if (e.code === 'KeyR' && mode) P[mode].reset();
     if (e.code === 'KeyZ' && mode && !((mode === 'auto' || mode === 'moto') && MEZZI[P[mode].tipo].assistita)) zoomMappa(); else if (e.code === 'KeyZ' && mode && !e.repeat) cambiaZoro();
     if (e.code === 'KeyC' && mode) avvisa();
-    if (e.code === 'KeyF' && mode) { if (!$('corsa').hidden && !$('corsa-fai').hidden || !bottega?.apri()) tra?.premi(); }
+    if (e.code === 'KeyF' && mode) { if (taxi?.premi()) return; if (!$('corsa').hidden && !$('corsa-fai').hidden || !bottega?.apri()) tra?.premi(); }
     if (e.code === 'KeyV' && tra?.viaggio) tra.vista();
     if (e.code === 'KeyN' && mode) day.set(day.h + 1);
     if (e.code === 'KeyU') audio(!$('snd').checked);
@@ -491,7 +494,8 @@ export async function start(data) {
   /** punto d'appoggio allo stesso livello di chi c'è già (sui ponti resta il ponte, sui gradini il gradino) */
   const appoggia = (x, z, y) => V(x, quota(x, z, y + .6), z);
   // visuale scelta da chi gioca (30/12/2026), senza cursori: movimento della camera 80%, senso di velocità 100%, ampiezza della vista 70%
-  const campo = () => 1.06, tmpF = new THREE.Vector3();
+  // In modalità Cinematic: ottica Panavision Anamorphic 2.39:1 (focale ~40mm stile Tarantino: compressione prospettica cinematografica)
+  const campo = () => pellicolaScelta === 'cinematic' ? .78 : 1.06, tmpF = new THREE.Vector3();
   const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches, MOSSO = () => quieto ? 0 : 1, SW = () => .8;
 
   // ---------- base comune per controller cinematici (piedi, moto, bici, gatto)
@@ -2059,7 +2063,7 @@ export async function start(data) {
 
   function physics() {
     const I = mode ? inp() : idle;
-    if (tra?.viaggio) tra.porta(); else { if (KINEMATICS.includes(mode)) P[mode].step(I); sblocca(DT); }
+    if (tra?.viaggio) tra.porta(); else if (taxi?.viaggio) { /* guida il taxi */ } else { if (KINEMATICS.includes(mode)) P[mode].step(I); sblocca(DT); }
     // Passo fisso: 60 Hz per chi cammina, 120 Hz (o altro, dal banco prova) finché l'auto è in moto
     const on = mode === 'auto', n = on || auto.sveglia ? sim.hz / 60 : 1, h = DT / n;
     if (zoro?.st.attivo && mode !== zoroIn) spegniZoro(); if (zoroIn === 'moto') rimaterializza();
@@ -2137,7 +2141,9 @@ export async function start(data) {
 
     let p = auto.draw(al, dt, mode === 'auto');
     snd.orecchio = cam.position; snd.testa = cam; let fovT = 0; if (tra && mode && sim.attiva) tra.update(Math.min(dt, .05), P[mode].pos, mode, day.h);
+    if (taxi && mode && sim.attiva) taxi.update(Math.min(dt, .05), P[mode].pos, mode);
     if (tra?.viaggio) { tra.porta(); p = P.piedi.pos.clone(); fovT = tra.inquadra(dt); }
+    else if (taxi?.viaggio) { p = P.piedi.pos.clone(); fovT = taxi.inquadra(dt); }
     else if (KINEMATICS.includes(mode)) p = P[mode].draw(al, dt, true);
     else if (!mode) {
     p = copertina(dt);
@@ -2156,7 +2162,7 @@ export async function start(data) {
     shops.update(day.dark);
     landmarks.update(day.dark);
     urbanGroup.userData.update?.(time.value, day.dark);
-    if (!pausa) giustizia(dt, p, sp); servizio(dt); attori?.disegna(cam.position, day.dark); life.update(dt, p, day.dark, cam, gioca(), altri(), day.h); city.soste?.update(day.h, p.x, p.z, life.traffico.inVista);
+    if (!pausa) giustizia(dt, p, sp); servizio(dt); attori?.disegna(cam.position, day.dark); life.update(dt, p, day.dark, cam, gioca(), altri(), day.h, weather.raining); city.soste?.update(day.h, p.x, p.z, life.traffico.inVista);
     bambole.disegna(al, dt, time.value); contatto.update(p.x, p.z);
     fleet.alta = postfx.o.f05; auto.A.m.setDetail(postfx.o.f05); landmarks.cull(p.x, p.z, postfx.o.f05); shops.cull(p.x, p.z, postfx.o.f05); cull.update(p.x, p.z); giardini?.update(p.x, p.z, VISTA.v, VISTA.q);
     fleet.update(p.x, p.z, day.dark, cam); fari(p.x, p.z, cam, day.dark);
@@ -2273,8 +2279,9 @@ export async function start(data) {
     { const z = !!zoro?.st.attivo; if (z !== inZoro) { inZoro = z; applica(gradino); } const e = z ? follia : 0; postfx.o.mb.otturatore = .55 + .4 * e; postfx.o.mb.max = .034 + .034 * e; }
     velFx = damp(velFx, sp * (zoro?.st.attivo ? 1.7 : 1), 3, dt); if (Math.abs(velFx - sp) < .05) velFx = sp;
     { const k = mode && !quieto ? cl((velFx * 3.6 - 35) / 175, 0, 1) : 0; slancio = damp(slancio, k * k * (3 - 2 * k), slancio < k ? 1.1 : 2.2, dt); if (slancio < .001) slancio = 0; const f = mode && !quieto ? cl((velFx * 3.6 - 200) / 130, 0, 1) : 0; follia = damp(follia, f * f * (3 - 2 * f), follia < f ? .9 : 1.8, dt); if (follia < .001) follia = 0; }
-    const fv = fovT ? fovT * (cam.aspect < 1 ? 1.12 : 1) : mode ? Math.min(112, (P[mode].fov + slancio * 7 + follia * (zoro?.st.attivo ? 17 : 9)) * (cam.aspect < 1 ? 1.12 : 1) * campo()) : cam.aspect < 1 ? 62 : 46;   // le vie sono in scala 1:1: lo spazio lo dà la prospettiva
-    if (Math.abs(cam.fov - fv) > .02) cam.fov = damp(cam.fov, fv, 5, dt);
+    const cine = pellicolaScelta === 'cinematic';
+    const fv = fovT ? fovT * (cam.aspect < 1 ? 1.12 : 1) : mode ? Math.min(112, (P[mode].fov + slancio * (cine ? 4.5 : 7) + follia * (zoro?.st.attivo ? 17 : cine ? 6 : 9)) * (cam.aspect < 1 ? 1.12 : 1) * campo()) : cam.aspect < 1 ? 62 : cine ? 38 : 46;   // le vie sono in scala 1:1: lo spazio lo dà la prospettiva
+    if (Math.abs(cam.fov - fv) > .02) cam.fov = damp(cam.fov, fv, cine ? 3.2 : 5, dt);
     cam.updateProjectionMatrix();
     self.__g?.occhio?.(cam); // inquadrature degli strumenti di prova
     if (city.vista) { cam.updateMatrixWorld(); city.vista.aggiorna(cam); city.mostra(); }
@@ -2298,7 +2305,7 @@ export async function start(data) {
       insegnaTaxi();
         if (mode === 'auto') { const Z = auto.danno.zone, k = JSON.stringify(Z), e = $('danni-hud'); if (e.dataset.k !== k) { e.dataset.k = k; e.hidden = k === '{}'; for (const q of e.querySelectorAll('[data-z]')) { const v = Z[q.dataset.z] || 0; q.setAttribute('class', v < .02 ? '' : v < .34 ? 'd1' : v < .67 ? 'd2' : 'd3'); } const N = { cofano: 'cofano', baule: 'bagagliaio', motore: 'motore', vetroa: 'parabrezza', vetrop: 'lunotto', a: 'muso', p: 'coda', as: 'davanti sinistra', ad: 'davanti destra', ps: 'dietro sinistra', pd: 'dietro destra', porta_s: 'porta sinistra', porta_d: 'porta destra', vetro_s: 'vetro sinistro', vetro_d: 'vetro destro', ruota_as: 'ruota ant. sinistra', ruota_ad: 'ruota ant. destra', ruota_ps: 'ruota post. sinistra', ruota_pd: 'ruota post. destra' }; const g = Object.entries(Z).sort((a, b) => b[1] - a[1])[0]; dici('danni-dove', g ? N[g[0]] + (Object.keys(Z).length > 1 ? ' +' + (Object.keys(Z).length - 1) : '') : ''); dici('danni-quanto', Math.round(auto.danno.totale * 100) + '%'); } } else $('danni-hud').hidden = true;
       { const el = mode === 'auto' || mode === 'moto' || mode === 'drone' ? MEZZI[P[mode].tipo]?.elettrica : null, e = $('energia'); if (e.hidden === !!el) e.hidden = !el; if (el) { const q = energia.st, k = q.kW, f = (v, d) => v.toFixed(d).replace('.', ','), max = (el.kW || 90) * (k < 0 ? .7 : 1), u = v => v < 1 ? Math.round(v * 1000) + ' Wh' : f(v, 2) + ' kWh', c = k < -.6 ? 'resa' : ''; if (e.className !== c) e.className = c; dici('en-usata', u(q.usata)); dici('en-resa', u(q.resa)); $('en-barra').style.transform = 'scaleX(' + cl(-k / max, -1, 1).toFixed(3) + ')'; if (time.value - (enT || 0) > .3) { enT = time.value; const w = Math.round(-k); dici('en-ora', (w > 0 ? '+' : w < 0 ? '−' : '') + Math.abs(w) + ' kW'); dici('en-carica', Math.round(q.carica * 100) + '%'); dici('en-kwh', f(q.carica * q.cap, 1) + ' / ' + q.cap + ' kWh'); $('en-pieno').setAttribute('width', (q.carica * 62).toFixed(1)); $('en-batt').setAttribute('class', k < -.6 ? 'su' : q.carica < .1 ? 'rosso' : q.carica < .25 ? 'poco' : ''); } } }
-      dici('kmh', Math.round((tra?.viaggio ? tra.vel : sp) * 3.6)); contaKm();
+      dici('kmh', Math.round((tra?.viaggio ? tra.vel : taxi?.viaggio ? taxi.vel : sp) * 3.6)); contaKm();
       { const vola = mode === 'drone' && drone.pilota.ce(), si = vola || assisteOra(), e = $('adas-scheda'), a = adas.st; if (e.hidden === si) e.hidden = !si; if (vola) { const c = 'spento'; if (e.className !== c) e.className = c; dici('adas-testo', drone.pilota.testo); } else if (si) { const c = !a.acceso ? 'spento' : a.grave ? 'grave' : a.avviso ? 'avviso' : ''; if (e.className !== c) e.className = c; dici('adas-testo', !a.acceso ? 'Assistente spento' : zoro?.st.attivo ? 'Zoro' : a.avviso || (guida && a.pausa ? 'In pausa: tocca il gas' : Math.abs(a.muro) > .03 ? 'Lontano dal muro' : Math.abs(a.scarto) > .5 ? 'Evita l’ostacolo' : a.va ? 'Ti porto io' : a.segue ? 'Dosa la frenata' : a.tiene ? 'Tiene la corsia' : 'Guidi tu')); if (a.acceso) quadro(a, Object.assign(adasG, { x: p.x, z: p.z, yaw: P[mode].heading, due: mode !== 'auto', freno: key.dn || btn.brk }), time.value); }
         const sc = $('saetta-ctrl'), conSaetta = mode === 'auto' && P.auto.tipo === 'saetta'; if (sc.hidden === conSaetta) sc.hidden = !conSaetta; if (conSaetta) { const ba = $('btn-adas'), bz = $('btn-zoro'), onA = !!a.acceso, onZ = !!zoro?.st.attivo; if (ba.classList.contains('on') !== onA) { ba.classList.toggle('on', onA); ba.setAttribute('aria-pressed', onA); } if (bz.classList.contains('on') !== onZ) { bz.classList.toggle('on', onZ); bz.setAttribute('aria-pressed', onZ); } } }
       $('hud').classList.toggle('via', !!document.pointerLockElement || sp > 2);
@@ -2386,7 +2393,7 @@ export async function start(data) {
     }
   }
 
-  if (data && city.carta) { await step(frase('ore'), 91); const suolo = world.createRigidBody(RAPIER.RigidBodyDesc.fixed()); tra = await creaTrasporti({ city, world, RAPIER, fix: suolo, mobile, traffico: life.traffico, scene, day, P, note, snd, camera }).catch(e => { console.error(e); return null; }); }
+  if (data && city.carta) { await step(frase('ore'), 91); const suolo = world.createRigidBody(RAPIER.RigidBodyDesc.fixed()); tra = await creaTrasporti({ city, world, RAPIER, fix: suolo, mobile, traffico: life.traffico, scene, day, P, note, snd, camera }).catch(e => { console.error(e); return null; }); taxi = creaTaxi({ scene, city, nav, segnali, P, note, camera: cam, switchMode }); }
   await step(frase('via'), 93);
   if (city.homes || !data) {
     const p = city.places.find(q => /plebiscito|fontana/i.test(q[0])) || city.places[0] || ['', 0, 0];

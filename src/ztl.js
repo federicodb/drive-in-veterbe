@@ -21,10 +21,10 @@ export const oggiRoma = (d = new Date()) => { const [y, m, g] = new Intl.DateTim
 export const ztlAttiva = (h, tipo) => h < 6 || h >= (tipo === 'feriale' ? 19 : 10);
 export const ztlOrario = tipo => tipo === 'feriale' ? '19–6' : '10–6';
 
-// Quota del traffico massimo, ora per ora (punti a mezz'ora esatta interpolati): entrata a scuola e al lavoro, uscita di metà giornata, rientro serale con le compere
+// Quota del traffico massimo, ora per ora: ore di punta e attività intense (entrata scuole/uffici, pausa pranzo, pomeriggio e rientro), notte calma
 const CURVA = {
-  feriale: [[0, .10], [2, .05], [5, .06], [6.5, .30], [7.3, .75], [7.8, 1], [8.6, .95], [9.5, .62], [11.5, .66], [12.8, .86], [13.4, .95], [14.3, .70], [15.5, .58], [16.6, .74], [17.6, .96], [18.6, 1], [19.5, .76], [20.6, .45], [22, .28], [24, .10]],
-  sabato: [[0, .20], [2, .10], [5, .05], [7, .22], [9, .55], [10.8, .82], [12.5, .80], [14, .48], [16, .62], [18, .88], [19.4, .82], [21, .58], [23, .42], [24, .20]],
-  festivo: [[0, .22], [2, .10], [6, .05], [8.5, .20], [10.8, .50], [12.6, .56], [14, .28], [16, .42], [18.2, .62], [20, .46], [22, .26], [24, .12]]
+  feriale: [[0, .09], [2, .05], [5, .07], [6.5, .38], [7.3, .88], [8.0, 1.0], [9.2, .94], [10.5, .76], [12.0, .86], [13.2, 1.0], [14.3, .84], [15.5, .74], [16.5, .88], [17.8, 1.0], [19.2, .95], [20.4, .56], [22, .30], [24, .09]],
+  sabato: [[0, .18], [2, .09], [5, .05], [7, .26], [9, .66], [10.8, .92], [12.5, .90], [14, .58], [16, .74], [18, .96], [19.6, .88], [21, .62], [23, .42], [24, .18]],
+  festivo: [[0, .20], [2, .09], [6, .05], [8.5, .24], [10.8, .58], [12.6, .66], [14, .34], [16, .52], [18.2, .72], [20, .50], [22, .28], [24, .12]]
 };
 export function traffico(h, tipo) { const c = CURVA[tipo]; let i = 1; while (i < c.length - 1 && h > c[i][0]) i++; const [a, A] = c[i - 1], [b, B] = c[i]; return A + (B - A) * Math.min(1, Math.max(0, (h - a) / (b - a))); }

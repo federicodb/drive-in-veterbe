@@ -23,12 +23,30 @@ const TIPI = {
 const PESANTI = [0x1c222d, 0x16171a, 0x8d7252, 0x2f3a31, 0x4f2328, 0x3d4147, 0x263445, 0x766c5e, 0x352a24, 0xa89b88];
 const caso = (i, k) => { const s = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return s - Math.floor(s); }, uno = (T, r) => T[Math.min(T.length - 1, r * T.length | 0)];
 
+const CHIOME_SCURE = [0x120f0d, 0x1a1512, 0x241c17];
+// Carnagioni autentiche per la zona multiculturale San Faustino – Piazza della Rocca – Sacrario – Porta Fiorentina – Chalet
+// (comunità africana sub-sahariana, sud-asiatica/Bangladesh, nordafricana)
+const PELLI_MULTI = {
+  africa: [0x3d2417, 0x4b2d1d, 0x593623],
+  bangla: [0x764f37, 0x865c42, 0x69452f],
+  nordafrica: [0xa37557, 0x95684b, 0xb08264],
+};
 const statura = (donna, eta, a, b) => (donna ? { ragazzi: 1.63, adulti: 1.62, anziani: 1.56 } : { ragazzi: 1.76, adulti: 1.75, anziani: 1.69 })[eta] + .02 + Math.max(-.13, Math.min(.13, .06 * Math.sqrt(-2 * Math.log(a + 1e-6)) * Math.cos(6.2832 * b)));
 /** alt: altezza del modello in metri. Descrizione dell'i-esimo passante con il corpo `n`: tinte, aspetto, statura, andatura, oggetti, abitudini. Stesso indice, stessa persona. */
-export function comparsa(n, i, alt = 0, gradi = 20) {
+export function comparsa(n, i, alt = 0, gradi = 20, zona = null) {
   const T = TIPI[n] || { eta: 'adulti' }, r = k => caso(i + 1, k), vecchio = T.eta === 'anziani', giovane = T.eta === 'ragazzi', corre = T.sport ? r(1) < .7 : !vecchio && !T.lavora && r(1) < .07;
+  // Nella fascia San Faustino / Piazza della Rocca / Sacrario / Porta Fiorentina / Chalet: forte presenza africana, bengalese e nordafricana (~60%) accanto ai residenti
+  let pelle = T.pelle, chioma = uno(CHIOME[T.eta], r(5)), etnia = null;
+  if (zona === 'multi' && !vecchio && r(19) < .62) {
+    const qm = r(20);
+    etnia = qm < .38 ? 'africa' : qm < .72 ? 'bangla' : 'nordafrica';
+    pelle = uno(PELLI_MULTI[etnia], r(21));
+    chioma = uno(CHIOME_SCURE, r(22));
+  } else if (zona === 'africa' || zona === 'bangla' || zona === 'nordafrica') {
+    etnia = zona; pelle = uno(PELLI_MULTI[etnia], r(21)); chioma = uno(CHIOME_SCURE, r(22));
+  }
   const motivo = T.fisso || corre ? 0 : r(2) < .86 ? 0 : 3;   // stile 2027: tinta unita pulita o raro spezzato tono-su-tono (niente righe o scacchi procedurali)
-  const c = { tinte: { sopra: T.fisso ? null : gradi < 15 && r(16) < .85 ? uno(PESANTI, r(3)) : uno(TESSUTI[T.eta], r(3)), sotto: T.lavora || T.sport ? null : uno(CALZONI[T.eta], r(4)), capelli: uno(CHIOME[T.eta], r(5)) }, aspetto: { corte: !T.fisso && !vecchio && r(6) < (gradi > 24 ? .85 : gradi > 18 ? .4 : 0) + (corre && gradi > 9 ? .5 : 0), corti: !vecchio && !T.fisso && (corre ? gradi > 12 : gradi > 21 && r(7) < (giovane ? .45 : .15)), coperto: gradi < 15 ? corre && gradi > 9 ? 1 : 2 : gradi < 22 && !corre ? 1 : 0, motivo, due: gradi < 15 ? uno(PESANTI, r(8)) : uno(TESSUTI[T.eta], r(8)), pelle: T.pelle },
+  const c = { etnia, tinte: { sopra: T.fisso ? null : gradi < 15 && r(16) < .85 ? uno(PESANTI, r(3)) : uno(TESSUTI[T.eta], r(3)), sotto: T.lavora || T.sport ? null : uno(CALZONI[T.eta], r(4)), capelli: chioma }, aspetto: { corte: !T.fisso && !vecchio && r(6) < (gradi > 24 ? .85 : gradi > 18 ? .4 : 0) + (corre && gradi > 9 ? .5 : 0), corti: !vecchio && !T.fisso && (corre ? gradi > 12 : gradi > 21 && r(7) < (giovane ? .45 : .15)), coperto: gradi < 15 ? corre && gradi > 9 ? 1 : 2 : gradi < 22 && !corre ? 1 : 0, motivo, due: gradi < 15 ? uno(PESANTI, r(8)) : uno(TESSUTI[T.eta], r(8)), pelle },
     // statura vera: medie italiane per sesso ed età (STIMATE da dati ISTAT: adulti 1,75 e 1,62), scarto 6 cm, scarpe comprese; il corpo si porta a quella misura con una sola scala
     scala: alt ? statura(n[0] === 'd', T.eta, r(9), r(15)) / alt : 1, v: corre ? 2.7 + r(10) * .6 : vecchio ? .7 + r(10) * .25 : giovane ? 1.25 + r(10) * .4 : 1.05 + r(10) * .5, corre, curvo: vecchio ? .06 + r(11) * .10 : 0, cose: [], fermo: vecchio ? 'guarda' : 'telefono', cammina: null, pausa: vecchio ? 1.8 : corre ? 0 : 1 };
   // Niente cappelli/oggetti strani in testa: solo accessori urbani contemporanei 2027 (zaino minimal, tracolla, spesa, cellulare, bastone per anziani)
@@ -53,6 +71,7 @@ const COSE = {
   spesa: ['hand_l', c => mergeGeometries([tondo(.13, .31, .27, 0, -.30, 0, c), cil(.005, .005, .13, 0, -.10, .055, 0x3a3a3a, -.35), cil(.005, .005, .13, 0, -.10, -.055, 0x3a3a3a, .35)])],
   bastone: ['hand_r', () => mergeGeometries([cil(.0105, .009, .88, 0, -.43, .01, 0x4a2f1c), cil(.013, .013, .13, 0, .012, .02, 0x3a2415, Math.PI / 2)])],
   cellulare: ['hand_r', () => tinta(new THREE.BoxGeometry(.072, .148, .009).rotateX(-.6).translate(.01, .03, .055), 0x0b0c0f)],
+  bicchiere: ['hand_r', () => mergeGeometries([cil(.036, .028, .12, .01, .03, .05, 0xd8c8a8), cil(.033, .027, .075, .01, .015, .05, 0xc27b2b)])],
   berretto: ['head', c => mergeGeometries([tinta(new THREE.SphereGeometry(.118, 14, 7, 0, 6.2832, 0, 1.5).scale(.93, .92, 1.1).translate(0, .105, .012), c), tinta(new THREE.CylinderGeometry(.09, .09, .008, 14, 1, false, -1.45, 2.9).scale(1, 1, 1.35).translate(0, .112, .085), c, .85)])],
   coppola: ['head', c => mergeGeometries([tondo(.235, .085, .30, 0, .155, .02, 0x4c463c), tinta(new THREE.CylinderGeometry(.085, .085, .009, 14, 1, false, -1.4, 2.8).scale(1, 1, 1.2).translate(0, .128, .085), 0x3d382f)])]
 };

@@ -116,7 +116,7 @@ export function creaTraffico(city, mobile, fleet, fisica = null) {
     daDestra = (io, tu) => tu.ux * io.uz - tu.uz * io.ux > .5;     // a parità di via passa chi viene da destra
   const lascia = c => { for (const k of c.presi) nodi.get(k)?.delete(c); c.presi.clear(); };
 
-  const auto = [], N = mobile ? 22 : 56, R = mobile ? 135 : 235;
+  const auto = [], N = mobile ? 30 : 88, R = mobile ? 145 : 250;
   for (let i = 0; i < N; i++) { const v = fleet.add({ ...trafficoPick(i), x: 0, y: -99, z: 0, yaw: 0, pitch: 0, rot: 0, hidden: true }); auto.push({ v, id: i, s: 0, sp: 0, via: null, fretta: .86 + Math.random() * .28, presi: new Set(), multe: new Map(), fatti: new Set(), S_: STYLES[v.style] }); }
   // autobus di linea: tre mezzi e tre pulmini fuori conto, che seguono un tragitto dato e si fermano alle paline (trasporti.js)
   if (STYLES.autobus) for (let i = 0; i < 6; i++) { const style = i < 3 || !STYLES.pulmino ? 'autobus' : 'pulmino', v = fleet.add({ style, color: 0xe8e8e2, x: 0, y: -99, z: 0, yaw: 0, pitch: 0, rot: 0, hidden: true }); auto.push({ v, id: 1000 + i, serv: true, corto: style === 'pulmino', s: 0, sp: 0, via: null, fretta: .92, presi: new Set(), multe: new Map(), fatti: new Set(), S_: STYLES[style] }); }
@@ -239,7 +239,7 @@ export function creaTraffico(city, mobile, fleet, fisica = null) {
       ost.length = 0; for (const c of auto) if (c.via) { const v = c.v; ost.push({ x: v.x, y: v.y, z: v.z, yaw: v.yaw, vx: Math.sin(v.yaw) * c.sp, vz: Math.cos(v.yaw) * c.sp, hw: c.S_.W / 2, hl: c.S_.L / 2, c, rotta: c.rotta || c.urto }); } for (const o of oss) ost.push(o);
       let nate = 0; if ((prossimoVecchio -= dt) < 0) { if (T.vecchio) prossimoVecchio = 60; else { const c = auto.find(c => !c.via && !c.serv && !DUE.test(c.v.style) && !lungo(c) && c.v.style !== 'apecar'); prossimoVecchio = c && sbaglia(c, 45) ? 240 + Math.random() * 300 : 6; } }
       for (const c of auto) {
-        if (!c.via) { if (c.serv) continue; if (vive < voluti && nate < 3) { nasce(c, 30); if (c.via) { vive++; nate++; } } if (!c.via) continue; }
+        if (!c.via) { if (c.serv) continue; if (vive < voluti && nate < 5) { nasce(c, 28); if (c.via) { vive++; nate++; } } if (!c.via) continue; }
         const v = c.v; if (c.urto) { c.capo = null; continue; }     // la muove la fisica (urti.js)
         if (!c.nuova) {
           const d = Math.hypot(v.x - px, v.z - pz), visto = inVista(v.x, v.z); c.fermo = c.sp < .3 ? c.fermo + dt : 0;
