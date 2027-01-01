@@ -42,18 +42,6 @@ export function arrediPonteDuomo(K, H, col, RAPIER) {
     for (let k = -2.8; k <= -.2; k += .45) T.box('stone', k - .06, k + .06, 4.02, 4.88, .14, .32, TR(.92));
     col(RAPIER.ColliderDesc.cuboid(.34, 1.9, .34).setTranslation(cx, y + 1.9, cz));
   }
-  //    b) 4 grandi trifore gotiche ogivali in rilievo di peperino sulla facciata chiara dell'Ospedale Vecchio (lato nord del ponte)
-  for (let i = 0; i < 4; i++) {
-    const tx = -363.2 - i * 4.4, tz = 295.4 - i * 1.1, y = H(tx, tz) + 4.3;
-    const T = telaio(K, { x: tx, z: tz }, V_(.97, 0, .24), V_(-.24, 0, .97), y);
-    // Arco ogivale sporgente in peperino + 3 archetti interni con 2 colonnine sottili
-    T.box('stone', -.96, .96, -.12, .06, -.08, .14, TR(.90));          // davanzale
-    T.box('stone', -.92, -.76, .06, 2.05, -.06, .10, TR(.86));          // stipite sx
-    T.box('stone', .76, .92, .06, 2.05, -.06, .10, TR(.86));            // stipite dx
-    T.box('stone', -.96, .96, 2.05, 2.32, -.06, .12, TR(.88));          // arco superiore
-    T.box('plaster', -.76, .76, .06, 2.05, -.10, -.04, [.14, .16, .18]); // vano scuro trifora
-    for (const c of [-.28, .28]) T.tornio(c, 0, .06, [[.055, 0], [.045, 1.45], [.075, 1.62]], TR(.94), { n: 8, m: 'stone' });
-  }
 }
 
 const O = [-370.6, 300.6], u = [-.97, -.243], V0 = -2.36, V1 = 4.46, U0 = -6.4, U1 = 8.2, LU = 3.25, GIU = 1.4;
