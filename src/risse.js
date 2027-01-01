@@ -20,7 +20,7 @@ export function creaRisse({ scene, city, H, snd, nota, incassa }) {
   root.name = 'risse_notturne';
   scene.add(root);
 
-  // Pulsante HUD per segnalare la rissa alla Polizia (tasto R o clic/tap)
+  // Pulsante HUD per segnalare la rissa alla Polizia (tasto X o clic/tap)
   const btn = document.createElement('button');
   btn.id = 'btn-rissa';
   btn.type = 'button';
@@ -122,7 +122,7 @@ export function creaRisse({ scene, city, H, snd, nota, incassa }) {
 
   btn.onclick = () => segnala();
   window.addEventListener('keydown', e => {
-    if ((e.key === 'r' || e.key === 'R') && stato?.fase === 'rissa' && !btn.hidden) segnala();
+    if (e.code === 'KeyX' && stato?.fase === 'rissa' && !btn.hidden) { e.preventDefault(); segnala(); }
   });
 
   return {
@@ -182,7 +182,7 @@ export function creaRisse({ scene, city, H, snd, nota, incassa }) {
       if (stato.fase === 'rissa') {
         const vic = distP < 48;
         btn.hidden = !vic;
-        if (vic) btn.textContent = `🚨 Rissa: ${l.nome} — Segnala Polizia (R)`;
+        if (vic) btn.textContent = `🚨 Rissa: ${l.nome} — Segnala Polizia (X)`;
         if (stato.t > 90) pulisci();
         return;
       }

@@ -375,6 +375,24 @@ export async function start(data) {
     if (mode === 'gatto') { if (!P.gatto.scendi() && performance.now() - suonato > 900) { suonato = performance.now(); snd.miao(); } return; } if (!mode || performance.now() - suonato < 350) return; suonato = performance.now(); const p = P[mode].pos, bici_ = mode === 'bici' && MEZZI[bici.tipo].pedala;
     if (mode === 'piedi') { if (life.clacson(p.x, p.z, P.piedi.heading ?? 0, true)) note('Permesso!'); return; } bici_ ? snd.campanello() : snd.clacson([...(P[mode].tipo || mode)].reduce((a, c) => a * 7 + c.charCodeAt(0) | 0, 3) & 1023, 1, mode === 'moto' && !/vespa|scooter|ciclomotore/.test(P[mode].tipo) ? 'moto' : P[mode].tipo || mode); const mossi = life.clacson(p.x, p.z, P[mode].heading ?? 0, !!bici_, true); if (mossi.ingorgo > 1) note('Sbloccati ' + mossi.ingorgo + ' mezzi: annàmoce!');
   }
+  // Ripristina posizione (R): fa respawn sul checkpoint stradale sicuro più vicino invece di riportare all'inizio
+  function respawnVicino(m) {
+    const cur = P[m]?.pos;
+    if (!cur || !city.nearRoad) { P[m].reset(); return; }
+    const filtro = m === 'auto' ? (r => r.car && (r.w || 6) >= 4.2) : (m === 'moto' || m === 'bici') ? (r => r.car) : null;
+    const nr = (filtro && city.nearRoad(cur.x, cur.z, filtro)) || city.nearRoad(cur.x, cur.z);
+    if (!nr || nr.d > 450) { P[m].reset(); return; }
+    const sa = Math.sin(nr.a), ca = Math.cos(nr.a);
+    let rx = nr.x, rz = nr.z;
+    if (city.solidAt?.(rx, rz)) {
+      for (const off of [4, -4, 8, -8, 12, -12]) {
+        const tx = nr.x + sa * off, tz = nr.z + ca * off;
+        if (!city.solidAt?.(tx, tz)) { rx = tx; rz = tz; break; }
+      }
+    }
+    P[m].place(V(rx, quota(rx, rz), rz), nr.a);
+    note('Ripristinato' + (nr.r?.n ? ' su ' + nr.r.n : ' sul checkpoint più vicino'));
+  }
   // Ctrl si preme guidando, magari con W tenuto giù: per il browser Ctrl+W chiude la scheda. In quel caso si chiede conferma
   let ctrlT = -1e9; addEventListener('beforeunload', e => { if (mode && performance.now() - ctrlT < 2500) e.preventDefault(); });
   addEventListener('keydown', e => {
@@ -393,7 +411,7 @@ export async function start(data) {
     if (mode === 'auto' && (e.code === 'KeyQ' || e.code === 'KeyE')) { auto.sim.auto = false; auto.sim.shiftTo(auto.sim.gear + (e.code === 'KeyE' ? 1 : -1) || (e.code === 'KeyE' ? 1 : -1)); note('Cambio manuale: ' + (auto.sim.gear < 0 ? 'R' : auto.sim.gear)); }
     if (e.code === 'KeyV' && mode === 'gatto') { gattoFuori = !gattoFuori; note(gattoFuori ? 'Visuale esterna' : 'Dashcam sul dorso'); }
     if (e.code === 'KeyV' && !e.repeat && (mode === 'moto' || mode === 'bici' || mode === 'auto' || mode === 'drone') && !tra?.viaggio) { ampia = !ampia; note(ampia ? 'Inquadratura larga' : 'Inquadratura vicina'); }
-    if (e.code === 'KeyR' && mode) P[mode].reset();
+    if (e.code === 'KeyR' && mode) respawnVicino(mode);
     if (e.code === 'KeyZ' && mode && !((mode === 'auto' || mode === 'moto') && MEZZI[P[mode].tipo].assistita)) zoomMappa(); else if (e.code === 'KeyZ' && mode && !e.repeat) cambiaZoro();
     if (e.code === 'KeyC' && mode) avvisa();
     if (e.code === 'KeyF' && mode) { if (taxi?.premi()) return; if (!$('corsa').hidden && !$('corsa-fai').hidden || !bottega?.apri()) tra?.premi(); }
@@ -1041,7 +1059,7 @@ export async function start(data) {
           const k = Math.max(abs, av > 1.2 || gira ? cl((w.sat - 1.15) / 2.3, 0, 1) * (gira ? 1 : Math.min(1, av / 4)) : 0);
           strisce = Math.max(strisce, gomme.ruota('a' + i, { p: V(w.point.x, w.point.y, w.point.z), muso: f, v: Math.hypot(l.x, l.z), vx: l.x, vz: l.z, k, fondo: u.fondo, wet: u.wet, largo: .19, dt: DT, gira }));
         });
-        if (V(0, 1, 0).applyQuaternion(q1).y < .25 && av < 1) { flip += DT; if (flip > 1.5) { flip = 0; this.reset(); } } else flip = 0;
+        if (V(0, 1, 0).applyQuaternion(q1).y < .25 && av < 1) { flip += DT; if (flip > 1.5) { flip = 0; respawnVicino('auto'); } } else flip = 0;
         const rw = C.w[2]; S.surf = city.surface(rw.point.x, rw.point.z, rw.on ? rw.point.y : undefined);
         if (on && el_) energia.passo(DT, tipo, v, { m: C.P.mass, cx: .5 * C.P.rho * C.P.Cd * C.P.A, kW: el_.kW, pend: S.pend, aria: C.air > 3, tira: gas > .02 });
         S.v = v; S.rpm = C.rpm; S.gas = gas; S.slip = C.air < 4 ? on ? strisce : C.slip : 0; S.air = C.air > 3; S.gear = C.gear < 0 ? 'R' : C.P.gears.length < 2 ? 'D' : C.gear;
