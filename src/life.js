@@ -447,7 +447,7 @@ export function buildLife(city, mobile, fleet, fisica = null) {
       });
 
       siediti(px, pz, dt, ora, pioggia);
-      // ---- Separazione rigida NPC ↔ NPC (e NPC ↔ seduti): nessun pedone attraversa un altro pedone
+      // ---- Evitamento preventivo e separazione laterale NPC ↔ NPC: mai scontri a loop faccia a faccia
       const attivi = peds.filter(e => e.road && !e.cade && e.yaw != null);
       for (let i = 0; i < attivi.length; i++) {
         const a = attivi[i], pa = a.m.G.position, vicA = Math.hypot(pa.x - px, pa.z - pz) < 75;
@@ -455,18 +455,26 @@ export function buildLife(city, mobile, fleet, fisica = null) {
           const b = attivi[j], pb = b.m.G.position;
           if (Math.abs(pa.y - pb.y) > 1.8) continue;
           const dx = pb.x - pa.x, dz = pb.z - pa.z, d2 = dx * dx + dz * dz;
-          if (d2 > 2.4) continue;
+          if (d2 > 6.76) continue; // controllo fino a 2.6 m di anticipo
           const d = Math.sqrt(d2);
-          if (d < .72) {
-            const ux = d > .01 ? dx / d : Math.cos(a.yaw), uz = d > .01 ? dz / d : -Math.sin(a.yaw);
-            const push = (.72 - d) * .55, vicB = Math.hypot(pb.x - px, pb.z - pz) < 75;
-            const ax = pa.x - ux * push, az = pa.z - uz * push, bx = pb.x + ux * push, bz = pb.z + uz * push;
-            if (!bloccatoPed(ax, pa.y, az, vicA)) { a.sx -= ux * push; a.sz -= uz * push; pa.x = ax; pa.z = az; }
-            if (!bloccatoPed(bx, pb.y, bz, vicB)) { b.sx += ux * push; b.sz += uz * push; pb.x = bx; pb.z = bz; }
-          } else if (d < 1.55 && a.con !== b && b.con !== a) {
-            const sA = Math.sin(a.yaw), cA = Math.cos(a.yaw), sB = Math.sin(b.yaw), cB = Math.cos(b.yaw);
-            if (sA * sB + cA * cB < -.25 && dx * sA + dz * cA > 0 && Math.abs(dx * cA - dz * sA) < .65) {
-              scansa(a, cA * .6, -sA * .6, dt); scansa(b, cB * .6, -sB * .6, dt);
+          const sA = Math.sin(a.yaw), cA = Math.cos(a.yaw), sB = Math.sin(b.yaw), cB = Math.cos(b.yaw);
+          if (d < .82) {
+            // spinta prevalentemente laterale (regola della destra) così si superano al primo passo invece di incastrarsi in loop
+            const ux = d > .01 ? dx / d : cA, uz = d > .01 ? dz / d : -sA;
+            const lx = -uz, lz = ux; // perpendicolare per scartare di lato
+            const push = (.82 - d) * .45, lat = .34, vicB = Math.hypot(pb.x - px, pb.z - pz) < 75;
+            const ax = pa.x - ux * push + lx * lat, az = pa.z - uz * push + lz * lat;
+            const bx = pb.x + ux * push - lx * lat, bz = pb.z + uz * push - lz * lat;
+            if (!bloccatoPed(ax, pa.y, az, vicA)) { a.sx += (-ux * push + lx * lat) * .6; a.sz += (-uz * push + lz * lat) * .6; pa.x = ax; pa.z = az; }
+            if (!bloccatoPed(bx, pb.y, bz, vicB)) { b.sx += (ux * push - lx * lat) * .6; b.sz += (uz * push - lz * lat) * .6; pb.x = bx; pb.z = bz; }
+          } else if (a.con !== b && b.con !== a) {
+            // evitamento preventivo fluido: chi viene incontro si sposta leggermente a destra con largo anticipo
+            const fronte = sA * sB + cA * cB < -.15 && dx * sA + dz * cA > 0;
+            const corsia = Math.abs(dx * cA - dz * sA) < .95;
+            if (fronte && corsia) {
+              const f = d < 1.5 ? 2.6 : 1.5;
+              if (!scansa(a, cA, -sA, dt, f)) scansa(a, -cA, sA, dt, f);
+              if (!scansa(b, cB, -sB, dt, f)) scansa(b, -cB, sB, dt, f);
             }
           }
         }

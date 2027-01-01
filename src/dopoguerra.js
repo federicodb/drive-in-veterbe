@@ -17,7 +17,7 @@ const ASSI = [
   [[30, 460], [180, 740], [340, 1080]],                                                       // Viale Trento / Cassia Sud
 ];
 const TINTE = ['#d9a25e', '#dcaa70', '#e2b88a', '#dcc3a0', '#d8a488', '#e3cfa6', '#edeae2', '#e6e2d8'].map(lin);
-const CORTINA_D = ['#936752', '#a1735c', '#855c4a', '#a87d63'].map(lin);
+const CORTINA_D = ['#7c4e3f', '#895948', '#936752', '#a1735c', '#734739'].map(lin);
 const LEGNI = ['#6b4a33', '#8d8577', '#5a4030', '#b9b2a2', '#7a6a52'].map(lin), FERRO = [.05, .052, .056], CLS = [.60, .57, .51], MATTONE = lin('#a8785c');
 const dist = (x, z) => { let m = 1e9; for (const ASSE of ASSI) for (let i = 1; i < ASSE.length; i++) { const [a, b] = ASSE[i - 1], [c, d] = ASSE[i], u = c - a, w = d - b, t = Math.max(0, Math.min(1, ((x - a) * u + (z - b) * w) / (u * u + w * w))); m = Math.min(m, Math.hypot(x - a - u * t, z - b - w * t)); } return m; };
 const fuoriCentro = b => Math.hypot(b.cx, b.cz) > 540;

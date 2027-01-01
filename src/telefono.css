@@ -1,7 +1,7 @@
 /* Telefono e tablet (body.touch, solo in orizzontale): in vista restano minimappa, velocità, meta e comandi sotto i pollici; tutto il resto sta nel menu, che mette in pausa. */
 .touch { --s: max(12px, env(safe-area-inset-left)); --d: max(12px, env(safe-area-inset-right)); --a: max(10px, env(safe-area-inset-top)); --b: max(12px, env(safe-area-inset-bottom)); }
 .touch .k, .touch #entra kbd, .touch #osd, .touch #odo, .touch #mm-zoom, .touch #or-data { display: none; }
-#gira, #btn-menu, #tabs .solo-dito, #dove .solo-dito { display: none; }
+#gira, #btn-menu, #btn-pausa, #btn-ripristina, #tabs .solo-dito, #dove .solo-dito { display: none; }
 .touch #tabs .solo-dito { display: grid; place-items: center; }
 .touch #dove .solo-dito { display: grid; place-items: center; }
 .touch #hud { text-shadow: 0 1px 2px rgb(0 0 0 / .9), 0 0 7px rgb(0 0 0 / .6); }
@@ -16,9 +16,16 @@
 .touch #loc-pill #orologio { font-size: 13px; } .touch #loc-pill #orologio b { font-size: 16px; margin: 0 5px 0 0; }
 .touch #loc-pill #loc-zone:not([style*="color"]) { display: none; }   /* quartiere e quota no; contromano e ZTL sì */
 
-/* in alto a destra: un pulsante solo, e accanto la meta */
-.touch #btn-menu { display: grid; place-items: center; right: var(--d); top: var(--a); width: 48px; height: 48px; border-radius: 50%; background: rgb(14 16 20 / .42); border: 1px solid rgb(255 255 255 / .28); pointer-events: auto; }
-.touch #hud #goal { right: calc(var(--d) + 58px); top: var(--a); width: min(200px, 27vw); padding: 5px 11px 6px; background: rgb(14 16 20 / .5); border-color: transparent; }
+/* in alto a destra: menu, pausa/riprendi e ripristina sempre accessibili, e accanto la meta */
+.touch #btn-menu, .touch #btn-pausa, .touch #btn-ripristina { display: grid; place-items: center; position: absolute; top: var(--a); width: 46px; height: 46px; border-radius: 50%; background: rgb(14 16 20 / .56); border: 1.5px solid rgb(255 255 255 / .34); color: #fff; pointer-events: auto; z-index: 7; }
+.touch #btn-menu { right: var(--d); }
+.touch #btn-pausa { right: calc(var(--d) + 54px); }
+.touch #btn-ripristina { right: calc(var(--d) + 108px); }
+.touch #btn-pausa .ico-play, .touch #btn-pausa.in-pausa .ico-pausa { display: none; }
+.touch #btn-pausa.in-pausa .ico-play { display: block; }
+.touch #btn-pausa.in-pausa { background: rgb(224 122 56 / .92); border-color: #fff; }
+.touch #btn-ripristina:active { background: rgb(224 122 56 / .85); }
+.touch #hud #goal { right: calc(var(--d) + 164px); top: var(--a); width: min(180px, 24vw); padding: 5px 11px 6px; background: rgb(14 16 20 / .5); border-color: transparent; }
 .touch #goal .num { font-size: 21px; } .touch #goal small { font-size: 12.5px; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .touch #arrow { width: 16px; height: 16px; }
 .touch #guida:not([hidden]) ~ #goal:not(.gara) { display: none; }      /* la distanza la dice già il navigatore */
@@ -101,12 +108,15 @@
   #gira button { min-block-size: 52px; padding: 0 24px; background: #f0561d; color: #fff; font: 400 23px/1 "Londrina Solid", sans-serif; }
 }
 
-/* telefono: la città prima di tutto. Niente riquadri, mappa più piccola, ora e soldi nel menu; restano velocità, via ed energia in una colonna stretta */
-.touch #minimap-wrap { width: 74px; height: 74px; opacity: .78; } .touch #speed { left: calc(var(--s) + 84px); } .touch #loc-pill { left: calc(var(--s) + 84px); max-width: 20vw; } .touch #loc-pill #orologio { display: none; } .touch #loc-pill strong { font-size: 13px; font-weight: 600; }
+/* telefono: riquadro mappa più grande e ben leggibile, velocità e via accanto */
+.touch #minimap-wrap { left: var(--s); top: var(--a); bottom: auto; width: 112px; height: 112px; padding: 3px; border: 2px solid rgb(255 255 255 / .58); opacity: .97; box-shadow: 0 4px 16px rgb(0 0 0 / .62); }
+.touch #speed { left: calc(var(--s) + 122px); }
+.touch #loc-pill { left: calc(var(--s) + 122px); max-width: 22vw; }
+.touch #loc-pill #orologio { display: none; } .touch #loc-pill strong { font-size: 13px; font-weight: 600; }
 .touch #guida { background: rgb(14 16 20 / .4); min-height: 48px; } .touch #guida strong { font-size: 17px; } .touch #guida svg { width: 27px; height: 27px; } .touch #hud #goal { background: rgb(14 16 20 / .34); }
 #btns button, #btn-clacson, #stick { opacity: .8; }
 /* assistente della Saetta: solo il disegno, senza fondo, sotto la minimappa */
-.touch #adas-box { left: var(--s); top: calc(var(--a) + 80px); bottom: auto; width: 132px; gap: 5px; } .touch #adas-scheda { border: 0; background: none; opacity: .88; } .touch #adas { height: 56px; } .touch #adas-testo { font-size: 12px; padding: 1px 2px; text-shadow: 0 1px 2px #000; white-space: normal; } .touch #adas-scheda:is(.avviso, .grave) #adas-testo { border-radius: 6px; padding: 2px 5px; } .touch #saetta-ctrl button { min-height: 34px; font-size: 12.5px; padding: 4px 6px; }
+.touch #adas-box { left: var(--s); top: calc(var(--a) + 120px); bottom: auto; width: 132px; gap: 5px; } .touch #adas-scheda { border: 0; background: none; opacity: .88; } .touch #adas { height: 56px; } .touch #adas-testo { font-size: 12px; padding: 1px 2px; text-shadow: 0 1px 2px #000; white-space: normal; } .touch #adas-scheda:is(.avviso, .grave) #adas-testo { border-radius: 6px; padding: 2px 5px; } .touch #saetta-ctrl button { min-height: 34px; font-size: 12.5px; padding: 4px 6px; }
 /* energia dei mezzi elettrici: una riga piccola sotto la via */
 .touch #energia { position: absolute; left: 0; top: 72px; margin: 0; gap: 2px 8px; font-size: 12px; } .touch #speed #energia small { display: none; } .touch #energia b { min-width: 4.2em; font-weight: 600; } .touch .en-pista { height: 3px; }
 

@@ -18,9 +18,9 @@ export const cotto = t => [t[0] + 16, t[1], t[2]];
 /** Scurisce una tinta senza perderne il segno (cortina). */
 export const scura = (t, k) => t[0] > 15 ? [16 + (t[0] - 16) * k, t[1] * k, t[2] * k] : t.map(x => x * k);
 
-// Borghi storici delle frazioni (verificati da foto Wikimedia Commons): Bagnaia centro storico e nucleo storico della Quercia
-const inBagnaiaStorico = b => Math.hypot(b.cx - 3945, b.cz + 1045) < 195;
-const inQuerciaStorico = b => Math.hypot(b.cx - 2135, b.cz + 1015) < 135;
+// Borghi storici delle frazioni (verificati da foto Wikimedia Commons): Bagnaia centro storico (inclusa Piazza XX Settembre / Palazzo Ducale) e nucleo storico della Quercia
+const inBagnaiaStorico = b => Math.hypot(b.cx - 3945, b.cz + 1045) < 270;
+const inQuerciaStorico = b => Math.hypot(b.cx - 2135, b.cz + 1015) < 155;
 
 /** Aspetto di un edificio fuori le mura. b.epoca 1..7; R caso dell'edificio. */
 export function aspettoFuori(b, R) {

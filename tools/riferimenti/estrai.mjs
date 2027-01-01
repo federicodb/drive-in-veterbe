@@ -133,28 +133,38 @@ async function queryPanoramax(bbox) {
 
 async function queryMapillary(bbox) {
   if (!MAPILLARY_TOKEN) return [];
-  const url = `https://graph.mapillary.com/images?bbox=${bbox.join(',')}&fields=id,geometry,compass_angle,captured_at,thumb_1024_url,creator,is_pano&limit=200`;
-  try {
-    const j = await fetchJson(url, { Authorization: `OAuth ${MAPILLARY_TOKEN}` });
-    return (j.data || []).map(f => {
-      const [lon, lat] = f.geometry?.coordinates || [];
-      return {
-        id: 'mp_' + f.id,
-        fonte: 'mapillary',
-        lat, lon,
-        azimuthFoto: f.compass_angle != null ? Number(f.compass_angle) : null,
-        is360: Boolean(f.is_pano),
-        imgUrl: f.thumb_1024_url || null,
-        autore: f.creator?.username || 'Contributore Mapillary',
-        licenza: 'CC-BY-SA-4.0',
-        data: f.captured_at ? new Date(f.captured_at).toISOString().slice(0, 10) : '',
-        urlPagina: `https://www.mapillary.com/app/?pKey=${f.id}`
-      };
-    }).filter(x => Number.isFinite(x.lat) && Number.isFinite(x.lon) && x.imgUrl);
-  } catch (e) {
-    console.warn('  [Mapillary] avviso:', e.message);
-    return [];
+  const [x0, y0, x1, y1] = bbox;
+  const step = 0.008; // limite Mapillary API v4: bbox <= 0.01 deg^2
+  const seen = new Set(), out = [];
+  for (let x = x0; x < x1; x += step) {
+    for (let y = y0; y < y1; y += step) {
+      const tb = [x.toFixed(6), y.toFixed(6), Math.min(x1, x + step).toFixed(6), Math.min(y1, y + step).toFixed(6)];
+      const url = `https://graph.mapillary.com/images?bbox=${tb.join(',')}&fields=id,geometry,compass_angle,captured_at,thumb_1024_url,creator,is_pano&limit=200`;
+      try {
+        const j = await fetchJson(url, { Authorization: `OAuth ${MAPILLARY_TOKEN}` });
+        for (const f of j.data || []) {
+          if (seen.has(f.id)) continue; seen.add(f.id);
+          const [lon, lat] = f.geometry?.coordinates || [];
+          if (!Number.isFinite(lat) || !Number.isFinite(lon) || !f.thumb_1024_url) continue;
+          out.push({
+            id: 'mp_' + f.id,
+            fonte: 'mapillary',
+            lat, lon,
+            azimuthFoto: f.compass_angle != null ? Number(f.compass_angle) : null,
+            is360: Boolean(f.is_pano),
+            imgUrl: f.thumb_1024_url,
+            autore: f.creator?.username || 'Contributore Mapillary',
+            licenza: 'CC-BY-SA-4.0',
+            data: f.captured_at ? new Date(f.captured_at).toISOString().slice(0, 10) : '',
+            urlPagina: `https://www.mapillary.com/app/?pKey=${f.id}`
+          });
+        }
+      } catch (e) {
+        console.warn('  [Mapillary] avviso:', e.message);
+      }
+    }
   }
+  return out;
 }
 
 const LICENZA_OK = /^(cc0|cc[- ]by(?!.*(nc|nd))|public domain|pd\b)/i;

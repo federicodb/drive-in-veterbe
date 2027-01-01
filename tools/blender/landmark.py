@@ -14,17 +14,18 @@ rum = lambda a, b, k=0: noise.noise(V((a, b, k * 7.3)))
 PEP, PEPS, PEPC = lin('#8f8a80'), lin('#6f6b64'), lin('#a5a095')        # peperino: cornici, scuro, chiaro
 FERRO = (.03, .03, .032)
 import gzip as _gz0, struct as _st0
-_TER_FB = None
+_TER_FB = {}
 def _terreno_fb(x, z):
-    global _TER_FB
-    if _TER_FB is None:
-        _tb = _gz0.decompress(open(os.path.abspath(os.path.join(Q, '../../public/data/viterbo-terreno.bin')), 'rb').read())
+    k = 'est' if x > 1580 else 'vt'
+    if k not in _TER_FB:
+        fn = 'viterbo-est-terreno.bin' if k == 'est' else 'viterbo-terreno.bin'
+        _tb = _gz0.decompress(open(os.path.abspath(os.path.join(Q, '../../public/data/' + fn)), 'rb').read())
         _hl = _st0.unpack_from('<I', _tb, 0)[0]
         _hd = json.loads(_tb[4:4 + _hl].decode('utf-8'))
         _g0 = _hd['griglie'][0]
         _gr = np.frombuffer(_tb, dtype=np.int16, offset=4 + _hl, count=_g0['nx'] * _g0['nz']).reshape(_g0['nz'], _g0['nx'])
-        _TER_FB = (_g0, _hd['q'], _gr)
-    _g0, _q, _gr = _TER_FB
+        _TER_FB[k] = (_g0, _hd['q'], _gr)
+    _g0, _q, _gr = _TER_FB[k]
     _u = (x - _g0['x']) / _g0['p']; _v = (z - _g0['z']) / _g0['p']
     _i = max(0, min(_g0['nx'] - 2, int(_u))); _j = max(0, min(_g0['nz'] - 2, int(_v)))
     _fx = max(0.0, min(1.0, _u - _i)); _fz = max(0.0, min(1.0, _v - _j))
@@ -229,6 +230,7 @@ exec(compile(open(Q + '/landmark_rocca.py').read(), 'landmark_rocca.py', 'exec')
 exec(compile(open(Q + '/landmark_corso.py').read(), 'landmark_corso.py', 'exec'))
 exec(compile(open(Q + '/landmark_100.py').read(), 'landmark_100.py', 'exec'))
 exec(compile(open(Q + '/landmark_ospedale.py').read(), 'landmark_ospedale.py', 'exec'))
+exec(compile(open(Q + '/landmark_frazioni_extra.py').read(), 'landmark_frazioni_extra.py', 'exec'))
 # ================= ombra ambiente: raggi sui pezzi di dettaglio pieno, più il suolo
 ov, of = [], []
 for p in PEZZI:

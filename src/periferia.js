@@ -89,14 +89,15 @@ export const VERDE_PERIFERIA = (() => {
     [-914, -1343, 4, 1.0, 0.92], [-904, -1342, 4, 1.15, 0.95],
   ];
   out.push(...cassia);
-  // 3) Filare di pini domestici e cipressi lungo Viale Trieste / Viale Fiume verso La Quercia e Bagnaia (fuori carreggiata)
-  for (let i = 0; i < 14; i++) {
-    const t = i / 13;
-    const x = 1010 + 470 * t, z = -1016 - 182 * t;
-    const side = i % 2 === 0 ? 1 : -1;
-    // normale al viale (az=69° -> u=(0.934,-0.358), n=(0.358,0.934))
-    const ox = x + 0.358 * 12.5 * side, oz = z + 0.934 * 12.5 * side;
-    out.push([ox, oz, i % 3 === 0 ? 1 : 2, i % 3 === 0 ? 1.85 : 3.5, i % 3 === 0 ? 1.30 : 1.05]);
+  // 3) Doppio filare monumentale di tigli/platani lungo Viale Trieste verso La Quercia (da Mapillary viale_trieste_1.jpg)
+  for (let i = 0; i < 24; i++) {
+    const t = i / 23;
+    const x = 975 + 520 * t, z = -1002 - 202 * t;
+    // normale al viale (az=69° -> u=(0.934,-0.358), n=(0.358,0.934)) — 11.5 m fuori carreggiata
+    for (const side of [-1, 1]) {
+      const ox = x + 0.358 * 11.5 * side, oz = z + 0.934 * 11.5 * side;
+      out.push([ox, oz, 0, 2.55 + (i % 3) * 0.25, 1.12]);
+    }
   }
   return out;
 })();
@@ -197,6 +198,26 @@ export function creaPeriferia({ carta, RAPIER, world, fix }) {
       pole.add(ottica);
     }
     root.add(pole);
+  }
+
+  // 3) Panchine storiche in peperino lungo i marciapiedi di Viale Trieste (da Mapillary viale_trieste_1.jpg)
+  const pepMat = new THREE.MeshStandardMaterial({ color: 0x7e7a72, roughness: 0.88, metalness: 0.04 });
+  for (let i = 0; i < 10; i++) {
+    const t = (i + 0.5) / 10;
+    const bx = 990 + 490 * t, bz = -1008 - 190 * t;
+    const side = i % 2 === 0 ? 1 : -1;
+    const px = bx + 0.358 * 9.8 * side, pz = bz + 0.934 * 9.8 * side;
+    const py = H(px, pz);
+    const panca = new THREE.Group();
+    panca.position.set(px, py, pz);
+    panca.rotation.y = (69 * Math.PI) / 180;
+    const sed = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.14, 0.54), pepMat);
+    sed.position.y = 0.48; sed.castShadow = true; sed.receiveShadow = true; panca.add(sed);
+    for (const sx of [-0.68, 0.68]) {
+      const gamba = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.44, 0.46), pepMat);
+      gamba.position.set(sx, 0.22, 0); gamba.castShadow = true; panca.add(gamba);
+    }
+    root.add(panca);
   }
 
   return { root };

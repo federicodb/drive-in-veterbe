@@ -8,6 +8,7 @@ import RAPIER from '@dimforge/rapier3d-compat';
 import { creaTrasporti } from './trasporti.js';
 import { creaTaxi } from './taxi.js';
 import { creaFauna } from './fauna.js';
+import { creaRisse } from './risse.js';
 import { textures } from './textures.js';
 import { buildCity, H, W, TRAIL, setFlat, setHeightFn } from './city.js';
 import { caricaPalazzi } from './palazzi.js';
@@ -257,6 +258,7 @@ export async function start(data) {
   };
   let tra = null, taxi = null; const life = buildLife(city, mobile, fleet, fisica);
   const fauna = creaFauna(city, mobile); scene.add(fauna.root);
+  const risse = data ? creaRisse({ scene, city, H, snd: { hit: (...a) => snd?.hit?.(...a) }, nota: t => note?.(t), incassa: n => bottega?.incassa(n) }) : null;
   scene.add(life.root); city.accendiSemafori?.();
   const danni = creaDanni({ scene, mobile }); danni.fari = fleet.mat.userData.u; fleet.danni = danni;
   const urti = creaUrti({ world, RAPIER, fleet, traffico: life.traffico, city, mobile, danni });
@@ -1937,6 +1939,24 @@ export async function start(data) {
   const orizzontale = async () => { if (!inPiedi.matches && document.fullscreenElement) return; try { if (!document.fullscreenElement) await document.documentElement.requestFullscreen?.({ navigationUI: 'hide' }); await screen.orientation?.lock?.('landscape'); } catch { /* iPhone: decide chi lo tiene in mano */ } };
   if (touch) {
     $('btn-menu').onclick = () => apriMenu(!menuSu);
+    const setPausaTouch = si => {
+      pausa = si;
+      const bp = $('btn-pausa');
+      if (bp) { bp.classList.toggle('in-pausa', si); bp.setAttribute('aria-pressed', si); }
+      const sp = $('sospeso');
+      if (sp) { sp.textContent = 'In pausa: tocca per riprendere'; sp.hidden = !si; }
+      if (si) { for (const k in btn) btn[k] = 0; pad.x = pad.y = 0; }
+      zitto();
+    };
+    if ($('btn-pausa')) $('btn-pausa').onclick = e => { e.stopPropagation(); setPausaTouch(!pausa); };
+    if ($('sospeso')) $('sospeso').onclick = () => { if (pausa) setPausaTouch(false); };
+    if ($('btn-ripristina')) $('btn-ripristina').onclick = e => {
+      e.stopPropagation();
+      if (!mode) return;
+      if (pausa) setPausaTouch(false);
+      P[mode].reset?.();
+      note('Ripristinato in strada');
+    };
     $('tabs').addEventListener('click', e => { if (!e.target.closest('#btn-audio')) apriMenu(false); }, on);      // ogni scelta chiude, anche un tocco fuori dai tasti
     for (const [b, code] of [['btn-vista', 'KeyV'], ['btn-strada', 'KeyR']]) $(b).onclick = () => dispatchEvent(new KeyboardEvent('keydown', { code }));
     $('back').textContent = 'Schermata iniziale'; $('menu').addEventListener('click', e => { if (e.target.closest('#gioca, #signs button')) orizzontale(); }, on);
@@ -2168,7 +2188,7 @@ export async function start(data) {
     shops.update(day.dark);
     landmarks.update(day.dark);
     urbanGroup.userData.update?.(time.value, day.dark);
-    if (!pausa) giustizia(dt, p, sp); servizio(dt); attori?.disegna(cam.position, day.dark); life.update(dt, p, day.dark, cam, gioca(), altri(), day.h, weather.raining); fauna.update(dt, p); city.soste?.update(day.h, p.x, p.z, life.traffico.inVista);
+    if (!pausa) giustizia(dt, p, sp); servizio(dt); attori?.disegna(cam.position, day.dark); life.update(dt, p, day.dark, cam, gioca(), altri(), day.h, weather.raining); fauna.update(dt, p); risse?.update(dt, p, day.h); city.soste?.update(day.h, p.x, p.z, life.traffico.inVista);
     bambole.disegna(al, dt, time.value); contatto.update(p.x, p.z);
     fleet.alta = postfx.o.f05; auto.A.m.setDetail(postfx.o.f05); landmarks.cull(p.x, p.z, postfx.o.f05); shops.cull(p.x, p.z, postfx.o.f05); cull.update(p.x, p.z); giardini?.update(p.x, p.z, VISTA.v, VISTA.q);
     fleet.update(p.x, p.z, day.dark, cam); fari(p.x, p.z, cam, day.dark);

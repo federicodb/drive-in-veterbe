@@ -42,7 +42,10 @@ export function creaGiardini(gltf, city, H, time, mobile) {
   for (const [x, z, sp, r] of city.trees) { if (sp) { if (sp === 'tiglio') { metti(x, z, 0, 2.3 + caso(x, z, 2) * .45, 1.05, 2); continue; } if (sp === 'prugno') { metti(x, z, 0, 1.55 + caso(x, z, 2) * .30, .88, true); continue; } sp === 'pino' ? metti(x, z, 2, 4.0 + caso(x, z, 2) * .9, 1.12) : metti(x, z, 0, 1.65 + caso(x, z, 2) * .35, 1.35); continue; } const q = caso(x, z, 1), s = r ?? 1.2 + caso(x, z, 2) * 1.1;      // raggio misurato (misura_alberi.py); un pino ha la chioma larga, un cipresso stretta
     s > 2.4 && q > .55 && q < .8 ? metti(x, z, 2, s, s > 3.5 ? 3.5 / s * .85 + .18 : 1) : s < 1.5 && q > .8 ? metti(x, z, 1, .8 + s * .7) : metti(x, z, 0, s, s > 3.0 ? 3.0 / s * .82 + .20 : s < 1.4 ? 1.05 : .96); }
   for (const [x, z, r, t] of city.carta?.chiome || []) {
-    if (city.solidAt(x, z) || rilevato(x, z)) continue; const q = caso(x, z, 1);
+    if (city.solidAt(x, z) || rilevato(x, z)) continue;
+    // Franco di sicurezza: nessun tronco d'albero da ortofoto nasce sul bordo asfalto delle strade carrabili (es. Viale Trieste/Fiume)
+    if (t !== 3 && city.nearRoad) { const nr = city.nearRoad(x, z, q => q.car && q.w >= 5); if (nr && nr.d < nr.r.w * .5 + .95) continue; }
+    const q = caso(x, z, 1);
     const inRocca = x > -195 && x < -118 && z > -485 && z < -405;
     if (inRocca && t === 3) continue; // Piazza della Rocca: rimossi cespugli fantasma sui marciapiedi (verificato da foto Panoramax)
     if (inRocca && r >= 1.8) { metti(x, z, SEMPRE, Math.min(3.6, r), r > 3.0 ? 3.0 / r * .85 + .18 : 1.02); continue; } // grandi lecci sempreverdi secolari di Piazza della Rocca

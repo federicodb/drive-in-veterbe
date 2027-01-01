@@ -12,7 +12,17 @@ const QE = new THREE.Quaternion(), EU = new THREE.Euler(0, 0, 0, 'YXZ');
 export function creaSoste({ city, world, RAPIER, fix, fleet }) {
   const chiesto = new URLSearchParams(self.location?.search || '').get('seme'), seme = chiesto ? +chiesto >>> 0 : Math.random() * 4294967296 >>> 0;
   const caso = (i, n) => { let h = seme ^ Math.imul(i + 1, 0x9E3779B1) ^ Math.imul(n + 7, 0x85EBCA6B); h = Math.imul(h ^ h >>> 15, 0x2C1B3C6D); h = Math.imul(h ^ h >>> 12, 0x297A2D39); return ((h ^ h >>> 15) >>> 0) / 4294967296; };
-  const righe = (city.carta?.soste || []).filter(s => !inPiazzaGesu(s[0], s[1])), C = 12, G = new Map(), k_ = (x, z) => Math.floor(x / C) + ',' + Math.floor(z / C);
+  const suTerrenoBuono = s => {
+    const [x, z, a] = s;
+    if (inPiazzaGesu(x, z)) return false;
+    if (city.pub && city.pub(x, z) === 0) return false; // mai parcheggiare su aiuole o prati verdi
+    const sn = Math.sin(a), cs = Math.cos(a);
+    const dyLat = Math.abs(H(x + cs * .85, z - sn * .85) - H(x - cs * .85, z + sn * .85));
+    const dyLon = Math.abs(H(x + sn * 1.4, z + cs * 1.4) - H(x - sn * 1.4, z - cs * 1.4));
+    if (dyLat > .24 || dyLon > .42) return false; // mai su scarpate o pendii ripidi
+    return true;
+  };
+  const righe = (city.carta?.soste || []).filter(suTerrenoBuono), C = 12, G = new Map(), k_ = (x, z) => Math.floor(x / C) + ',' + Math.floor(z / C);
   righe.forEach((s, i) => { const k = k_(s[0], s[1]); (G.get(k) || G.set(k, []).get(k)).push(i); });
   const vicini = (x, z) => { const o = [], a = Math.floor(x / C), b = Math.floor(z / C); for (let i = a - 1; i <= a + 1; i++) for (let j = b - 1; j <= b + 1; j++) o.push(...G.get(i + ',' + j) || []); return o; };
   const posti = righe.map((s, i) => { const [x, z, a] = s, tipo = s[3] & 3, giallo = s[3] & 8; let L = 5.4, W = 2.6; const sn = Math.sin(a), cs = Math.cos(a);
