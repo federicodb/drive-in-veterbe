@@ -107,6 +107,8 @@ export function buildStorefronts(city, mobile, elenco = [], corpo = null) {
   for (const a of elenco) if (G[a.g]) a.g === 'benzinaio' ? 0 : vetrina(a); else if (a.g === 'benzinaio') distributore(a);
   const F = COL * RIG, FM = []; for (let i = 0; i < voci.length; i += F) { const t = foglio(voci.slice(i, i + F), mobile ? 1024 : 2048), m = std({ map: t, emissiveMap: t, emissive: 0xffffff, emissiveIntensity: .12, roughness: .55 }); luce.push([m, .1, .8]); FM.push(m); }
   root.traverse(o => { if (o.isMesh && o.userData.f !== undefined) o.material = FM[o.userData.f]; });
-  const lotti = mergeStatic(root, { cell: 72, near: mobile ? 60 : 110, far: mobile ? 170 : 320 }); city.attivita = elenco.filter(a => a.posto);
+  const lotti = mergeStatic(root, { cell: 72, near: mobile ? 60 : 110, far: mobile ? 170 : 320 });
+  city.attivita = elenco.filter(a => a.posto);
+  if (city.tuningPosto) city.attivita.push(city.tuningPosto);
   return { group: root, collocate: city.attivita.length, cull(x, z, alta) { lotti.update(x, z, alta); }, update(buio) { for (const [m, a, b] of luce) m.emissiveIntensity = a + (b - a) * buio; } };
 }

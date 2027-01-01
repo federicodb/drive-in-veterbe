@@ -28,7 +28,8 @@ export function creaPartita(g) { // g: ciò che offre il gioco (vedi play.js)
   /** Entra nella sfida: si parte dal suo punto di partenza, con il suo mezzo. */
   function comincia(s) {
     if (corso) lascia(true, s.classe); corso = { s, t: 0, via: false, fermo: 0, mira: 0, urti: 0, salti: 0, oltre: 0, esito: null, x0: s.parte.x, z0: s.parte.z, pausa: false };
-    if (s.classe !== 'piedi' && s.classe !== 'gatto') g.monta(s.classe, s.mezzo, !ha(s.mezzo)); if (s.mod === 'notte') g.ora(22.4); else if (s.mod === 'alba') g.ora(6.9); g.pioggia(s.mod === 'pioggia');
+    const ORA_MOD = { alba: 6.75, mattina: 10.25, pomeriggio: 15.5, sera: 19.25, notte: 22.3 };
+    if (s.classe !== 'piedi' && s.classe !== 'gatto') g.monta(s.classe, s.mezzo, !ha(s.mezzo)); if (ORA_MOD[s.mod] != null) g.ora(ORA_MOD[s.mod]); g.pioggia(s.mod === 'pioggia');
     g.porta(s.classe, s.parte, s.tappe[0]); g.tappe(s.classe, s.tappe); g.scena(s); d().proposte = d().proposte.filter(q => q.id !== s.id); memoria.tocca(); g.nota(s.titolo + (s.nascosta ? ': cerca, il tempo parte quando ti muovi' : ': il tempo parte quando ti muovi'));
   }
   function lascia(zitto, salta) { if (!corso) return; const c = corso; corso = null; g.scena(null); g.tappe(c.s.classe, []); g.restituisci(salta); if (!zitto) g.nota('Sfida abbandonata'); }

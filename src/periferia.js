@@ -246,8 +246,10 @@ export function creaPeriferia({ carta, city, RAPIER, world, fix }) {
     boxM.position.y = 4.6; boxM.castShadow = true; totG.add(boxM);
     root.add(totG);
     if (city) {
+      const tun = { n: "Mac O' Torso — Tuning & Detailing", g: 'tuning', v: 'Via Igino Garbini', i: '· Viterbo', posto: { x: sx, z: sz } };
+      city.tuningPosto = tun;
       city.attivita ||= [];
-      city.attivita.push({ n: "Mac O' Torso — Tuning & Detailing", g: 'tuning', v: 'Via Igino Garbini', i: '· Viterbo', posto: { x: sx, z: sz } });
+      if (!city.attivita.some(a => a.g === 'tuning')) city.attivita.push(tun);
     }
   }
 
