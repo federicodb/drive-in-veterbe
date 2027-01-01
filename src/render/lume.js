@@ -33,9 +33,9 @@ export const LUME_GLSL = `
   if(mb<.998&&uLumeC.w>.002&&min(mc.x,mc.y)>1.&&mc.x<uLumeA.x-1.&&mc.y<uLumeA.z-1.)lm+=texture2D(tLume,mc/uLumeA.xy)*(1.-mb)*uLumeC.w;
   if(lm.x>.0004){vec3 dl=vec3(lm.y/lm.x,lm.z/lm.x-wp.y,lm.w/lm.x);float r2=dot(dl.xz,dl.xz),h2=max(dl.y*dl.y,6.);
    float kL=uLume.w*lm.x*pow((r2+9.)/(r2+h2),${(DEC / 2).toFixed(3)});
-   float filmL=kL/(1.+kL*.38);                                                                                                // compressione filmica: zero bruciature sui muri vicini ai lampioni
-   IncidentLight luce;luce.visible=true;luce.color=vec3(${LED.map(v => v.toFixed(3))})*(filmL*mix(.12,1.,smoothstep(-1.2,.5,dl.y)));luce.direction=normalize((viewMatrix*vec4(dl,0.)).xyz);
-   reflectedLight.indirectDiffuse+=material.diffuseColor*vec3(${LED.map(v => (v * .036).toFixed(4))})*filmL;                  // rimbalzo vellutato fra selciato e facciate
+   float filmL=kL/(1.+kL*.22);                                                                                                // luce pubblica viva e uniforme, zero bruciature sui muri
+   IncidentLight luce;luce.visible=true;luce.color=vec3(${LED.map(v => v.toFixed(3))})*(filmL*mix(.14,1.,smoothstep(-1.2,.5,dl.y)));luce.direction=normalize((viewMatrix*vec4(dl,0.)).xyz);
+   reflectedLight.indirectDiffuse+=material.diffuseColor*vec3(${LED.map(v => (v * .055).toFixed(4))})*filmL;                  // rimbalzo stradale realistico fra selciato e facciate
    RE_Direct(luce,geometryPosition,geometryNormal,geometryViewDir,geometryClearcoatNormal,material,reflectedLight);}}
 `;
 

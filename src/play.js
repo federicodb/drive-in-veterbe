@@ -2180,11 +2180,11 @@ export async function start(data) {
       const s = day.spot;
       const beam = day.beam;
       const hasLight = mode === 'auto' || mode === 'moto' || mode === 'bici' || mode === 'drone' && drone.S.quota < 30;
-      const L = hasLight ? day.dark * (mode === 'auto' ? 155 : mode === 'moto' ? 135 : mode === 'drone' ? 135 : 95) : 0;
+      const L = hasLight ? day.dark * (mode === 'auto' ? 54 : mode === 'moto' ? 46 : mode === 'drone' ? 75 : 38) : 0;
       s.intensity = L; if (riflesso) riflesso.visible = false;
-      auto.A.m.lamp.emissiveIntensity = mode === 'auto' ? .7 + day.dark * 4.2 : .3;
-      bici.E.faro.material.emissiveIntensity = mode === 'bici' ? .6 + day.dark * 3.4 : .3;
-      moto.M.lamp.emissiveIntensity = mode === 'moto' ? .9 + day.dark * 4.2 : .3;
+      auto.A.m.lamp.emissiveIntensity = mode === 'auto' ? .6 + day.dark * 2.6 : .3;
+      bici.E.faro.material.emissiveIntensity = mode === 'bici' ? .5 + day.dark * 2.2 : .3;
+      moto.M.lamp.emissiveIntensity = mode === 'moto' ? .7 + day.dark * 2.6 : .3;
 
       if (hasLight && day.dark > 0.05) {
         if (mode === 'auto') {

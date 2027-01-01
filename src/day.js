@@ -80,7 +80,7 @@ export function makeDay(renderer, scene, sky, hills, sun, mobile) {
   // Lampioni: luci puntiformi dinamiche sui più vicini + aloni HDR (che attivano il Bloom!)
   // Non sono luci di scena (ogni luce costa a ogni pixel): illumina la mappa di render/lume.js; qui restano le otto più vicine per gli aloni nella nebbia.
   const pool = Array.from({ length: mobile ? 4 : 8 }, () => ({ position: new THREE.Vector3(), intensity: 0 }));
-  const spot = new THREE.SpotLight(0xfff6e8, 0, 155, 0.64, 0.58, 1.05);
+  const spot = new THREE.SpotLight(0xfff6e8, 0, 160, 0.64, 0.62, 0.85);
   scene.add(spot, spot.target);
 
   // Cono volumetrico lungo e cinematografico per i fari di notte (auto & moto)
@@ -230,7 +230,7 @@ export function makeDay(renderer, scene, sky, hills, sun, mobile) {
         .map(o => o.l);
     }
 
-    uLume.w = acc * 30;
+    uLume.w = acc * 48;
     pool.forEach((o, i) => {
       const l = near[i];
       if (!l) { o.intensity = 0; return; }

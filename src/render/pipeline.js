@@ -22,7 +22,7 @@ export function defaults(mobile) {
     refl: { forza: 1, scala: mobile ? .3 : .5, ogni: mobile ? 3 : 2 },
     fog: { densita: 1, passi: 12, scala: .5 },
     mb: { otturatore: .55, max: .034, campioni: 16 },
-    bloom: { soglia: 2.35, forza: mobile ? .12 : .17, raggio: .42 },
+    bloom: { soglia: 2.8, forza: mobile ? .08 : .11, raggio: .34 },
     esposizione: 1.04, fxaa: true, campioni: mobile ? 2 : 4,   // campioni per pixel della scena: profili, fessure e ringhiere sotto il pixel. FXAA resta per i bordi interni alle superfici
     vista: 'finale'
   };
