@@ -2,7 +2,7 @@
 
 Difetti noti, con il posto e la causa se si conosce. Coordinate (x, z) in metri. Vedi anche: [Prove](prove.md) · [Domande](domande.md) · torna alla [mappa](mappa.md)
 
-Ultimo controllo completo: 30 dicembre 2026. Controllo mirato su volo, missioni e legge: 31 dicembre 2026.
+Ultimo controllo completo: 1 gennaio 2027 (audit Saetta + Mapillary su 16 circuiti, 45,66 km: 0 collisioni stradali, 0 buchi terreno, media aderenza 81,4/100).
 
 ## Città
 
@@ -44,7 +44,7 @@ Ultimo controllo completo: 30 dicembre 2026. Controllo mirato su volo, missioni 
 - **I dati di partenza stanno in una cartella di cache** fuori dal progetto: vedi [Dati](dati.md).
 - `play.js` supera le 2000 righe.
 - La prova su un telefono vero non è mai stata fatta: i valori per telefono vengono dall'emulazione.
-- Il repository non è pubblico: prima di mettere il gioco in rete va pubblicato e collegato dai crediti ([licenza](decisioni.md#licenza-del-codice)).
+- Il repository è pubblico su GitHub (`federicodb/drive-in-veterbe`) e online su GitHub Pages.
 
 ## Aperti dopo il 29 dicembre
 
@@ -56,11 +56,12 @@ Ultimo controllo completo: 30 dicembre 2026. Controllo mirato su volo, missioni 
 - Entrando nel gioco dalla home i primi fotogrammi durano fino a 0,4 s (immagini caricate sulla scheda video).
 - Quali spigoli abbiano davvero i pisciacane è **stimato**: `TOLTI` e `AGGIUNTI` in [pisciacane.js](../src/pisciacane.js).
 
-## Aperti dopo il 31 dicembre
+## Aperti dopo il 1–2 gennaio 2027
 
-- Torre di San Biele: passaggio piatto invece dell'arco, manca il muro a destra della via. Vedi [Viste dall'alto](viste-dall-alto.md).
-- Fondo stradale: `tools/carreggiata_pulita.mjs` trova terra o verde sotto alcune vie asfaltate, per esempio via Baracca e la Grotticella; da guardare una per una.
-- Questura: il marciapiede non ha ancora le lastre irregolari delle foto; il semaforo pedonale giallo è un modello e non comanda il traffico.
-- `landmark.glb` è salito da 7,2 a 9 MB: da alleggerire prima di aggiungere altri modelli.
-- Porta della Verità: larghezza dell'arco e numero dei gradini da misurare sul posto.
-- Parco auto: sul fianco del fuoristrada resta una piccola scritta illeggibile dipinta nella trama; la forma più lontana (oltre 90 m) di alcune auto è spigolosa.
+- ~~Torre di San Biele: passaggio piatto invece dell'arco~~ → **risolto** (`01f91cc`, arco vero in `landmark_sancarluccio.py`).
+- ~~Ringhiere a zig-zag su Viale Trieste e pilone in carreggiata davanti a Porta Fiorentina~~ → **risolti** (`adafef1`, `3c8274a`).
+- ~~Bozze e deformazioni TripoSG sulle 12 nuove auto~~ → **risolto** (`3e0e94e`, rifatte in Blender parametrico pulito fronte+retro).
+- Fondo stradale: `tools/carreggiata_pulita.mjs` trova ancora terra o verde sotto alcuni tratti secondari; da rifinire per zona.
+- Questura: il marciapiede non ha ancora le lastre irregolari delle foto; il semaforo pedonale giallo è decorativo.
+- `landmark.glb` è a `23,3 MB` (include i 100 landmark + palazzi 1:1): valutare suddivisione a settori o streaming differito per smartphone.
+- Frazioni e periferie: dopo l'audit Mapillary (media 81,4/100), restano da rifinire facciate 1:1 su Bagnaia centro, La Quercia e raccordo Cassia Nord/Terme.

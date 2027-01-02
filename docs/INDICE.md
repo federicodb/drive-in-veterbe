@@ -1,8 +1,8 @@
 # Indice dei file
 
-Scritto da `npm run indice` il 2026-12-31: non modificare a mano. Le descrizioni sono la prima riga di commento di ciascun file. Torna alla [mappa](mappa.md) o alle [novità](novita.md).
+Scritto da `npm run indice` il 2027-01-02: non modificare a mano. Le descrizioni sono la prima riga di commento di ciascun file. Torna alla [mappa](mappa.md) o alle [novità](novita.md).
 
-**1546 file** in 44 cartelle. Esclusi: `node_modules`, `.git`, `dist`, i file `.env`.
+**1601 file** in 46 cartelle. Esclusi: `node_modules`, `.git`, `dist`, i file `.env`.
 
 ## drive_in_veterbe
 
@@ -33,7 +33,7 @@ Il progetto (repository git): pagina, configurazione, licenze.
 |---|---|--:|--:|
 | [.gitignore](../.gitignore) |  |  | 134 B |
 | [CREDITS.md](../CREDITS.md) | Crediti | 292 | 25 KB |
-| [index.html](../index.html) | Drive in Veterbe | 349 | 26 KB |
+| [index.html](../index.html) | Drive in Veterbe | 368 | 28 KB |
 | [LICENSE](../LICENSE) |  |  | 33 KB |
 | [package-lock.json](../package-lock.json) |  |  | 26 KB |
 | [package.json](../package.json) |  |  | 525 B |
@@ -70,18 +70,19 @@ Le note del second brain. Si parte da [mappa.md](mappa.md).
 |---|---|--:|--:|
 | [architettura.md](architettura.md) | Architettura | 53 | 3,1 KB |
 | [calcoli-pesanti.md](calcoli-pesanti.md) | Calcoli pesanti su Google Colab | 89 | 6,1 KB |
-| [cronistoria.md](cronistoria.md) | Cronistoria | 108 | 12 KB |
+| [cronistoria.md](cronistoria.md) | Cronistoria | 115 | 15 KB |
 | [dati.md](dati.md) | Dati e carta | 61 | 4,9 KB |
-| [decisioni.md](decisioni.md) | Decisioni | 175 | 22 KB |
+| [decisioni.md](decisioni.md) | Decisioni | 180 | 24 KB |
 | [domande.md](domande.md) | Domande per chi conosce Viterbo | 30 | 2,8 KB |
 | [frazioni.md](frazioni.md) | Le frazioni | 75 | 6,1 KB |
 | [frazioni.svg](frazioni.svg) |  | 18 | 7,6 KB |
 | [glossario.md](glossario.md) | Glossario | 25 | 1,4 KB |
 | [librerie.md](librerie.md) | Efficienza e librerie | 45 | 3,8 KB |
 | [mappa.md](mappa.md) | Mappa delle note | 28 | 1,8 KB |
+| [metodo-riferimenti.md](metodo-riferimenti.md) | Metodo replicabile: riferimenti stradali, Blender 1:1 e cottura selettiva Colab | 108 | 8,2 KB |
 | [piano-realismo.md](piano-realismo.md) | Piano per il realismo | 46 | 3,7 KB |
 | [PIPELINE.md](PIPELINE.md) | Pipeline grafica e fisica del veicolo | 39 | 3,1 KB |
-| [problemi.md](problemi.md) | Problemi aperti | 67 | 5,2 KB |
+| [problemi.md](problemi.md) | Problemi aperti | 68 | 5,4 KB |
 | [prove.md](prove.md) | Prove | 67 | 5,4 KB |
 | [tabella-di-marcia.md](tabella-di-marcia.md) | Tabella di marcia | 55 | 3,2 KB |
 | [viste-dall-alto.md](viste-dall-alto.md) | Viste dall'alto: che cosa manca al paesaggio | 48 | 3,9 KB |
@@ -135,6 +136,29 @@ Le note del second brain. Si parte da [mappa.md](mappa.md).
 | [OIP-962147814.jpg](../inbox/auto/OIP-962147814.jpg) |  |  | 18 KB |
 | [th-2173759029.jpg](../inbox/auto/th-2173759029.jpg) |  |  | 25 KB |
 | [th-2841349009.jpg](../inbox/auto/th-2841349009.jpg) |  |  | 41 KB |
+
+## viterbo-2027/inbox/auto/nuove
+
+
+
+| File | Che cosa fa | Righe | Peso |
+|---|---|--:|--:|
+| [images.jpg](../inbox/auto/nuove/images.jpg) |  |  | 20 KB |
+| [Immagine incollata (10).png](../inbox/auto/nuove/Immagine incollata (10).png) |  |  | 119 KB |
+| [Immagine incollata (11).png](../inbox/auto/nuove/Immagine incollata (11).png) |  |  | 188 KB |
+| [Immagine incollata (12).png](../inbox/auto/nuove/Immagine incollata (12).png) |  |  | 62 KB |
+| [Immagine incollata (13).png](../inbox/auto/nuove/Immagine incollata (13).png) |  |  | 191 KB |
+| [Immagine incollata (14).png](../inbox/auto/nuove/Immagine incollata (14).png) |  |  | 239 KB |
+| [Immagine incollata (15).png](../inbox/auto/nuove/Immagine incollata (15).png) |  |  | 341 KB |
+| [Immagine incollata (2).png](../inbox/auto/nuove/Immagine incollata (2).png) |  |  | 186 KB |
+| [Immagine incollata (3).png](../inbox/auto/nuove/Immagine incollata (3).png) |  |  | 293 KB |
+| [Immagine incollata (4).png](../inbox/auto/nuove/Immagine incollata (4).png) |  |  | 515 KB |
+| [Immagine incollata (5).png](../inbox/auto/nuove/Immagine incollata (5).png) |  |  | 471 KB |
+| [Immagine incollata (6).png](../inbox/auto/nuove/Immagine incollata (6).png) |  |  | 415 KB |
+| [Immagine incollata (7).png](../inbox/auto/nuove/Immagine incollata (7).png) |  |  | 410 KB |
+| [Immagine incollata (8).png](../inbox/auto/nuove/Immagine incollata (8).png) |  |  | 249 KB |
+| [Immagine incollata (9).png](../inbox/auto/nuove/Immagine incollata (9).png) |  |  | 429 KB |
+| [Immagine incollata.png](../inbox/auto/nuove/Immagine incollata.png) |  |  | 354 KB |
 
 ## viterbo-2027/inbox/dizionario viterbese
 
@@ -274,7 +298,7 @@ File serviti così come sono.
 |---|---|--:|--:|
 | [app.webmanifest](../public/app.webmanifest) |  |  | 274 B |
 | [icona.svg](../public/icona.svg) |  | 2 | 259 B |
-| [sw.js](../public/sw.js) | Non conserva niente. Serve solo a tenere il gioco separato da altri siti sullo stesso indirizzo: con un proprio service worker, | 5 | 385 B |
+| [sw.js](../public/sw.js) | Tiene il gioco separato da altri service worker sullo stesso dominio e conserva in cache locale | 24 | 1,2 KB |
 
 ## viterbo-2027/public/assets/audio
 
@@ -726,9 +750,10 @@ Modelli GLB compressi (autori in CREDITS.md).
 | [elettrici.glb](../public/assets/models/elettrici.glb) |  |  | 473 KB |
 | [gatto.glb](../public/assets/models/gatto.glb) |  |  | 313 KB |
 | [landmark-lontani.webp](../public/assets/models/landmark-lontani.webp) |  |  | 307 KB |
-| [landmark.glb](../public/assets/models/landmark.glb) |  |  | 10,4 MB |
+| [landmark.glb](../public/assets/models/landmark.glb) |  |  | 22,2 MB |
 | [moto.glb](../public/assets/models/moto.glb) |  |  | 830 KB |
-| [nuove.glb](../public/assets/models/nuove.glb) |  |  | 937 KB |
+| [nuove.glb](../public/assets/models/nuove.glb) |  |  | 924 KB |
+| [nuove2.glb](../public/assets/models/nuove2.glb) |  |  | 725 KB |
 | [palazzi.glb](../public/assets/models/palazzi.glb) |  |  | 1,3 MB |
 | [palazzi.webp](../public/assets/models/palazzi.webp) |  |  | 63 KB |
 | [parco.glb](../public/assets/models/parco.glb) |  |  | 3,8 MB |
@@ -748,19 +773,31 @@ Modelli GLB compressi (autori in CREDITS.md).
 
 | File | Che cosa fa | Righe | Peso |
 |---|---|--:|--:|
-| [cin5e.glb](../public/assets/models/auto/cin5e.glb) |  |  | 410 KB |
-| [cinque.glb](../public/assets/models/auto/cinque.glb) |  |  | 363 KB |
-| [coupe128.glb](../public/assets/models/auto/coupe128.glb) |  |  | 508 KB |
-| [crossover.glb](../public/assets/models/auto/crossover.glb) |  |  | 552 KB |
-| [fuoristradaev.glb](../public/assets/models/auto/fuoristradaev.glb) |  |  | 138 KB |
-| [furgoneev.glb](../public/assets/models/auto/furgoneev.glb) |  |  | 575 KB |
-| [goccia.glb](../public/assets/models/auto/goccia.glb) |  |  | 446 KB |
-| [granturismo.glb](../public/assets/models/auto/granturismo.glb) |  |  | 423 KB |
-| [monovolume.glb](../public/assets/models/auto/monovolume.glb) |  |  | 561 KB |
-| [multipla.glb](../public/assets/models/auto/multipla.glb) |  |  | 595 KB |
-| [pandacross.glb](../public/assets/models/auto/pandacross.glb) |  |  | 630 KB |
-| [poligono.glb](../public/assets/models/auto/poligono.glb) |  |  | 497 KB |
-| [saetta.glb](../public/assets/models/auto/saetta.glb) |  |  | 472 KB |
+| [a112.glb](../public/assets/models/auto/a112.glb) |  |  | 221 KB |
+| [alfa145.glb](../public/assets/models/auto/alfa145.glb) |  |  | 249 KB |
+| [barchetta.glb](../public/assets/models/auto/barchetta.glb) |  |  | 186 KB |
+| [cin5e.glb](../public/assets/models/auto/cin5e.glb) |  |  | 503 KB |
+| [cinque.glb](../public/assets/models/auto/cinque.glb) |  |  | 440 KB |
+| [coupe128.glb](../public/assets/models/auto/coupe128.glb) |  |  | 579 KB |
+| [crossover.glb](../public/assets/models/auto/crossover.glb) |  |  | 569 KB |
+| [defender.glb](../public/assets/models/auto/defender.glb) |  |  | 266 KB |
+| [fuoristradaev.glb](../public/assets/models/auto/fuoristradaev.glb) |  |  | 137 KB |
+| [furgoneev.glb](../public/assets/models/auto/furgoneev.glb) |  |  | 583 KB |
+| [giulia.glb](../public/assets/models/auto/giulia.glb) |  |  | 284 KB |
+| [goccia.glb](../public/assets/models/auto/goccia.glb) |  |  | 530 KB |
+| [granturismo.glb](../public/assets/models/auto/granturismo.glb) |  |  | 500 KB |
+| [gtjunior.glb](../public/assets/models/auto/gtjunior.glb) |  |  | 271 KB |
+| [iperviola.glb](../public/assets/models/auto/iperviola.glb) |  |  | 243 KB |
+| [lanciay.glb](../public/assets/models/auto/lanciay.glb) |  |  | 245 KB |
+| [microgialla.glb](../public/assets/models/auto/microgialla.glb) |  |  | 200 KB |
+| [mini.glb](../public/assets/models/auto/mini.glb) |  |  | 246 KB |
+| [monovolume.glb](../public/assets/models/auto/monovolume.glb) |  |  | 583 KB |
+| [multipla.glb](../public/assets/models/auto/multipla.glb) |  |  | 603 KB |
+| [multipla1.glb](../public/assets/models/auto/multipla1.glb) |  |  | 299 KB |
+| [niva.glb](../public/assets/models/auto/niva.glb) |  |  | 227 KB |
+| [pandacross.glb](../public/assets/models/auto/pandacross.glb) |  |  | 619 KB |
+| [poligono.glb](../public/assets/models/auto/poligono.glb) |  |  | 582 KB |
+| [saetta.glb](../public/assets/models/auto/saetta.glb) |  |  | 558 KB |
 
 ## viterbo-2027/public/assets/monuments
 
@@ -782,6 +819,7 @@ La città cotta: scritta dagli strumenti di tools/carta, mai a mano.
 
 | File | Che cosa fa | Righe | Peso |
 |---|---|--:|--:|
+| [cimini.json](../public/data/cimini.json) |  |  | 234 KB |
 | [landmark-lontani.json](../public/data/landmark-lontani.json) |  |  | 4,7 KB |
 | [viterbo-attivita.json](../public/data/viterbo-attivita.json) |  |  | 94 KB |
 | [viterbo-carreggiate.bin](../public/data/viterbo-carreggiate.bin) |  |  | 436 KB |
@@ -834,7 +872,7 @@ La città cotta: scritta dagli strumenti di tools/carta, mai a mano.
 | [c-2_-7.webp](../public/data/suolo/c-2_-7.webp) |  |  | 8,8 KB |
 | [c-2_0.webp](../public/data/suolo/c-2_0.webp) |  |  | 7,7 KB |
 | [c-2_1.webp](../public/data/suolo/c-2_1.webp) |  |  | 12 KB |
-| [c-2_2.webp](../public/data/suolo/c-2_2.webp) |  |  | 8,0 KB |
+| [c-2_2.webp](../public/data/suolo/c-2_2.webp) |  |  | 7,9 KB |
 | [c-2_3.webp](../public/data/suolo/c-2_3.webp) |  |  | 5,1 KB |
 | [c-2_4.webp](../public/data/suolo/c-2_4.webp) |  |  | 3,6 KB |
 | [c-2_5.webp](../public/data/suolo/c-2_5.webp) |  |  | 1,4 KB |
@@ -988,7 +1026,7 @@ La città cotta: scritta dagli strumenti di tools/carta, mai a mano.
 | [m-2_-4.webp](../public/data/suolo/m-2_-4.webp) |  |  | 18 KB |
 | [m-2_-5.webp](../public/data/suolo/m-2_-5.webp) |  |  | 12 KB |
 | [m-2_-6.webp](../public/data/suolo/m-2_-6.webp) |  |  | 14 KB |
-| [m-2_-7.webp](../public/data/suolo/m-2_-7.webp) |  |  | 9,2 KB |
+| [m-2_-7.webp](../public/data/suolo/m-2_-7.webp) |  |  | 9,3 KB |
 | [m-2_0.webp](../public/data/suolo/m-2_0.webp) |  |  | 12 KB |
 | [m-2_1.webp](../public/data/suolo/m-2_1.webp) |  |  | 16 KB |
 | [m-2_2.webp](../public/data/suolo/m-2_2.webp) |  |  | 13 KB |
@@ -1000,8 +1038,8 @@ La città cotta: scritta dagli strumenti di tools/carta, mai a mano.
 | [m-3_-3.webp](../public/data/suolo/m-3_-3.webp) |  |  | 18 KB |
 | [m-3_-4.webp](../public/data/suolo/m-3_-4.webp) |  |  | 14 KB |
 | [m-3_-5.webp](../public/data/suolo/m-3_-5.webp) |  |  | 12 KB |
-| [m-3_-6.webp](../public/data/suolo/m-3_-6.webp) |  |  | 9,2 KB |
-| [m-3_-7.webp](../public/data/suolo/m-3_-7.webp) |  |  | 8,4 KB |
+| [m-3_-6.webp](../public/data/suolo/m-3_-6.webp) |  |  | 9,3 KB |
+| [m-3_-7.webp](../public/data/suolo/m-3_-7.webp) |  |  | 8,5 KB |
 | [m-3_0.webp](../public/data/suolo/m-3_0.webp) |  |  | 7,2 KB |
 | [m-3_1.webp](../public/data/suolo/m-3_1.webp) |  |  | 8,0 KB |
 | [m-3_2.webp](../public/data/suolo/m-3_2.webp) |  |  | 12 KB |
@@ -1012,13 +1050,13 @@ La città cotta: scritta dagli strumenti di tools/carta, mai a mano.
 | [m-4_-2.webp](../public/data/suolo/m-4_-2.webp) |  |  | 10 KB |
 | [m-4_-3.webp](../public/data/suolo/m-4_-3.webp) |  |  | 9,3 KB |
 | [m-4_-4.webp](../public/data/suolo/m-4_-4.webp) |  |  | 13 KB |
-| [m-4_-5.webp](../public/data/suolo/m-4_-5.webp) |  |  | 9,8 KB |
+| [m-4_-5.webp](../public/data/suolo/m-4_-5.webp) |  |  | 9,7 KB |
 | [m-4_-6.webp](../public/data/suolo/m-4_-6.webp) |  |  | 12 KB |
 | [m-4_-7.webp](../public/data/suolo/m-4_-7.webp) |  |  | 1,6 KB |
 | [m-4_0.webp](../public/data/suolo/m-4_0.webp) |  |  | 3,8 KB |
 | [m-4_1.webp](../public/data/suolo/m-4_1.webp) |  |  | 3,8 KB |
 | [m-4_2.webp](../public/data/suolo/m-4_2.webp) |  |  | 5,2 KB |
-| [m-4_3.webp](../public/data/suolo/m-4_3.webp) |  |  | 4,0 KB |
+| [m-4_3.webp](../public/data/suolo/m-4_3.webp) |  |  | 4,1 KB |
 | [m-4_4.webp](../public/data/suolo/m-4_4.webp) |  |  | 2,8 KB |
 | [m-4_5.webp](../public/data/suolo/m-4_5.webp) |  |  | 1,5 KB |
 | [m-5_-1.webp](../public/data/suolo/m-5_-1.webp) |  |  | 1,6 KB |
@@ -1027,17 +1065,17 @@ La città cotta: scritta dagli strumenti di tools/carta, mai a mano.
 | [m-5_-4.webp](../public/data/suolo/m-5_-4.webp) |  |  | 12 KB |
 | [m-5_-5.webp](../public/data/suolo/m-5_-5.webp) |  |  | 11 KB |
 | [m-5_-6.webp](../public/data/suolo/m-5_-6.webp) |  |  | 6,6 KB |
-| [m-5_-7.webp](../public/data/suolo/m-5_-7.webp) |  |  | 1004 B |
+| [m-5_-7.webp](../public/data/suolo/m-5_-7.webp) |  |  | 1014 B |
 | [m-5_0.webp](../public/data/suolo/m-5_0.webp) |  |  | 2,7 KB |
 | [m-5_1.webp](../public/data/suolo/m-5_1.webp) |  |  | 2,1 KB |
 | [m-5_2.webp](../public/data/suolo/m-5_2.webp) |  |  | 2,7 KB |
-| [m-5_3.webp](../public/data/suolo/m-5_3.webp) |  |  | 4,0 KB |
-| [m-5_4.webp](../public/data/suolo/m-5_4.webp) |  |  | 3,2 KB |
+| [m-5_3.webp](../public/data/suolo/m-5_3.webp) |  |  | 3,9 KB |
+| [m-5_4.webp](../public/data/suolo/m-5_4.webp) |  |  | 3,1 KB |
 | [m-5_5.webp](../public/data/suolo/m-5_5.webp) |  |  | 1,3 KB |
 | [m-6_-1.webp](../public/data/suolo/m-6_-1.webp) |  |  | 1,6 KB |
 | [m-6_-2.webp](../public/data/suolo/m-6_-2.webp) |  |  | 2,9 KB |
 | [m-6_-3.webp](../public/data/suolo/m-6_-3.webp) |  |  | 3,0 KB |
-| [m-6_-4.webp](../public/data/suolo/m-6_-4.webp) |  |  | 7,3 KB |
+| [m-6_-4.webp](../public/data/suolo/m-6_-4.webp) |  |  | 7,1 KB |
 | [m-6_-5.webp](../public/data/suolo/m-6_-5.webp) |  |  | 3,9 KB |
 | [m-6_-6.webp](../public/data/suolo/m-6_-6.webp) |  |  | 2,4 KB |
 | [m-6_-7.webp](../public/data/suolo/m-6_-7.webp) |  |  | 1,3 KB |
@@ -1052,7 +1090,7 @@ La città cotta: scritta dagli strumenti di tools/carta, mai a mano.
 | [m0_-3.webp](../public/data/suolo/m0_-3.webp) |  |  | 22 KB |
 | [m0_-4.webp](../public/data/suolo/m0_-4.webp) |  |  | 18 KB |
 | [m0_-5.webp](../public/data/suolo/m0_-5.webp) |  |  | 12 KB |
-| [m0_-6.webp](../public/data/suolo/m0_-6.webp) |  |  | 9,2 KB |
+| [m0_-6.webp](../public/data/suolo/m0_-6.webp) |  |  | 9,1 KB |
 | [m0_-7.webp](../public/data/suolo/m0_-7.webp) |  |  | 9,5 KB |
 | [m0_0.webp](../public/data/suolo/m0_0.webp) |  |  | 25 KB |
 | [m0_1.webp](../public/data/suolo/m0_1.webp) |  |  | 22 KB |
@@ -1061,17 +1099,17 @@ La città cotta: scritta dagli strumenti di tools/carta, mai a mano.
 | [m0_4.webp](../public/data/suolo/m0_4.webp) |  |  | 5,5 KB |
 | [m0_5.webp](../public/data/suolo/m0_5.webp) |  |  | 3,7 KB |
 | [m1_-1.webp](../public/data/suolo/m1_-1.webp) |  |  | 25 KB |
-| [m1_-2.webp](../public/data/suolo/m1_-2.webp) |  |  | 20 KB |
+| [m1_-2.webp](../public/data/suolo/m1_-2.webp) |  |  | 21 KB |
 | [m1_-3.webp](../public/data/suolo/m1_-3.webp) |  |  | 22 KB |
-| [m1_-4.webp](../public/data/suolo/m1_-4.webp) |  |  | 19 KB |
+| [m1_-4.webp](../public/data/suolo/m1_-4.webp) |  |  | 20 KB |
 | [m1_-5.webp](../public/data/suolo/m1_-5.webp) |  |  | 13 KB |
-| [m1_-6.webp](../public/data/suolo/m1_-6.webp) |  |  | 5,2 KB |
+| [m1_-6.webp](../public/data/suolo/m1_-6.webp) |  |  | 5,3 KB |
 | [m1_-7.webp](../public/data/suolo/m1_-7.webp) |  |  | 11 KB |
 | [m1_0.webp](../public/data/suolo/m1_0.webp) |  |  | 22 KB |
 | [m1_1.webp](../public/data/suolo/m1_1.webp) |  |  | 18 KB |
 | [m1_2.webp](../public/data/suolo/m1_2.webp) |  |  | 19 KB |
 | [m1_3.webp](../public/data/suolo/m1_3.webp) |  |  | 15 KB |
-| [m1_4.webp](../public/data/suolo/m1_4.webp) |  |  | 7,7 KB |
+| [m1_4.webp](../public/data/suolo/m1_4.webp) |  |  | 7,8 KB |
 | [m1_5.webp](../public/data/suolo/m1_5.webp) |  |  | 2,5 KB |
 | [m2_-1.webp](../public/data/suolo/m2_-1.webp) |  |  | 17 KB |
 | [m2_-2.webp](../public/data/suolo/m2_-2.webp) |  |  | 8,7 KB |
@@ -1084,13 +1122,13 @@ La città cotta: scritta dagli strumenti di tools/carta, mai a mano.
 | [m2_1.webp](../public/data/suolo/m2_1.webp) |  |  | 20 KB |
 | [m2_2.webp](../public/data/suolo/m2_2.webp) |  |  | 15 KB |
 | [m2_3.webp](../public/data/suolo/m2_3.webp) |  |  | 15 KB |
-| [m2_4.webp](../public/data/suolo/m2_4.webp) |  |  | 6,8 KB |
+| [m2_4.webp](../public/data/suolo/m2_4.webp) |  |  | 6,7 KB |
 | [m2_5.webp](../public/data/suolo/m2_5.webp) |  |  | 1,1 KB |
 | [m3_-1.webp](../public/data/suolo/m3_-1.webp) |  |  | 14 KB |
 | [m3_-2.webp](../public/data/suolo/m3_-2.webp) |  |  | 4,7 KB |
 | [m3_-3.webp](../public/data/suolo/m3_-3.webp) |  |  | 10 KB |
 | [m3_-4.webp](../public/data/suolo/m3_-4.webp) |  |  | 8,3 KB |
-| [m3_-5.webp](../public/data/suolo/m3_-5.webp) |  |  | 7,1 KB |
+| [m3_-5.webp](../public/data/suolo/m3_-5.webp) |  |  | 7,2 KB |
 | [m3_-6.webp](../public/data/suolo/m3_-6.webp) |  |  | 2,7 KB |
 | [m3_-7.webp](../public/data/suolo/m3_-7.webp) |  |  | 2,4 KB |
 | [m3_0.webp](../public/data/suolo/m3_0.webp) |  |  | 21 KB |
@@ -1101,7 +1139,7 @@ La città cotta: scritta dagli strumenti di tools/carta, mai a mano.
 | [m3_5.webp](../public/data/suolo/m3_5.webp) |  |  | 1,2 KB |
 | [m4_-1.webp](../public/data/suolo/m4_-1.webp) |  |  | 3,9 KB |
 | [m4_-2.webp](../public/data/suolo/m4_-2.webp) |  |  | 3,8 KB |
-| [m4_-3.webp](../public/data/suolo/m4_-3.webp) |  |  | 5,4 KB |
+| [m4_-3.webp](../public/data/suolo/m4_-3.webp) |  |  | 5,5 KB |
 | [m4_-4.webp](../public/data/suolo/m4_-4.webp) |  |  | 6,8 KB |
 | [m4_-5.webp](../public/data/suolo/m4_-5.webp) |  |  | 5,9 KB |
 | [m4_-6.webp](../public/data/suolo/m4_-6.webp) |  |  | 3,3 KB |
@@ -1111,8 +1149,8 @@ La città cotta: scritta dagli strumenti di tools/carta, mai a mano.
 | [m4_2.webp](../public/data/suolo/m4_2.webp) |  |  | 14 KB |
 | [m4_3.webp](../public/data/suolo/m4_3.webp) |  |  | 9,0 KB |
 | [m4_4.webp](../public/data/suolo/m4_4.webp) |  |  | 3,7 KB |
-| [m4_5.webp](../public/data/suolo/m4_5.webp) |  |  | 2,4 KB |
-| [m5_-1.webp](../public/data/suolo/m5_-1.webp) |  |  | 2,3 KB |
+| [m4_5.webp](../public/data/suolo/m4_5.webp) |  |  | 2,3 KB |
+| [m5_-1.webp](../public/data/suolo/m5_-1.webp) |  |  | 2,2 KB |
 | [m5_-2.webp](../public/data/suolo/m5_-2.webp) |  |  | 4,0 KB |
 | [m5_-3.webp](../public/data/suolo/m5_-3.webp) |  |  | 5,0 KB |
 | [m5_-4.webp](../public/data/suolo/m5_-4.webp) |  |  | 4,6 KB |
@@ -1204,7 +1242,7 @@ La città cotta: scritta dagli strumenti di tools/carta, mai a mano.
 | [s-6_4.webp](../public/data/suolo/s-6_4.webp) |  |  | 13 KB |
 | [s-6_5.webp](../public/data/suolo/s-6_5.webp) |  |  | 1,2 KB |
 | [s0_-1.webp](../public/data/suolo/s0_-1.webp) |  |  | 51 KB |
-| [s0_-2.webp](../public/data/suolo/s0_-2.webp) |  |  | 44 KB |
+| [s0_-2.webp](../public/data/suolo/s0_-2.webp) |  |  | 45 KB |
 | [s0_-3.webp](../public/data/suolo/s0_-3.webp) |  |  | 48 KB |
 | [s0_-4.webp](../public/data/suolo/s0_-4.webp) |  |  | 54 KB |
 | [s0_-5.webp](../public/data/suolo/s0_-5.webp) |  |  | 42 KB |
@@ -1314,41 +1352,43 @@ Il gioco. Un modulo per argomento; play.js li tiene insieme.
 | [attori.js](../src/attori.js) | Auto autonome delle missioni: chi scappa e chi va scortato. Guidano con la stessa testa di Zoro (corsia libera scelta in anticipo, niente muri, pali o contatti) ma… | 65 | 8,7 KB |
 | [avvio.js](../src/avvio.js) | Frasi d'avvio in viterbese, ogni volta diverse. Parole e grafia dal lessico di F. Petroselli (vedi CREDITS.md); le frasi sono NOSTRE, parecchie senza senso apposta:… | 18 | 2,4 KB |
 | [bambola.js](../src/bambola.js) | Corpo articolato: undici segmenti con masse, giunti e limiti umani nel motore fisico. Chi cade urta muri, auto, arredi e terreno, ci scivola sopra e ci si ferma contro. | 149 | 22 KB |
-| [bannella.js](../src/bannella.js) | Scuderia Bannella Racing: i due mezzi da corsa dell'officina, il «150 Special» e l'Ape Cross ribassata. Qui stanno livrea, scritte e pezzi in più; la guida è in… | 110 | 15 KB |
-| [bottega.js](../src/bottega.js) | Soldi e botteghe: si guadagna con le sfide, si spende dove si è davvero, davanti alla porta. Nessuna animazione: un foglio con voci e prezzi. | 75 | 11 KB |
+| [bannella.js](../src/bannella.js) | Scuderia Bannella Racing: i due mezzi da corsa dell'officina, il «150 Special» e l'Ape Cross ribassata. Qui stanno livrea, scritte e pezzi in più; la guida è in… | 122 | 16 KB |
+| [bottega.js](../src/bottega.js) | Soldi e botteghe: si guadagna con le sfide, si spende dove si è davvero, davanti alla porta. Nessuna animazione: un foglio con voci e prezzi. | 99 | 13 KB |
 | [cadute.js](../src/cadute.js) | Cadute: poche leggi, le stesse per tutti. Quantità di moto (chi pesa meno prende più velocità), rovesciamento attorno al baricentro, volo libero, strisciata con… | 80 | 8,0 KB |
-| [camera.js](../src/camera.js) | Un solo proprietario della telecamera. I mezzi dicono dove sono e che cosa guardare; qui si decide la posa. | 107 | 12 KB |
+| [camera.js](../src/camera.js) | Un solo proprietario della telecamera. I mezzi dicono dove sono e che cosa guardare; qui si decide la posa. | 110 | 13 KB |
 | [carreggiate.js](../src/carreggiate.js) | Carreggiate piane e praticabili: quote dei nodi del terreno sotto le vie, già calcolate da tools/carreggiate_cuoci.mjs (profilo lungo l'asse, sezione piana, 2% di… | 7 | 644 B |
-| [carta.js](../src/carta.js) | Viterbo dalla carta topografica regionale (1:5000, 2014) e da OpenStreetMap, preparata da tools/carta/*.py. | 289 | 45 KB |
+| [carta.js](../src/carta.js) | Viterbo dalla carta topografica regionale (1:5000, 2014) e da OpenStreetMap, preparata da tools/carta/*.py. | 316 | 47 KB |
 | [cartelli.js](../src/cartelli.js) | Segnaletica verticale: forme, colori e misure «normali» del Regolamento del Codice della Strada (artt. 77-136, figure II), disegnate qui, senza immagini esterne. | 48 | 6,7 KB |
 | [casa.css](../src/casa.css) | Home: la città dal vivo a tutto schermo (scorci.js), il titolo in alto e i comandi in basso a sinistra. | 109 | 9,4 KB |
 | [casco.js](../src/casco.js) | Caschi: integrale per la moto, jet con visiera corta per Vespa, scooter e motorino. Misure vere di un casco taglia M (esterno 27 × 35 cm, alto 28), con mentoniera,… | 38 | 5,4 KB |
 | [cat.js](../src/cat.js) | Gatto: mesh skinned (vedi CREDITS.md), andature procedurali con cinematica inversa e pelo a gusci corti. | 263 | 18 KB |
-| [catalogo.js](../src/catalogo.js) | Tutto ciò che si può sbloccare: mezzi (varianti delle classi di guida), abiti, personaggi. Solo dati. | 91 | 19 KB |
+| [catalogo.js](../src/catalogo.js) | Tutto ciò che si può sbloccare: mezzi (varianti delle classi di guida), abiti, personaggi. Solo dati. | 106 | 22 KB |
+| [cimini.js](../src/cimini.js) | Il Poggino (zona industriale) + Strada Sammartinese + San Martino al Cimino + Strada Cimina (Faggeta) + Soriano nel Cimino. | 361 | 21 KB |
 | [city.js](../src/city.js) | Quartiere di prova ispirato al centro medievale di Viterbo: peperino, profferli, archi, mura, fontana a fuso. | 324 | 32 KB |
 | [comandi.js](../src/comandi.js) | Elenco dei comandi (tasto H): una sola fonte per la schermata in pausa. [tasti, che cosa fanno] | 30 | 4,4 KB |
-| [comparse.js](../src/comparse.js) | Chi si incontra per strada: età, abiti, cose che porta e modo di fare. Solo descrizioni e piccoli oggetti; il movimento sta in life.js. | 54 | 7,5 KB |
+| [comparse.js](../src/comparse.js) | Chi si incontra per strada: età, abiti, cose che porta e modo di fare. Solo descrizioni e piccoli oggetti; il movimento sta in life.js. | 85 | 9,0 KB |
 | [contatto.js](../src/contatto.js) | Contatto col suolo di chi cammina: sotto ogni piede appoggiato un'ombra stretta e scura, che svanisce quando il piede si alza, e attorno al corpo il cielo coperto… | 19 | 3,6 KB |
 | [crispi.js](../src/crispi.js) | Piazza Francesco Crispi com'è oggi: la pedana al centro con le fioriere, le corsie che le girano attorno, il marciapiede sul muro in testa alla trincea del treno. | 52 | 7,4 KB |
-| [danni.js](../src/danni.js) | Danni alle auto: la lamiera cede dove arriva il colpo, in proporzione alla velocità persa. Vernice graffiata, vetri incrinati e fanali spenti seguono la deformazione. | 93 | 13 KB |
+| [danni.js](../src/danni.js) | Danni alle auto: la lamiera cede dove arriva il colpo, in proporzione alla velocità persa. Vernice graffiata, vetri incrinati e fanali spenti seguono la deformazione. | 111 | 14 KB |
 | [dante.js](../src/dante.js) | Piazza Dante Alighieri: la terrazza dei parcheggi è in piano e la regge un muro di peperino con la cima orizzontale; sotto passa la strada, di fianco si sale per una… | 63 | 9,0 KB |
-| [day.js](../src/day.js) | Ora solare, sole e luna reali per Viterbo, luce emisferica di rimbalzo, lampioni e fari volumetrici. | 254 | 13 KB |
+| [day.js](../src/day.js) | Ora solare, sole e luna reali per Viterbo, luce emisferica di rimbalzo, lampioni e fari volumetrici. | 256 | 13 KB |
 | [dem.js](../src/dem.js) | Altimetria di ripiego per le aree fuori dalla carta regionale (src/carta.js), base SRTM a circa 30 m. | 157 | 5,4 KB |
 | [detti.js](../src/detti.js) | Proverbi e modi di dire viterbesi, detti al momento giusto. Trascritti da F. Petroselli, «Il lessico dialettale viterbese nelle testimonianze di Emilio Maggini», 2009… | 19 | 1,9 KB |
-| [dopoguerra.js](../src/dopoguerra.js) | Palazzi del dopoguerra lungo via Marconi e attorno al Sacrario: intonaco, piano terra rivestito in lastre di peperino con negozi, balconi, tapparelle. | 39 | 5,4 KB |
+| [dopoguerra.js](../src/dopoguerra.js) | Palazzi del dopoguerra lungo via Marconi e attorno al Sacrario: intonaco, piano terra rivestito in lastre di peperino con negozi, balconi, tapparelle. | 54 | 7,1 KB |
 | [eco.js](../src/eco.js) | Come suona un motore dove si trova: fra le case del vicolo rimbomba e i muri lo rimandano subito, in piazza l'eco torna dalla facciata di fronte, sotto un arco si… | 34 | 4,6 KB |
 | [energia.js](../src/energia.js) | Energia dei mezzi elettrici: quanta ne esce dalla batteria e quanta ne torna rallentando, dalle forze vere del moto (inerzia, aria, rotolamento, salita) col peso vero… | 33 | 3,4 KB |
-| [epoche.js](../src/epoche.js) | Aspetto degli edifici fuori le mura secondo l'epoca (censimento ISTAT 2011 per sezione, tools/carta/epoche.py) e secondo le foto stradali Panoramax di aprile 2025 (CC… | 35 | 3,6 KB |
+| [epoche.js](../src/epoche.js) | Aspetto degli edifici fuori le mura secondo l'epoca (censimento ISTAT 2011 per sezione, tools/carta/epoche.py) e secondo le foto stradali Panoramax di aprile 2025 (CC… | 51 | 4,9 KB |
 | [erbacce.js](../src/erbacce.js) | Erbacce al piede dei cordoli: ciuffi radi solo sul bordo dei marciapiedi rilevati, dal lato della strada. Una sola chiamata di disegno, rifatta quando ci si sposta. | 28 | 4,1 KB |
 | [facchino.js](../src/facchino.js) | Il completo da facchino di Santa Rosa, dalle fotografie: camicia bianca con le maniche rimboccate, fazzoletto bianco annodato al collo, fascia rossa alta in vita con… | 48 | 8,2 KB |
 | [facciate.js](../src/facciate.js) | Facciate dei monumenti, applicate ai lati veri delle impronte OSM (niente fotografie incollate). | 69 | 10 KB |
 | [fasce.js](../src/fasce.js) | Fasce di pietra chiara nel lastrico di piazza San Lorenzo: riquadro tre per tre davanti al Duomo, misurato sull'ortofoto del 2023 (precisione circa 30 cm). | 19 | 2,4 KB |
+| [fauna.js](../src/fauna.js) | Fauna viva di Viterbo e della Tuscia — geometrie organiche morbide (capsule/ellissoidi lisci, zero cubi spigolosi): | 363 | 16 KB |
 | [ferrovia.js](../src/ferrovia.js) | Ferrovia di Viterbo: binari, galleria, ponti, linea aerea, banchine, passaggio a livello e treni che seguono l'orario vero. | 130 | 25 KB |
 | [fontane.js](../src/fontane.js) | Dove stanno davvero le fontane. OpenStreetMap segna un punto a mano; la carta regionale rileva l'orlo della vasca: se entro 14 m c'è una vasca rilevata, chiusa e… | 11 | 2,0 KB |
-| [frasi.js](../src/frasi.js) | Avvia le frasi del caricamento (il disegno è in frasi.lavoro.js). Parte prima del gioco, per conto suo. | 8 | 1,1 KB |
-| [frasi.lavoro.js](../src/frasi.lavoro.js) | Le frasi in viterbese mentre si carica: disegnate fuori dal filo principale, così scorrono anche quando il caricamento lo tiene occupato. | 33 | 3,7 KB |
+| [frasi.js](../src/frasi.js) | Avvia le frasi del caricamento (il disegno è in frasi.lavoro.js). Parte prima del gioco, per conto suo. | 16 | 1,5 KB |
+| [frasi.lavoro.js](../src/frasi.lavoro.js) | Le frasi in viterbese mentre si carica: disegnate fuori dal filo principale, così scorrono anche quando il caricamento lo tiene occupato. | 40 | 4,1 KB |
 | [gallerie.dati.js](../src/gallerie.dati.js) | Fatto da tools/gallerie_dati.mjs: assi delle gallerie ferroviarie, da imbocco a imbocco. [x, z, quota del ferro] | 3 | 2,5 KB |
-| [giardini.js](../src/giardini.js) | Alberi di viali, boschi e giardini privati. Posizione e larghezza delle chiome dei giardini vengono dall'ortofoto 2023 (tools/carta/chiome.py, misura_alberi.py): il… | 73 | 11 KB |
+| [giardini.js](../src/giardini.js) | Alberi di viali, boschi e giardini privati. Posizione e larghezza delle chiome dei giardini vengono dall'ortofoto 2023 (tools/carta/chiome.py, misura_alberi.py): il… | 87 | 13 KB |
 | [gomme.js](../src/gomme.js) | Gomme che strisciano: segni a terra, fumo, polvere, sassolini e spruzzi. Ogni ruota ha la sua storia: presa che va e viene, calore che sale e si disperde. | 66 | 7,7 KB |
 | [gradini.js](../src/gradini.js) | Scalinate: ogni gradino rilevato (Carta Tecnica Regionale) ha una sola quota e il terreno sotto la segue. | 51 | 6,3 KB |
 | [guardrail.js](../src/guardrail.js) | Guardrail e staccionate stradali: SOLO dove risultano da un rilievo o da una fotografia aperta. Nessuno è dedotto dal pendio o dal tipo di strada. | 45 | 7,8 KB |
@@ -1363,11 +1403,11 @@ Il gioco. Un modulo per argomento; play.js li tiene insieme.
 | [legge.js](../src/legge.js) | Forze dell'ordine, solo logica (si prova senza browser: tools/test/legge.mjs). Da un fatto grave nasce una segnalazione; chi si ferma paga una multa, chi scappa sale… | 33 | 3,5 KB |
 | [leggeri.js](../src/leggeri.js) | Manufatti leggeri: chioschi, edicole, dehors dei bar, tettoie e baracche. Pianta, posizione e altezza sono della carta regionale, che li dichiara precari… | 107 | 15 KB |
 | [libera.js](../src/libera.js) | Tracciati liberi: per ogni via, metro per metro, di quanto scostarsi dall'asse OpenStreetMap perché il corpo di chi passa | 41 | 4,6 KB |
-| [life.js](../src/life.js) | Vita urbana reale di Viterbo: pedoni animati sui marciapiedi (che si scansano, cadono e si rialzano); le auto stanno in traffico.js. | 257 | 29 KB |
+| [life.js](../src/life.js) | Vita urbana reale di Viterbo: pedoni animati sui marciapiedi (che si scansano, cadono e si rialzano); le auto stanno in traffico.js. | 501 | 41 KB |
 | [luce.js](../src/luce.js) | Luce del cielo cotta lungo i muri (tools/cielo, T4): quanta volta si vede a 3, 7 e 13 metri da terra. La leggono facciate, persone e mezzi; dove manca tutti tornano… | 16 | 1,8 KB |
-| [luci.js](../src/luci.js) | Notte: lampioni di tutta la città e fari di chi circola. | 49 | 5,5 KB |
+| [luci.js](../src/luci.js) | Notte: lampioni di tutta la città e fari di chi circola. | 61 | 6,6 KB |
 | [luoghi.js](../src/luoghi.js) | I cento luoghi da scoprire a Viterbo: nome mostrato, altezza dell'etichetta in metri, nome in OpenStreetMap se diverso oppure posizione [x, z]. | 15 | 3,7 KB |
-| [main.js](../src/main.js) | Entry point Viterbo 2027: avvio automatico sulla vera Viterbo da OpenStreetMap, | 224 | 12 KB |
+| [main.js](../src/main.js) | Entry point Viterbo 2027: avvio automatico sulla vera Viterbo da OpenStreetMap, | 230 | 13 KB |
 | [marciapiedi.js](../src/marciapiedi.js) | Marciapiedi che ci sono ma che né la carta regionale né OpenStreetMap riportano, segnalati da chi ci abita. Corrono fra il muro e la carreggiata, che si restringe di… | 39 | 6,7 KB |
 | [memoria.js](../src/memoria.js) | La partita vive nel browser (localStorage): zone scoperte, mezzi e abiti ottenuti, sfide già viste, distintivi, statistiche. | 26 | 2,6 KB |
 | [merge.js](../src/merge.js) | Unione di oggetti statici: da migliaia di mesh a poche per cella e materiale. I materiali semplici che differiscono | 39 | 4,5 KB |
@@ -1375,27 +1415,28 @@ Il gioco. Un modulo per argomento; play.js li tiene insieme.
 | [mezzi.js](../src/mezzi.js) | Mezzi che si sbloccano: motorini della libreria con ruote e sterzo separati, BMX, monopattino, skateboard, pattini, apecar, autobus, auto del parco. | 161 | 37 KB |
 | [missioni.js](../src/missioni.js) | Dodici missioni di servizio, tre per corpo in ordine fisso: mezzo lento, moto o speciale, velocissimo. A ogni vittoria il mezzo resta a chi gioca. | 54 | 8,5 KB |
 | [naviga.js](../src/naviga.js) | Navigatore: percorso sulle vie vere (sensi unici e scale compresi), manovre a parole, ricalcolo quando si esce dal tracciato. | 110 | 19 KB |
-| [nebbia.js](../src/nebbia.js) | La mappa si scopre muovendosi: celle di 20 m, un bit ciascuna, che restano scoperte per sempre (nella memoria del browser). | 60 | 11 KB |
+| [nebbia.js](../src/nebbia.js) | La mappa si scopre muovendosi: celle di 20 m, un bit ciascuna, che restano scoperte per sempre (nella memoria del browser). | 71 | 11 KB |
 | [norma.js](../src/norma.js) | Segnaletica a norma: le strisce stanno ad angolo retto con la via, da ciglio a ciglio e fuori dagli incroci; una linea d'arresto esiste solo se davanti c'è davvero un… | 47 | 10 KB |
-| [officina.js](../src/officina.js) | Elaborazioni dei mezzi a due ruote (e a rotelle): componenti, prezzi, effetti sui numeri di guida del catalogo. Solo dati e conti. | 54 | 8,9 KB |
-| [orizzonte.js](../src/orizzonte.js) | Monti e colline veri attorno alla città (tools/carta/orizzonte.py: Copernicus DEM GLO-30 ed ESA WorldCover). | 65 | 11 KB |
-| [osm.js](../src/osm.js) | Nomi e monumenti di Viterbo da OpenStreetMap (© collaboratori OpenStreetMap, ODbL) e piccola cache IndexedDB per i file scaricati. | 65 | 2,6 KB |
+| [officina.js](../src/officina.js) | Elaborazioni dei mezzi a due ruote (e a rotelle): componenti, prezzi, effetti sui numeri di guida del catalogo. Solo dati e conti. | 86 | 12 KB |
+| [orizzonte.js](../src/orizzonte.js) | Monti e colline veri attorno alla città (tools/carta/orizzonte.py: Copernicus DEM GLO-30 ed ESA WorldCover). | 70 | 11 KB |
+| [osm.js](../src/osm.js) | Nomi e monumenti di Viterbo da OpenStreetMap (© collaboratori OpenStreetMap, ODbL) e piccola cache IndexedDB per i file scaricati. | 65 | 2,5 KB |
 | [palazzi.dati.js](../src/palazzi.dati.js) | Scritto da tools/palazzi.mjs: baricentro (m) degli edifici della carta che hanno un modello proprio. | 3 | 295 B |
-| [palazzi.js](../src/palazzi.js) | Palazzi modellati uno per uno (tools/blender/palazzi.py): tre livelli di dettaglio, ombra ambiente cotta, materiali disegnati nello shader dai dati di vertice. | 142 | 16 KB |
+| [palazzi.js](../src/palazzi.js) | Palazzi modellati uno per uno (tools/blender/palazzi.py): tre livelli di dettaglio, ombra ambiente cotta, materiali disegnati nello shader dai dati di vertice. | 150 | 16 KB |
 | [palazzogatti.js](../src/palazzogatti.js) | Palazzo Gatti e via Cardinal La Fontaine. | 78 | 15 KB |
 | [panorama.js](../src/panorama.js) | La città vista dall'alto: oltre il raggio in cui si disegnano le case vere (celle da 64 m) restano le stesse masse, con gli stessi colori, unite a riquadri di 512 m. | 52 | 7,7 KB |
 | [panoramax.js](../src/panoramax.js) | Foto stradali reali open-source esattamente nel punto in cui ti trovi: | 65 | 2,5 KB |
-| [partita.js](../src/partita.js) | La partita: sfida in corso, medaglie e premi, distintivi, statistiche. Il gioco le passa ogni fotogramma cosa succede; qui si decide se è valso. | 80 | 14 KB |
+| [partita.js](../src/partita.js) | La partita: sfida in corso, medaglie e premi, distintivi, statistiche. Il gioco le passa ogni fotogramma cosa succede; qui si decide se è valso. | 81 | 14 KB |
 | [pellegrino.js](../src/pellegrino.js) | Piazza San Pellegrino: portico a due archi con il voltone, palazzo degli Alessandri con loggia e balcone, chiesa, casa con la scala esterna, loggia col cancello. | 143 | 30 KB |
-| [people.js](../src/people.js) | Persone contemporanee con scheletro a 53 ossa (dita comprese). Modelli generati da tools/blender/persone.py. | 249 | 29 KB |
-| [piazzaduomo.js](../src/piazzaduomo.js) | Piazza San Lorenzo: facciata, scalinata e parapetto del Duomo, scalone, facciata e loggia del Palazzo dei Papi, casa di Valentino della Pagnotta. | 118 | 25 KB |
-| [piazzagesu.js](../src/piazzagesu.js) | Piazza del Gesù: facciata di San Silvestro, fontana a tre conche e prugni a foglia rossa. | 35 | 5,0 KB |
-| [piazzamorte.js](../src/piazzamorte.js) | Piazza della Morte: tutta selciata, tigli in aiuole di terra orlate di pietra, fontana a fuso, tavolini e vela. | 44 | 8,8 KB |
+| [people.js](../src/people.js) | Persone contemporanee con scheletro a 53 ossa (dita comprese). Modelli generati da tools/blender/persone.py. | 351 | 35 KB |
+| [periferia.js](../src/periferia.js) | Periferia, frazioni e strade di collegamento di Viterbo: dettagli verificati dal confronto fotografico Panoramax & Wikimedia (aprile 2025). | 261 | 12 KB |
+| [piazzaduomo.js](../src/piazzaduomo.js) | Piazza San Lorenzo: facciata, scalinata e parapetto del Duomo, scalone, facciata e loggia del Palazzo dei Papi, casa di Valentino della Pagnotta. | 125 | 25 KB |
+| [piazzagesu.js](../src/piazzagesu.js) | Piazza del Gesù: facciata di San Silvestro, fontana a tre conche e prugni a foglia rossa. | 101 | 11 KB |
+| [piazzamorte.js](../src/piazzamorte.js) | Piazza della Morte: tutta selciata, tigli in aiuole di terra orlate di pietra, fontana a fuso, tavolini e vela. | 71 | 11 KB |
 | [pilota.js](../src/pilota.js) | Guida automatica del quadricottero (si monta all'officina Bannella): con una meta scelta decolla, sale sopra i tetti della rotta, va dritto e atterra nello spiazzo… | 40 | 4,7 KB |
 | [pisciacane.js](../src/pisciacane.js) | Pisciacane: i cilindri di pietra che nel centro di Viterbo proteggono gli spigoli delle case dai mozzi e dalle ruote. | 92 | 12 KB |
-| [plancia.js](../src/plancia.js) | Schermata di pausa: mappa scoperta, sfide, distintivi, garage. Il gioco è fermo finché è aperta. | 110 | 20 KB |
-| [play.js](../src/play.js) | Motore di gioco Viterbo 2027: | 2343 | 214 KB |
-| [pontedelduomo.js](../src/pontedelduomo.js) | Ponte del Duomo: spalle in pietra e volta a tutto sesto sopra via Sant'Antonio, al posto delle scarpate di terra. Pianta e quote dell'impalcato e della strada dal… | 35 | 7,5 KB |
+| [plancia.js](../src/plancia.js) | Schermata di pausa: mappa scoperta, sfide, distintivi, garage. Il gioco è fermo finché è aperta. | 142 | 22 KB |
+| [play.js](../src/play.js) | Motore di gioco Viterbo 2027: | 2496 | 225 KB |
+| [pontedelduomo.js](../src/pontedelduomo.js) | Ponte del Duomo: spalle in pietra e volta a tutto sesto sopra via Sant'Antonio, al posto delle scarpate di terra. Pianta e quote dell'impalcato e della strada dal… | 76 | 10 KB |
 | [ponteferrovia.js](../src/ponteferrovia.js) | Sottopasso ferroviario di via della Ferrovia, vicino al Teatro dell'Unione. | 74 | 13 KB |
 | [ponti.js](../src/ponti.js) | Ponti stradali: la carreggiata sull'impalcato è quella delle vie che vi arrivano, il resto fino al parapetto è marciapiede, e la soletta sale regolare da una testata… | 18 | 3,4 KB |
 | [porte.js](../src/porte.js) | Cinta muraria e porte di Viterbo nelle posizioni vere (nodi OSM historic=city_gate), innestate nelle mura e passabili. | 132 | 18 KB |
@@ -1403,51 +1444,54 @@ Il gioco. Un modulo per argomento; play.js li tiene insieme.
 | [procedurali.js](../src/procedurali.js) | Texture procedurali calcolate dalla scheda video una volta sola, all'avvio: nessun file da scaricare, nel gioco costano quanto una texture qualsiasi. | 139 | 14 KB |
 | [questura-carta.js](../src/questura-carta.js) | Questura di via Mariano Romiti, parte di carta: il marciapiede lungo la cancellata e il cortile chiuso. La recinzione è modellata (tools/blender/landmark_questura.py). | 14 | 2,0 KB |
 | [questura.js](../src/questura.js) | Questura di via Mariano Romiti: auto di servizio nel cortile chiuso. | 20 | 2,5 KB |
-| [real.js](../src/real.js) | Mappa reale: legge un'estrazione OpenStreetMap e costruisce la citta' a settori attorno al giocatore. | 298 | 52 KB |
-| [retro.js](../src/retro.js) | Il retro dei mezzi che si guidano, in alta definizione: fanali con cornice, settori e prismi, targa completa, fessure del portellone, maniglia, catarifrangenti. | 115 | 24 KB |
+| [real.js](../src/real.js) | Mappa reale: legge un'estrazione OpenStreetMap e costruisce la citta' a settori attorno al giocatore. | 309 | 54 KB |
+| [retro.js](../src/retro.js) | Il retro dei mezzi che si guidano, in alta definizione: fanali con cornice, settori e prismi, targa completa, fessure del portellone, maniglia, catarifrangenti. | 122 | 25 KB |
 | [rientro.js](../src/rientro.js) | Chi è caduto torna al suo mezzo: ci cammina, si china, lo rialza con le mani e risale. Niente scivolate: i passi girano con i metri percorsi, i piedi in appoggio… | 63 | 10,0 KB |
 | [ringhiere.js](../src/ringhiere.js) | Cancellate e ringhiere: disegni diversi, uno per proprietà. Dove corrono è rilevato; il disegno è STIMATO secondo quello che si vede in giro: ferro battuto e lance in… | 16 | 2,6 KB |
+| [risse.js](../src/risse.js) | Eventi random notturni: risse in centro storico o al Terminal Bus del Sacrario. | 265 | 11 KB |
 | [rumore.js](../src/rumore.js) | Rumore periodico, senza dipendenze: serve ai materiali e al worker del suolo. | 7 | 532 B |
-| [sacrario.js](../src/sacrario.js) | Piazza dei Caduti (il «Sacrario») e via Marconi: ciò che la carta regionale non riporta. | 53 | 8,5 KB |
+| [sacrario.js](../src/sacrario.js) | Piazza dei Caduti (il «Sacrario») e via Marconi: ciò che la carta regionale non riporta. | 112 | 12 KB |
 | [salita.js](../src/salita.js) | Salite e discese nel peso dei mezzi. La gravità lungo la strada è quella vera, aumentata di quanto basta a sentirla senza avere il corpo sul sedile; | 13 | 1,3 KB |
 | [sanbiele.js](../src/sanbiele.js) | Muro di sostegno di via San Biele sopra lo scalo di Porta Romana: centosessanta metri, la via in alto e i binari fino a cinque metri sotto. | 54 | 7,3 KB |
 | [scaladuomo.js](../src/scaladuomo.js) | Attorno al ponte del Duomo: la soletta arriva fino alla piazza (la strada è tutta sostenuta), i muri rilevati a pezzi lasciano il posto ai parapetti continui di… | 28 | 3,8 KB |
 | [scie.js](../src/scie.js) | Scia dei fanali posteriori di chi guida: una suggestione, non un tratto disegnato. Un nastro morbido per fanale, con due fili più chiari dentro l'alone, che ondeggia… | 50 | 8,3 KB |
-| [scorci.js](../src/scorci.js) | La home: uno scorcio di Viterbo dal vivo, con la camera che si muove piano. A ogni apertura ne tocca uno diverso; si ricomincia solo quando sono passati tutti. | 36 | 3,2 KB |
+| [scorci.js](../src/scorci.js) | La home: uno scorcio di Viterbo dal vivo, con la camera che si muove piano. A ogni apertura ne tocca uno diverso; si ricomincia solo quando sono passati tutti. | 52 | 4,0 KB |
 | [segnaletica.js](../src/segnaletica.js) | Segnaletica orizzontale: vernice sull'asfalto, solo fuori dalla pavimentazione in pietra. | 113 | 23 KB |
 | [segnali.js](../src/segnali.js) | Segnali di gioco ancorati al mondo: nastro del percorso sull'asfalto, traguardo, etichette dei luoghi e della meta che seguono lo sguardo. | 89 | 15 KB |
 | [servizio.js](../src/servizio.js) | Forze dell'ordine e soccorso: colori, fasce, lampeggianti, autopompa. Colori riconoscibili e scritte generiche (112, 115, LOCALE): | 52 | 7,1 KB |
-| [sfide.js](../src/sfide.js) | Generatore di sfide: percorsi sorteggiati sulle vie vere, confrontati fra loro e scelti per interesse, mai proposti due volte. | 142 | 23 KB |
+| [sfide.js](../src/sfide.js) | Generatore di sfide: percorsi sorteggiati sulle vie vere, confrontati fra loro e scelti per interesse, mai proposti due volte. | 198 | 27 KB |
 | [sgombra.js](../src/sgombra.js) | Nessun confine invisibile, muretto o rete dentro una carreggiata: chi corre lungo la via si sposta sul ciglio, chi la attraversa si interrompe. | 50 | 8,2 KB |
-| [soste.js](../src/soste.js) | Mezzi in sosta che vanno e vengono. I posti sono quelli che le foto aeree dal 2014 al 2023 mostrano occupati (tools/carta/soste.py, sostebuone.py): | 71 | 9,2 KB |
-| [sottopasso.js](../src/sottopasso.js) | Sottopasso pedonale di piazza Crispi: dalla strada della Porta della Verità, sotto viale Raniero Capocci, fino all'isola davanti alla chiesa. | 104 | 22 KB |
-| [sound.js](../src/sound.js) | Suoni del gioco: soltanto registrazioni vere (public/assets/audio, montate da tools/audio), nessun oscillatore e nessun rumore generato. | 211 | 34 KB |
+| [soste.js](../src/soste.js) | Mezzi in sosta che vanno e vengono. I posti sono quelli che le foto aeree dal 2014 al 2023 mostrano occupati (tools/carta/soste.py, sostebuone.py): | 99 | 11 KB |
+| [sottopasso.js](../src/sottopasso.js) | Sottopasso pedonale di piazza Crispi: dalla strada della Porta della Verità, sotto viale Raniero Capocci, fino all'isola davanti alla chiesa. | 112 | 22 KB |
+| [sound.js](../src/sound.js) | Suoni del gioco: soltanto registrazioni vere (public/assets/audio, montate da tools/audio), nessun oscillatore e nessun rumore generato. | 286 | 39 KB |
 | [speciali.js](../src/speciali.js) | Mezzi speciali costruiti qui, ispirati a progetti a sorgente aperta (CREDITS.md): moto da cross, moto elettrica a piastre, enduro anni Ottanta, sportiva bicilindrica,… | 232 | 38 KB |
 | [stagioni.js](../src/stagioni.js) | Che giorno è nel gioco, e che cosa cambia con la stagione. Il giorno scelto vale per sole, orari dei mezzi, ZTL e traffico; da qui escono anche foglie e prati. | 31 | 2,8 KB |
-| [storefronts.js](../src/storefronts.js) | Attività vere di Viterbo sulla facciata del loro indirizzo: vetrina, insegna col nome, interno secondo il genere; pompe e totem per i distributori. | 113 | 25 KB |
+| [storefronts.js](../src/storefronts.js) | Attività vere di Viterbo sulla facciata del loro indirizzo: vetrina, insegna col nome, interno secondo il genere; pompe e totem per i distributori. | 115 | 25 KB |
 | [strisce.dati.js](../src/strisce.dati.js) | Attraversamenti pedonali letti sulle ortofoto 2014, 2017, 2020 e 2023 (tools/carta/strisce_viste.py) e controllati a occhio uno per uno: completano quelli di… | 11 | 8,2 KB |
-| [style.css](../src/style.css) | Android ingrandirebbe da solo i testi lunghi | 745 | 40 KB |
+| [style.css](../src/style.css) | Android ingrandirebbe da solo i testi lunghi | 753 | 40 KB |
 | [suolo.js](../src/suolo.js) | L'unica risposta alla domanda «a che quota si appoggia?»: vale per veicoli, personaggio, arredo e telecamera. | 13 | 1,1 KB |
 | [suolo.worker.js](../src/suolo.worker.js) | Mappa del suolo fuori dal filo principale: legge i riquadri cotti (tools/cielo), li tiene in memoria e compone la finestra di 320 m attorno a chi gioca. | 40 | 5,1 KB |
 | [suolocotto.js](../src/suolocotto.js) | Richiede al worker la finestra del suolo già pronta e la scambia fra un fotogramma e l'altro. Se qualcosa manca (file, browser vecchio) il gioco torna al calcolo dal… | 16 | 1,8 KB |
-| [telefono.css](../src/telefono.css) | Telefono e tablet (body.touch, solo in orizzontale): in vista restano minimappa, velocità, meta e comandi sotto i pollici; tutto il resto sta nel menu, che mette in… | 99 | 11 KB |
+| [taxi.js](../src/taxi.js) | Piazzola Taxi a fianco dello Chalet (Porta Fiorentina) e servizio taxi verso qualunque punto della città. | 245 | 12 KB |
+| [telefono.css](../src/telefono.css) | Telefono e tablet (body.touch, solo in orizzontale): in vista restano minimappa, velocità, meta e comandi sotto i pollici; tutto il resto sta nel menu, che mette in… | 124 | 14 KB |
 | [testate.js](../src/testate.js) | Testate dei ponti: il terreno ha una maglia di due metri e comincia a scendere verso la valle prima che l'impalcato finisca, lasciando un vuoto fra i due in cui si… | 32 | 4,7 KB |
-| [textures.js](../src/textures.js) | Materiali di muri e suolo: proiettano sul mondo, in metri, le texture procedurali di procedurali.js. | 193 | 23 KB |
+| [textures.js](../src/textures.js) | Materiali di muri e suolo: proiettano sul mondo, in metri, le texture procedurali di procedurali.js. | 241 | 26 KB |
 | [things.js](../src/things.js) | Cielo, vegetazione, veicoli, gatto, oggetti fisici, piccioni, polvere. | 251 | 25 KB |
 | [tombini.js](../src/tombini.js) | Chiusini e caditoie: fanno parte della strada. Si posano una volta sola, al caricamento, su tutte le vie carrabili: non compaiono mai avvicinandosi. | 31 | 4,4 KB |
-| [traffico.js](../src/traffico.js) | Traffico: ogni auto ha un tragitto davanti a sé (almeno 60 m), lo segue in curva a velocità credibile, tiene la distanza, dà la precedenza, | 271 | 43 KB |
-| [trasporti.js](../src/trasporti.js) | Mezzi pubblici: autobus Francigena e Cotral e treni, con percorsi e orari veri (viterbo-orari.json, tools/carta/orari.py). | 145 | 24 KB |
+| [traffico.js](../src/traffico.js) | Traffico: ogni auto ha un tragitto davanti a sé (almeno 60 m), lo segue in curva a velocità credibile, tiene la distanza, dà la precedenza, | 322 | 46 KB |
+| [trasporti.js](../src/trasporti.js) | Mezzi pubblici: autobus Francigena e Cotral e treni, con percorsi e orari veri (viterbo-orari.json, tools/carta/orari.py). | 162 | 25 KB |
 | [trincee.js](../src/trincee.js) | Gallerie ferroviarie percorribili (a piedi, in moto, in auto, col gatto) e trincea di Porta Romana con le pareti verticali. | 70 | 12 KB |
-| [urban.js](../src/urban.js) | Fontane e arredo urbano di Viterbo: soltanto elementi presenti nelle mappe. | 112 | 9,3 KB |
+| [urban.js](../src/urban.js) | Fontane e arredo urbano di Viterbo: soltanto elementi presenti nelle mappe. | 189 | 15 KB |
 | [urti.js](../src/urti.js) | Urti: le auto del traffico vicine hanno un ingombro che si sposta con loro; un attimo prima del contatto quella che si sta per colpire | 71 | 8,2 KB |
 | [varchi.js](../src/varchi.js) | Guida tollerante: guarda i veicoli davanti a chi gioca e, se la traiettoria ne sfiora uno, sposta di poco il mezzo verso il varco più vicino. | 26 | 3,1 KB |
-| [vehicles.js](../src/vehicles.js) | Mezzi di trasporto di oggi: utilitaria, compatta, SUV, furgone e moto naked. | 652 | 57 KB |
+| [vehicles.js](../src/vehicles.js) | Mezzi di trasporto di oggi: utilitaria, compatta, SUV, furgone e moto naked. | 690 | 60 KB |
 | [veneto.js](../src/veneto.js) | Piazza Vittorio Veneto: sull'isola c'è il monumento «Ai caduti del mare» (OpenStreetMap; foto di settembre 2025), modellato in tools/blender/landmark_luoghi.py. | 31 | 3,7 KB |
 | [verde.js](../src/verde.js) | Fogliame procedurale per chiome e siepi: niente texture. Ogni foglia è un ellissoide orientato a caso in una griglia di celle nello spazio, | 97 | 12 KB |
+| [verdeCentro.js](../src/verdeCentro.js) | Verde diffuso reale del Centro Storico di Viterbo (Via Tommaso Carletti, San Pellegrino, San Carluccio, | 144 | 7,8 KB |
 | [vernice.js](../src/vernice.js) | Verniciatura dei mezzi del giocatore: tinta e finitura, ricordate nella partita (memoria.d.vernici[id] = { c, f }). | 21 | 2,0 KB |
 | [vista.js](../src/vista.js) | Che cosa si vede davvero: raggi sulla pianta con le altezze di case e terreno. Dal punto di vista si va verso l'esterno tenendo l'angolo | 47 | 5,0 KB |
 | [weather.js](../src/weather.js) | Pioggia: strisce cadute nel mondo attorno alla camera (non legate a lei), mosse tutte nel vertex shader; tre distanze, piegate dal vento, più visibili contro il buio… | 25 | 2,4 KB |
-| [zone.js](../src/zone.js) | Le frazioni unite alla città: una carta sola. Ogni zona è un foglio rilevato con la stessa catena (tools/carta) e comincia dove finisce la città, sulla stessa linea. | 37 | 4,9 KB |
+| [zone.js](../src/zone.js) | Le frazioni unite alla città: una carta sola. Ogni zona è un foglio rilevato con la stessa catena (tools/carta) e comincia dove finisce la città, sulla stessa linea. | 37 | 5,0 KB |
 | [zoro.js](../src/zoro.js) | Modalità Zoro della Saetta (tasto Z, non sta nell'elenco dei comandi): guida da sola alla massima velocità che la strada consente e si infila fra i veicoli senza… | 134 | 29 KB |
 | [ztl.js](../src/ztl.js) | Zona a traffico limitato del centro storico di Viterbo e andamento del traffico nella giornata. Solo regole, nessuna grafica. | 31 | 3,9 KB |
 
@@ -1468,12 +1512,12 @@ Pipeline grafica: passaggi, shader, ombre, luce, riflessi.
 | File | Che cosa fa | Righe | Peso |
 |---|---|--:|--:|
 | [debug.js](../src/render/debug.js) | Pannello di prova (F2 oppure ?debug): fasi 01–12, parametri, telemetria del veicolo, vettori delle forze, FPS. | 63 | 7,6 KB |
-| [lume.js](../src/render/lume.js) | Luce dei lampioni cotta in una mappa a terra: tutti i lampioni accesi insieme, fermati dai muri, al prezzo di una sola lettura per pixel. | 59 | 6,4 KB |
+| [lume.js](../src/render/lume.js) | Luce dei lampioni cotta in una mappa a terra: tutti i lampioni accesi insieme, fermati dai muri, al prezzo di una sola lettura per pixel. | 61 | 6,6 KB |
 | [ombre.js](../src/render/ombre.js) | Ombre che non dipendono dallo sguardo. La telecamera non disegna ciò che non vede, ma un palazzo alle spalle fa ombra lo stesso: ogni gruppo che proietta ha un gemello | 91 | 9,4 KB |
 | [phases.js](../src/render/phases.js) | Stato condiviso delle dodici fasi e innesto negli shader PBR di Three.js. | 44 | 3,3 KB |
-| [pipeline.js](../src/render/pipeline.js) | Pipeline modulare. Non conosce la fisica: riceve ogni fotogramma un contesto { dt, time, veicolo?, … }, perciò | 163 | 16 KB |
+| [pipeline.js](../src/render/pipeline.js) | Pipeline modulare. Non conosce la fisica: riceve ogni fotogramma un contesto { dt, time, veicolo?, … }, perciò | 173 | 15 KB |
 | [reflection.js](../src/render/reflection.js) | 08 · Riflesso planare. Una seconda camera, specchiata sul piano locale della strada, rende solo ciò che sta entro ~55 m. | 47 | 4,3 KB |
-| [shaders.js](../src/render/shaders.js) | Shader di post-processing. Tutti leggono la profondità della scena già resa: nessun secondo passaggio di geometria. | 140 | 12 KB |
+| [shaders.js](../src/render/shaders.js) | Shader di post-processing. Tutti leggono la profondità della scena già resa: nessun secondo passaggio di geometria. | 260 | 19 KB |
 
 ## viterbo-2027/tools
 
@@ -1488,6 +1532,8 @@ Prove automatiche nel browser e strumenti di misura.
 | [appoggio.mjs](../tools/appoggio.mjs) | La bici (o moto) poggia davvero? Guida su vie ripide, marciapiedi e scalini e misura la distanza fra il fondo di ogni ruota e il suolo. | 16 | 3,8 KB |
 | [attivita.mjs](../tools/attivita.mjs) | Dove sono finite le attività e che faccia hanno. uso: [ORA=21] attivita.mjs "nome" "nome" …   → tools/out/shots/att0.jpg…  (senza nomi: solo il conto) | 7 | 1,5 KB |
 | [attraversa.mjs](../tools/attraversa.mjs) | Attraversa davvero le porte seguendo la strada, in auto e a piedi: da 9 m fuori a 7 m dentro uso: node tools/attraversa.mjs piedi/auto [parte/parti, es. 1/2] [nome] | 14 | 2,7 KB |
+| [audit_saetta_mapillary.mjs](../tools/audit_saetta_mapillary.mjs) | Audit completo su Saetta su TUTTE le strade e i vicoli percorribili di Viterbo (16 circuiti: centro, vicoli, piazze, | 188 | 10 KB |
+| [audit_saetta.mjs](../tools/audit_saetta.mjs) | Audit stradale completo su Saetta: percorre in fisica reale 12 circuiti legali (rispettando sensi unici e carreggiate) | 220 | 11 KB |
 | [avanti_indietro.mjs](../tools/avanti_indietro.mjs) | Il mezzo «pompa» avanti e indietro rispetto alla camera? Distanza camera–mezzo lungo la marcia e avanzamento per secondo, con fotogrammi regolari, irregolari e lenti.… | 11 | 2,0 KB |
 | [avvio_tempi.mjs](../tools/avvio_tempi.mjs) | Dove se ne va il tempo dell'avvio, nel browser come lo usa chi gioca (non automatico): secondi al «pronto», tempo occupato e tempo d'attesa, funzioni più lunghe,… | 15 | 4,0 KB |
 | [avvio_utente.mjs](../tools/avvio_utente.mjs) | Avvio come lo vede chi gioca: browser non automatico e qualità ricordata (le altre prove saltano quel ramo). Da lanciare dopo ogni modifica a play.js. uso: node… | 10 | 2,3 KB |
@@ -1579,6 +1625,7 @@ Prove automatiche nel browser e strumenti di misura.
 | [scorci.mjs](../tools/scorci.mjs) | Gli scorci della home a inizio, metà e fine corsa. uso: scorci.mjs da a (indici) (PROFILO, W, H) → tools/out/shots/sco_N_K.jpg | 6 | 1,0 KB |
 | [segnaletica_controllo.mjs](../tools/segnaletica_controllo.mjs) | Controllo della segnaletica orizzontale senza browser: ogni STOP, precedenza e striscia sta sulla sua via, dal lato di chi arriva e si legge nel suo verso? uso: node… | 12 | 2,6 KB |
 | [semafori.mjs](../tools/semafori.mjs) | Semafori, stop e pali: due bracci in conflitto mai verdi insieme, di notte solo giallo lampeggiante, nessun palo in carreggiata, quante auto passano col rosso (attese… | 21 | 3,0 KB |
+| [sfida_avvio.mjs](../tools/sfida_avvio.mjs) | Quanto si blocca il gioco premendo «Comincia», e per colpa di chi. uso: node tools/sfida_avvio.mjs [url] [quante] | 12 | 1,9 KB |
 | [sfide.mjs](../tools/sfide.mjs) | Sfide: il generatore (mai due uguali, percorsi adatti al mezzo) e una partita intera, dal via al premio e alla ricarica. uso: node tools/sfide.mjs [genera/partita] | 14 | 3,3 KB |
 | [solopiedi.mjs](../tools/solopiedi.mjs) | Porte solo pedonali: un'auto spinta a 15 km/h contro l'arco deve restare fuori. uso: node tools/solopiedi.mjs | 6 | 1009 B |
 | [sorvolo.mjs](../tools/sorvolo.mjs) | Sfida «Sorvolo» dal via al traguardo, cambio di mezzo in volo, urto contro una casa e ritratto. uso: sorvolo.mjs → tools/out/shots/sorvolo_*.jpg | 12 | 3,1 KB |
@@ -1636,24 +1683,33 @@ Generatori di modelli (Blender da riga di comando).
 | File | Che cosa fa | Righe | Peso |
 |---|---|--:|--:|
 | [autoev.py](../tools/blender/autoev.py) | Due elettriche: «utilev», utilitaria tonda a tre porte, e «saetta», due posti cortissima preparata dalla scuderia Bannella Racing (allargata, ribassata, con labbro,… | 99 | 12 KB |
-| [bl.sh](../tools/blender/bl.sh) | Blender (Flatpak) senza interfaccia, con profilo isolato in tools/out/bluser | 5 | 333 B |
+| [bl.sh](../tools/blender/bl.sh) | Blender (Flatpak) senza interfaccia, con profilo isolato in tools/out/bluser | 5 | 409 B |
 | [da_classi.py](../tools/blender/da_classi.py) | dalle parti riconosciute (npz: P, F, K) a un GLB con un materiale per parte, alleggerito. uso: bl.sh -P da_classi.py -- parti.npz uscita.glb triangoli | 8 | 920 B |
 | [elettrici.py](../tools/blender/elettrici.py) | Carrozzerie elettriche ispirate a progetti a hardware aperto (vedi CREDITS.md), superfici ridisegnate da zero: citycar TABBY, goccia CarBEN, furgone. | 114 | 15 KB |
 | [gatto.py](../tools/blender/gatto.py) | Gatto: da "cat Walk" (syaharanichan, CC BY 4.0) a un'unica mesh skinned con ossa nominate. | 75 | 5,0 KB |
 | [guscio.py](../tools/blender/guscio.py) | Scocca chiusa per le auto del parco: niente fessure fra portiere, cofano e vetri a nessuna distanza. | 84 | 7,1 KB |
 | [kit.py](../tools/blender/kit.py) | Attrezzi per costruire carrozzerie nostre in Blender: solidi lisci (scocca, abitacolo) e pannelli ritagliati con booleane esatte da una copia gonfiata di pochi… | 188 | 17 KB |
+| [landmark_100.py](../tools/blender/landmark_100.py) | I 100 Landmark di Viterbo (abbinati 1:1 ai 100 posti da scoprire in src/luoghi.js) + palazzi visibili nelle foto di riferimento. | 240 | 13 KB |
 | [landmark_buratti.py](../tools/blender/landmark_buratti.py) | Liceo Mariano Buratti: i due fronti e la rotonda d'angolo su via Tommaso Carletti. Letto da landmark.py dopo landmark_frazioni.py. | 72 | 8,3 KB |
+| [landmark_cimini.py](../tools/blender/landmark_cimini.py) | Edificio residenziale in Via dei Monti Cimini 60 (ED 980) e condominio contiguo (ED 979), modellati 1:1 con precisione da geometra. | 150 | 8,5 KB |
+| [landmark_corso.py](../tools/blender/landmark_corso.py) | Corso Italia & Via dell'Orologio Vecchio (Digital Twin 1:1): | 127 | 6,1 KB |
+| [landmark_frazioni_extra.py](../tools/blender/landmark_frazioni_extra.py) | Fronti 3D reali delle frazioni (La Quercia e Bagnaia), verificati da foto Mapillary (quercia_1.jpg) e Wikimedia Commons (bagnaia_2.jpg). | 93 | 5,3 KB |
 | [landmark_frazioni.py](../tools/blender/landmark_frazioni.py) | Luoghi simbolo delle frazioni, lette da landmark.py dopo landmark_luoghi.py: basilica e campanile della Quercia, palazzine e fontane di Villa Lante a Bagnaia. | 168 | 23 KB |
 | [landmark_luoghi.py](../tools/blender/landmark_luoghi.py) | Schede dei luoghi, lette da landmark.py. s = metri da sinistra guardando il fronte; quote assolute di gioco. Dove non si legge nelle foto: STIMATO. | 433 | 67 KB |
 | [landmark_moderni.py](../tools/blender/landmark_moderni.py) | Monumento di piazza della Repubblica, liceo scientifico Ruffini, chiesa del Murialdo con la fontana della sfera. Letto da landmark.py dopo landmark_buratti.py. | 94 | 12 KB |
+| [landmark_ospedale.py](../tools/blender/landmark_ospedale.py) | Ospedale Vecchio (ED 6208 + ED 6210) e Palazzo Farnese (ED 2711 + ED 2679) sul Ponte del Duomo. | 130 | 8,0 KB |
 | [landmark_questura.py](../tools/blender/landmark_questura.py) | Questura di via Mariano Romiti. Letto da landmark.py dopo landmark_moderni.py. Riferimento: sei immagini di ottobre 2025 indicate dall'utente; piante, gronde e… | 93 | 11 KB |
-| [landmark_sancarluccio.py](../tools/blender/landmark_sancarluccio.py) | Piazza San Carluccio, torre di San Biele e ritocchi a piazza delle Erbe. Letto da landmark.py dopo landmark_moderni.py. | 91 | 15 KB |
-| [landmark_suolo.json](../tools/blender/landmark_suolo.json) |  |  | 511 KB |
+| [landmark_rocca.py](../tools/blender/landmark_rocca.py) | Piazza della Rocca (Digital Twin 1:1 da foto Panoramax + Wikimedia): | 176 | 11 KB |
+| [landmark_sancarluccio.py](../tools/blender/landmark_sancarluccio.py) | Piazza San Carluccio, torre di San Biele e ritocchi a piazza delle Erbe. Letto da landmark.py dopo landmark_moderni.py. | 123 | 17 KB |
+| [landmark_sanpellegrino.py](../tools/blender/landmark_sanpellegrino.py) | Quartiere San Pellegrino fino a Borgolungo (Via San Pellegrino, Via Borgolungo, Via del Borgolungo). | 242 | 12 KB |
+| [landmark_suolo.json](../tools/blender/landmark_suolo.json) |  |  | 724 KB |
 | [landmark_teatro.py](../tools/blender/landmark_teatro.py) | Teatro dell'Unione, piazza Verdi. Letto da landmark.py dopo landmark_sancarluccio.py. | 84 | 12 KB |
-| [landmark.py](../tools/blender/landmark.py) | Luoghi simbolo modellati lato per lato: piazza del Plebiscito, piazza delle Erbe, via Saffi. uso: bl.sh -P landmark.py -- <uscita.glb> [solo,nomi] | 252 | 29 KB |
+| [landmark.py](../tools/blender/landmark.py) | Luoghi simbolo modellati lato per lato: piazza del Plebiscito, piazza delle Erbe, via Saffi. uso: bl.sh -P landmark.py -- <uscita.glb> [solo,nomi] | 297 | 32 KB |
 | [landmark.sh](../tools/blender/landmark.sh) | Cuoce e comprime i luoghi modellati: tools/blender/landmark.py → public/assets/models/landmark.glb | 5 | 515 B |
+| [luoghi_100.json](../tools/blender/luoghi_100.json) |  |  | 9,3 KB |
 | [mezzi.py](../tools/blender/mezzi.py) | Libreria mezzi: auto generiche (comrade1280), moto naked (EmanuelRestrepoVelez), MTB (Saushkin), tutti CC BY 4.0. | 180 | 13 KB |
-| [nuove.py](../tools/blender/nuove.py) | Auto dalle linee vere: la pelle viene dalle fotografie di riferimento (tools/veicoli/forme.py → raddrizza.py → pelle.py), qui si ritagliano vetri, fanali, giunti e… | 275 | 51 KB |
+| [nuove.py](../tools/blender/nuove.py) | Auto dalle linee vere: la pelle viene dalle fotografie di riferimento (tools/veicoli/forme.py → raddrizza.py → pelle.py), qui si ritagliano vetri, fanali, giunti e… | 282 | 51 KB |
+| [nuove2.py](../tools/blender/nuove2.py) | 12 auto uniche modellate pulite in Blender (scocca + abitacolo parametrici, zero TripoSG, zero bozze, zero marchi). | 583 | 42 KB |
 | [p206_classi.py](../tools/blender/p206_classi.py) | 206 a tre porte (modello di bastien, CC BY) dal file raddrizzato alle parti del parco. Paraurti e fasce laterali in tinta e griglia bassa nera, come nelle ultime… | 20 | 2,1 KB |
 | [palazzi_rilievo.json](../tools/blender/palazzi_rilievo.json) |  |  | 23 KB |
 | [palazzi.json](../tools/blender/palazzi.json) |  |  | 6,2 KB |
@@ -1687,6 +1743,7 @@ Dalla cartografia pubblica ai file di public/data.
 | [collocate.py](../tools/carta/collocate.py) | Mette ogni attività al suo numero civico ufficiale (Overture Addresses, dall'archivio nazionale dei numeri civici) oppure la esclude. Niente posizioni approssimate. | 47 | 3,7 KB |
 | [cuci.py](../tools/carta/cuci.py) | Cuce le vie della città con quelle di una zona: uscite.py ferma ogni via all'ultimo vertice dentro il proprio foglio, quindi al confine manca un tratto. | 30 | 3,5 KB |
 | [epoche.py](../tools/carta/epoche.py) | Epoca di costruzione di ogni edificio dal censimento ISTAT 2011 (sezioni di censimento, CC BY 3.0 IT): in ogni sezione si sa quanti edifici residenziali sono di… | 25 | 2,6 KB |
+| [estrai_cimini.py](../tools/carta/estrai_cimini.py) | Estrae da OpenStreetMap (Overpass API) + DEM reale Copernicus N42_00_E012.tif i dati reali per: | 112 | 4,6 KB |
 | [foto_frazioni.py](../tools/carta/foto_frazioni.py) | Ricerca di immagini delle frazioni su Wikimedia Commons: per vicinanza e per nome, solo licenze aperte. Scarica anteprime fuori dal repository e scrive l'elenco con… | 39 | 3,5 KB |
 | [gobbe.py](../tools/carta/gobbe.py) | Dossi, buche e gradini lungo tutte le vie pubbliche (scalinate, ponti e gallerie esclusi): quanto la quota si scosta dalla corda di 8 m, pendenze oltre il 22% e… | 30 | 2,2 KB |
 | [leggeri.py](../tools/carta/leggeri.py) | Manufatti leggeri. La carta regionale disegna chioschi, edicole, dehors, tettoie e baracche come volumi uguali alle case: senza altro il gioco li costruisce in pietra… | 67 | 6,2 KB |
@@ -1748,7 +1805,19 @@ Dalla cartografia pubblica ai file di public/data.
 
 Sonde usa e getta, foto e registri delle prove (non versionato).
 
-96620 file, 18650,8 MB.
+122420 file, 23642,2 MB.
+
+## viterbo-2027/tools/riferimenti
+
+
+
+| File | Che cosa fa | Righe | Peso |
+|---|---|--:|--:|
+| [estrai.mjs](../tools/riferimenti/estrai.mjs) | Estrae fotogrammi stradali reali (0 €, sole licenze aperte) lungo le vie prioritarie di Viterbo. | 366 | 15 KB |
+| [percorso_blender.py](../tools/riferimenti/percorso_blender.py) | Compone un'unica scena Blender (.blend) per un intero percorso estratto in manifest.json: | 595 | 26 KB |
+| [scatta.mjs](../tools/riferimenti/scatta.mjs) | Scatta gli screenshot del gioco nella stessa esatta posa (x, z, azimuth) dei riferimenti estratti in manifest.json. | 102 | 4,0 KB |
+| [scena_blender.py](../tools/riferimenti/scena_blender.py) | Crea una scena Blender (.blend) calibrata 1:1 sullo scorcio selezionato, pronta per modellare edifici, arredi e segnaletica reale. | 232 | 8,1 KB |
+| [tavola.mjs](../tools/riferimenti/tavola.mjs) | Genera la tavola HTML locale interattiva «Realtà vs Gioco» in ~/.cache/viterbo-lavoro/riferimenti/index.html. | 249 | 13 KB |
 
 ## viterbo-2027/tools/test
 
@@ -1773,7 +1842,7 @@ Prove della fisica senza grafica.
 | [dividi.py](../tools/veicoli/dividi.py) | Divide il file delle auto nuove: <nome>.glb con i livelli leggeri di tutte (traffico, soste) e auto/<corpo>.glb col livello da guidare, uno per carrozzeria, che il… | 15 | 2,0 KB |
 | [due_ruote.py](../tools/veicoli/due_ruote.py) | Dalla forma di TripoSG (forme.py) a uno scooter dritto e in misura: piano di simmetria, manubrio compreso, ruote a terra, lunghezza vera. Esce <nome>_m.npz e una… | 53 | 6,7 KB |
 | [forme.py](../tools/veicoli/forme.py) | Forma 3D di un veicolo da una fotografia, su Colab T4: TripoSG (codice e pesi MIT, VAST-AI) solo per la geometria; sfondo tolto con rembg/ISNet (licenza aperta). | 36 | 4,1 KB |
-| [misure.json](../tools/veicoli/misure.json) |  |  | 4,9 KB |
+| [misure.json](../tools/veicoli/misure.json) |  |  | 6,2 KB |
 | [mostra.py](../tools/veicoli/mostra.py) | provino di maglie: sei viste ortografiche ombreggiate. uso: bl.sh -P mostra.py -- uscita.png a.npz b.npz … | 13 | 1,5 KB |
 | [pelle.py](../tools/veicoli/pelle.py) | Dalla forma raddrizzata (raddrizza.py) a una scocca pulita: corregge la prospettiva della foto, chiude i finestrini aperti, tiene il lato fotografato e lo specchia,… | 62 | 7,6 KB |
 | [raddrizza.py](../tools/veicoli/raddrizza.py) | Dalla forma di TripoSG alla scocca in misura: toglie i pezzi staccati, trova il piano di simmetria, mette in piano e in scala vera, ritrova da dove era scattata la… | 70 | 9,3 KB |
