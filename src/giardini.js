@@ -75,7 +75,19 @@ export function creaGiardini(gltf, city, H, time, mobile) {
   const riempi = (k, l) => { for (const n of SPECIE) Q[n + k].count = 0; for (const t of l) { const o = Q[SPECIE[t.k] + k]; if (o.count >= OM) continue; if (!t.m) prepara(t); o.instanceMatrix.array.set(t.m, o.count++ * 16); } for (const n of SPECIE) { const o = Q[n + k]; o.visible = o.count > 0; if (o.count) { o.instanceMatrix.clearUpdateRanges(); o.instanceMatrix.addUpdateRange(0, o.count * 16); o.instanceMatrix.needsUpdate = true; } } };
   const VICINO = mobile ? 20 : 38, FAR = mobile ? 120 : 260; let px = 1e9, pz = 1e9, firma = -1, giro = 0; vesti(); calendario.cambia(vesti);
   const forme_ = SPECIE.map((n, i) => { const g = geo[n + '_b']; g.computeBoundingBox(); const b = g.boundingBox, H_ = b.max.y, r = (b.max.x - b.min.x + b.max.z - b.min.z) / 4, basso = [.26, .06, .55, .22, .02, .24][i] * H_; return { r: r * .92, h: (H_ - basso) / 2, y: (H_ + basso) / 2 }; }), lontane = creaChiome({ celle: lista, C, FAR, prepara, forme: forme_, scena: root }); calendario.cambia(() => lontane.rifai());
-  return { root, piante: () => lista.flatMap(c => c.a), lontane, larga(x, z, R) { const l = []; for (const c of lista) if (Math.hypot(c.x - x, c.z - z) < R + C) l.push(...c.a.filter(t => t.s > 1.2)); riempi('l', l); }, totale: lista.reduce((a, c) => a + c.a.length, 0), update(x, z, vista, q = 1) {
+  const aggiungi = items => {
+    let n = 0;
+    for (const [x, z, k, s, alto = 1, y] of items) {
+      const i = Math.floor(x / C), j = Math.floor(z / C), key = i + ',' + j;
+      let c = celle.get(key);
+      if (!c) { c = { x: (i + .5) * C, z: (j + .5) * C, a: [] }; celle.set(key, c); lista.push(c); }
+      c.a.push({ k, x, z, s, h: alto, rosso: false, y, m: null, c: null }); n++;
+    }
+    if (n) { firma = -1; lontane.rifai(); }
+  };
+  if (city._codaAlberi?.length) { aggiungi(city._codaAlberi); city._codaAlberi.length = 0; }
+  city.aggiungiAlberi = aggiungi;
+  return { root, aggiungi, piante: () => lista.flatMap(c => c.a), lontane, larga(x, z, R) { const l = []; for (const c of lista) if (Math.hypot(c.x - x, c.z - z) < R + C) l.push(...c.a.filter(t => t.s > 1.2)); riempi('l', l); }, totale: lista.reduce((a, c) => a + c.a.length, 0), update(x, z, vista, q = 1) {
     if (giro++ % 5) return; const near = VICINO * Math.max(.6, q); let f = 0, n = 0; const V = [];
     for (const c of lista) { const d = Math.hypot(Math.max(0, Math.abs(c.x - x) - C / 2), Math.max(0, Math.abs(c.z - z) - C / 2)); c.v = d < FAR && (d < 30 || !vista || vista.alto(c.x, c.z)); if (c.v) { c.d = d; V.push(c); f = (f * 31 + n) | 0; } n++; }
     if (f === firma && Math.hypot(x - px, z - pz) < 4) return; firma = f; px = x; pz = z; V.sort((a, b) => a.d - b.d); for (const k in I) I[k].count = 0;

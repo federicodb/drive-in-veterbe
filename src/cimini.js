@@ -8,6 +8,41 @@ import * as THREE from 'three';
 
 const hash = (x, z, k = 0) => { const s = Math.sin(x * 12.9898 + z * 78.233 + k * 37.719) * 43758.5453; return s - Math.floor(s); };
 
+function texAsfaltoCimini() {
+  const cv = document.createElement('canvas'); cv.width = 256; cv.height = 512;
+  const g = cv.getContext('2d');
+  g.fillStyle = '#363a40'; g.fillRect(0, 0, 256, 512);
+  // Grana asfalto realistica
+  for (let i = 0; i < 6500; i++) {
+    const x = (hash(i, 1, 2) * 256) | 0, y = (hash(i, 3, 4) * 512) | 0;
+    const v = 42 + ((hash(i, 5, 6) * 34) | 0);
+    g.fillStyle = `rgb(${v},${v + 2},${v + 4})`; g.fillRect(x, y, 2, 2);
+  }
+  // Linee di margine sottili
+  g.fillStyle = 'rgba(225,228,230,0.72)';
+  g.fillRect(14, 0, 5, 512); g.fillRect(237, 0, 5, 512);
+  // Striscia di mezzeria tratteggiata
+  g.fillStyle = 'rgba(232,235,238,0.78)';
+  g.fillRect(125, 24, 6, 210);
+  const t = new THREE.CanvasTexture(cv);
+  t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4;
+  return t;
+}
+
+function texBoscoCimini() {
+  const cv = document.createElement('canvas'); cv.width = 256; cv.height = 256;
+  const g = cv.getContext('2d');
+  g.fillStyle = '#3a4628'; g.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 5000; i++) {
+    const x = (hash(i, 7, 8) * 256) | 0, y = (hash(i, 9, 10) * 256) | 0;
+    const r = 46 + ((hash(i, 11, 12) * 36) | 0), gr = 58 + ((hash(i, 13, 14) * 42) | 0), b = 30 + ((hash(i, 15, 16) * 22) | 0);
+    g.fillStyle = `rgb(${r},${gr},${b})`; g.fillRect(x, y, 3, 3);
+  }
+  const t = new THREE.CanvasTexture(cv);
+  t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4;
+  return t;
+}
+
 function texInsegna(titolo, sub, bg, fg, bordo) {
   const cv = document.createElement('canvas'); cv.width = 512; cv.height = 192;
   const g = cv.getContext('2d');
@@ -164,11 +199,14 @@ export function creaCimini({ city, H, RAPIER, world, fix, mobile }) {
   costruisciPoggino(root, H, city, RAPIER, world, fix);
   costruisciMonumentiCimini(root);
 
+  // Confine reale della carta di Viterbo: mai sovrapporre strade, guardrail o alberi sopra la città già rilevata!
+  const area = city.carta?.area || [-1750, -1950, 1750, 1850];
+  const inCarta = (x, z, pad = 0) => x >= area[0] - pad && x <= area[2] + pad && z >= area[1] - pad && z <= area[3] + pad;
+
   // Griglia spaziale leggera per city.quota fuori dal foglio di Viterbo
   const segs = []; // { ax, ay, az, bx, by, bz }
   const quotaCimini = (x, z) => {
-    if (!segs.length) return null;
-    if (x < 1450 && z < 1500) return null; // dentro Viterbo città usa la quota standard
+    if (!segs.length || inCarta(x, z, -10)) return null;
     let bd = 48 * 48, by = null;
     for (let i = 0; i < segs.length; i++) {
       const s = segs[i];
@@ -186,55 +224,80 @@ export function creaCimini({ city, H, RAPIER, world, fix, mobile }) {
     if (!dati) return null;
     city.ciminiDati = dati;
 
-    // 1) Costruisce nastri stradali 3D + scarpata boschiva + collider Rapier per i due percorsi reali + strade principali
-    const posA = [], idxA = [], posS = [], idxS = [];
-    const posG = [], idxG = []; // guardrail
-    const W_ROAD = 4.3, W_SCARP = 28.0;
+    // 1) Nastri stradali 3D texturizzati + scarpate boschive + guardrail con paletti SOLO FUORI dalla carta di Viterbo
+    const posA = [], uvA = [], idxA = [], posS = [], uvS = [], idxS = [];
+    const posG = [], idxG = []; // guardrail con paletti
+    const W_ROAD = 4.1, W_SCARP = 26.0;
 
     const aggiungiNastro = (pts, conScarpata = true) => {
       if (!pts || pts.length < 2) return;
+      let distAcc = 0;
       for (let i = 0; i < pts.length - 1; i++) {
-        const [ax, ay, az] = pts[i], [bx, by, bz] = pts[i + 1];
-        // Salta la parte già coperta dal foglio base di Viterbo (tranne 40 m di raccordo morbido)
-        if (ax < 1540 && az < 1200 && bx < 1540 && bz < 1200) continue;
+        const [ax, ay0, az] = pts[i], [bx, by0, bz] = pts[i + 1];
+        const mx = (ax + bx) * .5, mz = (az + bz) * .5;
+        // Mai disegnare sopra le strade già rilevate di Viterbo!
+        if (inCarta(ax, az, -15) && inCarta(bx, bz, -15)) continue;
+        const nrM = city.nearRoad?.(mx, mz, r => r.car);
+        if (nrM && nrM.d < 20) continue;
         const dx = bx - ax, dz = bz - az, L = Math.hypot(dx, dz);
         if (L < 0.8) continue;
+        // Raccordo morbido sulla quota reale H() nei punti a cavallo del bordo carta
+        const ay = inCarta(ax, az, 15) ? H(ax, az) : ay0;
+        const by = inCarta(bx, bz, 15) ? H(bx, bz) : by0;
         const nx = -dz / L, nz = dx / L;
-        segs.push({ ax, ay, az, bx, by, bz, mx: (ax + bx) * .5, mz: (az + bz) * .5 });
+        segs.push({ ax, ay, az, bx, by, bz, mx, mz });
+
+        const v0 = distAcc / 12, v1 = (distAcc + L) / 12;
+        distAcc += L;
 
         const k0 = posA.length / 3;
         posA.push(
-          ax - nx * W_ROAD, ay + .06, az - nz * W_ROAD,
-          ax + nx * W_ROAD, ay + .06, az + nz * W_ROAD,
-          bx + nx * W_ROAD, by + .06, bz + nz * W_ROAD,
-          bx - nx * W_ROAD, by + .06, bz - nz * W_ROAD
+          ax - nx * W_ROAD, ay + .03, az - nz * W_ROAD,
+          ax + nx * W_ROAD, ay + .03, az + nz * W_ROAD,
+          bx + nx * W_ROAD, by + .03, bz + nz * W_ROAD,
+          bx - nx * W_ROAD, by + .03, bz - nz * W_ROAD
         );
+        uvA.push(0, v0, 1, v0, 1, v1, 0, v1);
         idxA.push(k0, k0 + 1, k0 + 2, k0, k0 + 2, k0 + 3);
 
         if (conScarpata) {
           for (const sg of [-1, 1]) {
             const ks = posS.length / 3;
             posS.push(
-              ax + nx * sg * W_ROAD, ay, az + nz * sg * W_ROAD,
-              ax + nx * sg * W_SCARP, ay - 3.2, az + nz * sg * W_SCARP,
-              bx + nx * sg * W_SCARP, by - 3.2, bz + nz * sg * W_SCARP,
-              bx + nx * sg * W_ROAD, by, bz + nz * sg * W_ROAD
+              ax + nx * sg * W_ROAD, ay - .02, az + nz * sg * W_ROAD,
+              ax + nx * sg * W_SCARP, ay - 3.0, az + nz * sg * W_SCARP,
+              bx + nx * sg * W_SCARP, by - 3.0, bz + nz * sg * W_SCARP,
+              bx + nx * sg * W_ROAD, by - .02, bz + nz * sg * W_ROAD
             );
+            uvS.push(0, v0, 3, v0, 3, v1, 0, v1);
             if (sg > 0) idxS.push(ks, ks + 1, ks + 2, ks, ks + 2, ks + 3);
             else idxS.push(ks, ks + 2, ks + 1, ks, ks + 3, ks + 2);
           }
-          // Guardrail metallici lungo i tratti ripidi/tornanti della Cimina
-          if (Math.abs(by - ay) / L > 0.035) {
+          // Guardrail metallici con paletti solo sui tratti ripidi fuori città (mai sul bordo di raccordo)
+          if (!inCarta(mx, mz, 35) && Math.abs(by - ay) / L > 0.042) {
             for (const sg of [-1, 1]) {
               const kg = posG.length / 3;
-              const off = W_ROAD + .35;
+              const off = W_ROAD + .60;
               posG.push(
-                ax + nx * sg * off, ay + .45, az + nz * sg * off,
-                ax + nx * sg * off, ay + .82, az + nz * sg * off,
-                bx + nx * sg * off, by + .82, bz + nz * sg * off,
-                bx + nx * sg * off, by + .45, bz + nz * sg * off
+                ax + nx * sg * off, ay + .48, az + nz * sg * off,
+                ax + nx * sg * off, ay + .76, az + nz * sg * off,
+                bx + nx * sg * off, by + .76, bz + nz * sg * off,
+                bx + nx * sg * off, by + .48, bz + nz * sg * off
               );
               idxG.push(kg, kg + 1, kg + 2, kg, kg + 2, kg + 3);
+              // Paletti verticali di sostegno ogni ~4 m
+              const np = Math.max(1, Math.round(L / 4));
+              for (let p = 0; p < np; p++) {
+                const f = p / np, px = ax + dx * f + nx * sg * off, py = ay + (by - ay) * f, pz = az + dz * f + nz * sg * off;
+                const kp = posG.length / 3;
+                posG.push(
+                  px - dx / L * .04, py - .05, pz - dz / L * .04,
+                  px - dx / L * .04, py + .74, pz - dz / L * .04,
+                  px + dx / L * .04, py + .74, pz + dz / L * .04,
+                  px + dx / L * .04, py - .05, pz + dz / L * .04
+                );
+                idxG.push(kp, kp + 1, kp + 2, kp, kp + 2, kp + 3);
+              }
             }
           }
         }
@@ -243,7 +306,6 @@ export function creaCimini({ city, H, RAPIER, world, fix, mobile }) {
 
     aggiungiNastro(dati.gare?.sanmartino, true);
     aggiungiNastro(dati.gare?.soriano, true);
-    // Aggiungi anche le strade principali dei due borghi
     for (const st of dati.strade || []) {
       if (st.h === 'residential' || st.h === 'tertiary' || st.h === 'secondary') aggiungiNastro(st.p, false);
     }
@@ -251,10 +313,10 @@ export function creaCimini({ city, H, RAPIER, world, fix, mobile }) {
     if (posA.length) {
       const geoA = new THREE.BufferGeometry();
       geoA.setAttribute('position', new THREE.Float32BufferAttribute(posA, 3));
+      geoA.setAttribute('uv', new THREE.Float32BufferAttribute(uvA, 2));
       geoA.setIndex(idxA); geoA.computeVertexNormals();
-      const matA = new THREE.MeshStandardMaterial({ color: 0x2c2f34, roughness: .88, side: THREE.DoubleSide });
+      const matA = new THREE.MeshStandardMaterial({ map: texAsfaltoCimini(), roughness: .88, side: THREE.DoubleSide });
       const meshA = new THREE.Mesh(geoA, matA); meshA.receiveShadow = true; root.add(meshA);
-      // Collider Rapier trimesh su tutto il nastro d'asfalto Cimini!
       if (world && fix && RAPIER) {
         world.createCollider(RAPIER.ColliderDesc.trimesh(new Float32Array(posA), new Uint32Array(idxA)).setFriction(.85), fix);
       }
@@ -262,8 +324,9 @@ export function creaCimini({ city, H, RAPIER, world, fix, mobile }) {
     if (posS.length) {
       const geoS = new THREE.BufferGeometry();
       geoS.setAttribute('position', new THREE.Float32BufferAttribute(posS, 3));
+      geoS.setAttribute('uv', new THREE.Float32BufferAttribute(uvS, 2));
       geoS.setIndex(idxS); geoS.computeVertexNormals();
-      const matS = new THREE.MeshStandardMaterial({ color: 0x2a3b22, roughness: .96, side: THREE.DoubleSide });
+      const matS = new THREE.MeshStandardMaterial({ map: texBoscoCimini(), roughness: .96, side: THREE.DoubleSide });
       const meshS = new THREE.Mesh(geoS, matS); meshS.receiveShadow = true; root.add(meshS);
       if (world && fix && RAPIER) {
         world.createCollider(RAPIER.ColliderDesc.trimesh(new Float32Array(posS), new Uint32Array(idxS)).setFriction(.9), fix);
@@ -273,7 +336,7 @@ export function creaCimini({ city, H, RAPIER, world, fix, mobile }) {
       const geoG = new THREE.BufferGeometry();
       geoG.setAttribute('position', new THREE.Float32BufferAttribute(posG, 3));
       geoG.setIndex(idxG); geoG.computeVertexNormals();
-      root.add(new THREE.Mesh(geoG, new THREE.MeshStandardMaterial({ color: 0x9aa2a8, roughness: .45, metalness: .65, side: THREE.DoubleSide })));
+      root.add(new THREE.Mesh(geoG, new THREE.MeshStandardMaterial({ color: 0x7b8288, roughness: .55, metalness: .60, side: THREE.DoubleSide })));
     }
 
     // 2) Edifici reali di San Martino al Cimino (329) e Soriano nel Cimino (514) — instanziati (2 draw call!)
@@ -304,54 +367,42 @@ export function creaCimini({ city, H, RAPIER, world, fix, mobile }) {
       root.add(imCorpi, imTetti);
     }
 
-    // 3) VEGETAZIONE FOLTISSIMA DEI MONTI CIMINI (Faggeta UNESCO, castagneti, lecceti, sottobosco — 2 draw call!)
+    // 3) VEGETAZIONE FOLTISSIMA DEI MONTI CIMINI con gli STESSI modelli 3D reali di giardini.js (verde.glb)!
+    // Zero palloni/sfere di plastica, solo alberi veri (faggi/castagni/lecci/pini/sottobosco) FUORI dalla carta base di Viterbo.
     const alberi = [];
     const maxAlb = mobile ? 1400 : 3200;
     const tracciaBosco = [...(dati.gare?.sanmartino || []), ...(dati.gare?.soriano || [])];
     for (let i = 0; i < tracciaBosco.length - 1 && alberi.length < maxAlb; i++) {
       const [ax, ay, az] = tracciaBosco[i], [bx, by, bz] = tracciaBosco[i + 1];
-      if (ax < 1550 && az < 1220) continue;
+      if (inCarta(ax, az, 10) && inCarta(bx, bz, 10)) continue;
       const dx = bx - ax, dz = bz - az, L = Math.hypot(dx, dz);
       if (L < 4) continue;
       const nx = -dz / L, nz = dx / L;
-      // Densità altissima nei boschi di castagni/faggi (ogni ~6-8 m su entrambi i lati, su 2 fasce di profondità!)
       const nPassi = Math.max(1, Math.round(L / (mobile ? 12 : 7)));
       for (let k = 0; k < nPassi && alberi.length < maxAlb; k++) {
         const f = (k + hash(ax + k, az, 4)) / nPassi;
         const px = ax + dx * f, py = ay + (by - ay) * f, pz = az + dz * f;
+        if (inCarta(px, pz, 8)) continue;
         for (const sg of [-1, 1]) {
           for (const fascia of [0, 1]) {
             if (alberi.length >= maxAlb) break;
-            const dist = fascia === 0 ? (6.4 + hash(px, pz, 7 + sg) * 7.5) : (14.5 + hash(px, pz, 11 + sg) * 18.0);
+            const dist = fascia === 0 ? (6.8 + hash(px, pz, 7 + sg) * 7.5) : (14.5 + hash(px, pz, 11 + sg) * 16.0);
             const tx = px + nx * sg * dist, tz = pz + nz * sg * dist;
-            // Quota che scende leggermente lungo la scarpata
+            if (inCarta(tx, tz, 4)) continue;
             const ty = py - Math.max(0, (dist - 5) * .09);
-            const sc = 1.15 + hash(tx, tz, 15) * 1.15; // faggi/castagni alti 9..20 m!
-            alberi.push([tx, ty, tz, sc]);
+            const hSp = hash(tx, tz, 17);
+            // Specie di giardini.js: 0 latifoglia (faggio/castagno), 5 leccio sempreverde, 2 pino, 4 cespuglio sottobosco
+            const specie = hSp < .45 ? 0 : hSp < .75 ? 5 : hSp < .88 ? 2 : 4;
+            const sc = specie === 4 ? (0.9 + hash(tx, tz, 15) * 0.7) : (1.55 + hash(tx, tz, 15) * 1.25);
+            const slancio = specie === 2 ? 1.05 : (0.95 + hash(tx, tz, 16) * 0.25);
+            alberi.push([tx, tz, specie, sc, slancio, ty - .15]);
           }
         }
       }
     }
     if (alberi.length) {
-      const trG = new THREE.CylinderGeometry(.24, .38, 6.2, 6); trG.translate(0, 3.1, 0);
-      const chG = new THREE.DodecahedronGeometry(3.4, 1); chG.translate(0, 7.2, 0);
-      const imTr = new THREE.InstancedMesh(trG, new THREE.MeshStandardMaterial({ color: 0x4b4238, roughness: .95 }), alberi.length);
-      const imCh = new THREE.InstancedMesh(chG, new THREE.MeshStandardMaterial({ roughness: .90 }), alberi.length);
-      const O = new THREE.Object3D(), col = new THREE.Color();
-      const VERDI = [0x26441e, 0x305224, 0x3c5e28, 0x223b1c, 0x4c682c, 0x2e4a28];
-      alberi.forEach(([x, y, z, s], i) => {
-        O.position.set(x, y - .5, z);
-        O.rotation.set(0, hash(x, z, 19) * 6.283, 0);
-        O.scale.set(s * .85, s * 1.15, s * .85); O.updateMatrix();
-        imTr.setMatrixAt(i, O.matrix);
-        O.scale.set(s * (1.0 + hash(x, z, 21) * .35), s * (.95 + hash(x, z, 22) * .4), s * (1.0 + hash(x, z, 23) * .35)); O.updateMatrix();
-        imCh.setMatrixAt(i, O.matrix);
-        col.setHex(VERDI[Math.floor(hash(x, z, 25) * VERDI.length)]).multiplyScalar(.82 + hash(x, z, 26) * .34);
-        imCh.setColorAt(i, col);
-      });
-      imTr.instanceMatrix.needsUpdate = true; imCh.instanceMatrix.needsUpdate = true; imCh.instanceColor.needsUpdate = true;
-      imCh.castShadow = false; imCh.receiveShadow = true;
-      root.add(imTr, imCh);
+      if (city.aggiungiAlberi) city.aggiungiAlberi(alberi);
+      else (city._codaAlberi ||= []).push(...alberi);
     }
     return dati;
   }).catch(() => null);
