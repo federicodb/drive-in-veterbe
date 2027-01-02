@@ -1707,7 +1707,7 @@ export async function start(data) {
       if (!o?.posto) continue;
       let ox = (o.posto.x - pl.x) * scale, oy = (o.posto.z - pl.z) * scale;
       const d = Math.hypot(ox, oy), maxR = r - 11;
-      if (d > 650 * scale) continue;
+      if (d > 3500 * scale) continue; // sempre visibili sul bordo minimappa da tutta la città
       if (d > maxR) { ox = ox / d * maxR; oy = oy / d * maxR; }
       mmCx.save(); mmCx.translate(ox, oy); mmCx.rotate(-rot);
       mmCx.fillStyle = col; mmCx.strokeStyle = '#ffffff'; mmCx.lineWidth = 1.6;

@@ -19,6 +19,17 @@ export function creaPlancia(g) {
   let prenota = 0; const disegna = () => { if (prenota) return; prenota = requestAnimationFrame(() => { prenota = 0; if (!aperta || scheda !== 'mappa') return; const q = tela(cv, cx); if (!q) return; const s = g.stato(), c = partita.corso; nebbia.disegna(cx, q[0], q[1], v, { luoghi: segnali.luoghi.concat(officineMap()), io: s.io, linea: s.linea, tappe: c && !c.esito && !c.s.nascosta ? c.s.tappe : null, fatte: s.fatte, scelto: scelto && [scelto.x, scelto.z] }); }); };
   const zoom = trascina(cv, v, disegna, (x, z) => { const cand = officineMap().concat(segnali.luoghi.filter(q => nebbia.visto(q.x, q.z))); const l = cand.map(q => [Math.hypot(q.x - x, q.z - z), q]).sort((a, b) => a[0] - b[0])[0]; if (l && l[0] < 18 / v.s) scelto = { x: l[1].x, z: l[1].z, n: l[1].n }; else { const r = city.nearRoad(x, z, q => q.n), noto = nebbia.visto(x, z); scelto = { x, z, n: noto ? r && r.d < 50 && r.r.n || 'Punto sulla mappa' : 'Zona ancora da scoprire' }; } puntina(); disegna(); }, .13, 5);
   $('pl-piu').onclick = () => zoom(1.5); $('pl-meno').onclick = () => zoom(1 / 1.5); $('pl-io').onclick = () => { const s = g.stato(); v.x = s.io.x; v.z = s.io.z; v.s = 1; disegna(); }; new ResizeObserver(disegna).observe(cv);
+  // Scorciatoie rapide sulla mappa grande: centra subito su B (Bannella) o M (Mac O' Torso)
+  const ctrlMap = $('pl-io')?.parentElement;
+  if (ctrlMap && !ctrlMap.querySelector('[data-off-pin]')) {
+    for (const [ico, col, get] of [['B', '#f0561d', () => g.elabora?.()], ['M', '#1b5fc9', () => g.tuning?.()]]) {
+      const bt = el('button', '', ico); bt.type = 'button'; bt.dataset.offPin = ico;
+      bt.title = ico === 'B' ? 'Centra su Officina Bannella' : "Centra su Mac O' Torso — Tuning & Detailing";
+      bt.style.cssText = `background:${col};color:#fff;font-weight:800;border-color:rgba(255,255,255,.65)`;
+      bt.onclick = () => { const o = get(); if (!o) return; v.x = o.x; v.z = o.z; v.s = 1.1; scelto = { x: o.x, z: o.z, n: o.n }; puntina(); disegna(); };
+      ctrlMap.appendChild(bt);
+    }
+  }
   function puntina() { const b = $('pl-scelta'); b.hidden = !scelto; if (!scelto) return; $('pl-nome').textContent = scelto.n; $('pl-vai').disabled = !!(partita.corso && !partita.corso.esito); $('pl-vai').textContent = partita.corso && !partita.corso.esito ? 'Sfida in corso' : 'Vai qui'; }
   $('pl-vai').onclick = () => { if (g.meta(scelto)) chiudi(); else g.nota('Non ci si arriva con questo mezzo'); };
 
