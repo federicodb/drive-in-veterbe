@@ -243,15 +243,16 @@ export function creaCimini({ city, H, RAPIER, world, fix, mobile }) {
         const [x, yDem, z] = rawPts[i];
         const fc = fuoriCarta(x, z);
         const nr = fc < 15 ? city.nearRoad?.(x, z, r => r.car) : null;
-        const salta = fc < -30 || (fc < 0 && nr && nr.d < 16);
+        // Salta SOLO se c'è già una strada carrabile reale di Viterbo entro 16 m (così niente buchi tra fine strada e bordo carta!)
+        const salta = nr && nr.d < 16;
         if (salta) {
           if (cur.length >= 2) tratti.push(cur);
           cur = [];
         } else {
-          // Blend lineare morbido della quota tra H(x,z) (Viterbo) e yDem (Copernicus) nei primi 90 m fuori dal bordo
-          const k = Math.max(0, Math.min(1, (fc + 25) / 110));
+          // Blend lineare morbido della quota tra H(x,z) (Viterbo) e yDem (Copernicus) nei primi 90 m dal raccordo
+          const k = Math.max(0, Math.min(1, (fc + 90) / 140));
           const yV = H(x, z);
-          const y = Number.isFinite(yV) ? yV * (1 - k) + yDem * k : yDem;
+          const y = (fc < 60 && Number.isFinite(yV)) ? yV * (1 - k) + yDem * k : yDem;
           cur.push([x, y, z, fc]);
         }
       }
