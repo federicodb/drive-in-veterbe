@@ -1,0 +1,360 @@
+// Il Poggino (zona industriale) + Strada Sammartinese + San Martino al Cimino + Strada Cimina (Faggeta) + Soriano nel Cimino.
+// Tracciati reali estratti da OpenStreetMap + quote DEM reali Copernicus (public/data/cimini.json).
+// Include vegetazione foltissima instanziata (faggi, castagni, lecci, sottobosco) e monumenti 3D reali:
+// - Il Poggino: capannoni industriali, insegne e portale blu di svincolo (da foto Mapillary)
+// - San Martino al Cimino: Abbazia Cistercense (2 campanili), Palazzo Doria Pamphilj, Porta Viterbese, case a schiera barocche
+// - Soriano nel Cimino: Castello Orsini, Piazza Vittorio Emanuele II, borgo in peperino
+import * as THREE from 'three';
+
+const hash = (x, z, k = 0) => { const s = Math.sin(x * 12.9898 + z * 78.233 + k * 37.719) * 43758.5453; return s - Math.floor(s); };
+
+function texInsegna(titolo, sub, bg, fg, bordo) {
+  const cv = document.createElement('canvas'); cv.width = 512; cv.height = 192;
+  const g = cv.getContext('2d');
+  g.fillStyle = bg; g.fillRect(0, 0, 512, 192);
+  g.strokeStyle = bordo || fg; g.lineWidth = 10; g.strokeRect(8, 8, 496, 176);
+  g.fillStyle = fg; g.font = 'bold 44px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText(titolo, 256, 74);
+  if (sub) { g.font = '600 24px sans-serif'; g.fillText(sub, 256, 134); }
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+}
+
+function costruisciPoggino(root, H, city, RAPIER, world, fix) {
+  const grp = new THREE.Group(); grp.name = 'zona_poggino';
+  const clsMat = new THREE.MeshStandardMaterial({ color: 0xc2c4c0, roughness: .82 });
+  const tettoMat = new THREE.MeshStandardMaterial({ color: 0x6c7278, roughness: .72, metalness: .25 });
+  const portaMat = new THREE.MeshStandardMaterial({ color: 0x3b424c, roughness: .55, metalness: .4 });
+  const accMat = new THREE.MeshStandardMaterial({ color: 0x7a8088, roughness: .5, metalness: .5 });
+
+  // 1) Portale blu svincolo Il Poggino (da Mapillary poggino_0.jpg: ORTE / MONTEFIASCONE / ZONA INDUSTRIALE POGGINO)
+  const px = -1140, pz = -1590;
+  const nrP = city?.nearRoad?.(px, pz, r => r.car);
+  if (nrP && nrP.d < 45) {
+    const ux = Math.sin(nrP.a), uz = Math.cos(nrP.a), nx = uz, nz = -ux;
+    let mezzo = 7.6;
+    for (let t = 0; t < 8; t++) {
+      const nL = city.nearRoad(nrP.x - nx * mezzo, nrP.z - nz * mezzo, r => r.car);
+      const nR = city.nearRoad(nrP.x + nx * mezzo, nrP.z + nz * mezzo, r => r.car);
+      if ((!nL || nL.d >= nL.r.w * .5 + .7) && (!nR || nR.d >= nR.r.w * .5 + .7)) break;
+      mezzo += 1.0;
+    }
+    const y0 = H(nrP.x, nrP.z);
+    const pg = new THREE.Group(); pg.position.set(nrP.x, y0, nrP.z); pg.rotation.y = nrP.a;
+    for (const sx of [-mezzo, mezzo]) {
+      const pil = new THREE.Mesh(new THREE.BoxGeometry(.32, 6.4, .32), accMat); pil.position.set(sx, 3.0, 0); pg.add(pil);
+    }
+    const tr = new THREE.Mesh(new THREE.BoxGeometry(mezzo * 2 + .4, .32, .30), accMat); tr.position.set(0, 6.0, 0); pg.add(tr);
+    const tL = new THREE.MeshStandardMaterial({ map: texInsegna('ORTE · A1', 'MONTEFIASCONE · SIENA', '#0c4fa3', '#ffffff', '#ffffff'), roughness: .45 });
+    const tR = new THREE.MeshStandardMaterial({ map: texInsegna('IL POGGINO', 'ZONA INDUSTRIALE · VITERBO NORD', '#0c4fa3', '#ffffff', '#f0b820'), roughness: .45 });
+    const b1 = new THREE.Mesh(new THREE.BoxGeometry(3.2, 1.5, .10), [accMat, accMat, accMat, accMat, tL, accMat]); b1.position.set(-2.2, 6.1, .20); pg.add(b1);
+    const b2 = new THREE.Mesh(new THREE.BoxGeometry(3.4, 1.5, .10), [accMat, accMat, accMat, accMat, tR, accMat]); b2.position.set(2.2, 6.1, .20); pg.add(b2);
+    grp.add(pg);
+  }
+
+  // 2) Capannoni industriali & commerciali realistici lungo Il Poggino (prefabbricati cemento + fasce colorate + insegne)
+  const CAPANNONI = [
+    [-1240, -1540, 26, 16, 7.2, 0.35, 'LOGISTICA TUSCIA', 'TRASPORTI & DEPOSITI', '#1a4c8a'],
+    [-1310, -1610, 30, 18, 7.8, 0.35, 'BRICO POGGINO', 'FERRAMENTA · EDILIZIA', '#c82820'],
+    [-1385, -1660, 24, 15, 6.8, 0.35, 'OFFICINE CIMINE', 'CARPENTERIA METALLICA', '#266844'],
+    [-1455, -1720, 28, 17, 7.4, 0.35, 'VITERBO MOTORI', 'CONCESSIONARIA · RICAMBI', '#d48a18'],
+    [-1185, -1680, 24, 16, 7.0, 0.35, 'CERAMICHE TUSCIA', 'SHOWROOM · PAVIMENTI', '#243a5c'],
+    [-1280, -1745, 28, 16, 7.2, 0.35, 'INGROSSO ALIMENTARI', 'PRODOTTI LOCALI', '#8a2430'],
+    [-1375, -1800, 26, 15, 6.8, 0.35, 'ENERGIA SOLARE VT', 'IMPIANTI · FOTOVOLTAICO', '#1d6a54'],
+    [-1490, -1580, 24, 16, 7.0, 0.35, 'ARREDO POGGINO', 'MOBILI & DESIGN', '#5a4638'],
+    [-1560, -1665, 28, 16, 7.4, 0.35, 'AUTOGRU & MEZZI', 'NOLEGGIO INDUSTRIALE', '#c4541c'],
+    [-1610, -1760, 24, 15, 6.8, 0.35, 'CENTRO REVISIONI', 'GOMMISTA · OFFICINA', '#284a7c'],
+  ];
+  for (const [cx, cz, w, d, h, ang, tit, sub, fasciaCol] of CAPANNONI) {
+    if (city?.solidAt?.(cx, cz)) continue;
+    const nr = city?.nearRoad?.(cx, cz, r => r.car);
+    if (nr && nr.d < Math.max(w, d) * .5 + nr.r.w * .5 + 2.5) continue;
+    const y = H(cx, cz);
+    const g = new THREE.Group(); g.position.set(cx, y, cz); g.rotation.y = ang;
+    const body = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), clsMat); body.position.y = h * .5; body.castShadow = body.receiveShadow = true; g.add(body);
+    const fascia = new THREE.Mesh(new THREE.BoxGeometry(w + .16, 1.15, d + .16), new THREE.MeshStandardMaterial({ color: fasciaCol, roughness: .55 })); fascia.position.y = h - .65; g.add(fascia);
+    const tetto = new THREE.Mesh(new THREE.BoxGeometry(w + .3, .35, d + .3), tettoMat); tetto.position.y = h + .15; g.add(tetto);
+    // Portoni sezionali industriali
+    for (const sx of [-w * .24, w * .24]) {
+      const p = new THREE.Mesh(new THREE.BoxGeometry(4.2, 4.0, .14), portaMat); p.position.set(sx, 2.0, d * .5 + .04); g.add(p);
+    }
+    const insM = new THREE.MeshStandardMaterial({ map: texInsegna(tit, sub, '#181c22', '#ffffff', fasciaCol), roughness: .4 });
+    const ins = new THREE.Mesh(new THREE.BoxGeometry(7.2, 2.1, .16), [clsMat, clsMat, clsMat, clsMat, insM, clsMat]);
+    ins.position.set(0, h - 1.2, d * .5 + .14); g.add(ins);
+    grp.add(g);
+    if (world && fix && RAPIER) {
+      const q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), ang);
+      world.createCollider(RAPIER.ColliderDesc.cuboid(w * .5, h * .5, d * .5).setTranslation(cx, y + h * .5, cz).setRotation({ x: q.x, y: q.y, z: q.z, w: q.w }), fix);
+    }
+  }
+  root.add(grp);
+}
+
+// Costruisce i monumenti 3D reali di San Martino al Cimino e Soriano nel Cimino
+function costruisciMonumentiCimini(root) {
+  const pep = new THREE.MeshStandardMaterial({ color: 0x7e786e, roughness: .88 });
+  const pepSc = new THREE.MeshStandardMaterial({ color: 0x5c574f, roughness: .9 });
+  const intCaldo = new THREE.MeshStandardMaterial({ color: 0xd8c49e, roughness: .86 });
+  const coppi = new THREE.MeshStandardMaterial({ color: 0x8e4a32, roughness: .84 });
+  const vetro = new THREE.MeshStandardMaterial({ color: 0x1c2630, roughness: .25, metalness: .3 });
+
+  // 1) ABBAZIA CISTERCENSE DI SAN MARTINO AL CIMINO (facciata gotico-cistercense + rosone + 2 campanili gemelli a torre)
+  {
+    const g = new THREE.Group(); g.position.set(1752.2, 232.2, 5569.6); g.rotation.y = -0.65;
+    const nav = new THREE.Mesh(new THREE.BoxGeometry(22, 16.5, 42), pep); nav.position.y = 8.25; nav.castShadow = nav.receiveShadow = true; g.add(nav);
+    const timp = new THREE.Mesh(new THREE.ConeGeometry(16, 6.5, 4), coppi); timp.rotation.y = Math.PI / 4; timp.scale.set(1.0, 1, 1.9); timp.position.set(0, 19.2, 0); g.add(timp);
+    // I 2 celebri campanili gemelli ai lati della facciata (aggiunti da Donna Olimpia)
+    for (const sx of [-11.5, 11.5]) {
+      const tor = new THREE.Mesh(new THREE.BoxGeometry(5.2, 25.5, 5.2), pepSc); tor.position.set(sx, 12.75, 19.5); tor.castShadow = true; g.add(tor);
+      const cus = new THREE.Mesh(new THREE.ConeGeometry(3.8, 4.2, 4), coppi); cus.rotation.y = Math.PI / 4; cus.position.set(sx, 27.6, 19.5); g.add(cus);
+    }
+    const ros = new THREE.Mesh(new THREE.CylinderGeometry(2.8, 2.8, .4, 18), vetro); ros.rotation.x = Math.PI / 2; ros.position.set(0, 11.5, 21.1); g.add(ros);
+    const port = new THREE.Mesh(new THREE.BoxGeometry(3.8, 5.6, .5), pepSc); port.position.set(0, 2.8, 21.05); g.add(port);
+    root.add(g);
+  }
+
+  // 2) PALAZZO DORIA PAMPHILJ (San Martino al Cimino — residenza principesca seicentesca accanto all'Abbazia)
+  {
+    const g = new THREE.Group(); g.position.set(1721.0, 226.4, 5519.5); g.rotation.y = -0.65;
+    const pal = new THREE.Mesh(new THREE.BoxGeometry(36, 17.5, 24), intCaldo); pal.position.y = 8.75; pal.castShadow = pal.receiveShadow = true; g.add(pal);
+    const zoc = new THREE.Mesh(new THREE.BoxGeometry(36.3, 4.2, 24.3), pep); zoc.position.y = 2.1; g.add(zoc);
+    for (const fy of [6.5, 11.5, 17.2]) {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(36.5, .45, 24.5), pepSc); m.position.y = fy; g.add(m);
+    }
+    const tet = new THREE.Mesh(new THREE.BoxGeometry(37.2, 1.4, 25.2), coppi); tet.position.y = 18.2; g.add(tet);
+    root.add(g);
+  }
+
+  // 3) CASTELLO ORSINI DI SORIANO NEL CIMINO (maestosa rocca medievale/rinascimentale in peperino scuro sul colle)
+  {
+    const g = new THREE.Group(); g.position.set(10458, 152.0, -172); g.rotation.y = 0.4;
+    const cinta = new THREE.Mesh(new THREE.BoxGeometry(44, 15, 36), pepSc); cinta.position.y = 7.5; cinta.castShadow = cinta.receiveShadow = true; g.add(cinta);
+    const mastio = new THREE.Mesh(new THREE.BoxGeometry(16, 30, 14), pep); mastio.position.set(-4, 15, -2); mastio.castShadow = true; g.add(mastio);
+    for (const [tx, tz] of [[-21, -17], [21, -17], [-21, 17], [21, 17]]) {
+      const b = new THREE.Mesh(new THREE.CylinderGeometry(3.8, 4.4, 18, 10), pepSc); b.position.set(tx, 9, tz); b.castShadow = true; g.add(b);
+    }
+    root.add(g);
+  }
+
+  // 4) Archi trionfali di arrivo per le 2 Cronoscalate (San Martino + Soriano)
+  const bandMat = new THREE.MeshStandardMaterial({ color: 0xf0561d, emissive: 0xf0561d, emissiveIntensity: .35, roughness: .4 });
+  for (const [ax, ay, az, tit, ang] of [
+    [1709.1, 222.9, 5496.1, 'ARRIVO · SAN MARTINO AL CIMINO', 0.55],
+    [10406.1, 115.9, -140.0, 'ARRIVO · SORIANO NEL CIMINO', 1.15],
+  ]) {
+    const ag = new THREE.Group(); ag.position.set(ax, ay, az); ag.rotation.y = ang;
+    for (const sx of [-5.2, 5.2]) {
+      const p = new THREE.Mesh(new THREE.BoxGeometry(.45, 5.8, .45), bandMat); p.position.set(sx, 2.9, 0); ag.add(p);
+    }
+    const insM = new THREE.MeshStandardMaterial({ map: texInsegna(tit, 'CRONOSCALATA SPECIALE', '#14171d', '#ffffff', '#f0561d'), emissive: 0xffffff, emissiveMap: texInsegna(tit, 'CRONOSCALATA SPECIALE', '#14171d', '#ffffff', '#f0561d'), emissiveIntensity: .35 });
+    const tr = new THREE.Mesh(new THREE.BoxGeometry(10.8, 1.35, .28), [bandMat, bandMat, bandMat, bandMat, insM, insM]);
+    tr.position.set(0, 5.6, 0); ag.add(tr);
+    root.add(ag);
+  }
+}
+
+/**
+ * Inizializza Il Poggino (subito) e carica in sottofondo public/data/cimini.json per:
+ * - Strada Sammartinese + San Martino al Cimino (7.33 km)
+ * - Strada Cimina (Faggeta) + Soriano nel Cimino (13.51 km)
+ * - Vegetazione foltissima instanziata (faggi, castagni, lecci, sottobosco)
+ * - Collider Rapier reali + estensione di city.quota fuori dal foglio base.
+ */
+export function creaCimini({ city, H, RAPIER, world, fix, mobile }) {
+  const root = new THREE.Group(); root.name = 'monti_cimini';
+  costruisciPoggino(root, H, city, RAPIER, world, fix);
+  costruisciMonumentiCimini(root);
+
+  // Griglia spaziale leggera per city.quota fuori dal foglio di Viterbo
+  const segs = []; // { ax, ay, az, bx, by, bz }
+  const quotaCimini = (x, z) => {
+    if (!segs.length) return null;
+    if (x < 1450 && z < 1500) return null; // dentro Viterbo città usa la quota standard
+    let bd = 48 * 48, by = null;
+    for (let i = 0; i < segs.length; i++) {
+      const s = segs[i];
+      if (Math.abs(x - s.mx) > 95 || Math.abs(z - s.mz) > 95) continue;
+      const dx = s.bx - s.ax, dz = s.bz - s.az, l2 = dx * dx + dz * dz || 1;
+      const t = Math.max(0, Math.min(1, ((x - s.ax) * dx + (z - s.az) * dz) / l2));
+      const px = s.ax + dx * t, pz = s.az + dz * t;
+      const d2 = (x - px) * (x - px) + (z - pz) * (z - pz);
+      if (d2 < bd) { bd = d2; by = s.ay + (s.by - s.ay) * t; }
+    }
+    return by;
+  };
+  city.quotaCimini = quotaCimini;
+  city.ciminiPronto = fetch(import.meta.env.BASE_URL + 'data/cimini.json').then(r => r.ok ? r.json() : null).then(dati => {
+    if (!dati) return null;
+    city.ciminiDati = dati;
+
+    // 1) Costruisce nastri stradali 3D + scarpata boschiva + collider Rapier per i due percorsi reali + strade principali
+    const posA = [], idxA = [], posS = [], idxS = [];
+    const posG = [], idxG = []; // guardrail
+    const W_ROAD = 4.3, W_SCARP = 28.0;
+
+    const aggiungiNastro = (pts, conScarpata = true) => {
+      if (!pts || pts.length < 2) return;
+      for (let i = 0; i < pts.length - 1; i++) {
+        const [ax, ay, az] = pts[i], [bx, by, bz] = pts[i + 1];
+        // Salta la parte già coperta dal foglio base di Viterbo (tranne 40 m di raccordo morbido)
+        if (ax < 1540 && az < 1200 && bx < 1540 && bz < 1200) continue;
+        const dx = bx - ax, dz = bz - az, L = Math.hypot(dx, dz);
+        if (L < 0.8) continue;
+        const nx = -dz / L, nz = dx / L;
+        segs.push({ ax, ay, az, bx, by, bz, mx: (ax + bx) * .5, mz: (az + bz) * .5 });
+
+        const k0 = posA.length / 3;
+        posA.push(
+          ax - nx * W_ROAD, ay + .06, az - nz * W_ROAD,
+          ax + nx * W_ROAD, ay + .06, az + nz * W_ROAD,
+          bx + nx * W_ROAD, by + .06, bz + nz * W_ROAD,
+          bx - nx * W_ROAD, by + .06, bz - nz * W_ROAD
+        );
+        idxA.push(k0, k0 + 1, k0 + 2, k0, k0 + 2, k0 + 3);
+
+        if (conScarpata) {
+          for (const sg of [-1, 1]) {
+            const ks = posS.length / 3;
+            posS.push(
+              ax + nx * sg * W_ROAD, ay, az + nz * sg * W_ROAD,
+              ax + nx * sg * W_SCARP, ay - 3.2, az + nz * sg * W_SCARP,
+              bx + nx * sg * W_SCARP, by - 3.2, bz + nz * sg * W_SCARP,
+              bx + nx * sg * W_ROAD, by, bz + nz * sg * W_ROAD
+            );
+            if (sg > 0) idxS.push(ks, ks + 1, ks + 2, ks, ks + 2, ks + 3);
+            else idxS.push(ks, ks + 2, ks + 1, ks, ks + 3, ks + 2);
+          }
+          // Guardrail metallici lungo i tratti ripidi/tornanti della Cimina
+          if (Math.abs(by - ay) / L > 0.035) {
+            for (const sg of [-1, 1]) {
+              const kg = posG.length / 3;
+              const off = W_ROAD + .35;
+              posG.push(
+                ax + nx * sg * off, ay + .45, az + nz * sg * off,
+                ax + nx * sg * off, ay + .82, az + nz * sg * off,
+                bx + nx * sg * off, by + .82, bz + nz * sg * off,
+                bx + nx * sg * off, by + .45, bz + nz * sg * off
+              );
+              idxG.push(kg, kg + 1, kg + 2, kg, kg + 2, kg + 3);
+            }
+          }
+        }
+      }
+    };
+
+    aggiungiNastro(dati.gare?.sanmartino, true);
+    aggiungiNastro(dati.gare?.soriano, true);
+    // Aggiungi anche le strade principali dei due borghi
+    for (const st of dati.strade || []) {
+      if (st.h === 'residential' || st.h === 'tertiary' || st.h === 'secondary') aggiungiNastro(st.p, false);
+    }
+
+    if (posA.length) {
+      const geoA = new THREE.BufferGeometry();
+      geoA.setAttribute('position', new THREE.Float32BufferAttribute(posA, 3));
+      geoA.setIndex(idxA); geoA.computeVertexNormals();
+      const matA = new THREE.MeshStandardMaterial({ color: 0x2c2f34, roughness: .88, side: THREE.DoubleSide });
+      const meshA = new THREE.Mesh(geoA, matA); meshA.receiveShadow = true; root.add(meshA);
+      // Collider Rapier trimesh su tutto il nastro d'asfalto Cimini!
+      if (world && fix && RAPIER) {
+        world.createCollider(RAPIER.ColliderDesc.trimesh(new Float32Array(posA), new Uint32Array(idxA)).setFriction(.85), fix);
+      }
+    }
+    if (posS.length) {
+      const geoS = new THREE.BufferGeometry();
+      geoS.setAttribute('position', new THREE.Float32BufferAttribute(posS, 3));
+      geoS.setIndex(idxS); geoS.computeVertexNormals();
+      const matS = new THREE.MeshStandardMaterial({ color: 0x2a3b22, roughness: .96, side: THREE.DoubleSide });
+      const meshS = new THREE.Mesh(geoS, matS); meshS.receiveShadow = true; root.add(meshS);
+      if (world && fix && RAPIER) {
+        world.createCollider(RAPIER.ColliderDesc.trimesh(new Float32Array(posS), new Uint32Array(idxS)).setFriction(.9), fix);
+      }
+    }
+    if (posG.length) {
+      const geoG = new THREE.BufferGeometry();
+      geoG.setAttribute('position', new THREE.Float32BufferAttribute(posG, 3));
+      geoG.setIndex(idxG); geoG.computeVertexNormals();
+      root.add(new THREE.Mesh(geoG, new THREE.MeshStandardMaterial({ color: 0x9aa2a8, roughness: .45, metalness: .65, side: THREE.DoubleSide })));
+    }
+
+    // 2) Edifici reali di San Martino al Cimino (329) e Soriano nel Cimino (514) — instanziati (2 draw call!)
+    const eds = dati.edifici || [];
+    if (eds.length) {
+      const boxG = new THREE.BoxGeometry(1, 1, 1);
+      const tetG = new THREE.ConeGeometry(.75, 1, 4); tetG.rotateY(Math.PI / 4);
+      const imCorpi = new THREE.InstancedMesh(boxG, new THREE.MeshStandardMaterial({ roughness: .88 }), eds.length);
+      const imTetti = new THREE.InstancedMesh(tetG, new THREE.MeshStandardMaterial({ color: 0x8b4a34, roughness: .85 }), eds.length);
+      const O = new THREE.Object3D(), col = new THREE.Color();
+      const PAL_SM = [0xdcc8a4, 0xd4b68c, 0xc9b492, 0xe0d2b8, 0xb89c78];
+      const PAL_SO = [0x8c8478, 0x9e9486, 0xc8b290, 0x7a746b, 0xb89e7c];
+      eds.forEach((e, i) => {
+        O.position.set(e.x, e.y + e.h * .5 - .8, e.z);
+        O.rotation.set(0, hash(e.x, e.z, 1) * .5, 0);
+        O.scale.set(e.w, e.h + 1.6, e.d); O.updateMatrix();
+        imCorpi.setMatrixAt(i, O.matrix);
+        const pal = e.b === 'sm' ? PAL_SM : PAL_SO;
+        col.setHex(pal[Math.floor(hash(e.x, e.z, 2) * pal.length)]).multiplyScalar(.9 + hash(e.x, e.z, 3) * .2);
+        imCorpi.setColorAt(i, col);
+        O.position.set(e.x, e.y + e.h + 1.1, e.z);
+        O.scale.set(e.w * 1.04, 2.3, e.d * 1.04); O.updateMatrix();
+        imTetti.setMatrixAt(i, O.matrix);
+      });
+      imCorpi.instanceMatrix.needsUpdate = true; imCorpi.instanceColor.needsUpdate = true;
+      imTetti.instanceMatrix.needsUpdate = true;
+      imCorpi.castShadow = imCorpi.receiveShadow = true;
+      root.add(imCorpi, imTetti);
+    }
+
+    // 3) VEGETAZIONE FOLTISSIMA DEI MONTI CIMINI (Faggeta UNESCO, castagneti, lecceti, sottobosco — 2 draw call!)
+    const alberi = [];
+    const maxAlb = mobile ? 1400 : 3200;
+    const tracciaBosco = [...(dati.gare?.sanmartino || []), ...(dati.gare?.soriano || [])];
+    for (let i = 0; i < tracciaBosco.length - 1 && alberi.length < maxAlb; i++) {
+      const [ax, ay, az] = tracciaBosco[i], [bx, by, bz] = tracciaBosco[i + 1];
+      if (ax < 1550 && az < 1220) continue;
+      const dx = bx - ax, dz = bz - az, L = Math.hypot(dx, dz);
+      if (L < 4) continue;
+      const nx = -dz / L, nz = dx / L;
+      // Densità altissima nei boschi di castagni/faggi (ogni ~6-8 m su entrambi i lati, su 2 fasce di profondità!)
+      const nPassi = Math.max(1, Math.round(L / (mobile ? 12 : 7)));
+      for (let k = 0; k < nPassi && alberi.length < maxAlb; k++) {
+        const f = (k + hash(ax + k, az, 4)) / nPassi;
+        const px = ax + dx * f, py = ay + (by - ay) * f, pz = az + dz * f;
+        for (const sg of [-1, 1]) {
+          for (const fascia of [0, 1]) {
+            if (alberi.length >= maxAlb) break;
+            const dist = fascia === 0 ? (6.4 + hash(px, pz, 7 + sg) * 7.5) : (14.5 + hash(px, pz, 11 + sg) * 18.0);
+            const tx = px + nx * sg * dist, tz = pz + nz * sg * dist;
+            // Quota che scende leggermente lungo la scarpata
+            const ty = py - Math.max(0, (dist - 5) * .09);
+            const sc = 1.15 + hash(tx, tz, 15) * 1.15; // faggi/castagni alti 9..20 m!
+            alberi.push([tx, ty, tz, sc]);
+          }
+        }
+      }
+    }
+    if (alberi.length) {
+      const trG = new THREE.CylinderGeometry(.24, .38, 6.2, 6); trG.translate(0, 3.1, 0);
+      const chG = new THREE.DodecahedronGeometry(3.4, 1); chG.translate(0, 7.2, 0);
+      const imTr = new THREE.InstancedMesh(trG, new THREE.MeshStandardMaterial({ color: 0x4b4238, roughness: .95 }), alberi.length);
+      const imCh = new THREE.InstancedMesh(chG, new THREE.MeshStandardMaterial({ roughness: .90 }), alberi.length);
+      const O = new THREE.Object3D(), col = new THREE.Color();
+      const VERDI = [0x26441e, 0x305224, 0x3c5e28, 0x223b1c, 0x4c682c, 0x2e4a28];
+      alberi.forEach(([x, y, z, s], i) => {
+        O.position.set(x, y - .5, z);
+        O.rotation.set(0, hash(x, z, 19) * 6.283, 0);
+        O.scale.set(s * .85, s * 1.15, s * .85); O.updateMatrix();
+        imTr.setMatrixAt(i, O.matrix);
+        O.scale.set(s * (1.0 + hash(x, z, 21) * .35), s * (.95 + hash(x, z, 22) * .4), s * (1.0 + hash(x, z, 23) * .35)); O.updateMatrix();
+        imCh.setMatrixAt(i, O.matrix);
+        col.setHex(VERDI[Math.floor(hash(x, z, 25) * VERDI.length)]).multiplyScalar(.82 + hash(x, z, 26) * .34);
+        imCh.setColorAt(i, col);
+      });
+      imTr.instanceMatrix.needsUpdate = true; imCh.instanceMatrix.needsUpdate = true; imCh.instanceColor.needsUpdate = true;
+      imCh.castShadow = false; imCh.receiveShadow = true;
+      root.add(imTr, imCh);
+    }
+    return dati;
+  }).catch(() => null);
+
+  return { root, quotaCimini };
+}

@@ -29,6 +29,7 @@ const TIPI = {
   pulita: { nome: 'Patente alla mano', peso: 1.1, per: m => classeDi(m) === 'auto' || /vespa|scooter|naked/.test(m) },
   traversata: { nome: 'Traversata', peso: 1.1, per: m => m !== 'gatto' && m !== 'piedi' },
   frazioni: { nome: 'Frazioni', peso: .65, per: m => m !== 'gatto' && m !== 'piedi' },
+  speciale: { nome: 'Gara speciale', peso: 0, per: () => false },
   tesoro: { nome: 'Acqua e fuoco', peso: 1, per: m => /piedi|gatto|bike|bmx/.test(m) },
   sorvolo: { nome: 'Sorvolo', peso: 1, per: m => m === 'quadri' },
   taxi: { nome: 'Tassista', peso: 2.4, per: m => TAXI.has(m) },
@@ -147,8 +148,47 @@ export function creaSfide({ city, nav, H, luoghi, visto, memoria, caso = Math.ra
     proponi, misura, TIPI, kit: { aggancio, attorno, misura, tempi, mescola, vicini, inOrdine, porte, dist, int, pesca, dalle },
     /** Da 8 a 12 proposte per volta, ognuna con un mezzo diverso e a sorte: due su tre con quelli che si hanno, le altre in prestito; pronta(s) a ogni sfida trovata, così la schermata si riempie subito. Le proposte viste non tornano più. */
     async tutte(pos, ho, pronta = () => {}, viva = () => true) {   // sotto le 8 completa memoria.d.proposte: chi c'è già resta
-      const d = memoria.d, fatti = new Set(d.proposte.map(s => s.mezzo)), out = [], evita = [], resto = [...CLASSI.moto, ...CLASSI.bici, ...CLASSI.auto, 'quadri'].filter(m => !ho.includes(m) && !MEZZI[m].servizio), mescola = l => l.map(m => [R(), m]).sort((a, b) => a[0] - b[0]).map(q => q[1]);
-      if (d.proposte.length > 12) d.proposte = d.proposte.slice(0, 12);   // partite salvate quando erano una per mezzo
+      const d = memoria.d;
+      // Garantisce sempre le 2 Gare a Tempo Speciali dei Monti Cimini (Viterbo–San Martino al Cimino e Viterbo–Soriano nel Cimino)
+      const datiCim = city.ciminiDati || await city.ciminiPronto;
+      if (datiCim?.gare) {
+        const campiona = (arr, n, nomeFine) => {
+          if (!arr?.length) return [];
+          const out = [];
+          for (let i = 1; i <= n; i++) {
+            const p = arr[Math.min(arr.length - 1, Math.round((arr.length - 1) * i / n))];
+            out.push({ x: p[0], z: p[2], n: i === n ? nomeFine : `Tappa ${i}/${n} · Strada Cimina` });
+          }
+          return out;
+        };
+        const SPECIALI = [
+          {
+            id: 'crono_sanmartino', tipo: 'speciale', mezzo: 'giulia', classe: 'auto', mod: 'mattina',
+            titolo: 'Cronoscalata Speciale: Viterbo → San Martino al Cimino',
+            testo: 'Salita cronometrata di 7,3 km tra i boschi di castagni e faggi fino a Porta Viterbese, Palazzo Doria Pamphilj e l’Abbazia Cistercense. «Chi va piano va sano», ma qui conta il cronometro!',
+            parte: { x: 1562.3, z: 1230.1, n: 'Viterbo · Strada Cimina' },
+            tappe: campiona(datiCim.gare.sanmartino, 6, 'San Martino al Cimino · Abbazia & Palazzo Doria Pamphilj'),
+            L: 7330, su: 145, giu: 38, nuove: 100, luoghi: ['Strada Cimina', 'San Martino al Cimino'],
+            tempi: { oro: 265, argento: 325, bronzo: 410 }, vincoli: null, salti: 0, nascosta: false, voto: 10
+          },
+          {
+            id: 'crono_soriano', tipo: 'speciale', mezzo: 'saetta', classe: 'auto', mod: 'pomeriggio',
+            titolo: 'Cronoscalata Speciale: Viterbo → Soriano nel Cimino',
+            testo: 'La gara regina dei Monti Cimini: 13,5 km di tornanti nella Faggeta vetusta lungo tutta la Strada Cimina fino a Piazza Vittorio Emanuele II sotto il Castello Orsini.',
+            parte: { x: 1562.3, z: 1230.1, n: 'Viterbo · Strada Cimina' },
+            tappe: campiona(datiCim.gare.soriano, 10, 'Soriano nel Cimino · Castello Orsini'),
+            L: 13510, su: 360, giu: 360, nuove: 100, luoghi: ['Strada Cimina', 'Faggeta', 'Soriano nel Cimino'],
+            tempi: { oro: 460, argento: 560, bronzo: 700 }, vincoli: null, salti: 0, nascosta: false, voto: 10
+          }
+        ];
+        for (const sp of SPECIALI) {
+          if (sp.tappe.length && !d.proposte.some(q => q.id === sp.id)) {
+            d.proposte.unshift(sp); pronta(sp);
+          }
+        }
+      }
+      const fatti = new Set(d.proposte.map(s => s.mezzo)), out = [], evita = [], resto = [...CLASSI.moto, ...CLASSI.bici, ...CLASSI.auto, 'quadri'].filter(m => !ho.includes(m) && !MEZZI[m].servizio), mescola = l => l.map(m => [R(), m]).sort((a, b) => a[0] - b[0]).map(q => q[1]);
+      if (d.proposte.length > 14) d.proposte = d.proposte.slice(0, 14);   // partite salvate quando erano una per mezzo
       const quante = d.proposte.length < 8 ? int(8, 12) : 0, miei = mescola(['piedi', 'gatto', ...ho]), altri = mescola(resto), giro = []; while (miei.length || altri.length) giro.push(...miei.splice(0, 2), ...altri.splice(0, 1));
       for (const m of giro) { if (d.proposte.length >= quante || !viva()) break; if (fatti.has(m)) continue; let s = null; for (let k = 0; k < 3 && !s; k++) { s = proponi(m, pos, k ? [] : evita.slice(-3)); await new Promise(r => setTimeout(r, 20)); } if (!s) continue; s.prestito = s.classe !== 'piedi' && s.classe !== 'gatto' && !ho.includes(s.mezzo); out.push(s); evita.push(s.tipo); d.viste.push(s.id); d.proposte.push(s); pronta(s); }
       memoria.tocca(); return out;
