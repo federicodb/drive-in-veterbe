@@ -202,15 +202,17 @@ export function creaCimini({ city, H, RAPIER, world, fix, mobile }) {
   // Confine reale della carta di Viterbo: mai sovrapporre strade, guardrail o alberi sopra la città già rilevata!
   const area = city.carta?.area || [-1750, -1950, 1750, 1850];
   const inCarta = (x, z, pad = 0) => x >= area[0] - pad && x <= area[2] + pad && z >= area[1] - pad && z <= area[3] + pad;
+  // Distanza firmata fuori dal rettangolo carta (>0 fuori, <=0 dentro)
+  const fuoriCarta = (x, z) => Math.max(area[0] - x, x - area[2], area[1] - z, z - area[3]);
 
-  // Griglia spaziale leggera per city.quota fuori dal foglio di Viterbo
-  const segs = []; // { ax, ay, az, bx, by, bz }
+  // Griglia spaziale leggera per city.quota fuori dal foglio di Viterbo (copertura 95 m attorno ai tracciati)
+  const segs = []; // { ax, ay, az, bx, by, bz, mx, mz }
   const quotaCimini = (x, z) => {
-    if (!segs.length || inCarta(x, z, -10)) return null;
-    let bd = 48 * 48, by = null;
+    if (!segs.length || fuoriCarta(x, z) < -8) return null;
+    let bd = 95 * 95, by = null;
     for (let i = 0; i < segs.length; i++) {
       const s = segs[i];
-      if (Math.abs(x - s.mx) > 95 || Math.abs(z - s.mz) > 95) continue;
+      if (Math.abs(x - s.mx) > 110 || Math.abs(z - s.mz) > 110) continue;
       const dx = s.bx - s.ax, dz = s.bz - s.az, l2 = dx * dx + dz * dz || 1;
       const t = Math.max(0, Math.min(1, ((x - s.ax) * dx + (z - s.az) * dz) / l2));
       const px = s.ax + dx * t, pz = s.az + dz * t;
@@ -224,90 +226,175 @@ export function creaCimini({ city, H, RAPIER, world, fix, mobile }) {
     if (!dati) return null;
     city.ciminiDati = dati;
 
-    // 1) Nastri stradali 3D texturizzati + scarpate boschive + guardrail con paletti SOLO FUORI dalla carta di Viterbo
-    const posA = [], uvA = [], idxA = [], posS = [], uvS = [], idxS = [];
-    const posG = [], idxG = []; // guardrail con paletti
-    const W_ROAD = 4.1, W_SCARP = 26.0;
+    // 1) Strisce continue (vertici condivisi tra segmenti adiacenti -> ZERO fessure in curva!)
+    // Ogni sezione trasversale è continua: asfalto (-4.3..+4.3) + banchina (-10..+10) + scarpata (-55..+55)
+    const posA = [], uvA = [], idxA = [];
+    const posS = [], uvS = [], idxS = [];
+    const posG = [], idxG = [];
+    const colP = [], colI = []; // collider unico continuo (asfalto + banchine + scarpate 110 m + muretti bordo)
+    const W_ROAD = 4.3, W_BANC = 10.5, W_SCARP = 55.0;
 
-    const aggiungiNastro = (pts, conScarpata = true) => {
-      if (!pts || pts.length < 2) return;
-      let distAcc = 0;
-      for (let i = 0; i < pts.length - 1; i++) {
-        const [ax, ay0, az] = pts[i], [bx, by0, bz] = pts[i + 1];
-        const mx = (ax + bx) * .5, mz = (az + bz) * .5;
-        // Mai disegnare sopra le strade già rilevate di Viterbo!
-        if (inCarta(ax, az, -15) && inCarta(bx, bz, -15)) continue;
-        const nrM = city.nearRoad?.(mx, mz, r => r.car);
-        if (nrM && nrM.d < 20) continue;
-        const dx = bx - ax, dz = bz - az, L = Math.hypot(dx, dz);
-        if (L < 0.8) continue;
-        // Raccordo morbido sulla quota reale H() nei punti a cavallo del bordo carta
-        const ay = inCarta(ax, az, 15) ? H(ax, az) : ay0;
-        const by = inCarta(bx, bz, 15) ? H(bx, bz) : by0;
-        const nx = -dz / L, nz = dx / L;
-        segs.push({ ax, ay, az, bx, by, bz, mx, mz });
+    const aggiungiStriscia = (rawPts, conScarpata = true) => {
+      if (!rawPts || rawPts.length < 2) return;
+      // Spezza la polilinea in sotto-tratti solo dove è effettivamente fuori (o sul raccordo di 35 m del bordo carta)
+      const tratti = [];
+      let cur = [];
+      for (let i = 0; i < rawPts.length; i++) {
+        const [x, yDem, z] = rawPts[i];
+        const fc = fuoriCarta(x, z);
+        const nr = fc < 15 ? city.nearRoad?.(x, z, r => r.car) : null;
+        const salta = fc < -30 || (fc < 0 && nr && nr.d < 16);
+        if (salta) {
+          if (cur.length >= 2) tratti.push(cur);
+          cur = [];
+        } else {
+          // Blend lineare morbido della quota tra H(x,z) (Viterbo) e yDem (Copernicus) nei primi 90 m fuori dal bordo
+          const k = Math.max(0, Math.min(1, (fc + 25) / 110));
+          const yV = H(x, z);
+          const y = Number.isFinite(yV) ? yV * (1 - k) + yDem * k : yDem;
+          cur.push([x, y, z, fc]);
+        }
+      }
+      if (cur.length >= 2) tratti.push(cur);
 
-        const v0 = distAcc / 12, v1 = (distAcc + L) / 12;
-        distAcc += L;
+      for (const pts of tratti) {
+        const n = pts.length;
+        // Calcola normali bisettrici continue ad ogni nodo (niente buchi in curva!)
+        const norms = new Array(n);
+        const dists = new Float32Array(n);
+        for (let i = 0; i < n; i++) {
+          if (i > 0) dists[i] = dists[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][2] - pts[i - 1][2]);
+          let nx = 0, nz = 0;
+          if (i > 0) {
+            const dx = pts[i][0] - pts[i - 1][0], dz = pts[i][2] - pts[i - 1][2], L = Math.hypot(dx, dz) || 1;
+            nx += -dz / L; nz += dx / L;
+          }
+          if (i < n - 1) {
+            const dx = pts[i + 1][0] - pts[i][0], dz = pts[i + 1][2] - pts[i][2], L = Math.hypot(dx, dz) || 1;
+            nx += -dz / L; nz += dx / L;
+          }
+          const nl = Math.hypot(nx, nz) || 1;
+          norms[i] = [nx / nl, nz / nl];
+        }
 
-        const k0 = posA.length / 3;
-        posA.push(
-          ax - nx * W_ROAD, ay + .03, az - nz * W_ROAD,
-          ax + nx * W_ROAD, ay + .03, az + nz * W_ROAD,
-          bx + nx * W_ROAD, by + .03, bz + nz * W_ROAD,
-          bx - nx * W_ROAD, by + .03, bz - nz * W_ROAD
-        );
-        uvA.push(0, v0, 1, v0, 1, v1, 0, v1);
-        idxA.push(k0, k0 + 1, k0 + 2, k0, k0 + 2, k0 + 3);
+        // Registra segmenti per quotaCimini
+        for (let i = 0; i < n - 1; i++) {
+          const [ax, ay, az] = pts[i], [bx, by, bz] = pts[i + 1];
+          segs.push({ ax, ay, az, bx, by, bz, mx: (ax + bx) * .5, mz: (az + bz) * .5 });
+        }
 
+        // Asfalto continuo (2 vertici per nodo)
+        const baseA = posA.length / 3;
+        for (let i = 0; i < n; i++) {
+          const [x, y, z] = pts[i], [nx, nz] = norms[i], v = dists[i] / 12;
+          posA.push(x - nx * W_ROAD, y + .03, z - nz * W_ROAD);
+          posA.push(x + nx * W_ROAD, y + .03, z + nz * W_ROAD);
+          uvA.push(0, v, 1, v);
+        }
+        for (let i = 0; i < n - 1; i++) {
+          const a = baseA + i * 2, b = a + 2;
+          idxA.push(a, a + 1, b + 1, a, b + 1, b);
+        }
+
+        // Banchine + scarpate continue da 110 m (saldate al bordo asfalto: 0 buchi!)
         if (conScarpata) {
           for (const sg of [-1, 1]) {
-            const ks = posS.length / 3;
-            posS.push(
-              ax + nx * sg * W_ROAD, ay - .02, az + nz * sg * W_ROAD,
-              ax + nx * sg * W_SCARP, ay - 3.0, az + nz * sg * W_SCARP,
-              bx + nx * sg * W_SCARP, by - 3.0, bz + nz * sg * W_SCARP,
-              bx + nx * sg * W_ROAD, by - .02, bz + nz * sg * W_ROAD
-            );
-            uvS.push(0, v0, 3, v0, 3, v1, 0, v1);
-            if (sg > 0) idxS.push(ks, ks + 1, ks + 2, ks, ks + 2, ks + 3);
-            else idxS.push(ks, ks + 2, ks + 1, ks, ks + 3, ks + 2);
+            const baseS = posS.length / 3;
+            for (let i = 0; i < n; i++) {
+              const [x, y, z] = pts[i], [nx, nz] = norms[i], v = dists[i] / 14;
+              // 3 vertici per lato: bordo asfalto -> banchina praticabile (10.5m) -> scarpata bosco (55m)
+              posS.push(
+                x + nx * sg * W_ROAD, y + .01, z + nz * sg * W_ROAD,
+                x + nx * sg * W_BANC, y - .28, z + nz * sg * W_BANC,
+                x + nx * sg * W_SCARP, y - 5.5, z + nz * sg * W_SCARP
+              );
+              uvS.push(0, v, 1.2, v, 5.5, v);
+            }
+            for (let i = 0; i < n - 1; i++) {
+              const a = baseS + i * 3, b = a + 3;
+              if (sg > 0) {
+                idxS.push(a, a + 1, b + 1, a, b + 1, b);
+                idxS.push(a + 1, a + 2, b + 2, a + 1, b + 2, b + 1);
+              } else {
+                idxS.push(a, b + 1, a + 1, a, b, b + 1);
+                idxS.push(a + 1, b + 2, a + 2, a + 1, b + 1, b + 2);
+              }
+            }
           }
-          // Guardrail metallici con paletti solo sui tratti ripidi fuori città (mai sul bordo di raccordo)
-          if (!inCarta(mx, mz, 35) && Math.abs(by - ay) / L > 0.042) {
+
+          // Collider continuo stradale + banchine + scarpata + barriera morbida esterna a ±16m (impedisce di cadere nel vuoto!)
+          const baseC = colP.length / 3;
+          for (let i = 0; i < n; i++) {
+            const [x, y, z] = pts[i], [nx, nz] = norms[i];
+            colP.push(
+              x - nx * 18, y + 3.2, z - nz * 18,  // muro morbido contenimento sx
+              x - nx * W_BANC, y - .25, z - nz * W_BANC,
+              x - nx * W_ROAD, y + .03, z - nz * W_ROAD,
+              x + nx * W_ROAD, y + .03, z + nz * W_ROAD,
+              x + nx * W_BANC, y - .25, z + nz * W_BANC,
+              x + nx * 18, y + 3.2, z + nz * 18   // muro morbido contenimento dx
+            );
+          }
+          for (let i = 0; i < n - 1; i++) {
+            const a = baseC + i * 6, b = a + 6;
+            for (let k = 0; k < 5; k++) {
+              colI.push(a + k, a + k + 1, b + k + 1, a + k, b + k + 1, b + k);
+            }
+          }
+
+          // Guardrail metallici visivi con paletti solo fuori città (fc > 45 m) e sui tratti ripidi
+          for (let i = 0; i < n - 1; i++) {
+            const [ax, ay, az, afc] = pts[i], [bx, by, bz] = pts[i + 1];
+            const dx = bx - ax, dz = bz - az, L = Math.hypot(dx, dz);
+            if (L < 1 || afc < 45 || Math.abs(by - ay) / L <= 0.042) continue;
+            const [anx, anz] = norms[i], [bnx, bnz] = norms[i + 1];
+            const off = W_ROAD + .65;
             for (const sg of [-1, 1]) {
               const kg = posG.length / 3;
-              const off = W_ROAD + .60;
               posG.push(
-                ax + nx * sg * off, ay + .48, az + nz * sg * off,
-                ax + nx * sg * off, ay + .76, az + nz * sg * off,
-                bx + nx * sg * off, by + .76, bz + nz * sg * off,
-                bx + nx * sg * off, by + .48, bz + nz * sg * off
+                ax + anx * sg * off, ay + .48, az + anz * sg * off,
+                ax + anx * sg * off, ay + .76, az + anz * sg * off,
+                bx + bnx * sg * off, by + .76, bz + bnz * sg * off,
+                bx + bnx * sg * off, by + .48, bz + bnz * sg * off
               );
               idxG.push(kg, kg + 1, kg + 2, kg, kg + 2, kg + 3);
-              // Paletti verticali di sostegno ogni ~4 m
               const np = Math.max(1, Math.round(L / 4));
               for (let p = 0; p < np; p++) {
-                const f = p / np, px = ax + dx * f + nx * sg * off, py = ay + (by - ay) * f, pz = az + dz * f + nz * sg * off;
+                const f = p / np, px = ax + dx * f + (anx + (bnx - anx) * f) * sg * off;
+                const py = ay + (by - ay) * f, pz = az + dz * f + (anz + (bnz - anz) * f) * sg * off;
                 const kp = posG.length / 3;
                 posG.push(
-                  px - dx / L * .04, py - .05, pz - dz / L * .04,
+                  px - dx / L * .04, py - .08, pz - dz / L * .04,
                   px - dx / L * .04, py + .74, pz - dz / L * .04,
                   px + dx / L * .04, py + .74, pz + dz / L * .04,
-                  px + dx / L * .04, py - .05, pz + dz / L * .04
+                  px + dx / L * .04, py - .08, pz + dz / L * .04
                 );
                 idxG.push(kp, kp + 1, kp + 2, kp, kp + 2, kp + 3);
               }
             }
           }
+        } else {
+          // Per le strade interne ai borghi aggiungi comunque il collider stradale
+          const baseC = colP.length / 3;
+          for (let i = 0; i < n; i++) {
+            const [x, y, z] = pts[i], [nx, nz] = norms[i];
+            colP.push(
+              x - nx * (W_ROAD + 2.5), y + .02, z - nz * (W_ROAD + 2.5),
+              x + nx * (W_ROAD + 2.5), y + .02, z + nz * (W_ROAD + 2.5)
+            );
+          }
+          for (let i = 0; i < n - 1; i++) {
+            const a = baseC + i * 2, b = a + 2;
+            colI.push(a, a + 1, b + 1, a, b + 1, b);
+          }
         }
       }
     };
 
-    aggiungiNastro(dati.gare?.sanmartino, true);
-    aggiungiNastro(dati.gare?.soriano, true);
+    aggiungiStriscia(dati.gare?.sanmartino, true);
+    aggiungiStriscia(dati.gare?.soriano, true);
     for (const st of dati.strade || []) {
-      if (st.h === 'residential' || st.h === 'tertiary' || st.h === 'secondary') aggiungiNastro(st.p, false);
+      if (st.h === 'residential' || st.h === 'tertiary' || st.h === 'secondary') aggiungiStriscia(st.p, false);
     }
 
     if (posA.length) {
@@ -317,9 +404,6 @@ export function creaCimini({ city, H, RAPIER, world, fix, mobile }) {
       geoA.setIndex(idxA); geoA.computeVertexNormals();
       const matA = new THREE.MeshStandardMaterial({ map: texAsfaltoCimini(), roughness: .88, side: THREE.DoubleSide });
       const meshA = new THREE.Mesh(geoA, matA); meshA.receiveShadow = true; root.add(meshA);
-      if (world && fix && RAPIER) {
-        world.createCollider(RAPIER.ColliderDesc.trimesh(new Float32Array(posA), new Uint32Array(idxA)).setFriction(.85), fix);
-      }
     }
     if (posS.length) {
       const geoS = new THREE.BufferGeometry();
@@ -328,9 +412,9 @@ export function creaCimini({ city, H, RAPIER, world, fix, mobile }) {
       geoS.setIndex(idxS); geoS.computeVertexNormals();
       const matS = new THREE.MeshStandardMaterial({ map: texBoscoCimini(), roughness: .96, side: THREE.DoubleSide });
       const meshS = new THREE.Mesh(geoS, matS); meshS.receiveShadow = true; root.add(meshS);
-      if (world && fix && RAPIER) {
-        world.createCollider(RAPIER.ColliderDesc.trimesh(new Float32Array(posS), new Uint32Array(idxS)).setFriction(.9), fix);
-      }
+    }
+    if (colP.length && world && fix && RAPIER) {
+      world.createCollider(RAPIER.ColliderDesc.trimesh(new Float32Array(colP), new Uint32Array(colI)).setFriction(.88), fix);
     }
     if (posG.length) {
       const geoG = new THREE.BufferGeometry();
